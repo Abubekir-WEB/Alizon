@@ -1,0 +1,87 @@
+# CLAUDE.md
+
+Grocery e-commerce site for a client in Ethiopia. Mobile-first, slow networks, three languages.
+Design rules live in [DESIGN.md](DESIGN.md). Read it before any UI work; it overrides generic design skills.
+
+## Stack
+
+- Next.js (App Router) + TypeScript (strict)
+- Tailwind CSS, with design tokens from DESIGN.md
+- Postgres on Neon, accessed with Drizzle ORM; migrations with drizzle-kit
+- next-intl with locales `am` (Amharic, default), `om` (Afaan Oromo), `en`
+- Vitest for unit and integration tests
+- Payments: Chapa (online) and manual bank transfer (confirmed by admin)
+
+## Commands
+
+The app is not scaffolded yet. When it is, `package.json` must provide these scripts:
+
+| Task | Command |
+|---|---|
+| Install | `npm install` |
+| Dev server | `npm run dev` |
+| Production build | `npm run build` |
+| Lint | `npm run lint` |
+| Type check | `npm run typecheck` |
+| Tests | `npm test` (Vitest, single run) |
+| Generate migration | `npm run db:generate` |
+| Apply migrations | `npm run db:migrate` |
+
+Update this table if a command changes.
+
+## Non-negotiable rules
+
+### Money
+- All money is an **integer number of santim** (1 ETB = 100 santim). Never use floats for money,
+  in the database, in code, or in tests. Use integer columns (`integer`/`bigint`), never `real`/`numeric` as float.
+- Format for display only at the edge (one shared formatter). Never parse a displayed price back into money.
+
+### Payments and order status
+- An order becomes `PAID` **only** after one of:
+  1. a Chapa webhook whose signature is verified **and** a server-side call to Chapa's verify
+     endpoint that confirms status, amount, currency and `tx_ref` match our order; or
+  2. an authenticated admin marking a bank transfer as paid (record who, when, and the bank reference).
+- **Never trust the browser redirect / return URL.** The return page only shows "checking payment"
+  and reads status from our database.
+- Webhook handling is **idempotent**: a repeated or out-of-order webhook must not double-apply.
+  Use a unique key (e.g. `tx_ref`) and allowed state transitions inside a DB transaction.
+  Duplicates return 200 without side effects.
+
+### Server-side truth
+- Prices, discounts, totals and delivery fees are computed **on the server** from the database.
+  Ignore any price, total or fee sent by the client.
+- Delivery slot capacity is checked **and** reserved in the same database transaction
+  (row lock or conditional update). Never check-then-insert in separate steps.
+- Stock changes that matter for orders happen in a transaction as well.
+
+### Admin and audit
+- Every admin route, server action and API handler requires authentication and an admin role check
+  on the server. Hiding a button is not access control.
+- Write an audit log entry (who, what, before/after, when) for every change to orders, payments,
+  stock and prices.
+
+### Secrets
+- Secrets live only in `.env.local` (and the hosting provider's env settings). Never commit them,
+  never log them, never send them to the client. Only `NEXT_PUBLIC_*` vars may reach the browser.
+- `.env.example` lists every variable with a fake value. Keep it current.
+
+### Dependencies
+- **Ask before adding any new dependency** (npm package, service, or MCP server). Say why it is
+  needed, its size, and the alternative without it.
+
+## i18n
+- No hard-coded user-facing text. Every string goes through next-intl messages in `am`, `om` and `en`.
+- New or changed strings in `am`/`om` drafted by Claude must be listed in the report for native-speaker review.
+- Use the `i18n-check` skill before finishing UI work.
+
+## Workflow (every task)
+1. **Plan first**: state the approach, files to touch, schema changes, and risks. Wait for approval on
+   anything touching payments, auth, schema, or dependencies.
+2. **Implement** in small steps that follow the rules above.
+3. **Add tests**: money math, order state transitions, webhook idempotency and slot reservation
+   always get tests.
+4. **Run** `npm run build`, `npm run lint`, `npm run typecheck` and `npm test`.
+5. **Report**: what changed, command results (paste failures, don't summarize them away), what is
+   not done or not verified, and any strings that need translation review.
+
+Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-feature-checklist`, `handover-docs`.

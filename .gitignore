@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment and secrets (only .env.example is committed)
+.env*
+!.env.example
+*.pem
+*.key
+
+# Tests and coverage
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Hosting / tooling
+.vercel/
+.turbo/
+
+# Claude Code personal settings (shared settings.json is committed)
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
