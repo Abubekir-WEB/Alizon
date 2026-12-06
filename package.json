@@ -15,15 +15,20 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts",
+    "db:test:setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts --test"
   },
   "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
     "@neondatabase/serverless": "1.2.2",
     "drizzle-orm": "0.45.4",
     "next": "16.4.6",
     "next-intl": "4.16.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

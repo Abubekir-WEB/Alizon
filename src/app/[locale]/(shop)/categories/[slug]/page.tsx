@@ -1,0 +1,63 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+import { Breadcrumbs } from '@/components/shop/breadcrumbs';
+import { ProductGrid } from '@/components/shop/product-card';
+import { ShopHeader } from '@/components/shop/shop-header';
+import { ProductGridSkeleton } from '@/components/shop/skeletons';
+import { getCachedCategory, getCachedCategorySlugs } from '@/server/catalog-cache';
+
+type Props = PageProps<'/[locale]/categories/[slug]'>;
+
+// Fully static: known categories are prerendered at build time; a new slug is
+// rendered once on its first visit, then served as static HTML (an unknown
+// slug gets the 404 page).
+export const ensureStatic = 'navigation';
+
+export async function generateStaticParams() {
+  const slugs = await getCachedCategorySlugs();
+  // Cache Components needs at least one value; an empty catalog gets a 404 placeholder.
+  return slugs.length > 0 ? slugs.map((slug) => ({ slug })) : [{ slug: '__empty__' }];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await getCachedCategory(slug, await getLocale());
+  return category ? { title: category.name } : {};
+}
+
+export default function CategoryPage({ params }: Props) {
+  // The URL is read inside <Suspense>, so the shared App Shell stays URL-free.
+  const path = params.then(({ slug }) => `/categories/${slug}`);
+  return (
+    <>
+      <ShopHeader path={path} />
+      <main id="main" className="mx-auto max-w-5xl px-4 pb-12">
+        <Suspense fallback={<ProductGridSkeleton />}>
+          <CategoryContent params={params} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+async function CategoryContent({ params }: Pick<Props, 'params'>) {
+  const { slug } = await params;
+  const category = await getCachedCategory(slug, await getLocale());
+  if (!category) notFound();
+  const t = await getTranslations('Catalog');
+
+  return (
+    <>
+      <Breadcrumbs items={[]} />
+      <h1 className="text-2xl font-semibold text-primary-dark">{category.name}</h1>
+      <p className="mb-4 text-text-muted">{t('productCount', { count: category.products.length })}</p>
+      {category.products.length > 0 ? (
+        <ProductGrid products={category.products} />
+      ) : (
+        <p>{t('emptyCategory')}</p>
+      )}
+    </>
+  );
+}

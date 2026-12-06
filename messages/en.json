@@ -1,5 +1,55 @@
 {
+  "Metadata": {
+    "description": "Groceries delivered in Jimma: vegetables, fruit, teff, spices, coffee and more."
+  },
+  "Common": {
+    "loading": "Loading…"
+  },
+  "Header": {
+    "skipToContent": "Skip to main content",
+    "home": "Alizon home page",
+    "languageMenu": "Language: {language}",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Teff, onions, coffee…",
+    "searchButton": "Search"
+  },
+  "LanguageNames": {
+    "am": "አማርኛ",
+    "om": "Afaan Oromoo",
+    "en": "English"
+  },
   "HomePage": {
-    "comingSoon": "Opening soon"
+    "title": "Shop by category",
+    "intro": "Groceries delivered in Jimma."
+  },
+  "Catalog": {
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "breadcrumbLabel": "You are here",
+    "home": "Home",
+    "emptyCategory": "No products in this category yet.",
+    "oldPrice": "Was {price}",
+    "save": "Save {amount}",
+    "outOfStock": "Out of stock"
+  },
+  "Size": {
+    "g": "{amount} g",
+    "kg": "{amount} kg",
+    "ml": "{amount} ml",
+    "l": "{amount} L",
+    "piece": "{amount, plural, one {# piece} other {# pieces}}"
+  },
+  "SearchPage": {
+    "title": "Search",
+    "resultsFor": "Results for “{query}”",
+    "resultCount": "{count, plural, one {# product found} other {# products found}}",
+    "noResults": "No products found for “{query}”.",
+    "noResultsHint": "Check the spelling, try another word, or browse the categories.",
+    "browseCategories": "Browse categories",
+    "emptyQuery": "Type a product name to search, for example teff or onions."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "We couldn't find this page. It may have moved or no longer exists.",
+    "home": "Go to the home page"
   }
 }

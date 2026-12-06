@@ -1,10 +1,110 @@
 {
   "_review": {
+    "Metadata": {
+      "description": "needs native review"
+    },
+    "Common": {
+      "loading": "needs native review"
+    },
+    "Header": {
+      "skipToContent": "needs native review",
+      "home": "needs native review",
+      "languageMenu": "needs native review",
+      "searchLabel": "needs native review",
+      "searchPlaceholder": "needs native review",
+      "searchButton": "needs native review"
+    },
+    "LanguageNames": {
+      "am": "needs native review",
+      "om": "needs native review",
+      "en": "needs native review"
+    },
     "HomePage": {
-      "comingSoon": "needs native review"
+      "title": "needs native review",
+      "intro": "needs native review"
+    },
+    "Catalog": {
+      "productCount": "needs native review",
+      "breadcrumbLabel": "needs native review",
+      "home": "needs native review",
+      "emptyCategory": "needs native review",
+      "oldPrice": "needs native review",
+      "save": "needs native review",
+      "outOfStock": "needs native review"
+    },
+    "Size": {
+      "g": "needs native review",
+      "kg": "needs native review",
+      "ml": "needs native review",
+      "l": "needs native review",
+      "piece": "needs native review"
+    },
+    "SearchPage": {
+      "title": "needs native review",
+      "resultsFor": "needs native review",
+      "resultCount": "needs native review",
+      "noResults": "needs native review",
+      "noResultsHint": "needs native review",
+      "browseCategories": "needs native review",
+      "emptyQuery": "needs native review"
+    },
+    "NotFound": {
+      "title": "needs native review",
+      "description": "needs native review",
+      "home": "needs native review"
     }
   },
+  "Metadata": {
+    "description": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti geessina: kuduraa, muduraa, xaafii, mi'eessituu, buna fi kkf."
+  },
+  "Common": {
+    "loading": "Fe'amaa jira…"
+  },
+  "Header": {
+    "skipToContent": "Gara qabiyyee ijootti darbi",
+    "home": "Fuula jalqabaa Alizon",
+    "languageMenu": "Afaan: {language}",
+    "searchLabel": "Oomishaalee barbaadi",
+    "searchPlaceholder": "Xaafii, qullubbii, buna…",
+    "searchButton": "Barbaadi"
+  },
+  "LanguageNames": {
+    "am": "አማርኛ",
+    "om": "Afaan Oromoo",
+    "en": "English"
+  },
   "HomePage": {
-    "comingSoon": "Dhiyeenyatti ni banama"
+    "title": "Gosaan bitadhu",
+    "intro": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti."
+  },
+  "Catalog": {
+    "productCount": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",
+    "breadcrumbLabel": "Bakka jirtan",
+    "home": "Jalqaba",
+    "emptyCategory": "Gosa kana keessa ammaaf oomishni hin jiru.",
+    "oldPrice": "Gatii duraanii {price}",
+    "save": "{amount} qusadhu",
+    "outOfStock": "Ammaaf dhumeera"
+  },
+  "Size": {
+    "g": "{amount} g",
+    "kg": "{amount} kg",
+    "ml": "{amount} ml",
+    "l": "{amount} L",
+    "piece": "{amount} kutaa"
+  },
+  "SearchPage": {
+    "title": "Barbaacha",
+    "resultsFor": "Bu'aa barbaachaa: “{query}”",
+    "resultCount": "{count, plural, one {Oomishni # argame} other {Oomishaaleen # argaman}}",
+    "noResults": "Oomishni “{query}” jedhu hin argamne.",
+    "noResultsHint": "Barreeffama isaa mirkaneessi, jecha biraa yaali, ykn gosoota ilaali.",
+    "browseCategories": "Gosoota ilaali",
+    "emptyQuery": "Barbaaduuf maqaa oomishaa barreessi, fakkeenyaaf xaafii ykn qullubbii."
+  },
+  "NotFound": {
+    "title": "Fuulli hin argamne",
+    "description": "Fuula kana argachuu hin dandeenye. Bakka biraatti ce'ee ykn haqamee ta'uu danda'a.",
+    "home": "Gara fuula jalqabaatti deemi"
   }
 }

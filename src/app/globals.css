@@ -30,6 +30,9 @@
   --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
 
   --radius-card: 0.5rem;
+
+  /* The one subtle shadow, for raised elements only (menus, sheets). DESIGN.md §4 */
+  --shadow-raised: 0 4px 12px rgb(28 28 26 / 0.14);
 }
 
 @layer base {

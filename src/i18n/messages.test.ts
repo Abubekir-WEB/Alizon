@@ -43,6 +43,16 @@ describe('message files', () => {
     expect(files.en.review).toEqual({});
   });
 
+  // `{name}` and `{count, plural, …}` arguments must be the same in every
+  // language, or a translated sentence silently loses its number or name.
+  it.each(['am', 'om'] as const)('%s uses the same {placeholders} as en', (locale) => {
+    const argumentNames = (message: string) =>
+      [...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1]).sort();
+    for (const [key, english] of Object.entries(files.en.messages)) {
+      expect(argumentNames(files[locale].messages[key]), key).toEqual(argumentNames(english));
+    }
+  });
+
   it.each(['am', 'om'] as const)('%s review marks point at real keys and use the exact mark', (locale) => {
     for (const [key, mark] of Object.entries(files[locale].review)) {
       expect(files[locale].messages, `review mark for missing key "${key}"`).toHaveProperty([key]);

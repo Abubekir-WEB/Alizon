@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+﻿import { existsSync } from 'node:fs';
 import { defineConfig } from 'drizzle-kit';
 
 // drizzle-kit does not read .env.local by itself; use Node's built-in loader (Node 22+).
@@ -14,7 +14,7 @@ if (!url) {
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './src/db/schema.ts',
+  schema: './src/db/schema/index.ts',
   out: './drizzle',
   dbCredentials: { url: url ?? '' },
   strict: true,
