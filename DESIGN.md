@@ -1,4 +1,4 @@
-# DESIGN.md — [STORE NAME]
+# DESIGN.md — Alizon
 
 This file is the single source of truth for how the site looks and behaves.
 It **overrides** generic design skills (including `frontend-design`): no "bold aesthetic risk",
@@ -24,7 +24,7 @@ Warm, trustworthy, simple. Talk like a helpful neighborhood shopkeeper.
 
 ## 3. Brand
 
-- **Wordmark**: text only, "[STORE NAME]", in Primary `#142B4A`, semibold. No logo image needed.
+- **Wordmark**: text only, "Alizon" (Latin letters in every locale), in Primary `#142B4A`, semibold. No logo image needed.
   It must render in all three languages without breaking the header.
 - **Palette: Deep Navy + Electric Blue.** Use these tokens everywhere. Never introduce new colors
   in components; add a token here first.
@@ -80,21 +80,28 @@ predictability is the lesson.
   English; Amharic is often shorter but taller. No fixed-width buttons, no single-line truncation of
   product names (allow 2 lines), no text inside images.
 - Test every screen in `om` (longest) and `am` (tallest) at 360px before calling it done.
-- **Ethiopic rendering**: font stack `"Noto Sans Ethiopic", "Nyala", "Ebrima", system-ui, sans-serif`
-  (Android ships Noto Sans Ethiopic, so no web font download by default). Base size 16px
+- **Ethiopic rendering**: font stack `system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif`:
+  Latin text uses the phone's own UI font, and Ethiopic characters fall through to an Ethiopic font
+  (Android ships Noto Sans Ethiopic; Windows has Nyala/Ebrima), so no web font download by default. Base size 16px
   (Amharic body ≥ 17px), line-height ≥ 1.6 for Amharic, 1.5 for Latin. No letter-spacing,
   no faux bold, no `text-transform: uppercase` on any locale.
 - Set `lang` on `<html>` per locale. Language switcher shows each language in its own name
   (አማርኛ · Afaan Oromoo · English), never flags.
 - Numbers: Western digits for prices, quantities and phone numbers.
-- Dates and times: show delivery slots unambiguously. **Open question for the client**: Ethiopian
-  local time (6-hour offset) vs international clock, and Ethiopian vs Gregorian calendar dates.
+- **Times use the Ethiopian clock** (client decision): hours count from 6 AM, so 9:00 AM
+  international = 3:00 Ethiopian. Always add the part of day so times can't be misread:
+  `am` ጠዋት (morning) / ከሰዓት (afternoon) / ማታ (evening); same idea in `om` and `en`.
+  Example slot: "ጠዋት 3:00–5:00". In `en` also show the international time in brackets,
+  e.g. "Morning 3:00–5:00 (9–11 AM)".
+- Store every time as UTC (`timestamptz`) and convert to the Ethiopian clock only in one shared
+  display formatter, with unit tests (incl. the 6 AM / 6 PM boundaries).
+- **Open question for the client**: calendar dates in Ethiopian or Gregorian calendar?
 
 ## 7. Prices (ETB)
 
 - Money is stored as integer santim; the UI formats it with one shared formatter.
-- Display format: `ETB 1,250.00` in `en`/`om`, `1,250.00 ብር` in `am` (confirm with client).
-  Hide `.00` only if the client agrees, and then do it everywhere.
+- Display format: **`ETB 1,250.00` in every locale** (client decision), Western digits,
+  comma thousands separator, always two decimals.
 - Price is the most prominent text on a product card (`text`, semibold, ≥ 18px), with unit beside it
   ("per kg", "1 L"). Discounts show the old price struck through in `text-muted` next to the new one.
 - Delivery fee and total are shown **before** the customer commits to pay. No surprise fees.

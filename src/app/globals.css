@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from DESIGN.md §3. Tailwind's default color palette is removed,
+ * so only these colors exist (e.g. bg-action, text-text-muted, border-border).
+ * To add a color, add it to DESIGN.md first, then here.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  --color-primary: #142b4a;
+  --color-action: #2563eb;
+  --color-accent: #38bdf8; /* never as text on light backgrounds, never under white text */
+  --color-bg: #f8fafc;
+  --color-card: #ffffff;
+  --color-text: #172033;
+  --color-text-muted: #64748b; /* also the border color for form inputs */
+  --color-border: #e2e8f0; /* decorative lines only */
+
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: #b91c1c;
+
+  /* Latin in the phone's own UI font; Ethiopic falls through to an Ethiopic font. No web fonts. */
+  --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
+
+  --radius-card: 0.5rem;
+}
+
+@layer base {
+  body {
+    line-height: 1.5;
+  }
+
+  /* Ethiopic script needs a slightly larger size and more line height (DESIGN.md §6). */
+  html:lang(am) body {
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

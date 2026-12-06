@@ -1,9 +1,9 @@
-# [STORE NAME]: online grocery store
+# Alizon: online grocery store
 
 Mobile-first grocery e-commerce for shoppers in Ethiopia, in Amharic, Afaan Oromo and English.
 
-> **Status:** project setup only. The Next.js app is not scaffolded yet, so the `npm` commands
-> below will work once it is.
+> **Status:** app skeleton only (Next.js 16.4, three languages, design tokens, Drizzle and Vitest
+> configured). A placeholder page renders at `/am`, `/om` and `/en`; no store features yet.
 
 - Project rules for developers and Claude Code: [CLAUDE.md](CLAUDE.md)
 - Design system (colors, type, layout, performance budget): [DESIGN.md](DESIGN.md)
@@ -38,7 +38,7 @@ Vitest · Chapa payments + manual bank transfer
    - **Chapa:** in the Chapa dashboard, copy the **test** secret key into `CHAPA_SECRET_KEY` and set a
      webhook secret in `CHAPA_WEBHOOK_SECRET`.
    - **Auth:** set `AUTH_SECRET` to a long random string.
-3. Create the database tables:
+3. Create the database tables (once the first migration exists in `drizzle/`):
    ```sh
    npm run db:migrate
    ```

@@ -5,16 +5,18 @@ Design rules live in [DESIGN.md](DESIGN.md). Read it before any UI work; it over
 
 ## Stack
 
-- Next.js (App Router) + TypeScript (strict)
-- Tailwind CSS, with design tokens from DESIGN.md
-- Postgres on Neon, accessed with Drizzle ORM; migrations with drizzle-kit
-- next-intl with locales `am` (Amharic, default), `om` (Afaan Oromo), `en`
-- Vitest for unit and integration tests
+- Next.js 16 (App Router, Cache Components on) + TypeScript (strict). **Next 16 differs from
+  older training data** (e.g. Middleware is now `src/proxy.ts`): read the guide in
+  `node_modules/next/dist/docs/` before writing Next.js code (see AGENTS.md).
+- Tailwind CSS v4; only the DESIGN.md colors exist (default palette removed in `src/app/globals.css`)
+- Postgres on Neon with Drizzle ORM (schema `src/db/schema.ts`, migrations in `drizzle/`). The app's
+  db client must use `drizzle-orm/neon-serverless` (interactive transactions), not `neon-http`.
+- next-intl: locales `am` (default), `om`, `en`; messages in `messages/*.json`; locale read via
+  `next/root-params` in `src/i18n/request.ts`; use links/redirects from `src/i18n/navigation.ts`
+- Vitest for unit and integration tests (`src/**/*.test.ts`)
 - Payments: Chapa (online) and manual bank transfer (confirmed by admin)
 
 ## Commands
-
-The app is not scaffolded yet. When it is, `package.json` must provide these scripts:
 
 | Task | Command |
 |---|---|
@@ -22,7 +24,7 @@ The app is not scaffolded yet. When it is, `package.json` must provide these scr
 | Dev server | `npm run dev` |
 | Production build | `npm run build` |
 | Lint | `npm run lint` |
-| Type check | `npm run typecheck` |
+| Type check | `npm run typecheck` (generates route types first) |
 | Tests | `npm test` (Vitest, single run) |
 | Generate migration | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
@@ -34,7 +36,12 @@ Update this table if a command changes.
 ### Money
 - All money is an **integer number of santim** (1 ETB = 100 santim). Never use floats for money,
   in the database, in code, or in tests. Use integer columns (`integer`/`bigint`), never `real`/`numeric` as float.
-- Format for display only at the edge (one shared formatter). Never parse a displayed price back into money.
+- Format for display only at the edge (one shared formatter, `ETB 1,250.00` in every locale).
+  Never parse a displayed price back into money.
+
+### Time
+- Store times as UTC (`timestamptz`). Show them on the Ethiopian clock (9:00 AM = 3:00) through one
+  shared, tested formatter. See DESIGN.md §6.
 
 ### Payments and order status
 - An order becomes `PAID` **only** after one of:
