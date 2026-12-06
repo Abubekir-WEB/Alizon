@@ -35,16 +35,33 @@ Vitest · Playwright · Chapa payments + manual bank transfer
    ```sh
    cp .env.example .env.local
    ```
-   - **Neon:** in the Neon console, open your project → *Connect*. Copy the **pooled** connection
-     string into `DATABASE_URL` and the **direct** one into `DATABASE_URL_UNPOOLED`.
-     Use a separate Neon branch for development, not the production branch.
+   - **Neon** (project *Alizon* in **Frankfurt, AWS eu-central-1**, the closest region to
+     Ethiopia). Install the Neon CLI, sign in, and link this folder to the project:
+     ```sh
+     npm i -g neon
+     neon login
+     neon link
+     ```
+     `neon link` writes `.neon` (git-ignored) and pulls the linked branch's `DATABASE_URL`
+     (pooled), `DATABASE_URL_UNPOOLED` (direct) and `NEON_*` variables into `.env.local`;
+     `neon env pull` refreshes them. Branches: `production` (the live store, the default) and
+     `test`. For local work with sample data, make a `dev` branch (`neon branches create --name dev`)
+     and switch to it with `neon checkout dev` (this also rewrites `.env.local`;
+     `neon checkout production` switches back). `npm run db:seed` refuses the `production` branch.
+   - **Test database:** put the `test` branch's **pooled** connection string
+     (`neon connection-string test --pooled`) into `DATABASE_URL_TEST`. Automated tests write data,
+     so they only use that branch and refuse the database in `DATABASE_URL`.
    - **Chapa:** in the Chapa dashboard, copy the **test** secret key into `CHAPA_SECRET_KEY` and set a
      webhook secret in `CHAPA_WEBHOOK_SECRET`.
    - **Auth:** set `AUTH_SECRET` to a long random string.
-3. Create the database tables (once the first migration exists in `drizzle/`):
+3. Create the database tables, and on a `dev` branch load the sample catalog:
    ```sh
    npm run db:migrate
+   npm run db:seed
    ```
+   On `production`, run only `npm run db:migrate`: sample data never goes there. The build reads
+   the catalog from the database (catalog pages are prerendered), so `npm run build` needs a
+   reachable, migrated database too.
 4. Start the dev server and open http://localhost:3000:
    ```sh
    npm run dev
@@ -61,10 +78,13 @@ To receive Chapa webhooks locally you need a public HTTPS URL that forwards to y
 | Production build | `npm run build` |
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` |
-| Unit and integration tests | `npm test` |
-| End-to-end tests | `npm run test:e2e` (builds the app, serves it on port 3100, phone viewport 390x844) |
+| Unit and integration tests | `npm test` (database tests run only when `DATABASE_URL_TEST` is set) |
+| End-to-end tests | `npm run test:e2e` (prepares the test database, builds the app, serves it on port 3100, phone viewport 390x844) |
 | Generate migration | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
+| Load the sample catalog (dev) | `npm run db:seed` |
+| Prepare the test database | `npm run db:test:setup` (migrates and seeds the `test` branch) |
+| Pull Neon connection strings | `neon env pull` (the branch in `.neon`, into `.env.local`) |
 
 ## Translations
 

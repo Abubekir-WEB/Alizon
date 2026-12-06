@@ -6,7 +6,8 @@
  * AND always-present CSS variables (var(--color-primary)) for plain CSS.
  * Change a value here and the whole site follows; `npm test` re-checks contrast
  * (src/design/contrast.test.ts). Tailwind's default palette is removed, so
- * colors not listed here don't exist. Exception: src/app/icon.svg (static file).
+ * colors not listed here don't exist. Exceptions: the static icons src/app/icon.svg
+ * and src/app/favicon.ico (made from icon.svg by scripts/make-favicon.mjs).
  */
 @theme static {
   --color-*: initial;
@@ -30,6 +31,9 @@
   --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
 
   --radius-card: 0.5rem;
+
+  /* The one subtle shadow, for raised elements only (menus, sheets). DESIGN.md §4 */
+  --shadow-raised: 0 4px 12px rgb(28 28 26 / 0.14);
 }
 
 @layer base {
@@ -46,6 +50,22 @@
   :focus-visible {
     outline: 2px solid var(--color-primary-dark);
     outline-offset: 2px;
+  }
+
+  /*
+   * Phones: no double-tap zoom on controls, so a tap reacts at once (pinch zoom
+   * still works), and a tap flash in the brand color instead of the browser's
+   * grey or blue.
+   */
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {

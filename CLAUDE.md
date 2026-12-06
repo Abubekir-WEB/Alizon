@@ -10,11 +10,16 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   `node_modules/next/dist/docs/` before writing Next.js code (see AGENTS.md).
 - Tailwind CSS v4. Colors are defined **only** in the `@theme static` block of `src/app/globals.css`
   (Tailwind classes + CSS variables; `npm test` checks contrast). Never write a hex color elsewhere.
-- Postgres on Neon with Drizzle ORM (schema `src/db/schema.ts`, migrations in `drizzle/`). The app's
+- Postgres on Neon with Drizzle ORM (schema in `src/db/schema/`, migrations in `drizzle/`). The app's
   db client must use `drizzle-orm/neon-serverless` (interactive transactions), not `neon-http`.
+  Neon CLI: project and branch linked in `.neon` (git-ignored), branch policy in `neon.ts`. Branches:
+  `production` (default, never sample data), `test` (automated tests only) and `dev` (local
+  development with the sample catalog, no expiry; `.neon` and `.env.local` point here).
 - next-intl: locales `am`, `om`, `en`; default `en` with locale detection off (`src/i18n/routing.ts`);
   messages in `messages/*.json`; locale read via `next/root-params` in `src/i18n/request.ts`; use
-  links and redirects from `src/i18n/navigation.ts`.
+  links and redirects from `src/i18n/navigation.ts`. next-intl runs on the server only: no
+  `NextIntlClientProvider` and no imports from `next-intl/navigation` (either ships ~10 KB gzipped
+  of message code to every page, DESIGN.md §8); Client Components get translated text as props.
 - Tests: Vitest (`src/**/*.test.ts`) and Playwright end-to-end (`e2e/*.spec.ts`, installed Chrome).
 - Payments: Chapa (online) and manual bank transfer (confirmed by admin).
 
@@ -26,9 +31,11 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Production build | `npm run build` |
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` (generates route types first) |
-| Unit and integration tests | `npm test` (Vitest, single run) |
-| End-to-end tests | `npm run test:e2e` (builds, serves on port 3100, phone viewport 390x844) |
-| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply) |
+| Unit and integration tests | `npm test` (Vitest, single run; DB tests use `DATABASE_URL_TEST` only) |
+| End-to-end tests | `npm run test:e2e` (sets up test DB, builds, serves on port 3100, phone 390x844) |
+| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev) |
+| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch) |
+| Neon env vars | `neon env pull` (linked branch's `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_*` into `.env.local`) |
 
 ## Non-negotiable rules
 ### Money and time

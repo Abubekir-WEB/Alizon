@@ -1,10 +1,112 @@
 {
   "_review": {
+    "Metadata": {
+      "description": "needs native review"
+    },
+    "Common": {
+      "loading": "needs native review"
+    },
+    "Header": {
+      "skipToContent": "needs native review",
+      "home": "needs native review",
+      "languageMenu": "needs native review",
+      "searchLabel": "needs native review",
+      "searchPlaceholder": "needs native review",
+      "searchButton": "needs native review"
+    },
+    "LanguageNames": {
+      "am": "needs native review",
+      "om": "needs native review",
+      "en": "needs native review"
+    },
     "HomePage": {
-      "comingSoon": "needs native review"
+      "title": "needs native review",
+      "intro": "needs native review",
+      "empty": "needs native review"
+    },
+    "Catalog": {
+      "productCount": "needs native review",
+      "breadcrumbLabel": "needs native review",
+      "home": "needs native review",
+      "emptyCategory": "needs native review",
+      "oldPrice": "needs native review",
+      "save": "needs native review",
+      "outOfStock": "needs native review"
+    },
+    "Size": {
+      "g": "needs native review",
+      "kg": "needs native review",
+      "ml": "needs native review",
+      "l": "needs native review",
+      "piece": "needs native review"
+    },
+    "SearchPage": {
+      "title": "needs native review",
+      "resultsFor": "needs native review",
+      "resultCount": "needs native review",
+      "noResults": "needs native review",
+      "noResultsHint": "needs native review",
+      "browseCategories": "needs native review",
+      "emptyQuery": "needs native review"
+    },
+    "NotFound": {
+      "title": "needs native review",
+      "description": "needs native review",
+      "home": "needs native review"
     }
   },
+  "Metadata": {
+    "description": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ፦ አትክልት፣ ፍራፍሬ፣ ጤፍ፣ ቅመማ ቅመም፣ ቡና እና ሌሎችም።"
+  },
+  "Common": {
+    "loading": "በመጫን ላይ…"
+  },
+  "Header": {
+    "skipToContent": "ወደ ዋናው ይዘት ይዝለሉ",
+    "home": "Alizon መነሻ ገጽ",
+    "languageMenu": "ቋንቋ፦ {language}",
+    "searchLabel": "ምርቶችን ይፈልጉ",
+    "searchPlaceholder": "ጤፍ፣ ሽንኩርት፣ ቡና…",
+    "searchButton": "ፈልግ"
+  },
+  "LanguageNames": {
+    "am": "አማርኛ",
+    "om": "Afaan Oromoo",
+    "en": "English"
+  },
   "HomePage": {
-    "comingSoon": "በቅርቡ ይከፈታል"
+    "title": "በምድብ ይግዙ",
+    "intro": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ።",
+    "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።"
+  },
+  "Catalog": {
+    "productCount": "{count, plural, one {# ምርት} other {# ምርቶች}}",
+    "breadcrumbLabel": "ያሉበት ቦታ",
+    "home": "መነሻ",
+    "emptyCategory": "በዚህ ምድብ ውስጥ እስካሁን ምርት የለም።",
+    "oldPrice": "የቀድሞ ዋጋ {price}",
+    "save": "{amount} ይቆጥቡ",
+    "outOfStock": "ለጊዜው አልቋል"
+  },
+  "Size": {
+    "g": "{amount} ግራም",
+    "kg": "{amount} ኪሎ",
+    "ml": "{amount} ሚሊ ሊትር",
+    "l": "{amount} ሊትር",
+    "piece": "{amount} ፍሬ"
+  },
+  "SearchPage": {
+    "title": "ፍለጋ",
+    "resultsFor": "የ“{query}” የፍለጋ ውጤቶች",
+    "resultCount": "{count, plural, one {# ምርት ተገኝቷል} other {# ምርቶች ተገኝተዋል}}",
+    "noResults": "ለ“{query}” ምንም ምርት አልተገኘም።",
+    "noResultsHint": "አጻጻፉን ያረጋግጡ፣ ሌላ ቃል ይሞክሩ ወይም ምድቦቹን ይመልከቱ።",
+    "browseCategories": "ምድቦቹን ይመልከቱ",
+    "emptyQuery": "ለመፈለግ የምርት ስም ይጻፉ፤ ለምሳሌ ጤፍ ወይም ሽንኩርት።"
+  },
+  "NotFound": {
+    "title": "ገጹ አልተገኘም",
+    "description": "ይህን ገጽ ማግኘት አልቻልንም። ተዛውሮ ወይም ተሰርዞ ሊሆን ይችላል።",
+    "home": "ወደ መነሻ ገጽ ይሂዱ"
   }
 }

@@ -151,6 +151,10 @@ predictability is the lesson.
 - Measured baseline (empty page, Dec 2026): React + Next.js alone are ~132 KB gzipped JS, leaving
   ~18 KB for features. Server-render pages; ship client JS only for interactive parts (cart,
   steppers, search). Tour and voice code (§10) load only when used.
+- Measured with the Milestone 1 catalog (Dec 2026): 136 KB gzipped JS on every page, ~14 KB left.
+  next-intl runs on the server only (no `NextIntlClientProvider`, nothing from
+  `next-intl/navigation`; ESLint blocks both): its client code would add ~10 KB to every page.
+  Client Components get their translated text as props.
 - Lazy-load images below the fold; always set width/height to avoid layout shift.
 - No carousels that auto-advance, no autoplay video, no animation libraries, no third-party chat
   widgets or trackers without approval.

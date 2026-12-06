@@ -1,0 +1,71 @@
+import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
+import { Link, type LocalizedHref } from '@/i18n/navigation';
+import { LanguageMenu } from './language-menu';
+import { SearchForm } from './search-form';
+
+type ShopHeaderProps = {
+  /**
+   * This page's address without the language prefix, so the language menu can
+   * link to the same page in another language. Pages with URL params pass a
+   * promise: it is resolved inside <Suspense>, which keeps the shared App
+   * Shell independent of the URL (Next.js partial prefetching).
+   */
+  path: LocalizedHref | Promise<LocalizedHref>;
+  /** The search page passes the current query to fill in the search field. */
+  searchQuery?: Promise<string>;
+};
+
+/**
+ * The one header on every shop page (DESIGN.md §4): wordmark, language menu
+ * and search. The cart button joins it in Milestone 2.
+ */
+export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
+  const t = useTranslations('Header');
+
+  return (
+    <header className="border-b border-border bg-surface">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-card focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary"
+      >
+        {t('skipToContent')}
+      </a>
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4">
+        {/* translate="no": browser translation must not change the shop's name. */}
+        <Link
+          href="/"
+          aria-label={t('home')}
+          translate="no"
+          className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary hover:text-primary-dark active:text-primary-dark"
+        >
+          Alizon
+        </Link>
+        {path instanceof Promise ? (
+          <Suspense fallback={<LanguageMenu href="/" />}>
+            <ResolvedLanguageMenu path={path} />
+          </Suspense>
+        ) : (
+          <LanguageMenu href={path} />
+        )}
+      </div>
+      <div className="mx-auto max-w-5xl px-4 pb-3">
+        {searchQuery ? (
+          <Suspense fallback={<SearchForm />}>
+            <ResolvedSearchForm query={searchQuery} />
+          </Suspense>
+        ) : (
+          <SearchForm />
+        )}
+      </div>
+    </header>
+  );
+}
+
+async function ResolvedLanguageMenu({ path }: { path: Promise<LocalizedHref> }) {
+  return <LanguageMenu href={await path} />;
+}
+
+async function ResolvedSearchForm({ query }: { query: Promise<string> }) {
+  return <SearchForm defaultValue={await query} />;
+}
