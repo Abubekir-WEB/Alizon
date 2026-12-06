@@ -24,5 +24,9 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts'],
     env: { DATABASE_URL: testDatabaseUrl ?? '' },
+    // next-intl imports `next/navigation` without a file extension, which Node's
+    // own loader rejects; Vite resolves it instead (src/i18n/pathname.test.ts
+    // compares our getPathname with next-intl's).
+    server: { deps: { inline: ['next-intl'] } },
   },
 });

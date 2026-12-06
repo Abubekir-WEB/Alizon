@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/shop/breadcrumbs';
+import { PageMain } from '@/components/shop/page-main';
 import { ProductPhoto } from '@/components/shop/product-card';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { ProductDetailsSkeleton } from '@/components/shop/skeletons';
 import { Price } from '@/components/ui/price';
 import { SizeText } from '@/components/ui/size-text';
+import { notFoundMetadata } from '@/lib/not-found-metadata';
 import { getCachedProduct, getCachedProductSlugs } from '@/server/catalog-cache';
 
 type Props = PageProps<'/[locale]/products/[slug]'>;
@@ -25,7 +27,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getCachedProduct(slug, await getLocale());
-  return product ? { title: product.name } : {};
+  return product ? { title: product.name } : notFoundMetadata();
 }
 
 export default function ProductPage({ params }: Props) {
@@ -34,11 +36,11 @@ export default function ProductPage({ params }: Props) {
   return (
     <>
       <ShopHeader path={path} />
-      <main id="main" className="mx-auto max-w-5xl px-4 pb-12">
+      <PageMain className="mx-auto max-w-5xl px-4 pb-12">
         <Suspense fallback={<ProductDetailsSkeleton />}>
           <ProductDetails params={params} />
         </Suspense>
-      </main>
+      </PageMain>
     </>
   );
 }
@@ -56,7 +58,7 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
       <div className="grid gap-4 sm:grid-cols-2">
         <ProductPhoto priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} large />
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold text-primary-dark">{product.name}</h1>
+          <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{product.name}</h1>
           <p className="text-text-muted">
             <SizeText value={product.sizeValue} unit={product.sizeUnit} />
           </p>

@@ -17,7 +17,9 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   development with the sample catalog, no expiry; `.neon` and `.env.local` point here).
 - next-intl: locales `am`, `om`, `en`; default `en` with locale detection off (`src/i18n/routing.ts`);
   messages in `messages/*.json`; locale read via `next/root-params` in `src/i18n/request.ts`; use
-  links and redirects from `src/i18n/navigation.ts`.
+  links and redirects from `src/i18n/navigation.ts`. next-intl runs on the server only: no
+  `NextIntlClientProvider` and no imports from `next-intl/navigation` (either ships ~10 KB gzipped
+  of message code to every page, DESIGN.md §8); Client Components get translated text as props.
 - Tests: Vitest (`src/**/*.test.ts`) and Playwright end-to-end (`e2e/*.spec.ts`, installed Chrome).
 - Payments: Chapa (online) and manual bank transfer (confirmed by admin).
 

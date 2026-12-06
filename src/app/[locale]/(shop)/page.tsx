@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CategoryGrid } from '@/components/shop/category-grid';
+import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { getCachedCategories } from '@/server/catalog-cache';
 
@@ -15,11 +16,12 @@ export default async function HomePage() {
   return (
     <>
       <ShopHeader path="/" />
-      <main id="main" className="mx-auto max-w-5xl px-4 pb-12 pt-4">
+      <PageMain className="mx-auto max-w-5xl px-4 pb-12 pt-4">
         <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
         <p className="mb-4 text-text-muted">{t('intro')}</p>
-        <CategoryGrid categories={categories} />
-      </main>
+        {/* No categories yet, e.g. a new shop before its catalog is added. */}
+        {categories.length > 0 ? <CategoryGrid categories={categories} /> : <p>{t('empty')}</p>}
+      </PageMain>
     </>
   );
 }

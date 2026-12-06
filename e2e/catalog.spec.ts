@@ -20,6 +20,18 @@ async function expectNoSidewaysScroll(page: Page) {
   expect(overflow, 'page must not scroll sideways').toBeLessThanOrEqual(0);
 }
 
+/** Visible links, buttons and fields smaller than 48x48 px (DESIGN.md §5), as "WxH text". */
+function smallTapTargets(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
+      .filter((element) => element.checkVisibility())
+      .map((element) => ({ element, box: element.getBoundingClientRect() }))
+      // 1px boxes are visually hidden until focused (the skip link).
+      .filter(({ box }) => box.width > 1 && box.height > 1 && (box.width < 48 || box.height < 48))
+      .map(({ element, box }) => `${Math.round(box.width)}x${Math.round(box.height)} ${element.textContent?.trim()}`),
+  );
+}
+
 for (const locale of routing.locales) {
   test.describe(locale, () => {
     test('home -> category -> product', async ({ page }) => {
@@ -60,13 +72,72 @@ for (const locale of routing.locales) {
       await expect(page.getByText(messages[locale].SearchPage.noResultsHint)).toBeVisible();
     });
 
-    test('an unknown product shows the translated not-found page', async ({ page }) => {
-      const response = await page.goto(`/${locale}/products/no-such-product`);
-      expect(response?.status()).toBe(404);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].NotFound.title);
+    test('a long search query wraps instead of making the page scroll sideways', async ({ page }) => {
+      await page.goto(`/${locale}/search?q=${'x'.repeat(100)}`);
+      await expect(page.getByText(messages[locale].SearchPage.noResultsHint)).toBeVisible();
+      await expectNoSidewaysScroll(page);
+    });
+
+    test('unknown products and categories show the translated not-found page', async ({ page }) => {
+      for (const path of [`/${locale}/products/no-such-product`, `/${locale}/categories/no-such-category`]) {
+        const response = await page.goto(path);
+        expect(response?.status(), path).toBe(404);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].NotFound.title);
+        await expect(page).toHaveTitle(`${messages[locale].NotFound.title} · Alizon`);
+      }
+    });
+
+    test('links, buttons and fields are at least 48x48 px (DESIGN.md §5)', async ({ page }) => {
+      for (const path of [`/${locale}`, `/${locale}/categories/${category.slug}`, `/${locale}/products/${product.slug}`]) {
+        await page.goto(path);
+        expect(await smallTapTargets(page), path).toEqual([]);
+      }
     });
   });
 }
+
+test('the language menu closes on Escape and on a tap outside it', async ({ page }) => {
+  await page.goto('/en');
+  const toggle = page.locator('summary');
+  const oromo = page.getByRole('link', { name: 'Afaan Oromoo' });
+
+  // Keyboard: open with Enter, close with Escape; focus stays on the menu button.
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(oromo).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(oromo).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  // Touch: a tap anywhere else closes it, so it no longer covers the search box.
+  // (The open menu covers the middle of the heading, so tap its left end.)
+  await toggle.tap();
+  await expect(oromo).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).tap({ position: { x: 4, y: 4 } });
+  await expect(oromo).toBeHidden();
+  await expect(searchBox(page)).toBeVisible();
+});
+
+test('the skip link leads to the visible page after moving between pages', async ({ page }) => {
+  await page.goto('/en');
+  await page.getByRole('link', { name: new RegExp(escape(category.names.en)) }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(category.names.en);
+
+  // Next.js keeps the home page in the document, hidden: only the visible page may carry id="main".
+  await expect(page.locator('[id="main"]')).toHaveCount(1);
+  await expect(page.locator('#main')).toBeVisible();
+
+  await page.getByRole('link', { name: en.Header.skipToContent }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`/en/categories/${category.slug}#main$`));
+  expect(await page.evaluate(() => document.querySelector(':target')?.checkVisibility())).toBe(true);
+
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.HomePage.title);
+  await expect(page.locator('[id="main"]')).toHaveCount(1);
+  await expect(page.locator('#main')).toBeVisible();
+});
 
 test('the language menu opens the same page in another language', async ({ page }) => {
   const teff = SEED_PRODUCTS.find((p) => p.slug === 'white-teff-1kg')!;

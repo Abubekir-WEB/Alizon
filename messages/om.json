@@ -21,7 +21,8 @@
     },
     "HomePage": {
       "title": "needs native review",
-      "intro": "needs native review"
+      "intro": "needs native review",
+      "empty": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",
@@ -75,7 +76,8 @@
   },
   "HomePage": {
     "title": "Gosaan bitadhu",
-    "intro": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti."
+    "intro": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti.",
+    "empty": "Suuqiin keenya qophaa'aa jira. Maaloo yeroo dhihootti deebi'aa nu daawwadhaa."
   },
   "Catalog": {
     "productCount": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",

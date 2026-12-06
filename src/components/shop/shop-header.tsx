@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
-import { Link } from '@/i18n/navigation';
-import { LanguageMenu, type LocalizedHref } from './language-menu';
+import { Link, type LocalizedHref } from '@/i18n/navigation';
+import { LanguageMenu } from './language-menu';
 import { SearchForm } from './search-form';
 
 type ShopHeaderProps = {
@@ -32,7 +32,13 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
         {t('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4">
-        <Link href="/" aria-label={t('home')} className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary">
+        {/* translate="no": browser translation must not change the shop's name. */}
+        <Link
+          href="/"
+          aria-label={t('home')}
+          translate="no"
+          className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary hover:text-primary-dark active:text-primary-dark"
+        >
           Alizon
         </Link>
         {path instanceof Promise ? (

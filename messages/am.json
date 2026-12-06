@@ -21,7 +21,8 @@
     },
     "HomePage": {
       "title": "needs native review",
-      "intro": "needs native review"
+      "intro": "needs native review",
+      "empty": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",
@@ -75,7 +76,8 @@
   },
   "HomePage": {
     "title": "በምድብ ይግዙ",
-    "intro": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ።"
+    "intro": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ።",
+    "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።"
   },
   "Catalog": {
     "productCount": "{count, plural, one {# ምርት} other {# ምርቶች}}",

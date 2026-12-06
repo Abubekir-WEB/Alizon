@@ -14,7 +14,12 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         {crumbs.map((crumb, i) => (
           <li key={crumb.href} className="flex items-center gap-x-1">
             {i > 0 && <ChevronRightIcon className="size-4 shrink-0 text-text-muted" />}
-            <Link href={crumb.href} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">
+            {/* px-2 with -mx-2 widens the tap area to at least 48px (DESIGN.md §5) without
+                moving the text: a short word like "Home" or "መነሻ" is narrower than that. */}
+            <Link
+              href={crumb.href}
+              className="-mx-2 inline-flex min-h-12 min-w-12 items-center px-2 text-primary underline underline-offset-4 hover:text-primary-dark active:text-primary-dark"
+            >
               {crumb.label}
             </Link>
           </li>

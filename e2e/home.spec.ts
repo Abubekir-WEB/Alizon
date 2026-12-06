@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import am from '../messages/am.json';
 import en from '../messages/en.json';
 import om from '../messages/om.json';
-import { SEED_CATEGORIES } from '../src/db/seed/data';
+import { SEED_CATEGORIES, SEED_PRODUCTS } from '../src/db/seed/data';
 import { routing } from '../src/i18n/routing';
 
 const messages = { am, om, en };
@@ -29,6 +30,8 @@ for (const locale of routing.locales) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page).toHaveTitle('Alizon');
     await expect(page.getByText('Alizon', { exact: true })).toBeVisible();
+    // Browser translation must not change the shop's name.
+    await expect(page.getByRole('link', { name: messages[locale].Header.home })).toHaveAttribute('translate', 'no');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].HomePage.title);
     await expect(page.locator('[data-tour="search"]')).toBeVisible();
 
@@ -47,20 +50,38 @@ for (const locale of routing.locales) {
     const response = await page.goto(`/${locale}/does-not-exist`);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].NotFound.title);
+    await expect(page).toHaveTitle(`${messages[locale].NotFound.title} · Alizon`);
   });
 }
 
-test('home page stays within the data budget (DESIGN.md §8)', async ({ page }) => {
-  const bodySizes: Promise<{ type: string; bytes: number }>[] = [];
-  page.on('response', (response) => {
-    const request = response.request();
-    bodySizes.push(request.sizes().then((sizes) => ({ type: request.resourceType(), bytes: sizes.responseBodySize })));
-  });
-  await page.goto(`/${routing.defaultLocale}`, { waitUntil: 'networkidle' });
-
-  const responses = await Promise.all(bodySizes);
-  const kb = (list: typeof responses) => list.reduce((sum, r) => sum + r.bytes, 0) / 1024;
-  const scriptKb = kb(responses.filter((r) => r.type === 'script'));
-  expect(scriptKb, `JavaScript on first load: ${scriptKb.toFixed(1)} KB`).toBeLessThanOrEqual(150);
-  expect(kb(responses), 'total transfer on first view').toBeLessThanOrEqual(500);
+test('the address bar takes the header color from globals.css', async ({ page }) => {
+  const surface = readFileSync('src/app/globals.css', 'utf8').match(/--color-surface:\s*(#[0-9a-f]{6})\b/i)?.[1];
+  await page.goto(`/${routing.defaultLocale}`);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', surface!);
 });
+
+test('/favicon.ico exists for browsers that ask for it', async ({ request }) => {
+  const response = await request.get('/favicon.ico');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toMatch(/^image\//);
+});
+
+// DESIGN.md §8: JS on first load per route <= 150 KB gzipped, total first view <= 500 KB.
+const category = SEED_CATEGORIES[0];
+const product = SEED_PRODUCTS.find((p) => p.category === category.slug)!;
+for (const path of ['', `/categories/${category.slug}`, `/products/${product.slug}`, '/search?q=teff']) {
+  test(`/${routing.defaultLocale}${path} stays within the data budget (DESIGN.md §8)`, async ({ page }) => {
+    const bodySizes: Promise<{ type: string; bytes: number }>[] = [];
+    page.on('response', (response) => {
+      const request = response.request();
+      bodySizes.push(request.sizes().then((sizes) => ({ type: request.resourceType(), bytes: sizes.responseBodySize })));
+    });
+    await page.goto(`/${routing.defaultLocale}${path}`, { waitUntil: 'networkidle' });
+
+    const responses = await Promise.all(bodySizes);
+    const kb = (list: typeof responses) => list.reduce((sum, r) => sum + r.bytes, 0) / 1024;
+    const scriptKb = kb(responses.filter((r) => r.type === 'script'));
+    expect(scriptKb, `JavaScript on first load: ${scriptKb.toFixed(1)} KB`).toBeLessThanOrEqual(150);
+    expect(kb(responses), 'total transfer on first view').toBeLessThanOrEqual(500);
+  });
+}

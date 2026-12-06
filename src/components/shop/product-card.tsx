@@ -29,11 +29,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface"
+      className="flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-150 hover:border-primary active:border-primary-dark active:bg-background"
     >
       <ProductPhoto priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h2 className="font-medium text-text">{product.name}</h2>
+        {/* wrap-anywhere: a word longer than the card breaks instead of being cut off. */}
+        <h2 className="font-medium text-text wrap-anywhere">{product.name}</h2>
         <p className="text-sm text-text-muted">
           <SizeText value={product.sizeValue} unit={product.sizeUnit} />
         </p>

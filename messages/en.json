@@ -20,7 +20,8 @@
   },
   "HomePage": {
     "title": "Shop by category",
-    "intro": "Groceries delivered in Jimma."
+    "intro": "Groceries delivered in Jimma.",
+    "empty": "Our shop is getting ready. Please check back soon."
   },
   "Catalog": {
     "productCount": "{count, plural, one {# product} other {# products}}",

@@ -3,9 +3,11 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/shop/breadcrumbs';
+import { PageMain } from '@/components/shop/page-main';
 import { ProductGrid } from '@/components/shop/product-card';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { ProductGridSkeleton } from '@/components/shop/skeletons';
+import { notFoundMetadata } from '@/lib/not-found-metadata';
 import { getCachedCategory, getCachedCategorySlugs } from '@/server/catalog-cache';
 
 type Props = PageProps<'/[locale]/categories/[slug]'>;
@@ -24,7 +26,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCachedCategory(slug, await getLocale());
-  return category ? { title: category.name } : {};
+  return category ? { title: category.name } : notFoundMetadata();
 }
 
 export default function CategoryPage({ params }: Props) {
@@ -33,11 +35,11 @@ export default function CategoryPage({ params }: Props) {
   return (
     <>
       <ShopHeader path={path} />
-      <main id="main" className="mx-auto max-w-5xl px-4 pb-12">
+      <PageMain className="mx-auto max-w-5xl px-4 pb-12">
         <Suspense fallback={<ProductGridSkeleton />}>
           <CategoryContent params={params} />
         </Suspense>
-      </main>
+      </PageMain>
     </>
   );
 }
@@ -51,7 +53,7 @@ async function CategoryContent({ params }: Pick<Props, 'params'>) {
   return (
     <>
       <Breadcrumbs items={[]} />
-      <h1 className="text-2xl font-semibold text-primary-dark">{category.name}</h1>
+      <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{category.name}</h1>
       <p className="mb-4 text-text-muted">{t('productCount', { count: category.products.length })}</p>
       {category.products.length > 0 ? (
         <ProductGrid products={category.products} />

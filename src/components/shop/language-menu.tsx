@@ -1,15 +1,13 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { CheckIcon, ChevronDownIcon, GlobeIcon } from '@/components/ui/icons';
-import { Link } from '@/i18n/navigation';
+import { Link, type LocalizedHref } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-
-/** An address inside the site, without the language prefix. */
-export type LocalizedHref = string | { pathname: string; query?: Record<string, string> };
 
 /**
  * Language switcher (DESIGN.md §6): each language in its own name and script,
  * never flags. Links go to the same page in the other language. A <details>
- * disclosure: it needs no JavaScript and keeps the header on one line.
+ * disclosure: it opens without JavaScript and keeps the header on one line.
+ * `data-dismiss`: closes on Escape or a tap outside (dismiss-menus-script.ts).
  */
 export function LanguageMenu({ href }: { href: LocalizedHref }) {
   const locale = useLocale();
@@ -17,10 +15,10 @@ export function LanguageMenu({ href }: { href: LocalizedHref }) {
   const names = useTranslations('LanguageNames');
 
   return (
-    <details className="group relative">
+    <details data-dismiss className="group relative">
       <summary
         aria-label={t('languageMenu', { language: names(locale) })}
-        className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-card px-2 text-text [&::-webkit-details-marker]:hidden"
+        className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-card px-2 text-text hover:bg-background active:bg-background [&::-webkit-details-marker]:hidden"
       >
         <GlobeIcon className="size-5 shrink-0 text-primary" />
         <span lang={locale}>{names(locale)}</span>
@@ -35,7 +33,7 @@ export function LanguageMenu({ href }: { href: LocalizedHref }) {
               lang={option}
               hrefLang={option}
               aria-current={option === locale ? 'true' : undefined}
-              className="flex min-h-12 items-center justify-between gap-3 px-4 text-text hover:bg-background"
+              className="flex min-h-12 items-center justify-between gap-3 px-4 text-text hover:bg-background active:bg-background"
             >
               {names(option)}
               {option === locale && <CheckIcon className="size-5 shrink-0 text-primary" />}

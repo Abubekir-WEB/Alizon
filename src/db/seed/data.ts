@@ -32,7 +32,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   { slug: 'spices', names: { en: 'Spices', am: 'ቅመማ ቅመም', om: "Mi'eessituu" } },
   {
     slug: 'oil-sugar-salt',
-    names: { en: 'Oil, sugar & salt', am: 'ዘይት፣ ስኳርና ጨው', om: 'Zayitaa, sukkaaraa fi soogidda' },
+    names: { en: 'Oil, sugar & salt', am: 'ዘይት፣ ስኳርና ጨው', om: 'Zayita, sukkaara fi soogidda' },
   },
   { slug: 'dairy-eggs', names: { en: 'Dairy & eggs', am: 'የወተት ተዋጽኦና እንቁላል', om: 'Aannanii fi hanqaaquu' } },
   { slug: 'bread-injera', names: { en: 'Bread & injera', am: 'ዳቦና እንጀራ', om: 'Daabboo fi biddeena' } },

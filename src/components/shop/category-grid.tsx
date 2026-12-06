@@ -12,9 +12,9 @@ export function CategoryGrid({ categories }: { categories: CategoryTile[] }) {
         <li key={category.slug} className="flex">
           <Link
             href={`/categories/${category.slug}`}
-            className="flex min-h-24 w-full flex-col justify-between gap-2 rounded-card border border-border bg-surface p-3"
+            className="flex min-h-24 w-full flex-col justify-between gap-2 rounded-card border border-border bg-surface p-3 transition-colors duration-150 hover:border-primary active:border-primary-dark active:bg-background"
           >
-            <span className="font-semibold text-primary-dark">{category.name}</span>
+            <span className="font-semibold text-primary-dark wrap-anywhere">{category.name}</span>
             <span className="flex items-center justify-between gap-2 text-sm text-text-muted">
               {t('productCount', { count: category.productCount })}
               <ChevronRightIcon className="size-5 shrink-0 text-primary" />

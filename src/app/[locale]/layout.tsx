@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { locale as rootLocale } from 'next/root-params';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { dismissMenusScript } from '@/components/shop/dismiss-menus-script';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
 
@@ -15,15 +16,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// The phone's address bar takes the header's color. next.config.ts reads it
+// from globals.css at build time, the only place colors are defined.
+export const viewport: Viewport = { themeColor: process.env.THEME_COLOR };
+
 // Cache Components requires at least one value per root param at build time.
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-// No web fonts (DESIGN.md §6, §8). The provider gives next-intl's `Link` (a
-// client component inside) the current locale; without it every page fails to
-// render. It sends no messages to the browser (`messages={null}`): a client
-// component that needs text gets its own provider with only its namespaces.
+// No web fonts (DESIGN.md §6, §8). No NextIntlClientProvider: next-intl runs on
+// the server only, so its message code never reaches the phone (about 10 KB
+// gzipped, DESIGN.md §8). A Client Component that needs text gets its own
+// provider with only its namespaces; links use our server Link (src/i18n/link.tsx).
 export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'>) {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -31,9 +36,8 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
   return (
     <html lang={locale}>
       <body className="min-h-dvh bg-background text-text antialiased">
-        <NextIntlClientProvider locale={locale} messages={null}>
-          {children}
-        </NextIntlClientProvider>
+        {children}
+        <script dangerouslySetInnerHTML={{ __html: dismissMenusScript }} />
       </body>
     </html>
   );
