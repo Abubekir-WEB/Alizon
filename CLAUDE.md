@@ -1,23 +1,24 @@
 # CLAUDE.md
 
-Grocery e-commerce site for a client in Ethiopia. Mobile-first, slow networks, three languages.
+Alizon: grocery e-commerce for shoppers in Jimma, Ethiopia. Mobile-first, slow networks, three languages.
 Design rules live in [DESIGN.md](DESIGN.md). Read it before any UI work; it overrides generic design skills.
+Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-feature-checklist`, `handover-docs`.
 
 ## Stack
-
 - Next.js 16 (App Router, Cache Components on) + TypeScript (strict). **Next 16 differs from
   older training data** (e.g. Middleware is now `src/proxy.ts`): read the guide in
   `node_modules/next/dist/docs/` before writing Next.js code (see AGENTS.md).
-- Tailwind CSS v4; only the DESIGN.md colors exist (default palette removed in `src/app/globals.css`)
+- Tailwind CSS v4. Colors are defined **only** in the `@theme static` block of `src/app/globals.css`
+  (Tailwind classes + CSS variables; `npm test` checks contrast). Never write a hex color elsewhere.
 - Postgres on Neon with Drizzle ORM (schema `src/db/schema.ts`, migrations in `drizzle/`). The app's
   db client must use `drizzle-orm/neon-serverless` (interactive transactions), not `neon-http`.
-- next-intl: locales `am` (default), `om`, `en`; messages in `messages/*.json`; locale read via
-  `next/root-params` in `src/i18n/request.ts`; use links/redirects from `src/i18n/navigation.ts`
-- Vitest for unit and integration tests (`src/**/*.test.ts`)
-- Payments: Chapa (online) and manual bank transfer (confirmed by admin)
+- next-intl: locales `am`, `om`, `en`; default `en` with locale detection off (`src/i18n/routing.ts`);
+  messages in `messages/*.json`; locale read via `next/root-params` in `src/i18n/request.ts`; use
+  links and redirects from `src/i18n/navigation.ts`.
+- Tests: Vitest (`src/**/*.test.ts`) and Playwright end-to-end (`e2e/*.spec.ts`, installed Chrome).
+- Payments: Chapa (online) and manual bank transfer (confirmed by admin).
 
-## Commands
-
+## Commands (update this table if a command changes)
 | Task | Command |
 |---|---|
 | Install | `npm install` |
@@ -25,21 +26,16 @@ Design rules live in [DESIGN.md](DESIGN.md). Read it before any UI work; it over
 | Production build | `npm run build` |
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` (generates route types first) |
-| Tests | `npm test` (Vitest, single run) |
-| Generate migration | `npm run db:generate` |
-| Apply migrations | `npm run db:migrate` |
-
-Update this table if a command changes.
+| Unit and integration tests | `npm test` (Vitest, single run) |
+| End-to-end tests | `npm run test:e2e` (builds, serves on port 3100, phone viewport 390x844) |
+| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply) |
 
 ## Non-negotiable rules
-
-### Money
+### Money and time
 - All money is an **integer number of santim** (1 ETB = 100 santim). Never use floats for money,
   in the database, in code, or in tests. Use integer columns (`integer`/`bigint`), never `real`/`numeric` as float.
 - Format for display only at the edge (one shared formatter, `ETB 1,250.00` in every locale).
   Never parse a displayed price back into money.
-
-### Time
 - Store times as UTC (`timestamptz`). Show them on the Ethiopian clock (9:00 AM = 3:00) through one
   shared, tested formatter. See DESIGN.md §6.
 
@@ -67,28 +63,35 @@ Update this table if a command changes.
 - Write an audit log entry (who, what, before/after, when) for every change to orders, payments,
   stock and prices.
 
-### Secrets
+### Secrets and dependencies
 - Secrets live only in `.env.local` (and the hosting provider's env settings). Never commit them,
   never log them, never send them to the client. Only `NEXT_PUBLIC_*` vars may reach the browser.
 - `.env.example` lists every variable with a fake value. Keep it current.
-
-### Dependencies
 - **Ask before adding any new dependency** (npm package, service, or MCP server). Say why it is
   needed, its size, and the alternative without it.
 
-## i18n
-- No hard-coded user-facing text. Every string goes through next-intl messages in `am`, `om` and `en`.
-- New or changed strings in `am`/`om` drafted by Claude must be listed in the report for native-speaker review.
+## Languages (`am`, `om`, `en`)
+- No hard-coded user-facing text. Every string goes through next-intl messages in all three files.
+- Any `am` or `om` string not yet approved by a native speaker is marked under `_review` in its file
+  (same key path, value `"needs native review"`). Claude marks every `am`/`om` string it drafts or
+  changes; remove a mark only after a native speaker approves. `npm test` checks the marks.
 - Use the `i18n-check` skill before finishing UI work.
+
+## Planned language gate, guided ordering tour and voice assistant (DESIGN.md §10)
+- Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `delivery-slot`,
+  `address`, `payment-options`. Never rename or remove them.
+- Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
+  validated input object plus explicit context (user, locale), a plain serializable result, no
+  `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, so the voice
+  assistant can later call the same functions as tools; the functions enforce auth and every rule above.
 
 ## Workflow (every task)
 1. **Plan first**: state the approach, files to touch, schema changes, and risks. Wait for approval on
    anything touching payments, auth, schema, or dependencies.
 2. **Implement** in small steps that follow the rules above.
 3. **Add tests**: money math, order state transitions, webhook idempotency and slot reservation
-   always get tests.
-4. **Run** `npm run build`, `npm run lint`, `npm run typecheck` and `npm test`.
-5. **Report**: what changed, command results (paste failures, don't summarize them away), what is
-   not done or not verified, and any strings that need translation review.
-
-Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-feature-checklist`, `handover-docs`.
+   always get tests. User flows get a Playwright test in `e2e/`.
+4. **Check** changed pages with the Playwright MCP at a 390x844 viewport in `am`, `om` and `en`.
+5. **Run** `npm run build`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:e2e`.
+6. **Report**: what changed, command results (paste failures, don't summarize them away), what is
+   not done or not verified, and every `am`/`om` string marked "needs native review".

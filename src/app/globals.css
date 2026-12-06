@@ -1,26 +1,30 @@
 @import "tailwindcss";
 
 /*
- * Design tokens from DESIGN.md §3. Tailwind's default color palette is removed,
- * so only these colors exist (e.g. bg-action, text-text-muted, border-border).
- * To add a color, add it to DESIGN.md first, then here.
+ * The Alizon palette. This is the ONLY place colors are defined (DESIGN.md §3).
+ * `@theme static` creates the Tailwind classes (bg-primary, text-text-muted, ...)
+ * AND always-present CSS variables (var(--color-primary)) for plain CSS.
+ * Change a value here and the whole site follows; `npm test` re-checks contrast
+ * (src/design/contrast.test.ts). Tailwind's default palette is removed, so
+ * colors not listed here don't exist. Exception: src/app/icon.svg (static file).
  */
-@theme {
+@theme static {
   --color-*: initial;
-  --color-white: #ffffff;
 
-  --color-primary: #142b4a;
-  --color-action: #2563eb;
-  --color-accent: #38bdf8; /* never as text on light backgrounds, never under white text */
-  --color-bg: #f8fafc;
-  --color-card: #ffffff;
-  --color-text: #172033;
-  --color-text-muted: #64748b; /* also the border color for form inputs */
-  --color-border: #e2e8f0; /* decorative lines only */
+  /* Client palette */
+  --color-primary: #1f7a4d; /* brand, main buttons (white text), links */
+  --color-primary-dark: #145a38; /* pressed/hover, header, focus ring; white text only */
+  --color-accent: #f59e0b; /* highlights and badges with dark text; never as text */
+  --color-background: #fbf8f1; /* page background */
+  --color-text: #1c1c1a; /* body text, prices */
+  --color-success: #2e9e5b; /* icons, large text, fills with dark text; NOT body text */
+  --color-error: #c73a2e; /* error text; fills with white text */
 
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-error: #b91c1c;
+  /* Neutrals for roles the client palette doesn't cover */
+  --color-surface: #ffffff; /* cards, inputs, sheets */
+  --color-white: #ffffff; /* text on primary, primary-dark and error fills */
+  --color-text-muted: #6b675e; /* secondary text, form-input borders */
+  --color-border: #e5ded0; /* decorative lines only */
 
   /* Latin in the phone's own UI font; Ethiopic falls through to an Ethiopic font. No web fonts. */
   --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
@@ -40,7 +44,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-action);
+    outline: 2px solid var(--color-primary-dark);
     outline-offset: 2px;
   }
 

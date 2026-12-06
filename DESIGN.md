@@ -6,12 +6,14 @@ no decorative motion, no trend effects. Consistency and speed win over novelty.
 
 ## 1. Who we design for
 
-- **Ethiopian shoppers on mid-range Android phones**, often on slow or expensive mobile data
-  (3G / weak 4G), sometimes in bright sunlight.
+- **Shoppers in Jimma** (Oromia region) on mid-range Android phones, often on slow or expensive
+  mobile data (3G / weak 4G), sometimes in bright sunlight. Delivery areas, slots and addresses are
+  designed for Jimma first.
 - **Mixed literacy**: some users read fluently, some read slowly, some rely on pictures and numbers.
   Every important action must be understandable from an icon + short label + picture.
-- **Three languages**: Amharic `am` (Ethiopic script, default), Afaan Oromo `om` (Latin script, Qubee),
-  English `en`.
+- **Three languages**: English `en` (default, client decision), Afaan Oromoo `om` (Latin script,
+  Qubee), Amharic `am` (Ethiopic script). In Jimma, Afaan Oromoo is the most widely spoken language
+  and Amharic is widely understood, so both get the same care as English.
 
 ## 2. Tone
 
@@ -24,33 +26,51 @@ Warm, trustworthy, simple. Talk like a helpful neighborhood shopkeeper.
 
 ## 3. Brand
 
-- **Wordmark**: text only, "Alizon" (Latin letters in every locale), in Primary `#142B4A`, semibold. No logo image needed.
-  It must render in all three languages without breaking the header.
-- **Palette: Deep Navy + Electric Blue.** Use these tokens everywhere. Never introduce new colors
-  in components; add a token here first.
+- **Wordmark**: text only, "Alizon" (Latin letters in every locale), in `primary`, semibold.
+  **No logo yet** (client decision). The favicon `src/app/icon.svg` is a placeholder letter "A" on
+  `primary-dark`. The wordmark must render in all three languages without breaking the header.
+- **Palette: green + warm cream (client palette).** Colors are defined **in one place only**: the
+  `@theme static` block in `src/app/globals.css`, which creates both the Tailwind classes
+  (`bg-primary`, `text-text-muted`, …) and CSS variables (`var(--color-primary)`). Change a value
+  there and the whole site follows. Never write a hex value anywhere else (except `icon.svg`).
+  `npm test` re-checks the contrast of every allowed pair below.
 
 | Token | Hex | Use |
 |---|---|---|
-| `primary` | `#142B4A` | Header, footer, wordmark, headings, selected states |
-| `action` | `#2563EB` | Buttons, links, focus ring, active tab |
-| `accent` | `#38BDF8` | Highlights on navy, badges with navy text, small decorative marks |
-| `bg` | `#F8FAFC` | Page background |
-| `card` | `#FFFFFF` | Cards, sheets, inputs, modals |
-| `text` | `#172033` | Body text, prices |
-| `text-muted` | `#64748B` | Secondary text, helper text, input borders |
-| `border` | `#E2E8F0` | Card and divider lines (decorative only) |
+| `primary` | `#1F7A4D` | Brand, wordmark, main buttons (white text), links, selected states |
+| `primary-dark` | `#145A38` | Pressed/hover states, header bar, headings, focus ring (white text only) |
+| `accent` | `#F59E0B` | Badges and highlights (discounts, "new"), warnings. **Dark `text` on it only; never as text** |
+| `background` | `#FBF8F1` | Page background |
+| `text` | `#1C1C1A` | Body text, prices |
+| `success` | `#2E9E5B` | Success icons, large text, fills with dark `text`. **Not body text** |
+| `error` | `#C73A2E` | Error text, error banners (white text) |
+| `surface`\* | `#FFFFFF` | Cards, inputs, sheets |
+| `white`\* | `#FFFFFF` | Text on `primary`, `primary-dark` and `error` fills |
+| `text-muted`\* | `#6B675E` | Secondary and helper text, form-input borders |
+| `border`\* | `#E5DED0` | Card and divider lines (decorative only) |
 
-Status colors (functional only, never decorative): `success #15803D`, `warning #B45309`,
-`error #B91C1C`. Each is ≥ 5:1 on white. Always pair with an icon and text.
+\* Neutrals added for roles the client palette doesn't cover. There is no separate warning color:
+warnings use an `accent` fill with `text`, a warning icon and words. Status is never shown by color alone.
 
-### Contrast rules (measured, WCAG 2.2)
-- `text` on `bg`/`card`: 15.6–16.3:1 ✅ · `text-muted` on `card` 4.76:1, on `bg` 4.55:1 ✅ (just passes;
-  never use it for prices or text under 14px).
-- White on `action` 5.17:1 ✅ · `action` as link text 4.94–5.17:1 ✅ · white on `primary` 14.25:1 ✅
-- ❌ **`accent` must never be text on white/`bg`** (2.14:1) and **never carry white text** (2.14:1).
-  Use it on `primary` backgrounds (6.65:1) or as a fill behind `primary` text (6.65:1).
-- ❌ `border` (1.23:1) is too faint for form controls. **Inputs, checkboxes and radios use a
-  `text-muted` border** (4.76:1) so they are visible in sunlight.
+### Contrast (measured, WCAG 2.2 AA: 4.5:1 body text, 3:1 large text, icons and borders)
+
+| Pair | Ratio | Verdict |
+|---|---|---|
+| `text` on `background` / `surface` | 16.09 / 17.07 | ✅ body text |
+| `text-muted` on `background` / `surface` | 5.31 / 5.63 | ✅ body text |
+| `primary` on `background` / `surface` | 5.01 / 5.32 | ✅ body text, links |
+| `primary-dark` on `background` / `surface` | 7.77 / 8.24 | ✅ body text |
+| `error` on `background` / `surface` | 4.86 / 5.16 | ✅ body text |
+| `white` on `primary` / `primary-dark` / `error` | 5.32 / 8.24 / 5.16 | ✅ body text |
+| `text` on `accent` / `success` | 7.95 / 5.00 | ✅ body text |
+| `success` on `background` / `surface` | 3.22 / 3.41 | ⚠️ icons and large text only (≥ 24px, or ≥ 19px bold) |
+| `white` on `success`; `text` on `primary` / `error` | 3.41; 3.21 / 3.31 | ⚠️ large text only; avoid |
+| `accent` as text on `background` / `surface` | 2.02 / 2.15 | ❌ never |
+| `white` on `accent`; `text` on `primary-dark` | 2.15; 2.07 | ❌ never |
+
+- Success messages: write the words in `text` (or `primary-dark`) next to a `success` icon.
+- `border` (1.2:1) is too faint for form controls: **inputs, checkboxes and radios use a
+  `text-muted` border** (5.6:1) so they stay visible in sunlight.
 
 ## 4. Consistency ("same thing, same place, every page")
 
@@ -60,26 +80,37 @@ predictability is the lesson.
 - One product card everywhere: photo → name → unit/size → **price** → "Add" button. Same order,
   same sizes, same positions, on home, category, search and "buy again".
 - Price always in the same place and style. Cart total always visible on cart and checkout.
-- One button style per role: `action` filled = main action (one per screen); outlined = secondary;
-  text link = tertiary. Never two filled buttons side by side.
+- One button style per role: `primary` filled with white text = main action (one per screen,
+  `primary-dark` when pressed); `primary` outline = secondary; `primary` text link = tertiary.
+  Never two filled buttons side by side.
 - Same spacing scale (4px base: 4, 8, 12, 16, 24, 32), same radius (8px cards, 8px buttons,
   full for chips), one subtle shadow for raised elements only.
 
 ## 5. Layout and touch
 
-- Design at **360px wide first**, then scale up. No horizontal scrolling of the page.
+- Mobile first: layouts must work from **360px** wide (smaller Android phones). The standard check
+  size is **390×844** (Playwright tests and Playwright MCP checks). No horizontal scrolling.
 - **Touch targets ≥ 48×48px** with ≥ 8px between them. Quantity steppers use large − / + buttons.
 - Main action sits in a sticky bottom bar on product, cart and checkout pages (thumb reach).
 - Icons always have a visible text label for actions. Never rely on color alone.
 - Forms: one column, large inputs, labels above fields, numeric keyboard for phone numbers,
   Ethiopian phone format hint (`09… / 07…`). Ask for the minimum.
+- Addresses in Jimma: neighborhood (kebele) + a nearby landmark + phone number. Don't assume
+  street names or house numbers.
 
 ## 6. Languages and scripts
 
-- **Layouts must tolerate text length changes.** Afaan Oromo labels are often 30–50% longer than
+- **Default language: English** (client decision). Until the language gate exists (§10), the bare
+  home address always opens in English; the phone's language setting is not used. Links inside the
+  site keep the language the shopper chose.
+- **Layouts must tolerate text length changes.** Afaan Oromoo labels are often 30–50% longer than
   English; Amharic is often shorter but taller. No fixed-width buttons, no single-line truncation of
   product names (allow 2 lines), no text inside images.
-- Test every screen in `om` (longest) and `am` (tallest) at 360px before calling it done.
+- Check every screen in **all three languages at 390×844** with the Playwright MCP before calling it
+  done (`om` is usually the longest, `am` the tallest).
+- **Translations**: all text comes from `messages/{am,om,en}.json`. An `am` or `om` string not yet
+  approved by a native speaker is marked under `_review` in its file (same key path, value
+  `"needs native review"`); remove the mark only after a native speaker approves it.
 - **Ethiopic rendering**: font stack `system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif`:
   Latin text uses the phone's own UI font, and Ethiopic characters fall through to an Ethiopic font
   (Android ships Noto Sans Ethiopic; Windows has Nyala/Ebrima), so no web font download by default. Base size 16px
@@ -117,7 +148,9 @@ predictability is the lesson.
 | Lighthouse mobile performance | ≥ 90 |
 | Web fonts | 0 by default; any added font needs approval and subsetting |
 
-- Server-render pages; ship client JS only for interactive parts (cart, steppers, search).
+- Measured baseline (empty page, Dec 2026): React + Next.js alone are ~132 KB gzipped JS, leaving
+  ~18 KB for features. Server-render pages; ship client JS only for interactive parts (cart,
+  steppers, search). Tour and voice code (§10) load only when used.
 - Lazy-load images below the fold; always set width/height to avoid layout shift.
 - No carousels that auto-advance, no autoplay video, no animation libraries, no third-party chat
   widgets or trackers without approval.
@@ -127,5 +160,31 @@ predictability is the lesson.
 
 ## 9. Accessibility floor
 
-Visible focus ring (`action`, 2px) on every interactive element; keyboard and screen-reader
+Visible focus ring (`primary-dark`, 2px) on every interactive element; keyboard and screen-reader
 usable; form errors announced and tied to fields; content readable at 200% zoom.
+
+## 10. Planned features (build today's pages so these can be added later)
+
+- **Language gate**: on a first visit, a full-screen choice of three large buttons, each language
+  written in its own script (አማርኛ, Afaan Oromoo, English). The choice is remembered and can be
+  changed from the header. It replaces the "bare address opens in English" rule (§6).
+- **Guided ordering tour**: offered after the language gate; optional and skippable at every step.
+  It highlights the real UI in ordering order, using stable `data-tour` attributes that every page
+  must keep on these elements (never rename or remove them):
+
+  | `data-tour` | Element |
+  |---|---|
+  | `search` | Search field |
+  | `add-to-cart` | "Add" button on product cards and the product page |
+  | `cart` | Cart button in the header |
+  | `delivery-slot` | Delivery-slot picker |
+  | `address` | Address form |
+  | `payment-options` | Payment method choice |
+
+  Tour text is translated like all other text. The tour never blocks ordering and stays light
+  (no tour library without approval).
+- **Voice assistant**: lets shoppers who prefer speaking ask in `am`, `om` or `en` ("add 2 kg of
+  onions"). It calls the same server functions as the UI (search, cart, delivery slot, checkout)
+  as tools, shows every action on screen, and never completes a payment without the shopper tapping
+  to confirm. Its code loads only when the microphone is tapped. Speech support for Amharic and
+  Afaan Oromoo needs research before we commit to a provider.

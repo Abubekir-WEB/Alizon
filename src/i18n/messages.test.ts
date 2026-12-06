@@ -5,6 +5,11 @@ import om from '../../messages/om.json';
 
 type Messages = { [key: string]: string | Messages };
 
+// Unreviewed am/om strings are listed under `_review` in their own message
+// file, at the same key path, with exactly this value (CLAUDE.md "Languages").
+const REVIEW_KEY = '_review';
+const REVIEW_MARK = 'needs native review';
+
 function flatten(messages: Messages, prefix = ''): Record<string, string> {
   return Object.entries(messages).reduce<Record<string, string>>((acc, [key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key;
@@ -12,16 +17,36 @@ function flatten(messages: Messages, prefix = ''): Record<string, string> {
   }, {});
 }
 
-const locales = { am: flatten(am), om: flatten(om), en: flatten(en) };
-const englishKeys = Object.keys(locales.en).sort();
+function split(file: Messages) {
+  const { [REVIEW_KEY]: review, ...messages } = file;
+  return {
+    messages: flatten(messages),
+    review: review && typeof review === 'object' ? flatten(review) : {},
+  };
+}
+
+const files = { am: split(am), om: split(om), en: split(en) };
+const englishKeys = Object.keys(files.en.messages).sort();
+const locales = Object.keys(files) as (keyof typeof files)[];
 
 describe('message files', () => {
   it.each(['am', 'om'] as const)('%s has exactly the same keys as en', (locale) => {
-    expect(Object.keys(locales[locale]).sort()).toEqual(englishKeys);
+    expect(Object.keys(files[locale].messages).sort()).toEqual(englishKeys);
   });
 
-  it.each(Object.keys(locales) as (keyof typeof locales)[])('%s has no empty messages', (locale) => {
-    const empty = Object.entries(locales[locale]).filter(([, value]) => value.trim() === '');
+  it.each(locales)('%s has no empty messages', (locale) => {
+    const empty = Object.entries(files[locale].messages).filter(([, value]) => value.trim() === '');
     expect(empty).toEqual([]);
+  });
+
+  it('en has no review marks (English is the source text)', () => {
+    expect(files.en.review).toEqual({});
+  });
+
+  it.each(['am', 'om'] as const)('%s review marks point at real keys and use the exact mark', (locale) => {
+    for (const [key, mark] of Object.entries(files[locale].review)) {
+      expect(files[locale].messages, `review mark for missing key "${key}"`).toHaveProperty([key]);
+      expect(mark).toBe(REVIEW_MARK);
+    }
   });
 });

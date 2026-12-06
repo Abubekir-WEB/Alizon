@@ -1,22 +1,25 @@
 # Alizon: online grocery store
 
-Mobile-first grocery e-commerce for shoppers in Ethiopia, in Amharic, Afaan Oromo and English.
+Mobile-first grocery e-commerce for shoppers in Jimma, Ethiopia, in English (default), Afaan Oromoo
+and Amharic.
 
-> **Status:** app skeleton only (Next.js 16.4, three languages, design tokens, Drizzle and Vitest
-> configured). A placeholder page renders at `/am`, `/om` and `/en`; no store features yet.
+> **Status:** app skeleton only (Next.js 16.4, three languages, the Alizon color palette, Drizzle,
+> Vitest and Playwright configured). A placeholder page renders at `/en` (the default; `/` opens it),
+> `/om` and `/am`; no store features yet.
 
 - Project rules for developers and Claude Code: [CLAUDE.md](CLAUDE.md)
-- Design system (colors, type, layout, performance budget): [DESIGN.md](DESIGN.md)
+- Design system (colors, type, layout, performance budget, planned features): [DESIGN.md](DESIGN.md)
 
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS · Neon Postgres + Drizzle ORM · next-intl (`am`, `om`, `en`) ·
-Vitest · Chapa payments + manual bank transfer
+Vitest · Playwright · Chapa payments + manual bank transfer
 
 ## Prerequisites
 
 - Node.js 22 or newer (developed on Node 24) and npm
 - Git
+- Google Chrome (the end-to-end tests run in it)
 - A [Neon](https://neon.tech) account and project (the client should own it)
 - A [Chapa](https://chapa.co) account with test keys (the client should own it)
 
@@ -58,9 +61,17 @@ To receive Chapa webhooks locally you need a public HTTPS URL that forwards to y
 | Production build | `npm run build` |
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` |
-| Tests | `npm test` |
+| Unit and integration tests | `npm test` |
+| End-to-end tests | `npm run test:e2e` (builds the app, serves it on port 3100, phone viewport 390x844) |
 | Generate migration | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
+
+## Translations
+
+All text lives in `messages/en.json`, `messages/om.json` and `messages/am.json`. An Afaan Oromoo or
+Amharic text that a native speaker has not approved yet is marked `"needs native review"` under
+`_review` in its file (same key path). Once a native speaker has checked (and if needed corrected)
+the text, delete its mark. `npm test` checks that the files and marks stay in sync.
 
 ## Secrets
 
@@ -75,5 +86,6 @@ Committed with the repo:
   (copied from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT, on 2026-12-05).
 - **frontend-design** plugin enabled in `.claude/settings.json` (from the official Anthropic marketplace).
   DESIGN.md overrides its stylistic advice.
-- **Playwright MCP** in `.mcp.json` (pinned `@playwright/mcp@0.0.86`, `--isolated`). Claude Code asks
-  each developer to approve it on first run.
+- **Playwright MCP** in `.mcp.json` (pinned `@playwright/mcp@0.0.86`, `--isolated`). Claude Code uses it
+  to check pages at a 390x844 phone viewport in all three languages, and asks each developer to
+  approve it on first run.
