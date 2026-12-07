@@ -24,6 +24,9 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts'],
     env: { DATABASE_URL: testDatabaseUrl ?? '' },
+    // Test files run one after another: the database tests share the test
+    // branch, and one file's sample orders must not show up in another's checks.
+    fileParallelism: false,
     // next-intl imports `next/navigation` without a file extension, which Node's
     // own loader rejects; Vite resolves it instead (src/i18n/pathname.test.ts
     // compares our getPathname with next-intl's).

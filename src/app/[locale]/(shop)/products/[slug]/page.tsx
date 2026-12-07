@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
+import { AddToCartBar } from '@/components/cart/add-to-cart';
 import { Breadcrumbs } from '@/components/shop/breadcrumbs';
 import { PageMain } from '@/components/shop/page-main';
 import { ProductPhoto } from '@/components/shop/product-card';
@@ -9,6 +10,7 @@ import { ShopHeader } from '@/components/shop/shop-header';
 import { ProductDetailsSkeleton } from '@/components/shop/skeletons';
 import { Price } from '@/components/ui/price';
 import { SizeText } from '@/components/ui/size-text';
+import { getPathname } from '@/i18n/navigation';
 import { notFoundMetadata } from '@/lib/not-found-metadata';
 import { getCachedProduct, getCachedProductSlugs } from '@/server/catalog-cache';
 
@@ -36,7 +38,7 @@ export default function ProductPage({ params }: Props) {
   return (
     <>
       <ShopHeader path={path} />
-      <PageMain className="mx-auto max-w-5xl px-4 pb-12">
+      <PageMain className="mx-auto max-w-5xl px-4">
         <Suspense fallback={<ProductDetailsSkeleton />}>
           <ProductDetails params={params} />
         </Suspense>
@@ -47,11 +49,12 @@ export default function ProductPage({ params }: Props) {
 
 async function ProductDetails({ params }: Pick<Props, 'params'>) {
   const { slug } = await params;
-  const product = await getCachedProduct(slug, await getLocale());
+  const locale = await getLocale();
+  const product = await getCachedProduct(slug, locale);
   if (!product) notFound();
   const t = await getTranslations('Catalog');
+  const cart = await getTranslations('AddToCart');
 
-  // The "Add to cart" sticky bar (data-tour="add-to-cart") comes in Milestone 2.
   return (
     <>
       <Breadcrumbs items={[{ href: `/categories/${product.category.slug}`, label: product.category.name }]} />
@@ -67,6 +70,23 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
           {product.description && <p className="mt-2">{product.description}</p>}
         </div>
       </div>
+      {/* Stock shown here can be up to an hour old (cached page): the server checks it again on "Add". */}
+      {product.inStock && (
+        <AddToCartBar
+          productId={product.id}
+          locale={locale}
+          cartHref={getPathname({ href: '/cart', locale })}
+          labels={{
+            addToCart: cart('addToCart'),
+            adding: cart('adding'),
+            quantity: cart('quantity'),
+            decrease: cart('decrease'),
+            increase: cart('increase'),
+            viewCart: cart('viewCart'),
+            networkError: cart('networkError'),
+          }}
+        />
+      )}
     </>
   );
 }

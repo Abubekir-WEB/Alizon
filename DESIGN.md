@@ -181,7 +181,9 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   | `search` | Search field |
   | `add-to-cart` | "Add" button on product cards and the product page |
   | `cart` | Cart button in the header |
-  | `delivery-slot` | Delivery-slot picker |
+  | `cart-page` | Cart page content: lines, totals and the way to checkout (or the empty cart) |
+  | `checkout-form` | Checkout form |
+  | `delivery-slot` | Delivery-slot picker (until Milestone 3: the delivery note on checkout) |
   | `address` | Address form |
   | `payment-options` | Payment method choice |
 

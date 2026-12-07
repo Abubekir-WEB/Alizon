@@ -8,21 +8,13 @@ import {
   pgTable,
   primaryKey,
   text,
-  timestamp,
 } from 'drizzle-orm/pg-core';
+import { timestamps } from './columns.ts';
 import { localeEnum, sizeUnitEnum } from './enums.ts';
 
 // Catalog tables (Milestone 1). Rules: money is integer santim, times are
 // timestamptz (UTC), rows are deactivated (`is_active`) instead of deleted,
 // and foreign keys RESTRICT deletes except for translations (CASCADE).
-
-const timestamps = {
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
-};
 
 // Lowercase words joined by single hyphens, e.g. "white-teff-1kg".
 const SLUG_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';

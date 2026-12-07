@@ -4,7 +4,8 @@
       "description": "needs native review"
     },
     "Common": {
-      "loading": "needs native review"
+      "loading": "needs native review",
+      "loadError": "needs native review"
     },
     "Header": {
       "skipToContent": "needs native review",
@@ -12,7 +13,9 @@
       "languageMenu": "needs native review",
       "searchLabel": "needs native review",
       "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review"
+      "searchButton": "needs native review",
+      "cart": "needs native review",
+      "cartCount": "needs native review"
     },
     "LanguageNames": {
       "am": "needs native review",
@@ -53,13 +56,181 @@
       "title": "needs native review",
       "description": "needs native review",
       "home": "needs native review"
+    },
+    "AddToCart": {
+      "add": "needs native review",
+      "adding": "needs native review",
+      "addName": "needs native review",
+      "addToCart": "needs native review",
+      "quantity": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "viewCart": "needs native review",
+      "networkError": "needs native review"
+    },
+    "CartFeedback": {
+      "inCart": "needs native review",
+      "onlyLeft": "needs native review",
+      "maxPerProduct": "needs native review",
+      "outOfStock": "needs native review",
+      "unavailable": "needs native review",
+      "cartFull": "needs native review",
+      "invalid": "needs native review",
+      "failed": "needs native review"
+    },
+    "Cart": {
+      "title": "needs native review",
+      "empty": "needs native review",
+      "emptyHint": "needs native review",
+      "browse": "needs native review",
+      "itemCount": "needs native review",
+      "each": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "removed": "needs native review",
+      "undo": "needs native review",
+      "networkError": "needs native review",
+      "issue": {
+        "unavailable": "needs native review",
+        "outOfStock": "needs native review",
+        "limited": "needs native review",
+        "lastOnes": "needs native review"
+      },
+      "summaryTitle": "needs native review",
+      "subtotal": "needs native review",
+      "deliveryFee": "needs native review",
+      "total": "needs native review",
+      "updating": "needs native review",
+      "checkout": "needs native review",
+      "nothingToBuy": "needs native review"
+    },
+    "Checkout": {
+      "title": "needs native review",
+      "summaryTitle": "needs native review",
+      "changeCart": "needs native review",
+      "lineQuantity": "needs native review",
+      "each": "needs native review",
+      "limited": "needs native review",
+      "leftOut": "needs native review",
+      "detailsTitle": "needs native review",
+      "addressTitle": "needs native review",
+      "fields": {
+        "name": {
+          "label": "needs native review"
+        },
+        "phone": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "address": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "landmark": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "notes": {
+          "label": "needs native review"
+        }
+      },
+      "optional": "needs native review",
+      "deliveryTitle": "needs native review",
+      "deliveryText": "needs native review",
+      "paymentTitle": "needs native review",
+      "paymentText": "needs native review",
+      "total": "needs native review",
+      "placeOrder": "needs native review",
+      "placing": "needs native review",
+      "networkError": "needs native review",
+      "cartEmpty": "needs native review",
+      "nothingToBuy": "needs native review",
+      "browse": "needs native review",
+      "backToCart": "needs native review",
+      "fixFields": "needs native review",
+      "reload": "needs native review",
+      "failed": "needs native review",
+      "rateLimited": "needs native review",
+      "changed": {
+        "title": "needs native review",
+        "price": "needs native review",
+        "quantity": "needs native review",
+        "unavailable": "needs native review",
+        "added": "needs native review",
+        "removed": "needs native review",
+        "fee": "needs native review",
+        "unknown": "needs native review"
+      },
+      "errors": {
+        "required": "needs native review",
+        "tooShort": "needs native review",
+        "tooLong": "needs native review",
+        "phoneInvalid": "needs native review"
+      }
+    },
+    "OrderPage": {
+      "title": "needs native review",
+      "heading": "needs native review",
+      "placedTitle": "needs native review",
+      "placedText": "needs native review",
+      "keepNumber": "needs native review",
+      "statusLabel": "needs native review",
+      "status": {
+        "pending_payment": "needs native review",
+        "paid": "needs native review",
+        "cancelled": "needs native review"
+      },
+      "itemsTitle": "needs native review",
+      "lineQuantity": "needs native review",
+      "each": "needs native review",
+      "deliveryTitle": "needs native review",
+      "name": "needs native review",
+      "phone": "needs native review",
+      "address": "needs native review",
+      "landmark": "needs native review",
+      "notes": "needs native review",
+      "continueShopping": "needs native review",
+      "noAccessTitle": "needs native review",
+      "noAccessText": "needs native review"
+    },
+    "OrderLookup": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "number": {
+        "label": "needs native review",
+        "hint": "needs native review"
+      },
+      "phone": {
+        "label": "needs native review",
+        "hint": "needs native review"
+      },
+      "submit": "needs native review",
+      "finding": "needs native review",
+      "notFound": "needs native review",
+      "fixFields": "needs native review",
+      "failed": "needs native review",
+      "rateLimited": "needs native review",
+      "networkError": "needs native review",
+      "errors": {
+        "required": "needs native review",
+        "numberInvalid": "needs native review",
+        "phoneInvalid": "needs native review"
+      }
+    },
+    "Footer": {
+      "label": "needs native review",
+      "findOrder": "needs native review"
     }
   },
   "Metadata": {
     "description": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti geessina: kuduraa, muduraa, xaafii, mi'eessituu, buna fi kkf."
   },
   "Common": {
-    "loading": "Fe'amaa jira…"
+    "loading": "Fe'amaa jira…",
+    "loadError": "Odeeffannoo kana fe'uu hin dandeenye. Walqunnamtii keessan mirkaneeffadhaatii fuula kana irra deebi'aa fe'aa."
   },
   "Header": {
     "skipToContent": "Gara qabiyyee ijootti darbi",
@@ -67,7 +238,9 @@
     "languageMenu": "Afaan: {language}",
     "searchLabel": "Oomishaalee barbaadi",
     "searchPlaceholder": "Xaafii, qullubbii, buna…",
-    "searchButton": "Barbaadi"
+    "searchButton": "Barbaadi",
+    "cart": "Gaarii",
+    "cartCount": "Meeshaalee gaarii keessa jiran: {count}"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -108,5 +281,172 @@
     "title": "Fuulli hin argamne",
     "description": "Fuula kana argachuu hin dandeenye. Bakka biraatti ce'ee ykn haqamee ta'uu danda'a.",
     "home": "Gara fuula jalqabaatti deemi"
+  },
+  "AddToCart": {
+    "add": "Dabali",
+    "adding": "Dabalamaa jira…",
+    "addName": "{name} gaariitti dabali",
+    "addToCart": "Gaariitti dabali",
+    "quantity": "Baay'ina",
+    "decrease": "Tokko hir'isi",
+    "increase": "Tokko dabali",
+    "viewCart": "Gaarii ilaali",
+    "networkError": "Suuqii qunnamuu hin dandeenye. Walqunnamtii keessan mirkaneeffadhaatii irra deebi'aa yaalaa."
+  },
+  "CartFeedback": {
+    "inCart": "Gaarii keessan keessa: {count}",
+    "onlyLeft": "Kan hafe {count} qofa. Hundi isaanii gaarii keessan keessa jiru.",
+    "maxPerProduct": "Oomisha tokko irraa hanga {count} qofa bituu dandeessu. Gaariin keessan {count} qaba.",
+    "outOfStock": "Dhiifama, oomishni kun dhumateera.",
+    "unavailable": "Dhiifama, oomishni kun kana booda hin gurguramu.",
+    "cartFull": "Gaariin keessan oomisha adda addaa {count} qofa qabata. Kana dabaluuf tokko baasaa.",
+    "invalid": "Baay'ina 1 hanga {max} filadhaa.",
+    "failed": "Rakkoon uumameera. Maaloo irra deebi'aa yaalaa."
+  },
+  "Cart": {
+    "title": "Gaarii keessan",
+    "empty": "Gaariin keessan duwwaa dha.",
+    "emptyHint": "Oomishaalee ramaddiin ykn barbaachaan argadhaa.",
+    "browse": "Ramaddiiwwan ilaalaa",
+    "itemCount": "{count, plural, one {Meeshaa #} other {Meeshaalee #}}",
+    "each": "Tokkoon {price}",
+    "quantityOf": "Baay'ina {name}:",
+    "decrease": "{name} tokko hir'isi",
+    "increase": "{name} tokko dabali",
+    "remove": "Baasi",
+    "removeName": "{name} baasi",
+    "removed": "{name} baafameera.",
+    "undo": "Deebisi",
+    "networkError": "Gaarii keessan haaromsuu hin dandeenye. Walqunnamtii keessan mirkaneeffadhaatii irra deebi'aa yaalaa.",
+    "issue": {
+      "unavailable": "Kana booda hin gurguramu. Maaloo baasaa.",
+      "outOfStock": "Dhumateera. Maaloo baasaa.",
+      "limited": "Kan hafe {count} qofa; ajajni keessan {count} qabaata.",
+      "lastOnes": "Kan hafe {count} qofa."
+    },
+    "summaryTitle": "Cuunfaa ajajaa",
+    "subtotal": "Ida'ama xiqqaa",
+    "deliveryFee": "Kaffaltii geejjibaa",
+    "total": "Waliigala",
+    "updating": "Haaromfamaa jira…",
+    "checkout": "Gara ajajaatti darbi",
+    "nothingToBuy": "Amma gaarii keessan keessaa wanti bitamu hin jiru. Maaloo oomishaalee olitti mallattoo qaban baasaa."
+  },
+  "Checkout": {
+    "title": "Ajaja xumuruu",
+    "summaryTitle": "Ajaja keessan",
+    "changeCart": "Jijjiiri",
+    "lineQuantity": "{count} × {name}",
+    "each": "Tokkoon {price}",
+    "limited": "Kan hafe {count} qofa.",
+    "leftOut": "{count, plural, one {Oomishni # gaarii keessan keessaa amma waan hin bitamneef hin dabalamne.} other {Oomishaaleen # gaarii keessan keessaa amma waan hin bitamneef hin dabalamne.}}",
+    "detailsTitle": "Odeeffannoo keessan",
+    "addressTitle": "Teessoo itti geejjibamu",
+    "fields": {
+      "name": {
+        "label": "Maqaa guutuu"
+      },
+      "phone": {
+        "label": "Lakkoofsa bilbilaa",
+        "hint": "Lakkoofsa moobaayilaa 09 ykn 07n jalqabu. Lakkoofsa kanaan isin bilbilla."
+      },
+      "address": {
+        "label": "Ollaa (ganda) fi kallattii",
+        "hint": "Fakkeenyaaf: Hermaataa, kilinikii duuba, karra magariisa."
+      },
+      "landmark": {
+        "label": "Bakka beekamaa dhiyoo jiru",
+        "hint": "Bakka namni hundi beeku: mana barumsaa, mana kiristaanaa, masjiida ykn hoteela."
+      },
+      "notes": {
+        "label": "Yaadannoo nuuf"
+      }
+    },
+    "optional": "(dirqama miti)",
+    "deliveryTitle": "Geejjiba",
+    "deliveryText": "Magaalaa Jimmaa keessatti ni geessina. Yeroo geejjibaa waliin murteessuuf isin bilbilla.",
+    "paymentTitle": "Kaffaltii",
+    "paymentText": "Amma homaa hin kaffaltan. Ajajaa fi kaffaltii keessan mirkaneessuuf isin bilbilla.",
+    "total": "Waliigala",
+    "placeOrder": "Ajaja ergi",
+    "placing": "Ajajni ergamaa jira…",
+    "networkError": "Suuqii qunnamuu waan hin dandeenyeef ajajni keessan hin ergamne ta'uu mala. Walqunnamtii keessan mirkaneeffadhaatii “Ajaja ergi” irra deebi'aa tuqaa: si'a lama hin galmaa'u.",
+    "cartEmpty": "Gaariin keessan duwwaa dha.",
+    "nothingToBuy": "Amma gaarii keessan keessaa wanti bitamu hin jiru.",
+    "browse": "Ramaddiiwwan ilaalaa",
+    "backToCart": "Gara gaariitti deebi'i",
+    "fixFields": "Maaloo iddoowwan armaan gaditti mallattoo qaban sirreessaa.",
+    "reload": "Fuulli kun yeroon isaa darbeera. Maaloo irra deebi'aa fe'aatii yaalaa.",
+    "failed": "Rakkoon gama keenyaan uumameera, ajajni keessanis hin galmoofne. Maaloo yeroo muraasaan booda “Ajaja ergi” irra deebi'aa tuqaa: si'a lama hin galmaa'u.",
+    "rateLimited": "Yeroo gabaabaa keessatti ajajni baay'een ergameera. Maaloo daqiiqaa {minutes} booda irra deebi'aa yaalaa.",
+    "changed": {
+      "title": "Fuula kana erga banattanii booda gaariin keessan jijjiirameera. Maaloo ilaalaatii ajaja irra deebi'aa ergaa.",
+      "price": "{name}: gatiin {before} irraa gara {after}tti jijjiirameera.",
+      "quantity": "{name}: amma kan jiru {count} qofa.",
+      "unavailable": "{name} amma hin bitamu.",
+      "added": "{name} gaarii keessanitti dabalameera.",
+      "removed": "Oomishaaleen tokko tokko gaarii keessan keessaa baafamaniiru.",
+      "fee": "Kaffaltiin geejjibaa {before} irraa gara {after}tti jijjiirameera.",
+      "unknown": "Gatiin ykn baay'inni jijjiirameera."
+    },
+    "errors": {
+      "required": "Maaloo kana guutaa.",
+      "tooShort": "Maaloo yoo xiqqaate qubee {min} barreessaa.",
+      "tooLong": "Maaloo qubee {max} hin caalchisinaa.",
+      "phoneInvalid": "Lakkoofsa moobaayilaa kan akka 0911 234 567 ykn 0711 234 567 galchaa."
+    }
+  },
+  "OrderPage": {
+    "title": "Ajaja keessan",
+    "heading": "Ajaja <nowrap>{number}</nowrap>",
+    "placedTitle": "Galatoomaa! Ajajni keessan galmaa'eera.",
+    "placedText": "Ajajaa fi kaffaltii keessan mirkaneessuuf isin bilbilla.",
+    "keepNumber": "Lakkoofsa ajajaa keessan {number} qabadhaa: isaa fi lakkoofsa bilbila keessaniin ajaja kana irra deebi'uun argachuu dandeessu.",
+    "statusLabel": "Haala:",
+    "status": {
+      "pending_payment": "Kaffaltii eegaa jira",
+      "paid": "Kaffalameera",
+      "cancelled": "Haqameera"
+    },
+    "itemsTitle": "Oomishaalee",
+    "lineQuantity": "{count} × {name}",
+    "each": "Tokkoon {price}",
+    "deliveryTitle": "Odeeffannoo geejjibaa",
+    "name": "Maqaa",
+    "phone": "Bilbila",
+    "address": "Teessoo",
+    "landmark": "Bakka beekamaa",
+    "notes": "Yaadannoo keessan",
+    "continueShopping": "Bituu itti fufaa",
+    "noAccessTitle": "Ajaja keessan argadhaa",
+    "noAccessText": "Ajaja kana ilaaluuf lakkoofsa isaa fi lakkoofsa bilbilaa ittiin ajajattan galchaa."
+  },
+  "OrderLookup": {
+    "title": "Ajaja keessan argadhaa",
+    "intro": "Lakkoofsa ajajaa keessanii fi lakkoofsa bilbilaa ittiin ajajattan galchaa.",
+    "number": {
+      "label": "Lakkoofsa ajajaa",
+      "hint": "Qubeewwanii fi lakkoofsota 8, fakkeenyaaf 7KQ4-M2XP."
+    },
+    "phone": {
+      "label": "Lakkoofsa bilbilaa",
+      "hint": "Lakkoofsa moobaayilaa ajaja waliin kennitan."
+    },
+    "submit": "Ajaja barbaadi",
+    "finding": "Barbaadamaa jira…",
+    "notFound": "Lakkoofsa kanaa fi lakkoofsa bilbilaa kanaan ajaja hin arganne. Maaloo lamaan isaanii mirkaneeffadhaatii irra deebi'aa yaalaa.",
+    "fixFields": "Maaloo iddoowwan armaan gaditti mallattoo qaban sirreessaa.",
+    "failed": "Rakkoon gama keenyaan uumameera. Maaloo yeroo muraasaan booda irra deebi'aa yaalaa.",
+    "rateLimited": "Yeroo gabaabaa keessatti yaaliin baay'een taasifameera. Maaloo daqiiqaa {minutes} booda irra deebi'aa yaalaa.",
+    "networkError": "Suuqii qunnamuu hin dandeenye. Walqunnamtii keessan mirkaneeffadhaatii irra deebi'aa yaalaa.",
+    "errors": {
+      "required": "Maaloo kana guutaa.",
+      "numberInvalid": "Lakkoofsi ajajaa qubeewwanii fi lakkoofsota 8 qaba, fakkeenyaaf 7KQ4-M2XP.",
+      "phoneInvalid": "Lakkoofsa moobaayilaa kan akka 0911 234 567 ykn 0711 234 567 galchaa."
+    }
+  },
+  "Footer": {
+    "label": "Gargaarsa",
+    "findOrder": "Ajaja keessan argadhaa"
   }
 }

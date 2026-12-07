@@ -3,7 +3,8 @@
     "description": "Groceries delivered in Jimma: vegetables, fruit, teff, spices, coffee and more."
   },
   "Common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "loadError": "We couldn't load this. Check your connection and reload the page."
   },
   "Header": {
     "skipToContent": "Skip to main content",
@@ -11,7 +12,9 @@
     "languageMenu": "Language: {language}",
     "searchLabel": "Search products",
     "searchPlaceholder": "Teff, onions, coffee…",
-    "searchButton": "Search"
+    "searchButton": "Search",
+    "cart": "Cart",
+    "cartCount": "Items in cart: {count}"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -52,5 +55,172 @@
     "title": "Page not found",
     "description": "We couldn't find this page. It may have moved or no longer exists.",
     "home": "Go to the home page"
+  },
+  "AddToCart": {
+    "add": "Add",
+    "adding": "Adding…",
+    "addName": "Add {name} to cart",
+    "addToCart": "Add to cart",
+    "quantity": "Quantity",
+    "decrease": "One less",
+    "increase": "One more",
+    "viewCart": "View cart",
+    "networkError": "We couldn't reach the shop. Check your connection and try again."
+  },
+  "CartFeedback": {
+    "inCart": "In your cart: {count}",
+    "onlyLeft": "{count, plural, one {Only # left. It is in your cart.} other {Only # left. All # are in your cart.}}",
+    "maxPerProduct": "You can buy at most {count} of one product. Your cart has {count}.",
+    "outOfStock": "Sorry, this is out of stock.",
+    "unavailable": "Sorry, this product is no longer sold.",
+    "cartFull": "Your cart can hold {count} different products. Remove one to add this.",
+    "invalid": "Choose a quantity from 1 to {max}.",
+    "failed": "Something went wrong. Please try again."
+  },
+  "Cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty.",
+    "emptyHint": "Find groceries by category or with the search.",
+    "browse": "Browse categories",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "each": "{price} each",
+    "quantityOf": "Quantity of {name}:",
+    "decrease": "One less {name}",
+    "increase": "One more {name}",
+    "remove": "Remove",
+    "removeName": "Remove {name}",
+    "removed": "{name} removed.",
+    "undo": "Undo",
+    "networkError": "We couldn't update your cart. Check your connection and try again.",
+    "issue": {
+      "unavailable": "No longer sold. Please remove it.",
+      "outOfStock": "Out of stock. Please remove it.",
+      "limited": "Only {count} left, so your order will have {count}.",
+      "lastOnes": "Only {count} left."
+    },
+    "summaryTitle": "Order summary",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Delivery fee",
+    "total": "Total",
+    "updating": "Updating…",
+    "checkout": "Go to checkout",
+    "nothingToBuy": "Nothing in your cart can be bought right now. Please remove the products marked above."
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "summaryTitle": "Your order",
+    "changeCart": "Change",
+    "lineQuantity": "{count} × {name}",
+    "each": "{price} each",
+    "limited": "Only {count} left.",
+    "leftOut": "{count, plural, one {# product in your cart can't be bought now and is left out.} other {# products in your cart can't be bought now and are left out.}}",
+    "detailsTitle": "Your details",
+    "addressTitle": "Delivery address",
+    "fields": {
+      "name": {
+        "label": "Full name"
+      },
+      "phone": {
+        "label": "Phone number",
+        "hint": "A mobile number starting with 09 or 07. We will call you on it."
+      },
+      "address": {
+        "label": "Neighborhood (kebele) and directions",
+        "hint": "For example: Hermata, behind the clinic, green gate."
+      },
+      "landmark": {
+        "label": "Nearby landmark",
+        "hint": "A place everyone knows: a school, church, mosque or hotel."
+      },
+      "notes": {
+        "label": "Note for us"
+      }
+    },
+    "optional": "(optional)",
+    "deliveryTitle": "Delivery",
+    "deliveryText": "We deliver in Jimma. We'll call you to agree on a delivery time.",
+    "paymentTitle": "Payment",
+    "paymentText": "Nothing to pay now. We'll call you to confirm your order and payment.",
+    "total": "Total",
+    "placeOrder": "Place order",
+    "placing": "Placing order…",
+    "networkError": "We couldn't reach the shop, so your order may not be placed. Check your connection and tap “Place order” again: it won't be placed twice.",
+    "cartEmpty": "Your cart is empty.",
+    "nothingToBuy": "Nothing in your cart can be bought right now.",
+    "browse": "Browse categories",
+    "backToCart": "Back to cart",
+    "fixFields": "Please check the fields marked below.",
+    "reload": "This page is out of date. Please reload it and try again.",
+    "failed": "Something went wrong on our side, and your order was not placed. Please tap “Place order” again in a moment: it won't be placed twice.",
+    "rateLimited": "Too many orders in a short time. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "changed": {
+      "title": "Your cart changed since you opened this page. Please check it and place your order again.",
+      "price": "{name}: the price changed from {before} to {after}.",
+      "quantity": "{name}: only {count} available now.",
+      "unavailable": "{name} can't be bought right now.",
+      "added": "{name} was added to your cart.",
+      "removed": "Some products were removed from your cart.",
+      "fee": "The delivery fee changed from {before} to {after}.",
+      "unknown": "Prices or quantities changed."
+    },
+    "errors": {
+      "required": "Please fill this in.",
+      "tooShort": "Please write at least {min} characters.",
+      "tooLong": "Please write at most {max} characters.",
+      "phoneInvalid": "Enter a mobile number like 0911 234 567 or 0711 234 567."
+    }
+  },
+  "OrderPage": {
+    "title": "Your order",
+    "heading": "Order <nowrap>{number}</nowrap>",
+    "placedTitle": "Thank you! Your order is placed.",
+    "placedText": "We'll call you to confirm your order and payment.",
+    "keepNumber": "Keep your order number, {number}: with it and your phone number you can find this order again.",
+    "statusLabel": "Status:",
+    "status": {
+      "pending_payment": "Waiting for payment",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "itemsTitle": "Products",
+    "lineQuantity": "{count} × {name}",
+    "each": "{price} each",
+    "deliveryTitle": "Delivery details",
+    "name": "Name",
+    "phone": "Phone",
+    "address": "Address",
+    "landmark": "Landmark",
+    "notes": "Your note",
+    "continueShopping": "Continue shopping",
+    "noAccessTitle": "Find your order",
+    "noAccessText": "To see this order, enter its number and the phone number you ordered with."
+  },
+  "OrderLookup": {
+    "title": "Find your order",
+    "intro": "Enter your order number and the phone number you ordered with.",
+    "number": {
+      "label": "Order number",
+      "hint": "8 letters and numbers, for example 7KQ4-M2XP."
+    },
+    "phone": {
+      "label": "Phone number",
+      "hint": "The mobile number you gave with the order."
+    },
+    "submit": "Find order",
+    "finding": "Searching…",
+    "notFound": "We couldn't find an order with this number and phone number. Please check both and try again.",
+    "fixFields": "Please check the fields marked below.",
+    "failed": "Something went wrong on our side. Please try again in a moment.",
+    "rateLimited": "Too many tries in a short time. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "networkError": "We couldn't reach the shop. Check your connection and try again.",
+    "errors": {
+      "required": "Please fill this in.",
+      "numberInvalid": "Order numbers have 8 letters and numbers, like 7KQ4-M2XP.",
+      "phoneInvalid": "Enter a mobile number like 0911 234 567 or 0711 234 567."
+    }
+  },
+  "Footer": {
+    "label": "Help",
+    "findOrder": "Find your order"
   }
 }

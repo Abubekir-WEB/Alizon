@@ -36,6 +36,7 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
     expect(category?.name).toBe('Kuduraa');
     expect(slugsOf(category!)).toEqual(SEED_PRODUCTS.filter((p) => p.category === 'vegetables').map((p) => p.slug));
     expect(category?.products[0]).toEqual({
+      id: expect.any(Number),
       slug: 'red-onions-1kg',
       name: 'Qullubbii diimaa',
       sizeValue: 1000,

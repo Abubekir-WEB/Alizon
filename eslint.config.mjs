@@ -35,6 +35,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Other branches checked out by Claude Code sessions (git worktrees), with
+    // their own builds: not this checkout's code.
+    ".claude/worktrees/**",
   ]),
 ]);
 

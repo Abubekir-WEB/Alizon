@@ -4,7 +4,8 @@
       "description": "needs native review"
     },
     "Common": {
-      "loading": "needs native review"
+      "loading": "needs native review",
+      "loadError": "needs native review"
     },
     "Header": {
       "skipToContent": "needs native review",
@@ -12,7 +13,9 @@
       "languageMenu": "needs native review",
       "searchLabel": "needs native review",
       "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review"
+      "searchButton": "needs native review",
+      "cart": "needs native review",
+      "cartCount": "needs native review"
     },
     "LanguageNames": {
       "am": "needs native review",
@@ -53,13 +56,181 @@
       "title": "needs native review",
       "description": "needs native review",
       "home": "needs native review"
+    },
+    "AddToCart": {
+      "add": "needs native review",
+      "adding": "needs native review",
+      "addName": "needs native review",
+      "addToCart": "needs native review",
+      "quantity": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "viewCart": "needs native review",
+      "networkError": "needs native review"
+    },
+    "CartFeedback": {
+      "inCart": "needs native review",
+      "onlyLeft": "needs native review",
+      "maxPerProduct": "needs native review",
+      "outOfStock": "needs native review",
+      "unavailable": "needs native review",
+      "cartFull": "needs native review",
+      "invalid": "needs native review",
+      "failed": "needs native review"
+    },
+    "Cart": {
+      "title": "needs native review",
+      "empty": "needs native review",
+      "emptyHint": "needs native review",
+      "browse": "needs native review",
+      "itemCount": "needs native review",
+      "each": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "removed": "needs native review",
+      "undo": "needs native review",
+      "networkError": "needs native review",
+      "issue": {
+        "unavailable": "needs native review",
+        "outOfStock": "needs native review",
+        "limited": "needs native review",
+        "lastOnes": "needs native review"
+      },
+      "summaryTitle": "needs native review",
+      "subtotal": "needs native review",
+      "deliveryFee": "needs native review",
+      "total": "needs native review",
+      "updating": "needs native review",
+      "checkout": "needs native review",
+      "nothingToBuy": "needs native review"
+    },
+    "Checkout": {
+      "title": "needs native review",
+      "summaryTitle": "needs native review",
+      "changeCart": "needs native review",
+      "lineQuantity": "needs native review",
+      "each": "needs native review",
+      "limited": "needs native review",
+      "leftOut": "needs native review",
+      "detailsTitle": "needs native review",
+      "addressTitle": "needs native review",
+      "fields": {
+        "name": {
+          "label": "needs native review"
+        },
+        "phone": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "address": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "landmark": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "notes": {
+          "label": "needs native review"
+        }
+      },
+      "optional": "needs native review",
+      "deliveryTitle": "needs native review",
+      "deliveryText": "needs native review",
+      "paymentTitle": "needs native review",
+      "paymentText": "needs native review",
+      "total": "needs native review",
+      "placeOrder": "needs native review",
+      "placing": "needs native review",
+      "networkError": "needs native review",
+      "cartEmpty": "needs native review",
+      "nothingToBuy": "needs native review",
+      "browse": "needs native review",
+      "backToCart": "needs native review",
+      "fixFields": "needs native review",
+      "reload": "needs native review",
+      "failed": "needs native review",
+      "rateLimited": "needs native review",
+      "changed": {
+        "title": "needs native review",
+        "price": "needs native review",
+        "quantity": "needs native review",
+        "unavailable": "needs native review",
+        "added": "needs native review",
+        "removed": "needs native review",
+        "fee": "needs native review",
+        "unknown": "needs native review"
+      },
+      "errors": {
+        "required": "needs native review",
+        "tooShort": "needs native review",
+        "tooLong": "needs native review",
+        "phoneInvalid": "needs native review"
+      }
+    },
+    "OrderPage": {
+      "title": "needs native review",
+      "heading": "needs native review",
+      "placedTitle": "needs native review",
+      "placedText": "needs native review",
+      "keepNumber": "needs native review",
+      "statusLabel": "needs native review",
+      "status": {
+        "pending_payment": "needs native review",
+        "paid": "needs native review",
+        "cancelled": "needs native review"
+      },
+      "itemsTitle": "needs native review",
+      "lineQuantity": "needs native review",
+      "each": "needs native review",
+      "deliveryTitle": "needs native review",
+      "name": "needs native review",
+      "phone": "needs native review",
+      "address": "needs native review",
+      "landmark": "needs native review",
+      "notes": "needs native review",
+      "continueShopping": "needs native review",
+      "noAccessTitle": "needs native review",
+      "noAccessText": "needs native review"
+    },
+    "OrderLookup": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "number": {
+        "label": "needs native review",
+        "hint": "needs native review"
+      },
+      "phone": {
+        "label": "needs native review",
+        "hint": "needs native review"
+      },
+      "submit": "needs native review",
+      "finding": "needs native review",
+      "notFound": "needs native review",
+      "fixFields": "needs native review",
+      "failed": "needs native review",
+      "rateLimited": "needs native review",
+      "networkError": "needs native review",
+      "errors": {
+        "required": "needs native review",
+        "numberInvalid": "needs native review",
+        "phoneInvalid": "needs native review"
+      }
+    },
+    "Footer": {
+      "label": "needs native review",
+      "findOrder": "needs native review"
     }
   },
   "Metadata": {
     "description": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ፦ አትክልት፣ ፍራፍሬ፣ ጤፍ፣ ቅመማ ቅመም፣ ቡና እና ሌሎችም።"
   },
   "Common": {
-    "loading": "በመጫን ላይ…"
+    "loading": "በመጫን ላይ…",
+    "loadError": "መረጃውን መጫን አልቻልንም። ግንኙነትዎን አረጋግጠው ገጹን እንደገና ይጫኑ።"
   },
   "Header": {
     "skipToContent": "ወደ ዋናው ይዘት ይዝለሉ",
@@ -67,7 +238,9 @@
     "languageMenu": "ቋንቋ፦ {language}",
     "searchLabel": "ምርቶችን ይፈልጉ",
     "searchPlaceholder": "ጤፍ፣ ሽንኩርት፣ ቡና…",
-    "searchButton": "ፈልግ"
+    "searchButton": "ፈልግ",
+    "cart": "ጋሪ",
+    "cartCount": "በጋሪው ውስጥ ያሉ ዕቃዎች፦ {count}"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -108,5 +281,172 @@
     "title": "ገጹ አልተገኘም",
     "description": "ይህን ገጽ ማግኘት አልቻልንም። ተዛውሮ ወይም ተሰርዞ ሊሆን ይችላል።",
     "home": "ወደ መነሻ ገጽ ይሂዱ"
+  },
+  "AddToCart": {
+    "add": "ጨምር",
+    "adding": "እየተጨመረ ነው…",
+    "addName": "{name}ን ወደ ጋሪ ጨምር",
+    "addToCart": "ወደ ጋሪ ጨምር",
+    "quantity": "ብዛት",
+    "decrease": "አንድ ቀንስ",
+    "increase": "አንድ ጨምር",
+    "viewCart": "ጋሪውን ይመልከቱ",
+    "networkError": "ከሱቁ ጋር መገናኘት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።"
+  },
+  "CartFeedback": {
+    "inCart": "በጋሪዎ ውስጥ፦ {count}",
+    "onlyLeft": "የቀሩት {count} ብቻ ናቸው። ሁሉም በጋሪዎ ውስጥ ናቸው።",
+    "maxPerProduct": "ከአንድ ምርት ቢበዛ {count} መግዛት ይችላሉ። በጋሪዎ ውስጥ {count} አለ።",
+    "outOfStock": "ይቅርታ፣ ይህ ምርት አልቋል።",
+    "unavailable": "ይቅርታ፣ ይህ ምርት ከእንግዲህ አይሸጥም።",
+    "cartFull": "ጋሪዎ እስከ {count} የተለያዩ ምርቶችን ብቻ ይይዛል። ይህንን ለመጨመር አንዱን ያስወግዱ።",
+    "invalid": "ከ1 እስከ {max} ያለ ብዛት ይምረጡ።",
+    "failed": "የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"
+  },
+  "Cart": {
+    "title": "የእርስዎ ጋሪ",
+    "empty": "ጋሪዎ ባዶ ነው።",
+    "emptyHint": "ምርቶችን በምድብ ወይም በፍለጋ ያግኙ።",
+    "browse": "ምድቦችን ይመልከቱ",
+    "itemCount": "{count, plural, one {# ዕቃ} other {# ዕቃዎች}}",
+    "each": "እያንዳንዱ {price}",
+    "quantityOf": "የ{name} ብዛት፦",
+    "decrease": "አንድ {name} ቀንስ",
+    "increase": "አንድ {name} ጨምር",
+    "remove": "አስወግድ",
+    "removeName": "{name}ን አስወግድ",
+    "removed": "{name} ተወግዷል።",
+    "undo": "ቀልብስ",
+    "networkError": "ጋሪዎን ማዘመን አልቻልንም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
+    "issue": {
+      "unavailable": "ከእንግዲህ አይሸጥም። እባክዎ ያስወግዱት።",
+      "outOfStock": "አልቋል። እባክዎ ያስወግዱት።",
+      "limited": "የቀሩት {count} ብቻ ናቸው፤ ትዕዛዝዎ {count} ይይዛል።",
+      "lastOnes": "የቀሩት {count} ብቻ ናቸው።"
+    },
+    "summaryTitle": "የትዕዛዝ ማጠቃለያ",
+    "subtotal": "ንዑስ ድምር",
+    "deliveryFee": "የማድረሻ ክፍያ",
+    "total": "ጠቅላላ",
+    "updating": "በማዘመን ላይ…",
+    "checkout": "ወደ ትዕዛዝ ቀጥል",
+    "nothingToBuy": "አሁን በጋሪዎ ውስጥ የሚገዛ ምርት የለም። እባክዎ ከላይ ምልክት የተደረገባቸውን ምርቶች ያስወግዱ።"
+  },
+  "Checkout": {
+    "title": "ትዕዛዝ መስጫ",
+    "summaryTitle": "ትዕዛዝዎ",
+    "changeCart": "ቀይር",
+    "lineQuantity": "{count} × {name}",
+    "each": "እያንዳንዱ {price}",
+    "limited": "የቀሩት {count} ብቻ ናቸው።",
+    "leftOut": "{count, plural, one {በጋሪዎ ውስጥ ያለ # ምርት አሁን ስለማይገዛ አልተካተተም።} other {በጋሪዎ ውስጥ ያሉ # ምርቶች አሁን ስለማይገዙ አልተካተቱም።}}",
+    "detailsTitle": "የእርስዎ መረጃ",
+    "addressTitle": "የማድረሻ አድራሻ",
+    "fields": {
+      "name": {
+        "label": "ሙሉ ስም"
+      },
+      "phone": {
+        "label": "ስልክ ቁጥር",
+        "hint": "በ09 ወይም በ07 የሚጀምር የሞባይል ቁጥር። በዚህ ቁጥር እንደውልልዎታለን።"
+      },
+      "address": {
+        "label": "ሰፈር (ቀበሌ) እና አቅጣጫ",
+        "hint": "ለምሳሌ፦ ሄርማታ፣ ከክሊኒኩ ጀርባ፣ አረንጓዴ በር።"
+      },
+      "landmark": {
+        "label": "በአቅራቢያ ያለ የታወቀ ቦታ",
+        "hint": "ሁሉም የሚያውቀው ቦታ፦ ትምህርት ቤት፣ ቤተ ክርስቲያን፣ መስጊድ ወይም ሆቴል።"
+      },
+      "notes": {
+        "label": "ለእኛ ማስታወሻ"
+      }
+    },
+    "optional": "(አማራጭ)",
+    "deliveryTitle": "ማድረስ",
+    "deliveryText": "በጅማ ከተማ እናደርሳለን። የማድረሻ ሰዓቱን ለመወሰን እንደውልልዎታለን።",
+    "paymentTitle": "ክፍያ",
+    "paymentText": "አሁን ምንም አይከፍሉም። ትዕዛዝዎንና ክፍያውን ለማረጋገጥ እንደውልልዎታለን።",
+    "total": "ጠቅላላ",
+    "placeOrder": "ትዕዛዙን ላክ",
+    "placing": "ትዕዛዙ እየተላከ ነው…",
+    "networkError": "ከሱቁ ጋር መገናኘት ስላልተቻለ ትዕዛዝዎ ላይደርስ ይችላል። ግንኙነትዎን አረጋግጠው “ትዕዛዙን ላክ” የሚለውን እንደገና ይንኩ፤ ሁለት ጊዜ አይመዘገብም።",
+    "cartEmpty": "ጋሪዎ ባዶ ነው።",
+    "nothingToBuy": "አሁን በጋሪዎ ውስጥ የሚገዛ ምርት የለም።",
+    "browse": "ምድቦችን ይመልከቱ",
+    "backToCart": "ወደ ጋሪ ተመለስ",
+    "fixFields": "እባክዎ ከታች ምልክት የተደረገባቸውን መስኮች ያስተካክሉ።",
+    "reload": "ይህ ገጽ ጊዜው አልፎበታል። እባክዎ ገጹን እንደገና ጭነው ይሞክሩ።",
+    "failed": "በእኛ በኩል ችግር ስለተፈጠረ ትዕዛዝዎ አልተመዘገበም። እባክዎ ትንሽ ቆይተው “ትዕዛዙን ላክ” የሚለውን እንደገና ይንኩ፤ ሁለት ጊዜ አይመዘገብም።",
+    "rateLimited": "በአጭር ጊዜ ውስጥ ብዙ ትዕዛዞች ተልከዋል። እባክዎ ከ{minutes} ደቂቃ በኋላ እንደገና ይሞክሩ።",
+    "changed": {
+      "title": "ይህን ገጽ ከከፈቱ በኋላ ጋሪዎ ተቀይሯል። እባክዎ ይመልከቱትና ትዕዛዙን እንደገና ይላኩ።",
+      "price": "{name}፦ ዋጋው ከ{before} ወደ {after} ተቀይሯል።",
+      "quantity": "{name}፦ አሁን ያለው {count} ብቻ ነው።",
+      "unavailable": "{name} አሁን አይገዛም።",
+      "added": "{name} ወደ ጋሪዎ ተጨምሯል።",
+      "removed": "አንዳንድ ምርቶች ከጋሪዎ ተወግደዋል።",
+      "fee": "የማድረሻ ክፍያው ከ{before} ወደ {after} ተቀይሯል።",
+      "unknown": "ዋጋዎች ወይም ብዛቶች ተቀይረዋል።"
+    },
+    "errors": {
+      "required": "እባክዎ ይህን ይሙሉ።",
+      "tooShort": "እባክዎ ቢያንስ {min} ፊደላት ይጻፉ።",
+      "tooLong": "እባክዎ ከ{max} ፊደላት አያስበልጡ።",
+      "phoneInvalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ።"
+    }
+  },
+  "OrderPage": {
+    "title": "ትዕዛዝዎ",
+    "heading": "ትዕዛዝ <nowrap>{number}</nowrap>",
+    "placedTitle": "እናመሰግናለን! ትዕዛዝዎ ተመዝግቧል።",
+    "placedText": "ትዕዛዝዎንና ክፍያውን ለማረጋገጥ እንደውልልዎታለን።",
+    "keepNumber": "የትዕዛዝ ቁጥርዎን {number} ያስቀምጡ፤ በእሱና በስልክ ቁጥርዎ ይህን ትዕዛዝ እንደገና ማግኘት ይችላሉ።",
+    "statusLabel": "ሁኔታ፦",
+    "status": {
+      "pending_payment": "ክፍያ በመጠባበቅ ላይ",
+      "paid": "ተከፍሏል",
+      "cancelled": "ተሰርዟል"
+    },
+    "itemsTitle": "ምርቶች",
+    "lineQuantity": "{count} × {name}",
+    "each": "እያንዳንዱ {price}",
+    "deliveryTitle": "የማድረሻ መረጃ",
+    "name": "ስም",
+    "phone": "ስልክ",
+    "address": "አድራሻ",
+    "landmark": "የታወቀ ቦታ",
+    "notes": "ማስታወሻዎ",
+    "continueShopping": "ግብይት ይቀጥሉ",
+    "noAccessTitle": "ትዕዛዝዎን ያግኙ",
+    "noAccessText": "ይህን ትዕዛዝ ለማየት የትዕዛዝ ቁጥሩንና ያዘዙበትን ስልክ ቁጥር ያስገቡ።"
+  },
+  "OrderLookup": {
+    "title": "ትዕዛዝዎን ያግኙ",
+    "intro": "የትዕዛዝ ቁጥርዎንና ያዘዙበትን ስልክ ቁጥር ያስገቡ።",
+    "number": {
+      "label": "የትዕዛዝ ቁጥር",
+      "hint": "8 ፊደላትና ቁጥሮች፣ ለምሳሌ 7KQ4-M2XP።"
+    },
+    "phone": {
+      "label": "ስልክ ቁጥር",
+      "hint": "ከትዕዛዙ ጋር የሰጡት የሞባይል ቁጥር።"
+    },
+    "submit": "ትዕዛዙን ፈልግ",
+    "finding": "እየተፈለገ ነው…",
+    "notFound": "በዚህ ቁጥርና ስልክ ቁጥር ትዕዛዝ አላገኘንም። እባክዎ ሁለቱንም አረጋግጠው እንደገና ይሞክሩ።",
+    "fixFields": "እባክዎ ከታች ምልክት የተደረገባቸውን መስኮች ያስተካክሉ።",
+    "failed": "በእኛ በኩል ችግር ተፈጥሯል። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+    "rateLimited": "በአጭር ጊዜ ውስጥ ብዙ ሙከራዎች ተደርገዋል። እባክዎ ከ{minutes} ደቂቃ በኋላ እንደገና ይሞክሩ።",
+    "networkError": "ከሱቁ ጋር መገናኘት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
+    "errors": {
+      "required": "እባክዎ ይህን ይሙሉ።",
+      "numberInvalid": "የትዕዛዝ ቁጥር 8 ፊደላትና ቁጥሮች አሉት፣ ለምሳሌ 7KQ4-M2XP።",
+      "phoneInvalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ።"
+    }
+  },
+  "Footer": {
+    "label": "እገዛ",
+    "findOrder": "ትዕዛዝዎን ያግኙ"
   }
 }

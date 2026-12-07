@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 import { Link, type LocalizedHref } from '@/i18n/navigation';
+import { CartLink } from './cart-link';
 import { LanguageMenu } from './language-menu';
 import { SearchForm } from './search-form';
 
@@ -17,8 +18,8 @@ type ShopHeaderProps = {
 };
 
 /**
- * The one header on every shop page (DESIGN.md §4): wordmark, language menu
- * and search. The cart button joins it in Milestone 2.
+ * The one header on every shop page (DESIGN.md §4): wordmark, language menu,
+ * cart button and search.
  */
 export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
   const t = useTranslations('Header');
@@ -41,13 +42,16 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
         >
           Alizon
         </Link>
-        {path instanceof Promise ? (
-          <Suspense fallback={<LanguageMenu href="/" />}>
-            <ResolvedLanguageMenu path={path} />
-          </Suspense>
-        ) : (
-          <LanguageMenu href={path} />
-        )}
+        <div className="flex items-center gap-1">
+          {path instanceof Promise ? (
+            <Suspense fallback={<LanguageMenu href="/" />}>
+              <ResolvedLanguageMenu path={path} />
+            </Suspense>
+          ) : (
+            <LanguageMenu href={path} />
+          )}
+          <CartLink />
+        </div>
       </div>
       <div className="mx-auto max-w-5xl px-4 pb-3">
         {searchQuery ? (

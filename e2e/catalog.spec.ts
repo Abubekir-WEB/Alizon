@@ -1,36 +1,16 @@
 import { expect, type Page, test } from '@playwright/test';
-import am from '../messages/am.json';
 import en from '../messages/en.json';
-import om from '../messages/om.json';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '../src/db/seed/data';
 import { routing } from '../src/i18n/routing';
 import { formatEtb } from '../src/lib/money';
+import { escape, expectNoSidewaysScroll, messages, smallTapTargets } from './helpers';
 
 // Runs against the sample catalog in the test database (npm run db:test:setup).
-const messages = { am, om, en };
 const category = SEED_CATEGORIES[0];
 const product = SEED_PRODUCTS.find((p) => p.category === category.slug)!;
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Next.js keeps visited pages in the DOM, hidden (Cache Components + React
 // Activity), so a CSS locator can also match a hidden copy: keep the visible one.
 const searchBox = (page: Page) => page.locator('[data-tour="search"]').filter({ visible: true });
-
-async function expectNoSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow, 'page must not scroll sideways').toBeLessThanOrEqual(0);
-}
-
-/** Visible links, buttons and fields smaller than 48x48 px (DESIGN.md §5), as "WxH text". */
-function smallTapTargets(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
-      .filter((element) => element.checkVisibility())
-      .map((element) => ({ element, box: element.getBoundingClientRect() }))
-      // 1px boxes are visually hidden until focused (the skip link).
-      .filter(({ box }) => box.width > 1 && box.height > 1 && (box.width < 48 || box.height < 48))
-      .map(({ element, box }) => `${Math.round(box.width)}x${Math.round(box.height)} ${element.textContent?.trim()}`),
-  );
-}
 
 for (const locale of routing.locales) {
   test.describe(locale, () => {

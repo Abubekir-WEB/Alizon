@@ -1,6 +1,36 @@
 // Money is always an integer number of santim (1 ETB = 100 santim). This file
 // holds the one shared display formatter (CLAUDE.md "Money and time",
-// DESIGN.md §7). Never parse its output back into money.
+// DESIGN.md §7) and the integer arithmetic for totals. Never parse the
+// formatter's output back into money. No imports: the browser and the
+// database schema use this file too.
+
+function assertSantim(value: number, what: string): void {
+  if (!Number.isSafeInteger(value)) {
+    throw new TypeError(`${what} must be an integer number of santim, got ${value}`);
+  }
+}
+
+/** Price of `quantity` packs: unit price x quantity, checked to stay an exact integer. */
+export function lineTotalSantim(unitPriceSantim: number, quantity: number): number {
+  assertSantim(unitPriceSantim, 'Unit price');
+  if (!Number.isSafeInteger(quantity) || quantity < 0) {
+    throw new RangeError(`Quantity must be a whole number of packs, got ${quantity}`);
+  }
+  const total = unitPriceSantim * quantity;
+  assertSantim(total, 'Line total');
+  return total;
+}
+
+/** Sum of amounts in santim, checked to stay an exact integer. */
+export function sumSantim(amounts: readonly number[]): number {
+  let total = 0;
+  for (const amount of amounts) {
+    assertSantim(amount, 'Amount');
+    total += amount;
+    assertSantim(total, 'Total');
+  }
+  return total;
+}
 
 /**
  * Formats santim for display: 125000 -> "ETB 1,250.00", the same in every
