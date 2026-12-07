@@ -93,6 +93,16 @@ export function TrashIcon({ className }: IconProps) {
   );
 }
 
+/** A curved arrow back: "Undo". */
+export function UndoIcon({ className }: IconProps) {
+  return (
+    <svg {...svgProps} className={className}>
+      <path d="M8.5 13.5 4 9l4.5-4.5" />
+      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </svg>
+  );
+}
+
 /** Warnings: drawn next to words, never alone (DESIGN.md §3). */
 export function AlertIcon({ className }: IconProps) {
   return (

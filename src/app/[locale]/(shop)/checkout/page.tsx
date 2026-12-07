@@ -4,7 +4,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
+import { checkoutFieldMessages, checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
 import { readCart } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
 import { CheckoutForm } from '@/components/checkout/checkout-form';
@@ -86,8 +86,10 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
       {sync}
       <CheckoutForm
         locale={locale}
-        // After connection(): a new key for every request, never part of a prerender.
-        checkoutKey={randomUUID()}
+        // After connection(): a new key for every request, never part of a
+        // prerender. After a failure the form's key comes back, so trying again
+        // can't place a second order.
+        checkoutKey={(outcome?.status === 'failed' && outcome.checkoutKey) || randomUUID()}
         seen={cartSnapshot(priced)}
         total={formatEtb(priced.totalSantim)}
         summary={<OrderSummary cart={priced} />}
@@ -105,6 +107,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
           placeOrder: t('placeOrder'),
           placing: t('placing'),
           networkError: t('networkError'),
+          fixFields: t('fixFields'),
+          errors: await checkoutFieldMessages(locale),
         }}
       >
         {/* Milestone 3 replaces this with the delivery-slot picker. */}

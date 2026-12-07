@@ -89,6 +89,8 @@
     "increase": "One more {name}",
     "remove": "Remove",
     "removeName": "Remove {name}",
+    "removed": "{name} removed.",
+    "undo": "Undo",
     "networkError": "We couldn't update your cart. Check your connection and try again.",
     "issue": {
       "unavailable": "No longer sold. Please remove it.",
@@ -100,6 +102,7 @@
     "subtotal": "Subtotal",
     "deliveryFee": "Delivery fee",
     "total": "Total",
+    "updating": "Updating…",
     "checkout": "Go to checkout",
     "nothingToBuy": "Nothing in your cart can be bought right now. Please remove the products marked above."
   },
@@ -148,7 +151,7 @@
     "backToCart": "Back to cart",
     "fixFields": "Please check the fields marked below.",
     "reload": "This page is out of date. Please reload it and try again.",
-    "failed": "Something went wrong on our side, and your order was not placed. Please try again in a moment.",
+    "failed": "Something went wrong on our side, and your order was not placed. Please tap “Place order” again in a moment: it won't be placed twice.",
     "rateLimited": "Too many orders in a short time. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "changed": {
       "title": "Your cart changed since you opened this page. Please check it and place your order again.",

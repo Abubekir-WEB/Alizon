@@ -1,20 +1,42 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { AlertIcon } from '@/components/ui/icons';
+import type { ReactNode } from 'react';
+import { AlertIcon, BasketIcon, ChevronRightIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { outlineButton, primaryButton, stickyBar } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
 import { formatEtb } from '@/lib/money';
-import type { PricedCart, PricedLine } from '@/server/cart';
+import type { PricedCart, PricedLine, RemovedProduct } from '@/server/cart';
 import { CartLineControls } from './cart-line-controls';
 import { CartTotals } from './cart-totals';
+import { CartUndo } from './cart-undo';
+
+/** The line the shopper removed last, shown with "Undo" where it was (0 = first). */
+export type RemovedRow = RemovedProduct & { index: number };
+
+// While a change is on its way to the server (a form in the cart has
+// data-pending), the numbers that depend on it are dimmed: they are the
+// server's, and its answer brings the new ones.
+const dimWhilePending = 'transition-opacity duration-150 group-has-[form[data-pending]]/cart:opacity-60';
+/** A row dims while its own change is on the way to the server. */
+const dimLineWhilePending = 'transition-opacity duration-150 has-[form[data-pending]]:opacity-60';
 
 /** The cart page's content (data-tour="cart-page"): lines, totals and the way to checkout. */
-export function CartView({ cart }: { cart: PricedCart }) {
+export function CartView({ cart, removed }: { cart: PricedCart; removed: RemovedRow | null }) {
   const t = useTranslations('Cart');
+  const locale = useLocale();
+  const undo = removed && (
+    <CartUndo
+      productId={removed.productId}
+      locale={locale}
+      labels={{ removed: t('removed', { name: removed.name }), undo: t('undo'), networkError: t('networkError') }}
+    />
+  );
+
   if (cart.lines.length === 0) {
     return (
-      <div data-tour="cart-page" className="mt-2 flex flex-col items-start gap-2">
+      <div data-tour="cart-page" className="group/cart mt-2 flex flex-col items-start gap-2">
+        {undo && <div className="mb-2 w-full rounded-card border border-border bg-surface p-3">{undo}</div>}
         <p className="text-lg">{t('empty')}</p>
         <p className="text-text-muted">{t('emptyHint')}</p>
         <Link href="/" className={outlineButton}>
@@ -24,32 +46,45 @@ export function CartView({ cart }: { cart: PricedCart }) {
     );
   }
 
+  const rows: ReactNode[] = cart.lines.map((line) => <CartLineItem key={line.productId} line={line} />);
+  if (removed && undo) {
+    rows.splice(
+      Math.min(removed.index, rows.length),
+      0,
+      <li key={`removed-${removed.productId}`} className={`py-3 ${dimLineWhilePending}`}>
+        {undo}
+      </li>,
+    );
+  }
+
   return (
-    <div data-tour="cart-page">
-      <p className="mb-3 text-text-muted">{t('itemCount', { count: cart.itemCount })}</p>
-      <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">
-        {cart.lines.map((line) => (
-          <CartLineItem key={line.productId} line={line} />
-        ))}
-      </ul>
+    <div data-tour="cart-page" className="group/cart">
+      <p className={`mb-3 text-text-muted ${dimWhilePending}`}>{t('itemCount', { count: cart.itemCount })}</p>
+      <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">{rows}</ul>
       <section className="mt-6 rounded-card border border-border bg-surface p-3">
         <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('summaryTitle')}</h2>
-        <CartTotals
-          subtotalSantim={cart.subtotalSantim}
-          deliveryFeeSantim={cart.deliveryFeeSantim}
-          totalSantim={cart.totalSantim}
-        />
+        <div className={dimWhilePending}>
+          <CartTotals
+            subtotalSantim={cart.subtotalSantim}
+            deliveryFeeSantim={cart.deliveryFeeSantim}
+            totalSantim={cart.totalSantim}
+          />
+        </div>
       </section>
       {cart.canCheckout ? (
         <div className={`${stickyBar} flex items-center justify-between gap-3`}>
           <p className="flex flex-col">
-            <span className="text-sm text-text-muted">{t('total')}</span>
-            <span className="text-lg font-semibold whitespace-nowrap text-text tabular-nums">
+            <span className="text-sm text-text-muted">
+              <span className="group-has-[form[data-pending]]/cart:hidden">{t('total')}</span>
+              <span className="hidden group-has-[form[data-pending]]/cart:inline">{t('updating')}</span>
+            </span>
+            <span className={`text-lg font-semibold whitespace-nowrap text-text tabular-nums ${dimWhilePending}`}>
               {formatEtb(cart.totalSantim)}
             </span>
           </p>
           <Link href="/checkout" className={`${primaryButton} min-w-0 flex-1 text-center`}>
             {t('checkout')}
+            <ChevronRightIcon className="size-5 shrink-0" />
           </Link>
         </div>
       ) : (
@@ -76,17 +111,36 @@ function CartLineItem({ line }: { line: PricedLine }) {
   }
 
   return (
-    // Dimmed while its change is on the way to the server.
-    <li className="flex flex-col gap-2 py-3 transition-opacity duration-150 has-[form[data-pending]]:opacity-60">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-medium text-text wrap-anywhere">{line.name}</p>
+    <li className={`flex flex-col gap-2 py-3 ${dimLineWhilePending}`}>
+      {/* The product link covers the picture, name and price (not the buttons); this row shows its focus ring. */}
+      <div className="relative flex items-start gap-3 rounded-card has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark">
+        {/* Stand-in picture until product photos exist (`image_key`). */}
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-card bg-background text-text-muted">
+          <BasketIcon className="size-8" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-medium text-text wrap-anywhere">
+            {/* A product no longer sold has no page to open. Not prefetched: the cart's
+                first view would otherwise download every line's product page and its
+                script (DESIGN.md §8); "Go to checkout", the next step, still is. */}
+            {line.issue === 'unavailable' ? (
+              line.name
+            ) : (
+              <Link
+                href={`/products/${line.slug}`}
+                prefetch={false}
+                className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
+              >
+                {line.name}
+              </Link>
+            )}
+          </p>
+          {/* One fact per line: next to the picture there is no room for both on narrow phones. */}
           <p className="text-sm text-text-muted">
             <SizeText value={line.sizeValue} unit={line.sizeUnit} />
-            {' · '}
-            <span className="whitespace-nowrap tabular-nums">
-              {t('each', { price: formatEtb(line.unitPriceSantim) })}
-            </span>
+          </p>
+          <p className="text-sm whitespace-nowrap text-text-muted tabular-nums">
+            {t('each', { price: formatEtb(line.unitPriceSantim) })}
           </p>
         </div>
         <p className="shrink-0 font-semibold whitespace-nowrap text-text tabular-nums">

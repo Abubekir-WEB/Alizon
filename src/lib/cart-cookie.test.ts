@@ -3,8 +3,11 @@ import {
   cartItemCount,
   MAX_CART_LINES,
   parseCart,
+  parseRemovedLine,
   quantityInCart,
   serializeCart,
+  serializeRemovedLine,
+  withLineAt,
   withQuantity,
 } from './cart-cookie';
 
@@ -75,5 +78,33 @@ describe('cart cookie', () => {
     expect(withQuantity(lines, 3, 1)).toEqual([...lines, { productId: 3, quantity: 1 }]);
     expect(withQuantity(lines, 12, 0)).toEqual([{ productId: 7, quantity: 3 }]);
     expect(withQuantity(lines, 99, 0)).toEqual(lines);
+  });
+});
+
+describe('putting a removed line back ("Undo")', () => {
+  const lines = [
+    { productId: 7, quantity: 3 },
+    { productId: 12, quantity: 1 },
+  ];
+
+  it('puts the line where it was, or at the end when the cart got shorter', () => {
+    expect(withLineAt(lines, 5, 2, 0)).toEqual([{ productId: 5, quantity: 2 }, ...lines]);
+    expect(withLineAt(lines, 5, 2, 1)).toEqual([lines[0], { productId: 5, quantity: 2 }, lines[1]]);
+    expect(withLineAt(lines, 5, 2, 9)).toEqual([...lines, { productId: 5, quantity: 2 }]);
+    expect(withLineAt([], 5, 2, 3)).toEqual([{ productId: 5, quantity: 2 }]);
+    // A product already in the cart moves there with the new quantity: never two lines.
+    expect(withLineAt(lines, 12, 4, 0)).toEqual([{ productId: 12, quantity: 4 }, lines[0]]);
+  });
+
+  it('round-trips the removed line through its cookie', () => {
+    const line = { productId: 12, quantity: 3, index: 4 };
+    expect(serializeRemovedLine(line)).toBe('v1.12x3@4');
+    expect(parseRemovedLine(serializeRemovedLine(line))).toEqual(line);
+  });
+
+  it('ignores a removed-line cookie that is not as written', () => {
+    for (const value of [undefined, null, '', 'v1.12x3', 'v2.12x3@4', 'v1.0x3@4', 'v1.12x0@4', 'v1.12x100@4', `v1.12x3@${MAX_CART_LINES}`, 'v1.12x3@4.5', 'v1.-1x3@4']) {
+      expect(parseRemovedLine(value), String(value)).toBeNull();
+    }
   });
 });

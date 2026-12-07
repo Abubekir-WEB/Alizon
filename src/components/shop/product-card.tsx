@@ -7,12 +7,19 @@ import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
 import type { ProductCard as ProductCardData } from '@/server/catalog';
 
+// The cards of one grid row share six row tracks (subgrid): photo, name, size,
+// price, Add, and the message under Add. When "Added to cart" appears under
+// one card, only the last track grows, so the next card's price and button
+// stay where they are. Without subgrid (older browsers) each card is a flex
+// column whose price sits at the bottom.
+const cardRows = 'with-subgrid:row-span-6 with-subgrid:grid with-subgrid:grid-rows-subgrid with-subgrid:gap-0';
+
 /** Product cards in a grid: two columns on phones. */
 export function ProductGrid({ products }: { products: ProductCardData[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
-        <li key={product.slug} className="flex">
+        <li key={product.slug} className={`flex ${cardRows}`}>
           <ProductCard product={product} />
         </li>
       ))}
@@ -24,16 +31,18 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
  * The one product card used everywhere (DESIGN.md §4): photo -> name ->
  * size -> price -> "Add" (data-tour="add-to-cart"), in that order. The
  * product link covers the whole card except the Add button. Names may wrap;
- * they are never cut off.
+ * they are never cut off. Made for ProductGrid, whose rows it shares.
  */
 export function ProductCard({ product }: { product: ProductCardData }) {
   const t = useTranslations('Catalog');
   const cart = useTranslations('AddToCart');
   const locale = useLocale();
   return (
-    <article className="relative flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-150 hover:border-primary has-[a:active]:border-primary-dark has-[a:active]:bg-background has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark">
+    <article
+      className={`relative flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-150 hover:border-primary has-[a:active]:border-primary-dark has-[a:active]:bg-background has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark ${cardRows}`}
+    >
       <ProductPhoto priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <div className="flex flex-1 flex-col gap-1 p-3 with-subgrid:row-span-5 with-subgrid:grid with-subgrid:grid-rows-subgrid">
         {/* wrap-anywhere: a word longer than the card breaks instead of being cut off. */}
         <h2 className="font-medium text-text wrap-anywhere">
           {/* after:inset-0 stretches the link over the card; the card shows its focus ring. */}
@@ -47,8 +56,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         <p className="text-sm text-text-muted">
           <SizeText value={product.sizeValue} unit={product.sizeUnit} />
         </p>
-        <div className="mt-auto pt-1">
-          <Price priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
+        {/* With subgrid this wrapper steps aside (contents): the price and Add get their own rows. */}
+        <div className="mt-auto with-subgrid:contents">
+          <div className="pt-1">
+            <Price priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
+          </div>
           {product.inStock ? (
             <AddToCartButton
               productId={product.id}

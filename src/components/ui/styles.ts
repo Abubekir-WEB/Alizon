@@ -14,9 +14,12 @@ export const outlineButton =
 export const textLink =
   'inline-flex min-h-12 min-w-12 items-center justify-center text-primary underline underline-offset-4 hover:text-primary-dark active:text-primary-dark';
 
-/** Square − / + button of a quantity stepper. */
+/**
+ * Square − / + button of a quantity stepper. Turned off (e.g. − at 1), it
+ * stays visible in sunlight: grey instead of green, on the page background.
+ */
 export const stepperButton =
-  'inline-flex size-12 shrink-0 items-center justify-center rounded-card border-2 border-primary bg-surface text-primary hover:bg-background active:border-primary-dark active:text-primary-dark disabled:border-border disabled:text-text-muted disabled:hover:bg-surface';
+  'inline-flex size-12 shrink-0 items-center justify-center rounded-card border-2 border-primary bg-surface text-primary hover:bg-background active:border-primary-dark active:text-primary-dark disabled:cursor-not-allowed disabled:border-text-muted disabled:bg-background disabled:text-text-muted';
 
 /** Text inputs and text areas: a text-muted border, visible in sunlight (DESIGN.md §3). */
 export const inputField =

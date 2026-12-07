@@ -1,12 +1,12 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useRef } from 'react';
-import { type CheckoutState, placeOrderAction } from '@/actions/checkout';
+import { type FocusEvent, type FormEvent, type ReactNode, useEffect, useId, useRef } from 'react';
+import { type CheckoutState, type CheckoutValues, placeOrderAction } from '@/actions/checkout';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon } from '@/components/ui/icons';
+import { AlertIcon, CheckIcon } from '@/components/ui/icons';
 import { inputField, primaryButton, stickyBar } from '@/components/ui/styles';
+import { CHECKOUT_FIELDS, type CheckoutField, checkoutFieldError, type FieldError } from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
-import type { CheckoutField } from '@/server/checkout';
 
 type FieldLabels = { label: string; hint?: string };
 
@@ -23,6 +23,9 @@ export type CheckoutLabels = {
   placeOrder: string;
   placing: string;
   networkError: string;
+  fixFields: string;
+  /** What to say next to a field, per problem (the server's words). */
+  errors: Record<CheckoutField, Partial<Record<FieldError, string>>>;
 };
 
 type Props = {
@@ -51,21 +54,65 @@ const idle: CheckoutState = { status: 'idle', notices: [], fieldErrors: {}, valu
  * answer, see isPlainFormPost); with it, a lost connection keeps what the
  * shopper typed and says what happened. The browser's own validation
  * messages are off (noValidate): they would be in the phone's language, not
- * the shop's. The server checks every field and answers in the shop's language.
+ * the shop's. With JavaScript, the fields are checked here first with the
+ * server's rules and words (src/lib/checkout-fields.ts), so a mistake shows
+ * at once; the server checks every field again either way.
  */
 export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary, children, answer }: Props) {
   // answeredAt 1: an answer from the address gets the same focus as any other.
   const initialState = answer ? { ...idle, ...answer, answeredAt: 1 } : idle;
-  const { state, formAction, onSubmit, pending } = useFormAction(placeOrderAction, initialState, (previous): CheckoutState => ({
-    ...previous,
-    status: 'failed',
-    notices: [labels.networkError],
-    fieldErrors: {},
-    answeredAt: Date.now(),
-  }));
+  const { state, formAction, onSubmit, pending, update } = useFormAction(
+    placeOrderAction,
+    initialState,
+    (previous): CheckoutState => ({
+      ...previous,
+      status: 'failed',
+      notices: [labels.networkError],
+      fieldErrors: {},
+      answeredAt: Date.now(),
+    }),
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const noticesRef = useRef<HTMLDivElement>(null);
   const ids = useId();
+
+  const errorFor = (field: CheckoutField, typed: string) => {
+    const code = checkoutFieldError(field, typed);
+    return code && (labels.errors[field][code] ?? labels.fixFields);
+  };
+
+  // Mistakes the browser can see are shown without a trip to the server.
+  function checkThenSubmit(event: FormEvent<HTMLFormElement>) {
+    if (pending) return onSubmit(event);
+    const formData = new FormData(event.currentTarget);
+    const values = Object.fromEntries(
+      CHECKOUT_FIELDS.map((field) => [field, String(formData.get(field) ?? '')]),
+    ) as CheckoutValues;
+    const fieldErrors: CheckoutState['fieldErrors'] = {};
+    for (const field of CHECKOUT_FIELDS) {
+      const error = errorFor(field, values[field]);
+      if (error) fieldErrors[field] = error;
+    }
+    if (Object.keys(fieldErrors).length === 0) return onSubmit(event);
+    event.preventDefault();
+    update({ status: 'invalid', notices: [labels.fixFields], fieldErrors, values, answeredAt: Date.now() });
+  }
+
+  // A marked field is checked again when the shopper leaves it, so its mark
+  // goes as soon as it is fixed.
+  function recheck(event: FocusEvent<HTMLFormElement>) {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+    const field = target.name as CheckoutField;
+    if (!CHECKOUT_FIELDS.includes(field) || !state.fieldErrors[field]) return;
+    const error = errorFor(field, target.value);
+    if (error === state.fieldErrors[field]) return;
+    const fieldErrors = { ...state.fieldErrors };
+    if (error) fieldErrors[field] = error;
+    else delete fieldErrors[field];
+    const allFixed = state.status === 'invalid' && Object.keys(fieldErrors).length === 0;
+    update({ ...state, fieldErrors, notices: allFixed ? [] : state.notices });
+  }
 
   // After each answer: go to the first field to fix, or to the messages.
   useEffect(() => {
@@ -112,7 +159,8 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
     <form
       ref={formRef}
       action={formAction}
-      onSubmit={onSubmit}
+      onSubmit={checkThenSubmit}
+      onBlur={recheck}
       noValidate
       data-tour="checkout-form"
       className="flex flex-col gap-6"
@@ -151,8 +199,15 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
       <fieldset data-tour="address" className="flex flex-col gap-4">
         <legend className="mb-3 text-xl font-semibold text-primary-dark">{labels.addressTitle}</legend>
         {field('address', (props) => (
-          <textarea {...props} rows={3} maxLength={ORDER_FIELD_LIMITS.address.max} className={inputField} />
+          <textarea
+            {...props}
+            rows={3}
+            autoComplete="street-address"
+            maxLength={ORDER_FIELD_LIMITS.address.max}
+            className={inputField}
+          />
         ))}
+        {/* No autocomplete token fits a landmark; the browser still offers what was typed here before. */}
         {field('landmark', (props) => (
           <input {...props} type="text" maxLength={ORDER_FIELD_LIMITS.landmark.max} className={inputField} />
         ))}
@@ -171,6 +226,7 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
           <span className="text-lg font-semibold whitespace-nowrap text-text tabular-nums">{total}</span>
         </p>
         <button type="submit" aria-disabled={pending || undefined} className={`${primaryButton} min-w-0 flex-1`}>
+          <CheckIcon className="size-5 shrink-0" />
           {pending ? labels.placing : labels.placeOrder}
         </button>
       </div>

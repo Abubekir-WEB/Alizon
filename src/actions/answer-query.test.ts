@@ -53,6 +53,17 @@ describe('checkout answers in the address', () => {
     }
   });
 
+  it('keep the checkout key after a failure, so "Place order" again finds the same order', () => {
+    const key = '3f2b8c1e-9d4a-4b6f-8e2a-1c5d7f9b0a3e';
+    expect(checkoutOutcomeQuery({ status: 'failed', checkoutKey: key })).toEqual({ problem: 'failed', key });
+    expect(checkoutOutcomeFromQuery({ problem: 'failed', key })).toEqual({ status: 'failed', checkoutKey: key });
+    // Only a key's form travels: anything else is left out both ways.
+    for (const bad of ['', 'not-a-key', `${key}0`, ` ${key}`, '<script>alert(1)</script>']) {
+      expect(checkoutOutcomeQuery({ status: 'failed', checkoutKey: bad })).toEqual({ problem: 'failed' });
+      expect(checkoutOutcomeFromQuery({ problem: 'failed', key: bad })).toEqual({ status: 'failed' });
+    }
+  });
+
   it('ignore anything unknown or out of range', () => {
     expect(checkoutOutcomeFromQuery({})).toBeNull();
     expect(checkoutOutcomeFromQuery({ problem: 'created' })).toBeNull();
@@ -80,6 +91,9 @@ describe('checkout answers in the address', () => {
     expect((await describeCheckoutOutcome({ status: 'rate_limited', retryAfterSeconds: 61 }, 'en')).notices).toEqual([
       'Too many orders in a short time. Please try again in 2 minutes.',
     ]);
+    // A failure says that trying again is safe.
+    expect((await describeCheckoutOutcome({ status: 'failed' }, 'en')).notices).toEqual([en.Checkout.failed]);
+    expect(en.Checkout.failed).toContain("won't be placed twice");
   });
 });
 

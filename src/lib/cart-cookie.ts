@@ -82,3 +82,41 @@ export function withQuantity(lines: readonly CartLine[], productId: number, quan
   }
   return [...lines, { productId, quantity }];
 }
+
+/**
+ * The cart with a product's line at `index` (counted without that line),
+ * holding `quantity`: "Undo" after Remove puts a line back where it was.
+ */
+export function withLineAt(lines: readonly CartLine[], productId: number, quantity: number, index: number): CartLine[] {
+  const others = lines.filter((line) => line.productId !== productId);
+  const at = Math.min(Math.max(Math.trunc(index), 0), others.length);
+  return [...others.slice(0, at), { productId, quantity }, ...others.slice(at)];
+}
+
+// --- The last removed line ("Undo") -------------------------------------------
+
+/**
+ * The line the shopper removed last, so the cart page can offer to put it
+ * back. A cookie of its own (HttpOnly, short-lived); any other change to the
+ * cart forgets it. Like the cart, only a wish: the server checks it again.
+ */
+export const REMOVED_LINE_COOKIE = 'alizon_cart_removed';
+export const REMOVED_LINE_MAX_AGE_SECONDS = 15 * 60;
+
+/** A removed line: its product and quantity, and where it was in the cart (0 = first). */
+export type RemovedLine = CartLine & { index: number };
+
+const REMOVED = /^v1\.(\d{1,9})x(\d{1,2})@(\d{1,2})$/;
+
+export function serializeRemovedLine({ productId, quantity, index }: RemovedLine): string {
+  return `${VERSION}.${productId}x${quantity}@${index}`;
+}
+
+/** Reads the removed-line cookie; null when there is none or it is not as written. */
+export function parseRemovedLine(value: string | null | undefined): RemovedLine | null {
+  const match = value ? REMOVED.exec(value) : null;
+  if (!match) return null;
+  const [productId, quantity, index] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (productId < 1 || quantity < 1 || quantity > MAX_LINE_QUANTITY || index >= MAX_CART_LINES) return null;
+  return { productId, quantity, index };
+}

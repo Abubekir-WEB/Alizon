@@ -71,12 +71,19 @@ function Feedback({ state }: { state: AddToCartState }) {
 
 type CardLabels = { add: string; adding: string; addName: string; networkError: string };
 
-/** "Add" on a product card: one pack per tap. */
+/**
+ * "Add" on a product card: one pack per tap. In the card's grid (subgrid, see
+ * ProductGrid) the button and the message under it are two rows.
+ */
 export function AddToCartButton({ productId, locale, labels }: { productId: number; locale: string; labels: CardLabels }) {
   const { state, formAction, onSubmit, pending } = useAddToCart(labels.networkError);
   return (
     // relative z-10: above the card's stretched product link.
-    <form action={formAction} onSubmit={onSubmit} className="relative z-10 mt-2 flex flex-col gap-1">
+    <form
+      action={formAction}
+      onSubmit={onSubmit}
+      className="relative z-10 mt-2 flex flex-col gap-1 with-subgrid:row-span-2 with-subgrid:grid with-subgrid:grid-rows-subgrid"
+    >
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="locale" value={locale} />
       <button

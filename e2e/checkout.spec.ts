@@ -129,14 +129,32 @@ for (const locale of routing.locales) {
       const moreOnions = main(page).getByRole('button', { name: t('Cart.increase', { name: onions.names[locale] }) });
       await (await hydrated(moreOnions)).click();
       await expect(amount(page, 2 * onions.priceSantim + 2 * tomatoes.priceSantim + FEE)).toBeVisible();
-      await main(page)
-        .getByRole('button', { name: t('Cart.removeName', { name: tomatoes.names[locale] }) })
-        .click();
-      await expect(main(page).getByText(tomatoes.names[locale])).toHaveCount(0);
+
+      // Remove leaves "Undo" in the line's place, and the focus moves there.
+      const removeTomatoes = main(page).getByRole('button', {
+        name: t('Cart.removeName', { name: tomatoes.names[locale] }),
+      });
+      const undo = main(page).getByRole('button', { name: t('Cart.undo'), exact: true });
+      await removeTomatoes.click();
+      await expect(main(page).getByText(t('Cart.removed', { name: tomatoes.names[locale] }))).toBeVisible();
+      await expect(undo).toBeFocused();
+      await expect(removeTomatoes).toHaveCount(0);
       const orderTotal = 2 * onions.priceSantim + FEE;
       await expect(amount(page, orderTotal)).toBeVisible();
       await expect(cartButton).toContainText(t('Header.cartCount', { count: 2 }));
       await expectNoSidewaysScroll(page);
+      expect(await smallTapTargets(page), 'cart with Undo').toEqual([]);
+
+      // Undo puts the line back where it was, with its quantity; then it goes again.
+      await undo.click();
+      await expect(removeTomatoes).toBeFocused();
+      await expect(main(page).getByRole('listitem').nth(1)).toContainText(tomatoes.names[locale]);
+      await expect(amount(page, 2 * onions.priceSantim + 2 * tomatoes.priceSantim + FEE)).toBeVisible();
+      await expect(cartButton).toContainText(t('Header.cartCount', { count: 4 }));
+      await removeTomatoes.click();
+      await expect(undo).toBeVisible();
+      await expect(amount(page, orderTotal)).toBeVisible();
+      await expect(cartButton).toContainText(t('Header.cartCount', { count: 2 }));
       expect(await smallTapTargets(page), 'cart').toEqual([]);
 
       // Checkout as a guest.
@@ -183,6 +201,11 @@ for (const locale of routing.locales) {
       const placeOrderButton = await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
       const field = (name: 'name' | 'phone' | 'address' | 'landmark') =>
         page.getByLabel(t(`Checkout.fields.${name}.label`), { exact: true });
+      // Mistakes the browser can see are shown without sending the form.
+      const posts: string[] = [];
+      page.on('request', (request) => {
+        if (request.method() === 'POST') posts.push(request.url());
+      });
 
       await placeOrderButton.click();
       await expect(main(page).getByText(t('Checkout.fixFields'))).toBeVisible();
@@ -203,8 +226,13 @@ for (const locale of routing.locales) {
       await expect(field('address')).not.toHaveAttribute('aria-invalid', 'true');
       await expect(field('name')).toBeFocused();
       await expectNoSidewaysScroll(page);
+      expect(posts, 'checked in the browser').toEqual([]);
 
+      // A fixed field loses its mark when the shopper leaves it.
       await field('name').fill(details.name);
+      await field('phone').focus();
+      await expect(field('name')).not.toHaveAttribute('aria-invalid', 'true');
+
       await field('phone').fill(details.phone);
       await placeOrderButton.click();
       await expect(page).toHaveURL(placedUrl(locale), { timeout: 20_000 });
@@ -391,6 +419,53 @@ test('"Add" says so when the shop cannot be reached', async ({ page }) => {
   await expect(cardStatus(page, 'en', onions)).toHaveText(t('AddToCart.networkError'));
 });
 
+test('"Add" on a card leaves the card beside it where it is', async ({ page }) => {
+  // Afaan Oromoo: the longest answer under the button.
+  await page.goto('/om/categories/vegetables');
+  // Tops in the page (not the screen), in case the page scrolls.
+  const addButtons = visibleTour(page, 'add-to-cart');
+  const tops = () => addButtons.evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().top + window.scrollY));
+  const onionsCard = main(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: onions.names.om, exact: true }) });
+  const onionsTop = await onionsCard
+    .getByRole('button')
+    .evaluate((button) => button.getBoundingClientRect().top + window.scrollY);
+  const before = await tops();
+  await addFromCard(page, 'om', onions, 1);
+  const after = await tops();
+  // The cards in the same row as the onions keep their price and button in place.
+  const sameRow = before.flatMap((top, i) => (Math.abs(top - onionsTop) < 1 ? [i] : []));
+  expect(sameRow.length, 'cards in the row').toBeGreaterThan(1);
+  for (const i of sameRow) expect(after[i], `card ${i + 1}`).toBeCloseTo(before[i], 0);
+});
+
+test('a field reached with Tab stops above the bottom bar', async ({ page }) => {
+  // Amharic: the tallest text, so the tallest bar.
+  const t = translator('am');
+  await page.goto('/am/categories/vegetables');
+  await addFromCard(page, 'am', onions, 1);
+  await page.goto('/am/checkout');
+  await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
+  await page.getByLabel(t('Checkout.fields.name.label'), { exact: true }).focus();
+  const reached: string[] = [];
+  for (let step = 0; step < 20; step++) {
+    const where = await page.evaluate(() => {
+      const bar = [...document.querySelectorAll<HTMLElement>('.sticky')].find((element) => element.checkVisibility());
+      const active = document.activeElement;
+      if (!bar || !(active instanceof HTMLElement)) return 'nothing focused';
+      if (bar.contains(active)) return 'bar';
+      const name = active.getAttribute('name') ?? active.tagName.toLowerCase();
+      return active.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 0.5 ? `ok ${name}` : `hidden ${name}`;
+    });
+    if (where === 'bar') break;
+    reached.push(where);
+    await page.keyboard.press('Tab');
+  }
+  expect(reached.filter((where) => !where.startsWith('ok')), reached.join(', ')).toEqual([]);
+  expect(reached, 'every field').toEqual(expect.arrayContaining(['ok name', 'ok phone', 'ok address', 'ok landmark', 'ok notes']));
+});
+
 // On a slow network the page arrives before the app's JavaScript files, or
 // they never load. The forms then post like plain HTML forms. React's small
 // inline scripts in the page still run (they show the content that streams in
@@ -432,6 +507,12 @@ test.describe('before the JavaScript files load', () => {
     await main(page).getByRole('button', { name: t('Cart.removeName', { name: tomatoes.names.en }) }).click();
     await expect(main(page).getByText(tomatoes.names.en, { exact: true })).toHaveCount(0);
     await expect(page).toHaveURL('/en/cart');
+    // Undo too: the line comes back with its 3 packs, then it is removed again.
+    await main(page).getByRole('button', { name: t('Cart.undo'), exact: true }).click();
+    await expect(page).toHaveURL('/en/cart');
+    await expect(amount(page, 2 * onions.priceSantim + 3 * tomatoes.priceSantim + FEE)).toBeVisible();
+    await main(page).getByRole('button', { name: t('Cart.removeName', { name: tomatoes.names.en }) }).click();
+    await expect(main(page).getByText(tomatoes.names.en, { exact: true })).toHaveCount(0);
 
     // Problems open the checkout page again, with only codes in its address:
     // what was typed is gone and has to be typed again.

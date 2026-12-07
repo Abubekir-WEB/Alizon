@@ -20,7 +20,9 @@ import { type FormEvent, useActionState, useState, useTransition } from 'react';
  * opening the new page.
  *
  * `submit` replaces the action when JavaScript runs (default: the action
- * itself), e.g. a fetch to a route handler with a smaller answer.
+ * itself), e.g. a fetch to a route handler with a smaller answer, or a check
+ * in the browser before the action. `update` replaces the shown state (e.g.
+ * to clear a field's error once it is fixed).
  */
 export function useFormAction<State>(
   action: (state: Awaited<State>, formData: FormData) => Promise<State>,
@@ -55,5 +57,5 @@ export function useFormAction<State>(
     });
   }
 
-  return { state, formAction, onSubmit, pending };
+  return { state, formAction, onSubmit, pending, update: setClientState };
 }

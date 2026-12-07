@@ -3,10 +3,11 @@
 import { refresh } from 'next/cache';
 import { RedirectType, unstable_rethrow } from 'next/navigation';
 import { redirect } from '@/i18n/navigation';
-import { type CheckoutField, placeOrder, type PlaceOrderResult } from '@/server/checkout';
+import { CHECKOUT_FIELDS, type CheckoutField } from '@/lib/checkout-fields';
+import { placeOrder, type PlaceOrderResult } from '@/server/checkout';
 import { logError } from '@/server/log-error';
 import { withOrderGrant } from '@/server/order-access';
-import { CHECKOUT_FIELDS, checkoutOutcomeQuery, describeCheckoutOutcome } from './checkout-answer';
+import { checkoutOutcomeQuery, describeCheckoutOutcome } from './checkout-answer';
 import {
   clientAddress,
   formLocale,
@@ -66,9 +67,13 @@ export async function placeOrderAction(_previous: CheckoutState, formData: FormD
   }
 
   // Without JavaScript: the checkout page opens again with the answer (codes
-  // only), the cart as it is now and empty fields (see isPlainFormPost).
+  // only), the cart as it is now and empty fields (see isPlainFormPost). After
+  // a failure it keeps this form's checkout key, so a second try can't place
+  // a second order if the first one was saved after all.
   if (await isPlainFormPost()) {
-    redirect({ href: { pathname: '/checkout', query: checkoutOutcomeQuery(result) }, locale });
+    const outcome =
+      result.status === 'failed' ? { status: 'failed' as const, checkoutKey: formText(formData, 'checkoutKey') } : result;
+    redirect({ href: { pathname: '/checkout', query: checkoutOutcomeQuery(outcome) }, locale });
   }
 
   // Show the cart as it is now, with a new "seen" snapshot.

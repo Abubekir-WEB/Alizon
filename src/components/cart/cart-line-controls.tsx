@@ -1,11 +1,12 @@
 'use client';
 
 import { unstable_rethrow } from 'next/navigation';
-import { type FormEvent, useOptimistic, useRef, useState, useTransition } from 'react';
+import { type FormEvent, useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import { updateCartLineAction } from '@/actions/cart';
 import { MinusIcon, PlusIcon, TrashIcon } from '@/components/ui/icons';
 import { stepperButton } from '@/components/ui/styles';
 import { CART_CHANGED_EVENT } from '@/lib/cart-cookie';
+import { cancelFocusRequest, requestFocus, takeFocusRequest } from './cart-focus';
 
 /** Quick taps on − / + are sent as one request for the final quantity. */
 const WAIT_FOR_MORE_TAPS_MS = 400;
@@ -40,6 +41,12 @@ export function CartLineControls({ productId, locale, quantity, max, labels }: P
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const latestTap = useRef(0);
+  const removeRef = useRef<HTMLButtonElement>(null);
+
+  // After Undo, focus comes back to this line's Remove button.
+  useEffect(() => {
+    if (takeFocusRequest(productId, 'line')) removeRef.current?.focus();
+  }, [productId]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,13 +66,18 @@ export function CartLineControls({ productId, locale, quantity, max, labels }: P
       const formData = new FormData();
       formData.set('productId', String(productId));
       formData.set('locale', locale);
-      if (remove) formData.set('intent', 'remove');
-      else formData.set('quantity', String(next));
+      if (remove) {
+        formData.set('intent', 'remove');
+        requestFocus(productId, 'undo'); // the line becomes an "Undo" row
+      } else {
+        formData.set('quantity', String(next));
+      }
       try {
         await updateCartLineAction(formData);
         window.dispatchEvent(new Event(CART_CHANGED_EVENT));
       } catch (error) {
         unstable_rethrow(error);
+        if (remove) cancelFocusRequest();
         startTransition(() => setFailed(true));
       }
     });
@@ -110,6 +122,7 @@ export function CartLineControls({ productId, locale, quantity, max, labels }: P
         </div>
       )}
       <button
+        ref={removeRef}
         type="submit"
         name="intent"
         value="remove"

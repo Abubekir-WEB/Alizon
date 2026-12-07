@@ -3,14 +3,24 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
+import { retryOnConnectionError } from '@/db/connection-error';
 import { orderItems, orders, products } from '@/db/schema';
 import { routing } from '@/i18n/routing';
 import { type CartLine, MAX_CART_LINES, MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
+import {
+  CHECKOUT_FIELDS,
+  type CheckoutField,
+  cleanText,
+  FIELD_ERRORS,
+  type FieldError,
+  type FieldErrors,
+} from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
 import { generateOrderNumber } from '@/lib/order-number';
 import { normalizeEthiopianMobile } from '@/lib/phone';
 import { type AuditEntry, writeAudit } from './audit';
 import { loadCartProducts, type PricedCart, priceLines } from './cart';
+import { logError } from './log-error';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
 import { flatDeliveryFeeSantim } from './settings';
 
@@ -20,9 +30,7 @@ import { flatDeliveryFeeSantim } from './settings';
 // prices. Prices or totals sent by the browser are never used for money: the
 // snapshot of what the shopper saw is only compared (CLAUDE.md "Server-side truth").
 
-export type CheckoutField = 'name' | 'phone' | 'address' | 'landmark' | 'notes';
-export type FieldError = 'required' | 'too_short' | 'too_long' | 'phone_invalid';
-export type FieldErrors = Partial<Record<CheckoutField, FieldError>>;
+export type { CheckoutField, FieldError, FieldErrors } from '@/lib/checkout-fields';
 
 /** What changed between the checkout page the shopper saw and the moment they ordered. */
 export type CartChange =
@@ -61,26 +69,6 @@ export type PlaceOrderInput = {
 };
 
 // --- Input -----------------------------------------------------------------
-
-/**
- * Unicode NFC, without control and text-direction characters, with single
- * spaces. Line breaks are kept (at most one empty line) only where allowed.
- */
-export function cleanText(value: string, keepLineBreaks = false): string {
-  const text = value
-    .normalize('NFC')
-    .replace(/\r\n?/g, '\n')
-    // Escapes, not the characters themselves: invisible text-direction marks in
-    // source code are hard to review.
-    .replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '');
-  if (!keepLineBreaks) return text.replace(/\s+/g, ' ').trim();
-  return text
-    .split('\n')
-    .map((line) => line.replace(/[^\S\n]+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
 
 function textField({ min, max }: { min: number; max: number }, keepLineBreaks = false) {
   return z
@@ -137,20 +125,29 @@ const contextSchema = z.object({
   clientKey: z.string().min(1).max(200),
 });
 
-const FIELD_ERRORS: FieldError[] = ['required', 'too_short', 'too_long', 'phone_invalid'];
-const FIELDS: CheckoutField[] = ['name', 'phone', 'address', 'landmark', 'notes'];
-
 /** The first problem per field, as a code the page translates. */
 export function fieldErrorsFrom(issues: z.core.$ZodIssue[]): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of issues) {
     const field = issue.path[0];
-    if (typeof field !== 'string' || !FIELDS.includes(field as CheckoutField)) continue;
+    if (typeof field !== 'string' || !CHECKOUT_FIELDS.includes(field as CheckoutField)) continue;
     errors[field as CheckoutField] ??= FIELD_ERRORS.includes(issue.message as FieldError)
       ? (issue.message as FieldError)
       : 'required';
   }
   return errors;
+}
+
+const fieldsSchema = checkoutInputSchema.pick({ name: true, phone: true, address: true, landmark: true, notes: true });
+
+/**
+ * The server's check of the visible fields alone, as placeOrder() answers it.
+ * The checkout form runs checkoutFieldErrors() in the browser first; a unit
+ * test compares the two (src/server/checkout.test.ts).
+ */
+export function checkCheckoutFields(values: Partial<Record<CheckoutField, string>>): FieldErrors {
+  const parsed = fieldsSchema.safeParse(values);
+  return parsed.success ? {} : fieldErrorsFrom(parsed.error.issues);
 }
 
 // --- What the shopper saw --------------------------------------------------
@@ -278,22 +275,44 @@ export async function placeOrder(input: PlaceOrderInput, context: PlaceOrderCont
   if (!parsed.success) return { status: 'invalid', fieldErrors: fieldErrorsFrom(parsed.error.issues) };
   const order = parsed.data;
 
-  // A double tap, or a retry after a lost response: answer with the order
-  // this checkout page already placed.
-  const existing = await orderForCheckoutKey(order.checkoutKey);
-  if (existing) {
-    return existing.customerPhone === order.phone
-      ? { status: 'created', orderNumber: existing.number }
-      : { status: 'invalid', fieldErrors: {} };
-  }
-  if (cart.length === 0) return { status: 'empty' };
+  // When the connection to the database fails (a slow network, or Neon waking
+  // a paused database), all of this runs once more. That is safe: the
+  // checkout key finds an order that the first run saved before its answer
+  // was lost, a transaction cut short is rolled back, and a rate limit that
+  // was counted is not counted again.
+  let limitCounted = false;
+  return retryOnConnectionError<PlaceOrderResult>(
+    async () => {
+      // A double tap, or a retry after a lost response: answer with the order
+      // this checkout page already placed.
+      const existing = await orderForCheckoutKey(order.checkoutKey);
+      if (existing) {
+        return existing.customerPhone === order.phone
+          ? { status: 'created', orderNumber: existing.number }
+          : { status: 'invalid', fieldErrors: {} };
+      }
+      if (cart.length === 0) return { status: 'empty' };
 
-  const limit = await consumeRateLimits([
-    { rule: RATE_LIMITS.orderPerAddress, identifier: clientKey },
-    { rule: RATE_LIMITS.orderPerPhone, identifier: order.phone },
-  ]);
-  if (!limit.allowed) return { status: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds };
+      if (!limitCounted) {
+        const limit = await consumeRateLimits([
+          { rule: RATE_LIMITS.orderPerAddress, identifier: clientKey },
+          { rule: RATE_LIMITS.orderPerPhone, identifier: order.phone },
+        ]);
+        if (!limit.allowed) return { status: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds };
+        limitCounted = true;
+      }
+      return saveOrder(order, cart, locale);
+    },
+    (error) => logError('placeOrder, trying once more', error),
+  );
+}
 
+/** The transaction of placeOrder(): checks the cart against what the shopper saw and saves the order. */
+async function saveOrder(
+  order: z.infer<typeof checkoutInputSchema>,
+  cart: CartLine[],
+  locale: Locale,
+): Promise<PlaceOrderResult> {
   const deliveryFeeSantim = flatDeliveryFeeSantim();
   const seen = readSnapshot(order.seen);
 

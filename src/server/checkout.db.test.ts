@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { asc, eq, inArray } from 'drizzle-orm';
 import type { Locale } from 'next-intl';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyMigrations } from '@/db/apply-migrations';
 import { closeDb, getDb } from '@/db/client';
 import { auditLog, orderItems, orders, products, rateLimits } from '@/db/schema';
@@ -15,7 +15,7 @@ import {
   randomPhone,
   removeOrderFixtures,
 } from '@/test/order-fixtures';
-import { addToCart, getCart, removeFromCart, setCartQuantity } from './cart';
+import { addToCart, getCart, removeFromCart, restoreCartLine, setCartQuantity } from './cart';
 import { cartSnapshot, type PlaceOrderInput, type PlaceOrderResult, placeOrder } from './checkout';
 import { withOrderGrant } from './order-access';
 import { findOrder, getOrder } from './orders';
@@ -30,6 +30,15 @@ vi.mock('@/lib/order-number', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/order-number')>();
   return { ...actual, generateOrderNumber: vi.fn(actual.generateOrderNumber) };
 });
+
+// Counted, so a test can see how often placeOrder() counts the rate limits.
+vi.mock('./rate-limit', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./rate-limit')>();
+  return { ...actual, consumeRateLimits: vi.fn(actual.consumeRateLimits) };
+});
+
+/** What the Neon driver throws when its WebSocket can't open: an error caused by the socket's error event. */
+const socketFailure = () => Object.assign(new Error('Failed query: begin'), { cause: new Event('error') });
 
 const cartOf = (...lines: [number, number][]): CartLine[] =>
   lines.map(([productId, quantity]) => ({ productId, quantity }));
@@ -219,6 +228,64 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
         cart: [],
       });
     });
+
+    it('puts a removed line back where it was ("Undo")', async () => {
+      const ctx = { cart: cartOf([ids.uncounted, 2], [ids.lastOne, 1]), locale: 'en' as const };
+      expect(await restoreCartLine({ productId: ids.counted, quantity: 3, index: 1 }, ctx)).toMatchObject({
+        status: 'added',
+        quantity: 3,
+        itemCount: 6,
+        cart: cartOf([ids.uncounted, 2], [ids.counted, 3], [ids.lastOne, 1]),
+      });
+      // At the start, and past the end (lines were removed since): at the end.
+      expect((await restoreCartLine({ productId: ids.counted, quantity: 1, index: 0 }, ctx)).cart).toEqual(
+        cartOf([ids.counted, 1], [ids.uncounted, 2], [ids.lastOne, 1]),
+      );
+      expect((await restoreCartLine({ productId: ids.counted, quantity: 1, index: 49 }, ctx)).cart).toEqual(
+        cartOf([ids.uncounted, 2], [ids.lastOne, 1], [ids.counted, 1]),
+      );
+      // Already back in the cart (another tab): one line, with the quantity asked for.
+      expect(
+        await restoreCartLine({ productId: ids.uncounted, quantity: 4, index: 1 }, ctx),
+      ).toMatchObject({ status: 'added', cart: cartOf([ids.lastOne, 1], [ids.uncounted, 4]) });
+    });
+
+    it('checks a line put back like any other change', async () => {
+      const ctx = { cart: cartOf([ids.uncounted, 2]), locale: 'en' as const };
+      // Stock went down since the line was removed.
+      expect(await restoreCartLine({ productId: ids.counted, quantity: 8, index: 0 }, ctx)).toMatchObject({
+        status: 'limited',
+        quantity: 5,
+        cart: cartOf([ids.counted, 5], [ids.uncounted, 2]),
+      });
+      for (const productId of [ids.soldOut, ids.retired, 999_999_999]) {
+        expect(await restoreCartLine({ productId, quantity: 1, index: 0 }, ctx)).toMatchObject({ cart: ctx.cart });
+      }
+      for (const input of [
+        { productId: ids.counted, quantity: 0, index: 0 },
+        { productId: ids.counted, quantity: 100, index: 0 },
+        { productId: ids.counted, quantity: 1, index: -1 },
+        { productId: ids.counted, quantity: 1, index: 50 },
+        { productId: 'abc', quantity: 1, index: 0 },
+      ]) {
+        expect(await restoreCartLine(input, ctx)).toMatchObject({ status: 'invalid', cart: ctx.cart });
+      }
+    });
+
+    it('names the removed product for "Undo" only when it can be put back', async () => {
+      const cart = cartOf([ids.uncounted, 2]);
+      const removedName = async (removedProductId: unknown, locale: Locale = 'en') =>
+        (await getCart({ removedProductId }, { cart, locale })).removed;
+      expect(await removedName(ids.counted, 'am')).toEqual({ productId: ids.counted, name: 'የሙከራ ምስር' });
+      // The removed product isn't priced as a line.
+      expect((await getCart({ removedProductId: ids.counted }, { cart, locale: 'en' })).lines).toHaveLength(1);
+      expect(await removedName(ids.uncounted)).toBeNull(); // in the cart again
+      expect(await removedName(ids.soldOut)).toBeNull();
+      expect(await removedName(ids.retired)).toBeNull();
+      expect(await removedName(999_999_999)).toBeNull();
+      expect(await removedName('not a product')).toBeNull();
+      expect(await removedName(undefined)).toBeNull();
+    });
   });
 
   describe('placing an order', () => {
@@ -226,7 +293,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       const cart = cartOf([ids.counted, 2], [ids.uncounted, 3]);
       const phone = randomPhone();
       const input = checkoutInput(await seenFor(cart, 'am'), {
-        name: '  Almaz\u0007   Tesfaye‮ ',
+        name: '  Almaz\u0007   Tesfaye\u202E ',
         phone: `0${phone.slice(4, 7)} ${phone.slice(7, 10)} ${phone.slice(10)}`,
         address: 'Kebele 03\r\n\r\n\r\nbehind the stadium',
         notes: '  Call me first  ',
@@ -381,6 +448,74 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       expect(b).toEqual(a);
       expect(a.status).toBe('created');
       expect(await stockOf('counted')).toBe(3); // two orders, one pack each
+    });
+
+    describe('when the connection to the database fails', () => {
+      // placeOrder() logs the first failure; keep the test output clean.
+      beforeEach(() => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+      });
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it('tries once more and places the order once, counting the rate limits once', async () => {
+        const db = getDb();
+        const cart = cartOf([ids.counted, 1]);
+        const input = checkoutInput(await seenFor(cart));
+        const countedBefore = vi.mocked(consumeRateLimits).mock.calls.length;
+        const transaction = vi.spyOn(db, 'transaction').mockRejectedValueOnce(socketFailure());
+
+        const number = created(await placeOrder(input, context(cart)));
+        expect(transaction).toHaveBeenCalledTimes(2);
+        expect(vi.mocked(consumeRateLimits).mock.calls.length - countedBefore).toBe(1);
+        expect(await getDb().$count(orders, eq(orders.checkoutKey, String(input.checkoutKey)))).toBe(1);
+        expect((await orderByNumber(number)).checkoutKey).toBe(input.checkoutKey);
+        expect(await stockOf('counted')).toBe(4);
+      });
+
+      it('answers with the saved order when the answer was lost after saving it', async () => {
+        const db = getDb();
+        const realTransaction = db.transaction.bind(db);
+        const cart = cartOf([ids.counted, 1]);
+        const input = checkoutInput(await seenFor(cart));
+        const transaction = vi.spyOn(db, 'transaction').mockImplementationOnce((async (
+          work: Parameters<typeof db.transaction>[0],
+          config?: Parameters<typeof db.transaction>[1],
+        ) => {
+          await realTransaction(work, config);
+          throw socketFailure();
+        }) as typeof db.transaction);
+
+        const number = created(await placeOrder(input, context(cart)));
+        // The second run found the order by its checkout key: no second transaction.
+        expect(transaction).toHaveBeenCalledTimes(1);
+        expect(await getDb().$count(orders, eq(orders.checkoutKey, String(input.checkoutKey)))).toBe(1);
+        expect((await orderByNumber(number)).checkoutKey).toBe(input.checkoutKey);
+        expect(await stockOf('counted')).toBe(4); // taken once
+      });
+
+      it('gives up after a second failure, without saving anything', async () => {
+        const db = getDb();
+        const cart = cartOf([ids.counted, 1]);
+        const input = checkoutInput(await seenFor(cart));
+        const transaction = vi.spyOn(db, 'transaction').mockRejectedValue(socketFailure());
+
+        await expect(placeOrder(input, context(cart))).rejects.toThrow('Failed query');
+        expect(transaction).toHaveBeenCalledTimes(2);
+        expect(await orderExists(input.checkoutKey)).toBe(false);
+        expect(await stockOf('counted')).toBe(5);
+      });
+
+      it('does not run again after an error that is not about the connection', async () => {
+        const db = getDb();
+        const cart = cartOf([ids.counted, 1]);
+        const input = checkoutInput(await seenFor(cart));
+        const transaction = vi.spyOn(db, 'transaction').mockRejectedValueOnce(new Error('a bug'));
+
+        await expect(placeOrder(input, context(cart))).rejects.toThrow('a bug');
+        expect(transaction).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('answers a broken form field by field', async () => {

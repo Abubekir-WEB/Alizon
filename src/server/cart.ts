@@ -12,6 +12,7 @@ import {
   MAX_CART_LINES,
   MAX_LINE_QUANTITY,
   quantityInCart,
+  withLineAt,
   withQuantity,
 } from '@/lib/cart-cookie';
 import { lineTotalSantim, sumSantim } from '@/lib/money';
@@ -189,16 +190,32 @@ export function priceLines(cart: CartLine[], rows: CartProductRow[], deliveryFee
   };
 }
 
-/** The cart priced from the database right now. */
-export async function getCart(input: Record<string, never>, context: CartContext): Promise<PricedCart> {
-  z.object({}).parse(input);
+/** A product the shopper just removed from the cart, for "Undo". */
+export type RemovedProduct = { productId: number; name: string };
+
+const getCartInputSchema = z.object({ removedProductId: productIdSchema.optional() });
+
+/**
+ * The cart priced from the database right now. With `removedProductId` (the
+ * line the shopper removed last), also that product's name, when it can be
+ * put back: not in the cart again, still sold and in stock. Same query.
+ */
+export async function getCart(
+  input: { removedProductId?: unknown },
+  context: CartContext,
+): Promise<PricedCart & { removed: RemovedProduct | null }> {
+  // A broken removed-line cookie only means no "Undo".
+  const removedId = getCartInputSchema.safeParse(input).data?.removedProductId;
   const { cart, locale } = contextSchema.parse(context);
-  const rows = await loadCartProducts(
-    getDb(),
-    cart.map((line) => line.productId),
-    locale,
-  );
-  return priceLines(cart, rows, flatDeliveryFeeSantim());
+  const ids = cart.map((line) => line.productId);
+  const askRemoved = removedId !== undefined && !ids.includes(removedId);
+  const rows = await loadCartProducts(getDb(), askRemoved ? [...ids, removedId] : ids, locale);
+  const row = askRemoved ? rows.find((candidate) => candidate.id === removedId) : undefined;
+  const canPutBack = row !== undefined && row.sellable && (row.stockQuantity === null || row.stockQuantity > 0);
+  return {
+    ...priceLines(cart, rows, flatDeliveryFeeSantim()),
+    removed: canPutBack ? { productId: row.id, name: row.name } : null,
+  };
 }
 
 export type CartChangeResult =
@@ -275,4 +292,27 @@ export async function removeFromCart(input: { productId: unknown }, context: Car
   if (!parsed.success) return unchanged('invalid', cart);
   const next = withQuantity(cart, parsed.data.productId, 0);
   return { status: 'removed', cart: next, quantity: 0, itemCount: cartItemCount(next) };
+}
+
+const restoreInputSchema = z.object({
+  productId: productIdSchema,
+  quantity: z.coerce.number().int().min(1).max(MAX_LINE_QUANTITY),
+  index: z.coerce.number().int().min(0).max(MAX_CART_LINES - 1),
+});
+
+/**
+ * "Undo" after Remove: puts the line back where it was (`index`) with its
+ * quantity, checked against what can be bought now like any other change.
+ */
+export async function restoreCartLine(
+  input: { productId: unknown; quantity: unknown; index: unknown },
+  context: CartContext,
+): Promise<CartChangeResult> {
+  const { cart, locale } = contextSchema.parse(context);
+  const parsed = restoreInputSchema.safeParse(input);
+  if (!parsed.success) return unchanged('invalid', cart);
+  const { productId, quantity, index } = parsed.data;
+  const result = await setQuantity(cart, locale, productId, quantity, 'added');
+  if (result.status !== 'added' && result.status !== 'limited') return result;
+  return { ...result, cart: withLineAt(cart, productId, result.quantity, index) };
 }

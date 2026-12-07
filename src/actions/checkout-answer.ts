@@ -1,9 +1,10 @@
 import 'server-only';
 import type { Locale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { CHECKOUT_FIELDS, type CheckoutField, FIELD_ERRORS, type FieldError, type FieldErrors } from '@/lib/checkout-fields';
 import { formatEtb } from '@/lib/money';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
-import type { CartChange, CheckoutField, FieldError, FieldErrors, PlaceOrderResult } from '@/server/checkout';
+import type { CartChange, PlaceOrderResult } from '@/server/checkout';
 import { firstValue, type Query, retryAfterFromQuery, waitMinutes } from './answer-query';
 
 // The answers of "Place order" other than a placed order, as translated
@@ -14,7 +15,12 @@ import { firstValue, type Query, retryAfterFromQuery, waitMinutes } from './answ
 export type CheckoutOutcome =
   | Extract<PlaceOrderResult, { status: 'invalid' | 'empty' | 'rate_limited' }>
   | { status: 'changed'; changes: CartChange[] }
-  | { status: 'failed' };
+  /**
+   * The server failed, so the order may or may not be saved. `checkoutKey`:
+   * the form's key, for the page to use again, so tapping "Place order" again
+   * can't place a second order.
+   */
+  | { status: 'failed'; checkoutKey?: string };
 
 export type CheckoutMessages = {
   /** Messages above the form; the first one is the main one. */
@@ -23,8 +29,8 @@ export type CheckoutMessages = {
   fieldErrors: Partial<Record<CheckoutField, string>>;
 };
 
-export const CHECKOUT_FIELDS: CheckoutField[] = ['name', 'phone', 'address', 'landmark', 'notes'];
-const FIELD_ERRORS: FieldError[] = ['required', 'too_short', 'too_long', 'phone_invalid'];
+/** A checkout key's form (randomUUID()); placeOrder() checks it properly. */
+const CHECKOUT_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Translate = Awaited<ReturnType<typeof getTranslations<'Checkout'>>>;
 
@@ -52,7 +58,10 @@ export async function describeCheckoutOutcome(outcome: CheckoutOutcome, locale: 
   }
 }
 
-/** The outcome as query parameters of the checkout page: codes only. */
+/**
+ * The outcome as query parameters of the checkout page: codes only, and for
+ * 'failed' the form's checkout key (random, nothing the shopper typed).
+ */
 export function checkoutOutcomeQuery(outcome: CheckoutOutcome): Record<string, string> {
   switch (outcome.status) {
     case 'invalid': {
@@ -65,6 +74,10 @@ export function checkoutOutcomeQuery(outcome: CheckoutOutcome): Record<string, s
     }
     case 'rate_limited':
       return { problem: 'rate_limited', minutes: String(waitMinutes(outcome.retryAfterSeconds)) };
+    case 'failed':
+      return outcome.checkoutKey && CHECKOUT_KEY.test(outcome.checkoutKey)
+        ? { problem: 'failed', key: outcome.checkoutKey }
+        : { problem: 'failed' };
     default:
       // 'changed': the page shows the cart as it is now.
       return { problem: outcome.status };
@@ -88,13 +101,30 @@ export function checkoutOutcomeFromQuery(query: Query): CheckoutOutcome | null {
       return { status: 'empty' };
     case 'rate_limited':
       return { status: 'rate_limited', retryAfterSeconds: retryAfterFromQuery(query.minutes) };
-    case 'failed':
-      return { status: 'failed' };
+    case 'failed': {
+      const key = firstValue(query.key);
+      return key && CHECKOUT_KEY.test(key) ? { status: 'failed', checkoutKey: key } : { status: 'failed' };
+    }
     default:
       return null;
   }
 }
 
+/**
+ * Every message the checkout form can show next to a field, for its own check
+ * in the browser (the same words as the server's answer).
+ */
+export async function checkoutFieldMessages(
+  locale: Locale,
+): Promise<Record<CheckoutField, Partial<Record<FieldError, string>>>> {
+  const t = await getTranslations({ locale, namespace: 'Checkout' });
+  return Object.fromEntries(
+    CHECKOUT_FIELDS.map((field) => [
+      field,
+      Object.fromEntries(FIELD_ERRORS.map((code) => [code, fieldErrorMessage(t, field, code)])),
+    ]),
+  ) as Record<CheckoutField, Partial<Record<FieldError, string>>>;
+}
 
 function fieldErrorMessage(t: Translate, field: CheckoutField, code: FieldError): string {
   switch (code) {

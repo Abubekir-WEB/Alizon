@@ -2,7 +2,18 @@ import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { hasLocale, type Locale } from 'next-intl';
 import { routing } from '@/i18n/routing';
-import { CART_COOKIE, CART_COOKIE_MAX_AGE_SECONDS, type CartLine, parseCart, serializeCart } from '@/lib/cart-cookie';
+import {
+  CART_COOKIE,
+  CART_COOKIE_MAX_AGE_SECONDS,
+  type CartLine,
+  parseCart,
+  parseRemovedLine,
+  REMOVED_LINE_COOKIE,
+  REMOVED_LINE_MAX_AGE_SECONDS,
+  type RemovedLine,
+  serializeCart,
+  serializeRemovedLine,
+} from '@/lib/cart-cookie';
 import { ORDER_ACCESS_COOKIE, ORDER_ACCESS_MAX_AGE_SECONDS } from '@/server/order-access';
 
 // Request helpers for Server Actions and pages: cookies, the client's address
@@ -17,16 +28,38 @@ export async function readCart(): Promise<CartLine[]> {
   return parseCart((await cookies()).get(CART_COOKIE)?.value);
 }
 
-/** Saves the cart (Server Actions and route handlers); an empty cart deletes the cookie. */
+/**
+ * Saves the cart (Server Actions and route handlers); an empty cart deletes
+ * the cookie. A change to the cart also forgets the removed line, so "Undo"
+ * only ever undoes the last change.
+ */
 export async function writeCart(lines: CartLine[]): Promise<void> {
   const value = serializeCart(lines);
+  const jar = await cookies();
   // Not HttpOnly: the header reads the item count in the browser. It holds no secrets.
-  (await cookies()).set(CART_COOKIE, value, {
+  jar.set(CART_COOKIE, value, {
     path: '/',
     maxAge: value ? CART_COOKIE_MAX_AGE_SECONDS : 0,
     sameSite: 'lax',
     secure,
     httpOnly: false,
+  });
+  if (jar.has(REMOVED_LINE_COOKIE)) await writeRemovedLine(null);
+}
+
+/** The line the shopper removed last, for "Undo" (see REMOVED_LINE_COOKIE). */
+export async function readRemovedLine(): Promise<RemovedLine | null> {
+  return parseRemovedLine((await cookies()).get(REMOVED_LINE_COOKIE)?.value);
+}
+
+/** Remembers the removed line after writeCart(), or forgets it (null). */
+export async function writeRemovedLine(line: RemovedLine | null): Promise<void> {
+  (await cookies()).set(REMOVED_LINE_COOKIE, line ? serializeRemovedLine(line) : '', {
+    path: '/',
+    maxAge: line ? REMOVED_LINE_MAX_AGE_SECONDS : 0,
+    sameSite: 'lax',
+    secure,
+    httpOnly: true,
   });
 }
 

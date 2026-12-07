@@ -90,6 +90,8 @@
       "increase": "needs native review",
       "remove": "needs native review",
       "removeName": "needs native review",
+      "removed": "needs native review",
+      "undo": "needs native review",
       "networkError": "needs native review",
       "issue": {
         "unavailable": "needs native review",
@@ -101,6 +103,7 @@
       "subtotal": "needs native review",
       "deliveryFee": "needs native review",
       "total": "needs native review",
+      "updating": "needs native review",
       "checkout": "needs native review",
       "nothingToBuy": "needs native review"
     },
@@ -305,13 +308,15 @@
     "empty": "Gaariin keessan duwwaa dha.",
     "emptyHint": "Oomishaalee ramaddiin ykn barbaachaan argadhaa.",
     "browse": "Ramaddiiwwan ilaalaa",
-    "itemCount": "{count, plural, one {meeshaa #} other {meeshaalee #}}",
+    "itemCount": "{count, plural, one {Meeshaa #} other {Meeshaalee #}}",
     "each": "Tokkoon {price}",
     "quantityOf": "Baay'ina {name}:",
     "decrease": "{name} tokko hir'isi",
     "increase": "{name} tokko dabali",
     "remove": "Baasi",
     "removeName": "{name} baasi",
+    "removed": "{name} baafameera.",
+    "undo": "Deebisi",
     "networkError": "Gaarii keessan haaromsuu hin dandeenye. Walqunnamtii keessan mirkaneeffadhaatii irra deebi'aa yaalaa.",
     "issue": {
       "unavailable": "Kana booda hin gurguramu. Maaloo baasaa.",
@@ -323,6 +328,7 @@
     "subtotal": "Ida'ama xiqqaa",
     "deliveryFee": "Kaffaltii geejjibaa",
     "total": "Waliigala",
+    "updating": "Haaromfamaa jira…",
     "checkout": "Gara ajajaatti darbi",
     "nothingToBuy": "Amma gaarii keessan keessaa wanti bitamu hin jiru. Maaloo oomishaalee olitti mallattoo qaban baasaa."
   },
@@ -371,7 +377,7 @@
     "backToCart": "Gara gaariitti deebi'i",
     "fixFields": "Maaloo iddoowwan armaan gaditti mallattoo qaban sirreessaa.",
     "reload": "Fuulli kun yeroon isaa darbeera. Maaloo irra deebi'aa fe'aatii yaalaa.",
-    "failed": "Rakkoon gama keenyaan uumameera, ajajni keessanis hin galmoofne. Maaloo yeroo muraasaan booda irra deebi'aa yaalaa.",
+    "failed": "Rakkoon gama keenyaan uumameera, ajajni keessanis hin galmoofne. Maaloo yeroo muraasaan booda “Ajaja ergi” irra deebi'aa tuqaa: si'a lama hin galmaa'u.",
     "rateLimited": "Yeroo gabaabaa keessatti ajajni baay'een ergameera. Maaloo daqiiqaa {minutes} booda irra deebi'aa yaalaa.",
     "changed": {
       "title": "Fuula kana erga banattanii booda gaariin keessan jijjiirameera. Maaloo ilaalaatii ajaja irra deebi'aa ergaa.",

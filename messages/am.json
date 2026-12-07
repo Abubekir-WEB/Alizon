@@ -90,6 +90,8 @@
       "increase": "needs native review",
       "remove": "needs native review",
       "removeName": "needs native review",
+      "removed": "needs native review",
+      "undo": "needs native review",
       "networkError": "needs native review",
       "issue": {
         "unavailable": "needs native review",
@@ -101,6 +103,7 @@
       "subtotal": "needs native review",
       "deliveryFee": "needs native review",
       "total": "needs native review",
+      "updating": "needs native review",
       "checkout": "needs native review",
       "nothingToBuy": "needs native review"
     },
@@ -312,6 +315,8 @@
     "increase": "አንድ {name} ጨምር",
     "remove": "አስወግድ",
     "removeName": "{name}ን አስወግድ",
+    "removed": "{name} ተወግዷል።",
+    "undo": "ቀልብስ",
     "networkError": "ጋሪዎን ማዘመን አልቻልንም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
     "issue": {
       "unavailable": "ከእንግዲህ አይሸጥም። እባክዎ ያስወግዱት።",
@@ -323,6 +328,7 @@
     "subtotal": "ንዑስ ድምር",
     "deliveryFee": "የማድረሻ ክፍያ",
     "total": "ጠቅላላ",
+    "updating": "በማዘመን ላይ…",
     "checkout": "ወደ ትዕዛዝ ቀጥል",
     "nothingToBuy": "አሁን በጋሪዎ ውስጥ የሚገዛ ምርት የለም። እባክዎ ከላይ ምልክት የተደረገባቸውን ምርቶች ያስወግዱ።"
   },
@@ -371,7 +377,7 @@
     "backToCart": "ወደ ጋሪ ተመለስ",
     "fixFields": "እባክዎ ከታች ምልክት የተደረገባቸውን መስኮች ያስተካክሉ።",
     "reload": "ይህ ገጽ ጊዜው አልፎበታል። እባክዎ ገጹን እንደገና ጭነው ይሞክሩ።",
-    "failed": "በእኛ በኩል ችግር ስለተፈጠረ ትዕዛዝዎ አልተመዘገበም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+    "failed": "በእኛ በኩል ችግር ስለተፈጠረ ትዕዛዝዎ አልተመዘገበም። እባክዎ ትንሽ ቆይተው “ትዕዛዙን ላክ” የሚለውን እንደገና ይንኩ፤ ሁለት ጊዜ አይመዘገብም።",
     "rateLimited": "በአጭር ጊዜ ውስጥ ብዙ ትዕዛዞች ተልከዋል። እባክዎ ከ{minutes} ደቂቃ በኋላ እንደገና ይሞክሩ።",
     "changed": {
       "title": "ይህን ገጽ ከከፈቱ በኋላ ጋሪዎ ተቀይሯል። እባክዎ ይመልከቱትና ትዕዛዙን እንደገና ይላኩ።",

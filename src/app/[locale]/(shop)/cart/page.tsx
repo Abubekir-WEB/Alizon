@@ -3,15 +3,15 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { readCart } from '@/actions/request';
+import { readCart, readRemovedLine } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
-import { CartView } from '@/components/cart/cart-view';
+import { CartView, type RemovedRow } from '@/components/cart/cart-view';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { CartSkeleton } from '@/components/shop/skeletons';
 import { serializeCart } from '@/lib/cart-cookie';
-import { getCart, type PricedCart } from '@/server/cart';
+import { getCart } from '@/server/cart';
 import { logError } from '@/server/log-error';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,19 +44,22 @@ async function CartContent() {
   // random bytes, which Next.js refuses while prerendering.
   await connection();
   const locale = await getLocale();
-  const cart = await readCart();
-  let priced: PricedCart;
+  const [cart, removedLine] = await Promise.all([readCart(), readRemovedLine()]);
+  let priced: Awaited<ReturnType<typeof getCart>>;
   try {
-    priced = await getCart({}, { cart, locale });
+    priced = await getCart({ removedProductId: removedLine?.productId }, { cart, locale });
   } catch (error) {
     unstable_rethrow(error);
     logError('cart page', error);
     return <LoadError />;
   }
+  // "Undo" only for a line that can be put back (getCart checks it).
+  const removed: RemovedRow | null =
+    priced.removed && removedLine ? { ...priced.removed, index: removedLine.index } : null;
   return (
     <>
       <CartSync cart={serializeCart(cart)} />
-      <CartView cart={priced} />
+      <CartView cart={priced} removed={removed} />
     </>
   );
 }

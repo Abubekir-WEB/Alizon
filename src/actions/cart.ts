@@ -1,9 +1,18 @@
 'use server';
 
 import { redirect } from '@/i18n/navigation';
-import { type CartChangeResult, removeFromCart, setCartQuantity } from '@/server/cart';
+import type { CartLine } from '@/lib/cart-cookie';
+import { type CartChangeResult, removeFromCart, restoreCartLine, setCartQuantity } from '@/server/cart';
 import { type AddToCartState, addToCartForShopper } from './add-to-cart';
-import { formLocale, formText, isPlainFormPost, readCart, writeCart } from './request';
+import {
+  formLocale,
+  formText,
+  isPlainFormPost,
+  readCart,
+  readRemovedLine,
+  writeCart,
+  writeRemovedLine,
+} from './request';
 
 // Cart Server Actions: thin wrappers around src/server/cart.ts that read and
 // write the cart cookie. Writing the cookie makes Next.js send the current page
@@ -36,6 +45,9 @@ export async function addToCartAction(_previous: AddToCartState, formData: FormD
  * The − / + and Remove buttons of a cart line. Each − / + button sends the new
  * quantity itself (name="quantity"), so the form works without JavaScript;
  * the cart page then opens again (see isPlainFormPost).
+ *
+ * A removed line is remembered (product, quantity, place in the list), so the
+ * cart page can offer "Undo" where the line was.
  */
 export async function updateCartLineAction(formData: FormData): Promise<void> {
   const locale = formLocale(formData);
@@ -45,6 +57,33 @@ export async function updateCartLineAction(formData: FormData): Promise<void> {
     formText(formData, 'intent') === 'remove'
       ? await removeFromCart({ productId }, context)
       : await setCartQuantity({ productId, quantity: formText(formData, 'quantity') }, context);
-  if (CHANGED.includes(result.status)) await writeCart(result.cart);
+  if (CHANGED.includes(result.status)) {
+    await writeCart(result.cart);
+    const removed = result.status === 'removed' ? removedLine(context.cart, result.cart) : null;
+    if (removed) await writeRemovedLine(removed);
+  }
+  if (await isPlainFormPost()) redirect({ href: '/cart', locale });
+}
+
+/** The line that is in `before` but not in `after`, with its place in `before`. */
+function removedLine(before: CartLine[], after: CartLine[]) {
+  const index = before.findIndex((line) => !after.some((kept) => kept.productId === line.productId));
+  return index === -1 ? null : { ...before[index], index };
+}
+
+/**
+ * "Undo" after Remove: puts the remembered line back where it was. The form
+ * names the product the page showed, so an Undo from an older page (another
+ * tab, the back button) never brings back a different product.
+ */
+export async function undoRemoveAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const removed = await readRemovedLine();
+  if (removed && String(removed.productId) === formText(formData, 'productId')) {
+    const result = await restoreCartLine(removed, { cart: await readCart(), locale });
+    // writeCart also forgets the removed line; when it can't come back, forget it here.
+    if (CHANGED.includes(result.status)) await writeCart(result.cart);
+    else await writeRemovedLine(null);
+  }
   if (await isPlainFormPost()) redirect({ href: '/cart', locale });
 }

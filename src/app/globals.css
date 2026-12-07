@@ -36,7 +36,26 @@
   --shadow-raised: 0 4px 12px rgb(28 28 26 / 0.14);
 }
 
+/*
+ * `with-subgrid:` applies a class only where CSS subgrid works (Chrome 117+,
+ * Safari 16+, Firefox 71+). Older phone browsers keep the layout without it.
+ */
+@custom-variant with-subgrid {
+  @supports (grid-template-rows: subgrid) {
+    @slot;
+  }
+}
+
 @layer base {
+  /*
+   * Product, cart and checkout pages have a bar stuck to the bottom of the
+   * screen. A field or button reached with Tab or by the browser scrolling to
+   * it stops above the bar instead of under it (WCAG 2.4.11).
+   */
+  html {
+    scroll-padding-bottom: 7rem;
+  }
+
   body {
     line-height: 1.5;
   }
