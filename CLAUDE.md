@@ -8,10 +8,17 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 - Next.js 16 (App Router, Cache Components on) + TypeScript (strict). **Next 16 differs from
   older training data** (e.g. Middleware is now `src/proxy.ts`): read the guide in
   `node_modules/next/dist/docs/` before writing Next.js code (see AGENTS.md).
+  Forms work before the JavaScript files load (slow networks). A form posted that way to a page
+  that streams part of its content gets only that part back from Next 16, a blank screen, so its
+  Server Action answers with a redirect (`isPlainFormPost()` in `src/actions/request.ts`): codes
+  in the address, never what was typed. `e2e/checkout.spec.ts` tests this with the JS files blocked.
 - Tailwind CSS v4. Colors are defined **only** in the `@theme static` block of `src/app/globals.css`
   (Tailwind classes + CSS variables; `npm test` checks contrast). Never write a hex color elsewhere.
 - Postgres on Neon with Drizzle ORM (schema in `src/db/schema/`, migrations in `drizzle/`). The app's
   db client must use `drizzle-orm/neon-serverless` (interactive transactions), not `neon-http`.
+  Uncached database reads in pages go below `await connection()` (`next/server`): with Partial
+  Prefetching, code above it also runs in link prefetches, where the driver's connection setup
+  (random bytes) is refused. Cached reads (`'use cache'`) don't need it.
   Neon CLI: project and branch linked in `.neon` (git-ignored), branch policy in `neon.ts`. Branches:
   `production` (default, never sample data), `test` (automated tests only) and `dev` (local
   development with the sample catalog, no expiry; `.neon` and `.env.local` point here).
@@ -34,7 +41,7 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Unit and integration tests | `npm test` (Vitest, single run; DB tests use `DATABASE_URL_TEST` only) |
 | End-to-end tests | `npm run test:e2e` (sets up test DB, builds, serves on port 3100, phone 390x844) |
 | Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev) |
-| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch) |
+| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, audit log and rate limits) |
 | Neon env vars | `neon env pull` (linked branch's `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_*` into `.env.local`) |
 
 ## Non-negotiable rules
@@ -85,8 +92,8 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 - Use the `i18n-check` skill before finishing UI work.
 
 ## Planned language gate, guided ordering tour and voice assistant (DESIGN.md §10)
-- Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `delivery-slot`,
-  `address`, `payment-options`. Never rename or remove them.
+- Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `cart-page`,
+  `checkout-form`, `delivery-slot`, `address`, `payment-options`. Never rename or remove them.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
   validated input object plus explicit context (user, locale), a plain serializable result, no
   `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, so the voice

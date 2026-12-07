@@ -1,0 +1,102 @@
+import { sql } from 'drizzle-orm';
+import { bigint, check, index, integer, pgEnum, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import { MAX_LINE_QUANTITY } from '../../lib/cart-cookie.ts';
+import { ORDER_FIELD_LIMITS } from '../../lib/order-fields.ts';
+import { ORDER_NUMBER_PATTERN } from '../../lib/order-number.ts';
+import { ETHIOPIAN_MOBILE_PATTERN } from '../../lib/phone.ts';
+import { products } from './catalog.ts';
+import { timestamps } from './columns.ts';
+import { localeEnum, sizeUnitEnum } from './enums.ts';
+
+// Orders (Milestone 2): guests order without an account. An order keeps copies
+// of product names, sizes and prices as they were when it was placed, so later
+// catalog changes never change it. Money is integer santim; orders are never
+// deleted (cancelled ones keep their row).
+
+/**
+ * Milestone 2 only creates `pending_payment` orders. Payment (Milestone 4)
+ * moves them on, only through allowed transitions.
+ */
+export const orderStatusEnum = pgEnum('order_status', ['pending_payment', 'paid', 'cancelled']);
+
+const { name, address, landmark, notes } = ORDER_FIELD_LIMITS;
+
+export const orders = pgTable(
+  'orders',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    /** Short, random and not sequential, e.g. 7KQ4M2XP (shown as 7KQ4-M2XP). */
+    number: text('number').notNull().unique(),
+    status: orderStatusEnum('status').notNull().default('pending_payment'),
+    /** The language the customer ordered in (names in order_items are in it). */
+    locale: localeEnum('locale').notNull(),
+    customerName: text('customer_name').notNull(),
+    /** Ethiopian mobile number in international form: +2519XXXXXXXX or +2517XXXXXXXX. */
+    customerPhone: text('customer_phone').notNull(),
+    /** Neighborhood (kebele) and directions. */
+    deliveryAddress: text('delivery_address').notNull(),
+    deliveryLandmark: text('delivery_landmark').notNull(),
+    notes: text('notes'),
+    subtotalSantim: bigint('subtotal_santim', { mode: 'number' }).notNull(),
+    /** Flat fee until delivery zones arrive (Milestone 3). */
+    deliveryFeeSantim: bigint('delivery_fee_santim', { mode: 'number' }).notNull(),
+    totalSantim: bigint('total_santim', { mode: 'number' }).notNull(),
+    /**
+     * Random key of the checkout page that placed the order: the same key twice
+     * (double tap, retry after a lost response) returns this order, not a new one.
+     */
+    checkoutKey: uuid('checkout_key').notNull().unique(),
+    ...timestamps,
+  },
+  (t) => [
+    check('orders_number_format', sql`${t.number} ~ ${sql.raw(`'${ORDER_NUMBER_PATTERN}'`)}`),
+    check('orders_customer_phone_format', sql`${t.customerPhone} ~ ${sql.raw(`'${ETHIOPIAN_MOBILE_PATTERN}'`)}`),
+    check(
+      'orders_customer_name_length',
+      sql`char_length(${t.customerName}) BETWEEN ${sql.raw(String(name.min))} AND ${sql.raw(String(name.max))}`,
+    ),
+    check(
+      'orders_delivery_address_length',
+      sql`char_length(${t.deliveryAddress}) BETWEEN ${sql.raw(String(address.min))} AND ${sql.raw(String(address.max))}`,
+    ),
+    check(
+      'orders_delivery_landmark_length',
+      sql`char_length(${t.deliveryLandmark}) BETWEEN ${sql.raw(String(landmark.min))} AND ${sql.raw(String(landmark.max))}`,
+    ),
+    check('orders_notes_length', sql`${t.notes} IS NULL OR char_length(${t.notes}) <= ${sql.raw(String(notes.max))}`),
+    check('orders_money_not_negative', sql`${t.subtotalSantim} >= 0 AND ${t.deliveryFeeSantim} >= 0`),
+    check('orders_total_is_subtotal_plus_fee', sql`${t.totalSantim} = ${t.subtotalSantim} + ${t.deliveryFeeSantim}`),
+    // Order lookup and per-phone limits; the admin's order list later.
+    index('orders_customer_phone_idx').on(t.customerPhone, t.createdAt),
+    index('orders_status_idx').on(t.status, t.createdAt),
+  ],
+);
+
+export const orderItems = pgTable(
+  'order_items',
+  {
+    orderId: bigint('order_id', { mode: 'number' })
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    /** Products are deactivated, never deleted, so an ordered product always exists. */
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'restrict' }),
+    /** Name in the order's language when it was placed. */
+    productName: text('product_name').notNull(),
+    /** English name for staff, whatever language the customer used. */
+    productNameEn: text('product_name_en').notNull(),
+    sizeValue: integer('size_value').notNull(),
+    sizeUnit: sizeUnitEnum('size_unit').notNull(),
+    unitPriceSantim: integer('unit_price_santim').notNull(),
+    quantity: integer('quantity').notNull(),
+    lineTotalSantim: bigint('line_total_santim', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.orderId, t.productId] }),
+    check('order_items_unit_price_positive', sql`${t.unitPriceSantim} > 0`),
+    check('order_items_quantity_range', sql`${t.quantity} BETWEEN 1 AND ${sql.raw(String(MAX_LINE_QUANTITY))}`),
+    check('order_items_line_total', sql`${t.lineTotalSantim} = ${t.unitPriceSantim}::bigint * ${t.quantity}`),
+    index('order_items_product_id_idx').on(t.productId),
+  ],
+);

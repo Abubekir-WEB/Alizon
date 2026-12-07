@@ -19,6 +19,8 @@ export type CatalogContext = { locale: Locale };
 
 /** What a product card shows (DESIGN.md §4). */
 export type ProductCard = {
+  /** For "Add to cart". */
+  id: number;
   slug: string;
   name: string;
   sizeValue: number;
@@ -70,6 +72,7 @@ async function selectProductCards(locale: Locale, where: SQL | undefined, limit:
   const fallback = alias(productTranslations, 'fallback_text');
   const rows = await getDb()
     .select({
+      id: products.id,
       slug: products.slug,
       name: translated<string>(local.name, fallback.name),
       sizeValue: products.sizeValue,
@@ -152,6 +155,7 @@ export async function getProduct(input: { slug: string }, context: CatalogContex
   const categoryFallback = alias(categoryTranslations, 'category_fallback_text');
   const [row] = await getDb()
     .select({
+      id: products.id,
       slug: products.slug,
       name: translated<string>(local.name, fallback.name),
       description: translated<string | null>(local.description, fallback.description),

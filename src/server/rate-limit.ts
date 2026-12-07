@@ -1,0 +1,69 @@
+import 'server-only';
+import { lt, sql } from 'drizzle-orm';
+import { getDb } from '@/db/client';
+import { rateLimits } from '@/db/schema';
+import { keyedHash } from './keyed-hash';
+import { rateLimitMultiplier } from './settings';
+
+// Fixed-window rate limits stored in Postgres (the rate_limits table), so they
+// hold across server instances without another service. Identifiers (an IP
+// address, a phone or order number) are stored only as keyed hashes.
+
+export type RateLimitRule = { bucket: string; limit: number; windowSeconds: number };
+
+/**
+ * Many phones in Ethiopia share one carrier IP address (CGNAT), so the
+ * per-address limits are generous; the per-phone and per-order limits do most
+ * of the work.
+ */
+export const RATE_LIMITS = {
+  orderPerAddress: { bucket: 'order-ip', limit: 10, windowSeconds: 10 * 60 },
+  orderPerPhone: { bucket: 'order-phone', limit: 5, windowSeconds: 60 * 60 },
+  lookupPerAddress: { bucket: 'lookup-ip', limit: 10, windowSeconds: 10 * 60 },
+  lookupPerOrder: { bucket: 'lookup-order', limit: 5, windowSeconds: 60 * 60 },
+} satisfies Record<string, RateLimitRule>;
+
+export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Counts one attempt against every rule (one database round trip) and says
+ * whether all of them still allow it. Every attempt counts, allowed or not.
+ */
+export async function consumeRateLimits(
+  checks: { rule: RateLimitRule; identifier: string }[],
+  now: Date = new Date(),
+): Promise<RateLimitResult> {
+  const multiplier = rateLimitMultiplier();
+  const rows = checks.map(({ rule, identifier }) => {
+    const windowMs = rule.windowSeconds * 1000;
+    const windowStart = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
+    return { bucket: rule.bucket, keyHash: keyedHash('rate-limit', `${rule.bucket}\n${identifier}`), windowStart, count: 1 };
+  });
+
+  const db = getDb();
+  const counts = await db
+    .insert(rateLimits)
+    .values(rows)
+    .onConflictDoUpdate({
+      target: [rateLimits.bucket, rateLimits.keyHash, rateLimits.windowStart],
+      set: { count: sql`${rateLimits.count} + 1` },
+    })
+    .returning({ bucket: rateLimits.bucket, count: rateLimits.count, windowStart: rateLimits.windowStart });
+
+  // Now and then, drop windows that ended long ago (the longest lasts an hour).
+  if (Math.random() < 0.02) {
+    await db.delete(rateLimits).where(lt(rateLimits.windowStart, new Date(now.getTime() - DAY_MS)));
+  }
+
+  let retryAfterSeconds = 0;
+  for (const { rule } of checks) {
+    const row = counts.find((count) => count.bucket === rule.bucket);
+    if (row && row.count > rule.limit * multiplier) {
+      const windowEnd = row.windowStart.getTime() + rule.windowSeconds * 1000;
+      retryAfterSeconds = Math.max(retryAfterSeconds, Math.ceil((windowEnd - now.getTime()) / 1000));
+    }
+  }
+  return retryAfterSeconds > 0 ? { allowed: false, retryAfterSeconds } : { allowed: true };
+}

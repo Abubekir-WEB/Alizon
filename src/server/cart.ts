@@ -1,0 +1,278 @@
+import 'server-only';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import type { Locale } from 'next-intl';
+import { z } from 'zod';
+import { type Db, getDb } from '@/db/client';
+import { categories, products, productTranslations } from '@/db/schema';
+import { routing } from '@/i18n/routing';
+import {
+  type CartLine,
+  cartItemCount,
+  MAX_CART_LINES,
+  MAX_LINE_QUANTITY,
+  quantityInCart,
+  withQuantity,
+} from '@/lib/cart-cookie';
+import { lineTotalSantim, sumSantim } from '@/lib/money';
+import type { SizeUnit } from '@/lib/units';
+import type { Tx } from './audit';
+import { flatDeliveryFeeSantim } from './settings';
+
+// The cart (CLAUDE.md "Server-side truth"). The cart itself is only product IDs
+// and quantities (src/lib/cart-cookie.ts); every price, total and fee here comes
+// from the database, read fresh on each call (never cached). Like every
+// function in src/server/, each takes one validated input plus an explicit
+// context and returns plain data: the Server Actions in src/actions/ read and
+// write the cookie around them, and the voice assistant can call them later.
+
+export type CartContext = { cart: CartLine[]; locale: Locale };
+
+/**
+ * Why a line can't be bought as asked: the product is no longer sold, is out
+ * of stock, or has fewer packs left than the cart asks for (then the line is
+ * lowered to what is left).
+ */
+export type CartIssue = 'unavailable' | 'out_of_stock' | 'limited';
+
+export type PricedLine = {
+  productId: number;
+  slug: string;
+  name: string;
+  sizeValue: number;
+  sizeUnit: SizeUnit;
+  unitPriceSantim: number;
+  oldPriceSantim: number | null;
+  /** Packs the cart asks for. */
+  requestedQuantity: number;
+  /** Packs that can be bought now: as asked, lowered to the stock, or 0. */
+  quantity: number;
+  /** Packs left, when stock is counted (null: not counted, e.g. fresh produce). */
+  stockQuantity: number | null;
+  lineTotalSantim: number;
+  issue: CartIssue | null;
+};
+
+export type PricedCart = {
+  lines: PricedLine[];
+  /** Packs that can be bought. */
+  itemCount: number;
+  subtotalSantim: number;
+  /** 0 when nothing can be bought. */
+  deliveryFeeSantim: number;
+  totalSantim: number;
+  /** At least one line can be bought. */
+  canCheckout: boolean;
+};
+
+const contextSchema = z.object({
+  cart: z
+    .array(
+      z.object({
+        productId: z.number().int().positive(),
+        quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
+      }),
+    )
+    .max(MAX_CART_LINES),
+  locale: z.enum(routing.locales),
+});
+
+const productIdSchema = z.coerce.number().int().positive().max(2_147_483_647);
+const addInputSchema = z.object({
+  productId: productIdSchema,
+  quantity: z.coerce.number().int().min(1).max(MAX_LINE_QUANTITY).default(1),
+});
+const setInputSchema = z.object({
+  productId: productIdSchema,
+  quantity: z.coerce.number().int().min(0).max(MAX_LINE_QUANTITY),
+});
+const removeInputSchema = z.object({ productId: productIdSchema });
+
+export type CartProductRow = {
+  id: number;
+  slug: string;
+  name: string;
+  nameEn: string;
+  sizeValue: number;
+  sizeUnit: SizeUnit;
+  priceSantim: number;
+  oldPriceSantim: number | null;
+  stockQuantity: number | null;
+  /** Active product in an active category: the catalog shows it. */
+  sellable: boolean;
+};
+
+/**
+ * The cart's products with their current price and stock, in id order. With
+ * `lock`, the product rows stay locked until the transaction ends (checkout:
+ * prices and stock can't change between the check and the order).
+ */
+export async function loadCartProducts(
+  db: Db | Tx,
+  productIds: number[],
+  locale: Locale,
+  { lock = false } = {},
+): Promise<CartProductRow[]> {
+  if (productIds.length === 0) return [];
+  const local = alias(productTranslations, 'local_text');
+  const english = alias(productTranslations, 'english_text');
+  const query = db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: sql<string>`coalesce(${local.name}, ${english.name})`,
+      nameEn: english.name,
+      sizeValue: products.sizeValue,
+      sizeUnit: products.sizeUnit,
+      priceSantim: products.priceSantim,
+      oldPriceSantim: products.oldPriceSantim,
+      stockQuantity: products.stockQuantity,
+      sellable: sql<boolean>`(${products.isActive} AND ${categories.isActive})`,
+    })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .innerJoin(english, and(eq(english.productId, products.id), eq(english.locale, routing.defaultLocale)))
+    .leftJoin(local, and(eq(local.productId, products.id), eq(local.locale, locale)))
+    .where(inArray(products.id, productIds))
+    .orderBy(asc(products.id));
+  return lock ? query.for('update', { of: products }) : query;
+}
+
+/**
+ * Prices cart lines with the given product rows. Lines for unknown products
+ * are left out; lines that can't be bought stay in the list with an issue and
+ * a quantity of 0, so the shopper sees them and can remove them.
+ */
+export function priceLines(cart: CartLine[], rows: CartProductRow[], deliveryFeeSantim: number): PricedCart {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const lines: PricedLine[] = [];
+  for (const { productId, quantity: requested } of cart) {
+    const row = byId.get(productId);
+    if (!row) continue;
+    let quantity = requested;
+    let issue: CartIssue | null = null;
+    if (!row.sellable) {
+      quantity = 0;
+      issue = 'unavailable';
+    } else if (row.stockQuantity !== null && row.stockQuantity <= 0) {
+      quantity = 0;
+      issue = 'out_of_stock';
+    } else if (row.stockQuantity !== null && requested > row.stockQuantity) {
+      quantity = row.stockQuantity;
+      issue = 'limited';
+    }
+    lines.push({
+      productId,
+      slug: row.slug,
+      name: row.name,
+      sizeValue: row.sizeValue,
+      sizeUnit: row.sizeUnit,
+      unitPriceSantim: row.priceSantim,
+      oldPriceSantim: row.oldPriceSantim,
+      requestedQuantity: requested,
+      quantity,
+      stockQuantity: row.stockQuantity,
+      lineTotalSantim: lineTotalSantim(row.priceSantim, quantity),
+      issue,
+    });
+  }
+  const subtotalSantim = sumSantim(lines.map((line) => line.lineTotalSantim));
+  const canCheckout = lines.some((line) => line.quantity > 0);
+  const fee = canCheckout ? deliveryFeeSantim : 0;
+  return {
+    lines,
+    itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+    subtotalSantim,
+    deliveryFeeSantim: fee,
+    totalSantim: sumSantim([subtotalSantim, fee]),
+    canCheckout,
+  };
+}
+
+/** The cart priced from the database right now. */
+export async function getCart(input: Record<string, never>, context: CartContext): Promise<PricedCart> {
+  z.object({}).parse(input);
+  const { cart, locale } = contextSchema.parse(context);
+  const rows = await loadCartProducts(
+    getDb(),
+    cart.map((line) => line.productId),
+    locale,
+  );
+  return priceLines(cart, rows, flatDeliveryFeeSantim());
+}
+
+export type CartChangeResult =
+  | {
+      /** added / updated / removed: done as asked. limited: lowered to `limit`. */
+      status: 'added' | 'updated' | 'removed' | 'limited';
+      cart: CartLine[];
+      /** Packs of this product in the cart now. */
+      quantity: number;
+      /** For `limited`: the most this cart can hold, and why. */
+      limit?: { quantity: number; reason: 'stock' | 'max_per_product' };
+      itemCount: number;
+    }
+  | { status: 'unavailable' | 'out_of_stock' | 'cart_full' | 'invalid'; cart: CartLine[]; itemCount: number };
+
+function unchanged(status: 'unavailable' | 'out_of_stock' | 'cart_full' | 'invalid', cart: CartLine[]): CartChangeResult {
+  return { status, cart, itemCount: cartItemCount(cart) };
+}
+
+/** Sets one product's quantity, checked against what can be bought. */
+async function setQuantity(
+  cart: CartLine[],
+  locale: Locale,
+  productId: number,
+  wanted: number,
+  status: 'added' | 'updated',
+): Promise<CartChangeResult> {
+  const [row] = await loadCartProducts(getDb(), [productId], locale);
+  if (!row || !row.sellable) return unchanged('unavailable', cart);
+  const stockLimit = row.stockQuantity ?? MAX_LINE_QUANTITY;
+  if (stockLimit <= 0) return unchanged('out_of_stock', cart);
+  if (quantityInCart(cart, productId) === 0 && cart.length >= MAX_CART_LINES) return unchanged('cart_full', cart);
+
+  const limit = Math.min(stockLimit, MAX_LINE_QUANTITY);
+  const quantity = Math.min(wanted, limit);
+  const next = withQuantity(cart, productId, quantity);
+  const result = { cart: next, quantity, itemCount: cartItemCount(next) };
+  if (quantity < wanted) {
+    const reason = stockLimit < MAX_LINE_QUANTITY ? 'stock' : 'max_per_product';
+    return { status: 'limited', ...result, limit: { quantity: limit, reason } };
+  }
+  return { status, ...result };
+}
+
+/** Adds packs of a product (1 by default) to the cart. */
+export async function addToCart(
+  input: { productId: unknown; quantity?: unknown },
+  context: CartContext,
+): Promise<CartChangeResult> {
+  const { cart, locale } = contextSchema.parse(context);
+  const parsed = addInputSchema.safeParse(input);
+  if (!parsed.success) return unchanged('invalid', cart);
+  const { productId, quantity } = parsed.data;
+  return setQuantity(cart, locale, productId, quantityInCart(cart, productId) + quantity, 'added');
+}
+
+/** Sets a product's quantity in the cart; 0 removes it. */
+export async function setCartQuantity(
+  input: { productId: unknown; quantity: unknown },
+  context: CartContext,
+): Promise<CartChangeResult> {
+  const { cart, locale } = contextSchema.parse(context);
+  const parsed = setInputSchema.safeParse(input);
+  if (!parsed.success) return unchanged('invalid', cart);
+  const { productId, quantity } = parsed.data;
+  if (quantity === 0) return removeFromCart({ productId }, context);
+  return setQuantity(cart, locale, productId, quantity, 'updated');
+}
+
+/** Removes a product from the cart (always allowed, even if no longer sold). */
+export async function removeFromCart(input: { productId: unknown }, context: CartContext): Promise<CartChangeResult> {
+  const { cart } = contextSchema.parse(context);
+  const parsed = removeInputSchema.safeParse(input);
+  if (!parsed.success) return unchanged('invalid', cart);
+  const next = withQuantity(cart, parsed.data.productId, 0);
+  return { status: 'removed', cart: next, quantity: 0, itemCount: cartItemCount(next) };
+}

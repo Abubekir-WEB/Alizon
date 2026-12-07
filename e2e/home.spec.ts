@@ -5,6 +5,8 @@ import en from '../messages/en.json';
 import om from '../messages/om.json';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '../src/db/seed/data';
 import { routing } from '../src/i18n/routing';
+import { CART_COOKIE } from '../src/lib/cart-cookie';
+import { closeTestDatabase, productIds } from './test-database';
 
 const messages = { am, om, en };
 const defaultLocaleUrl = new RegExp(`/${routing.defaultLocale}$`);
@@ -67,10 +69,15 @@ test('/favicon.ico exists for browsers that ask for it', async ({ request }) => 
 });
 
 // DESIGN.md §8: JS on first load per route <= 150 KB gzipped, total first view <= 500 KB.
+// Measured with one product in the cart, so the cart and checkout pages load their forms.
 const category = SEED_CATEGORIES[0];
 const product = SEED_PRODUCTS.find((p) => p.category === category.slug)!;
-for (const path of ['', `/categories/${category.slug}`, `/products/${product.slug}`, '/search?q=teff']) {
-  test(`/${routing.defaultLocale}${path} stays within the data budget (DESIGN.md §8)`, async ({ page }) => {
+const budgetPaths = ['', `/categories/${category.slug}`, `/products/${product.slug}`, '/search?q=teff', '/cart', '/checkout', '/orders'];
+test.afterAll(closeTestDatabase);
+for (const path of budgetPaths) {
+  test(`/${routing.defaultLocale}${path} stays within the data budget (DESIGN.md §8)`, async ({ page, context, baseURL }) => {
+    const ids = await productIds([product.slug]);
+    await context.addCookies([{ name: CART_COOKIE, value: `v1.${ids[product.slug]}x1`, url: baseURL! }]);
     const bodySizes: Promise<{ type: string; bytes: number }>[] = [];
     page.on('response', (response) => {
       const request = response.request();

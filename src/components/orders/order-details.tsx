@@ -1,0 +1,98 @@
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { CartTotals } from '@/components/cart/cart-totals';
+import { CheckIcon } from '@/components/ui/icons';
+import { SizeText } from '@/components/ui/size-text';
+import { outlineButton } from '@/components/ui/styles';
+import { Link } from '@/i18n/navigation';
+import { formatEtb } from '@/lib/money';
+import { formatOrderNumber } from '@/lib/order-number';
+import type { OrderView } from '@/server/orders';
+
+/** An order, as its customer sees it: status, products, totals and delivery details. */
+export function OrderDetails({ order, placed }: { order: OrderView; placed: boolean }) {
+  const t = useTranslations('OrderPage');
+  const number = formatOrderNumber(order.number);
+  return (
+    <>
+      {placed && (
+        <div className="mb-4 flex items-start gap-2 rounded-card border-2 border-success bg-surface p-3">
+          <CheckIcon className="mt-0.5 size-6 shrink-0 text-success" />
+          <div>
+            <p className="text-lg font-semibold text-text">{t('placedTitle')}</p>
+            <p>{t('placedText')}</p>
+            <p className="mt-1">{t('keepNumber', { number })}</p>
+          </div>
+        </div>
+      )}
+      <h1 className="text-2xl font-semibold text-primary-dark">
+        {/* One message, so each language can place the number where its grammar wants it. */}
+        {t.rich('heading', {
+          number,
+          nowrap: (chunks) => <span className="whitespace-nowrap tabular-nums">{chunks}</span>,
+        })}
+      </h1>
+      <p className="mb-4">
+        {t('statusLabel')} <strong>{t(`status.${order.status}`)}</strong>
+      </p>
+
+      <section className="mb-4 rounded-card border border-border bg-surface p-3">
+        <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('itemsTitle')}</h2>
+        <ul className="mb-3 flex flex-col gap-2">
+          {order.items.map((item) => (
+            <li key={item.productId} className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="wrap-anywhere">{t('lineQuantity', { count: item.quantity, name: item.name })}</p>
+                <p className="text-sm text-text-muted">
+                  <SizeText value={item.sizeValue} unit={item.sizeUnit} />
+                  {' · '}
+                  <span className="whitespace-nowrap tabular-nums">
+                    {t('each', { price: formatEtb(item.unitPriceSantim) })}
+                  </span>
+                </p>
+              </div>
+              <p className="shrink-0 whitespace-nowrap tabular-nums">{formatEtb(item.lineTotalSantim)}</p>
+            </li>
+          ))}
+        </ul>
+        <CartTotals
+          subtotalSantim={order.subtotalSantim}
+          deliveryFeeSantim={order.deliveryFeeSantim}
+          totalSantim={order.totalSantim}
+        />
+      </section>
+
+      <section className="mb-6 rounded-card border border-border bg-surface p-3">
+        <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('deliveryTitle')}</h2>
+        <dl className="flex flex-col gap-2">
+          <Detail term={t('name')}>{order.customerName}</Detail>
+          <Detail term={t('phone')}>
+            <span className="tabular-nums">{order.phoneMasked}</span>
+          </Detail>
+          <Detail term={t('address')}>
+            <span className="whitespace-pre-line">{order.deliveryAddress}</span>
+          </Detail>
+          <Detail term={t('landmark')}>{order.deliveryLandmark}</Detail>
+          {order.notes && (
+            <Detail term={t('notes')}>
+              <span className="whitespace-pre-line">{order.notes}</span>
+            </Detail>
+          )}
+        </dl>
+      </section>
+
+      <Link href="/" className={`${outlineButton} mb-8`}>
+        {t('continueShopping')}
+      </Link>
+    </>
+  );
+}
+
+function Detail({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-text-muted">{term}</dt>
+      <dd className="wrap-anywhere">{children}</dd>
+    </div>
+  );
+}

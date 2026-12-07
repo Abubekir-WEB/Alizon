@@ -1,0 +1,61 @@
+import { useTranslations } from 'next-intl';
+import { CartTotals } from '@/components/cart/cart-totals';
+import { AlertIcon } from '@/components/ui/icons';
+import { SizeText } from '@/components/ui/size-text';
+import { textLink } from '@/components/ui/styles';
+import { Link } from '@/i18n/navigation';
+import { formatEtb } from '@/lib/money';
+import type { PricedCart } from '@/server/cart';
+
+/** What the order will contain, with prices and totals, at the top of the checkout page. */
+export function OrderSummary({ cart }: { cart: PricedCart }) {
+  const t = useTranslations('Checkout');
+  const lines = cart.lines.filter((line) => line.quantity > 0);
+  const leftOut = cart.lines.length - lines.length;
+  return (
+    <section className="rounded-card border border-border bg-surface p-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-xl font-semibold text-primary-dark">{t('summaryTitle')}</h2>
+        <Link href="/cart" className={textLink}>
+          {t('changeCart')}
+        </Link>
+      </div>
+      <ul className="mb-3 flex flex-col gap-2">
+        {lines.map((line) => (
+          <li key={line.productId} className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="wrap-anywhere">
+                {t('lineQuantity', { count: line.quantity, name: line.name })}
+              </p>
+              <p className="text-sm text-text-muted">
+                <SizeText value={line.sizeValue} unit={line.sizeUnit} />
+                {' · '}
+                <span className="whitespace-nowrap tabular-nums">
+                  {t('each', { price: formatEtb(line.unitPriceSantim) })}
+                </span>
+              </p>
+              {line.issue === 'limited' && (
+                <p className="flex items-start gap-1.5 text-sm">
+                  <AlertIcon className="mt-0.5 size-4 shrink-0 text-error" />
+                  {t('limited', { count: line.quantity })}
+                </p>
+              )}
+            </div>
+            <p className="shrink-0 whitespace-nowrap tabular-nums">{formatEtb(line.lineTotalSantim)}</p>
+          </li>
+        ))}
+      </ul>
+      {leftOut > 0 && (
+        <p className="mb-3 flex items-start gap-1.5 text-sm">
+          <AlertIcon className="mt-0.5 size-4 shrink-0 text-error" />
+          {t('leftOut', { count: leftOut })}
+        </p>
+      )}
+      <CartTotals
+        subtotalSantim={cart.subtotalSantim}
+        deliveryFeeSantim={cart.deliveryFeeSantim}
+        totalSantim={cart.totalSantim}
+      />
+    </section>
+  );
+}

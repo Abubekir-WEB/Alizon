@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { getTestDatabaseUrl } from '../src/db/test-database-url.mts';
+import { E2E_DELIVERY_FEE_SANTIM, E2E_RATE_LIMIT_MULTIPLIER } from './test-settings.mts';
 
 const port = process.argv[2] ?? '3100';
 const fileEnv = existsSync('.env.local') ? parseEnv(readFileSync('.env.local', 'utf8')) : {};
@@ -25,7 +26,15 @@ function run(command: string, env: NodeJS.ProcessEnv = process.env): Promise<voi
   });
 }
 
-const appEnv = { ...process.env, DATABASE_URL: testDatabaseUrl };
+// RATE_LIMIT_MULTIPLIER: every test order comes from this one machine, so the
+// per-address limits (10 orders / 10 min) are raised for the test server only.
+// DELIVERY_FLAT_FEE_SANTIM: fixed, so the specs know every total.
+const appEnv = {
+  ...process.env,
+  DATABASE_URL: testDatabaseUrl,
+  RATE_LIMIT_MULTIPLIER: String(E2E_RATE_LIMIT_MULTIPLIER),
+  DELIVERY_FLAT_FEE_SANTIM: String(E2E_DELIVERY_FEE_SANTIM),
+};
 await run('npm run db:test:setup');
 await run('npm run build', appEnv);
 await run(`npm run start -- --port ${port}`, appEnv);

@@ -27,6 +27,38 @@ export function ProductGridSkeleton() {
   );
 }
 
+export function CartSkeleton() {
+  return (
+    <Loading>
+      <div className="mt-2 mb-3 h-6 w-1/3 rounded-card bg-border" />
+      <div className="mb-6 h-56 w-full rounded-card bg-border" />
+      <div className="h-28 w-full rounded-card bg-border" />
+    </Loading>
+  );
+}
+
+export function CheckoutSkeleton() {
+  return (
+    <Loading>
+      <div className="mb-6 h-48 w-full rounded-card bg-border" />
+      <div className="mb-3 h-8 w-1/2 rounded-card bg-border" />
+      <div className="mb-3 h-12 w-full rounded-card bg-border" />
+      <div className="h-12 w-full rounded-card bg-border" />
+    </Loading>
+  );
+}
+
+export function OrderSkeleton() {
+  return (
+    <Loading>
+      <div className="mb-3 h-8 w-2/3 rounded-card bg-border" />
+      <div className="mb-4 h-6 w-1/3 rounded-card bg-border" />
+      <div className="mb-4 h-48 w-full rounded-card bg-border" />
+      <div className="h-40 w-full rounded-card bg-border" />
+    </Loading>
+  );
+}
+
 export function ProductDetailsSkeleton() {
   return (
     <Loading>

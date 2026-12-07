@@ -44,10 +44,11 @@ describe('message files', () => {
   });
 
   // `{name}` and `{count, plural, …}` arguments must be the same in every
-  // language, or a translated sentence silently loses its number or name.
-  it.each(['am', 'om'] as const)('%s uses the same {placeholders} as en', (locale) => {
+  // language, or a translated sentence silently loses its number or name. So
+  // must `<tag>` markup (t.rich): the code fills in exactly the English tags.
+  it.each(['am', 'om'] as const)('%s uses the same {placeholders} and <tags> as en', (locale) => {
     const argumentNames = (message: string) =>
-      [...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1]).sort();
+      [...message.matchAll(/\{\s*(\w+)\s*[,}]|<(\w+)>/g)].map((match) => match[1] ?? `<${match[2]}>`).sort();
     for (const [key, english] of Object.entries(files.en.messages)) {
       expect(argumentNames(files[locale].messages[key]), key).toEqual(argumentNames(english));
     }
