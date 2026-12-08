@@ -5,9 +5,12 @@ import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { checkoutFieldMessages, checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
-import { readCart } from '@/actions/request';
+import { type AreaAnswer, areaAnswerFromQuery } from '@/actions/delivery-answer';
+import { readCart, readDeliveryZone } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
 import { CheckoutForm } from '@/components/checkout/checkout-form';
+import { DeliveryArea } from '@/components/checkout/delivery-area';
+import { DeliveryTimes } from '@/components/checkout/delivery-times';
 import { OrderSummary } from '@/components/checkout/order-summary';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
@@ -17,7 +20,7 @@ import { outlineButton } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { serializeCart } from '@/lib/cart-cookie';
 import { formatEtb } from '@/lib/money';
-import { getCart, type PricedCart } from '@/server/cart';
+import { type CartView, getCart } from '@/server/cart';
 import { cartSnapshot } from '@/server/checkout';
 import { logError } from '@/server/log-error';
 
@@ -29,10 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Guest checkout (Milestone 2: no payment yet; we call the shopper). The form
- * and its summary come from this shopper's cart, priced on every request.
+ * Guest checkout (no payment yet; we call the shopper). First the delivery
+ * area, which sets the fee, the minimum order and the delivery times; then the
+ * order form with the summary, the delivery time and the shopper's details.
+ * Everything comes from this shopper's cart and area, priced on every request.
  * After a form post without JavaScript, the address carries the answer
- * (src/actions/checkout-answer.ts).
+ * (src/actions/checkout-answer.ts, src/actions/delivery-answer.ts).
  */
 export default async function CheckoutPage({ searchParams }: Props) {
   const t = await getTranslations('Checkout');
@@ -54,10 +59,10 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   // and the checkout key below; see the cart page).
   await connection();
   const locale = await getLocale();
-  const cart = await readCart();
-  let priced: PricedCart;
+  const [cart, zoneCookie] = await Promise.all([readCart(), readDeliveryZone()]);
+  let priced: CartView;
   try {
-    priced = await getCart({}, { cart, locale });
+    priced = await getCart({}, { cart, locale, zoneId: zoneCookie });
   } catch (error) {
     unstable_rethrow(error);
     logError('checkout page', error);
@@ -65,8 +70,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   }
 
   const t = await getTranslations('Checkout');
-  const outcome = checkoutOutcomeFromQuery(await searchParams);
-  const answer = outcome ? { status: outcome.status, ...(await describeCheckoutOutcome(outcome, locale)) } : undefined;
+  const query = await searchParams;
   const sync = <CartSync cart={serializeCart(cart)} />;
   if (!priced.canCheckout) {
     const empty = priced.lines.length === 0;
@@ -81,9 +85,34 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
     );
   }
 
+  const zone = priced.zone;
+  // The area chosen before (its cookie) is no longer served: say so, unless
+  // the address has the answer to a newer choice.
+  const areaAnswer: AreaAnswer | null = areaAnswerFromQuery(query) ?? (zoneCookie && !zone ? { status: 'gone' } : null);
+  const area = <DeliveryArea zones={priced.zones} chosen={zone} answer={areaAnswer} locale={locale} />;
+
+  // No order form until the area is chosen and its minimum order is reached.
+  if (!zone || priced.shortfallSantim > 0) {
+    return (
+      <div className="mb-8 flex flex-col gap-6">
+        {sync}
+        {area}
+        <OrderSummary cart={priced} />
+        {zone && (
+          <Link href="/cart" className={`${outlineButton} self-start`}>
+            {t('backToCart')}
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  const outcome = checkoutOutcomeFromQuery(query);
+  const answer = outcome ? { status: outcome.status, ...(await describeCheckoutOutcome(outcome, locale)) } : undefined;
   return (
-    <>
+    <div className="flex flex-col gap-6">
       {sync}
+      {area}
       <CheckoutForm
         locale={locale}
         // After connection(): a new key for every request, never part of a
@@ -91,8 +120,10 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
         // can't place a second order.
         checkoutKey={(outcome?.status === 'failed' && outcome.checkoutKey) || randomUUID()}
         seen={cartSnapshot(priced)}
+        zoneId={zone.id}
         total={formatEtb(priced.totalSantim)}
         summary={<OrderSummary cart={priced} />}
+        delivery={<DeliveryTimes zoneId={zone.id} locale={locale} />}
         answer={answer}
         labels={{
           detailsTitle: t('detailsTitle'),
@@ -108,19 +139,15 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
           placing: t('placing'),
           networkError: t('networkError'),
           fixFields: t('fixFields'),
+          slotRequired: t('errors.slotRequired'),
           errors: await checkoutFieldMessages(locale),
         }}
       >
-        {/* Milestone 3 replaces this with the delivery-slot picker. */}
-        <section data-tour="delivery-slot">
-          <h2 className="mb-1 text-xl font-semibold text-primary-dark">{t('deliveryTitle')}</h2>
-          <p>{t('deliveryText')}</p>
-        </section>
         <section>
           <h2 className="mb-1 text-xl font-semibold text-primary-dark">{t('paymentTitle')}</h2>
           <p>{t('paymentText')}</p>
         </section>
       </CheckoutForm>
-    </>
+    </div>
   );
 }

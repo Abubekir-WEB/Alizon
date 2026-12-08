@@ -7,6 +7,7 @@ import { AlertIcon, CheckIcon } from '@/components/ui/icons';
 import { inputField, primaryButton, stickyBar } from '@/components/ui/styles';
 import { CHECKOUT_FIELDS, type CheckoutField, checkoutFieldError, type FieldError } from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
+import { type SlotError, SlotErrorContext } from './slot-error';
 
 type FieldLabels = { label: string; hint?: string };
 
@@ -24,6 +25,8 @@ export type CheckoutLabels = {
   placing: string;
   networkError: string;
   fixFields: string;
+  /** "Please choose a delivery time." */
+  slotRequired: string;
   /** What to say next to a field, per problem (the server's words). */
   errors: Record<CheckoutField, Partial<Record<FieldError, string>>>;
 };
@@ -34,19 +37,30 @@ type Props = {
   checkoutKey: string;
   /** What the page shows (prices, fee, total), checked again by the server. */
   seen: string;
+  /** The delivery area the fee is for (chosen above the form), checked again by the server. */
+  zoneId: number;
   /** The formatted total for the bottom bar. */
   total: string;
   labels: CheckoutLabels;
   /** The order summary, rendered on the server. */
   summary: ReactNode;
-  /** Delivery and payment information, rendered on the server. */
+  /** The delivery-time picker (radio buttons named slotId), rendered on the server. */
+  delivery: ReactNode;
+  /** Payment information, rendered on the server. */
   children: ReactNode;
   /** The answer to a post without JavaScript, from the page's address. */
-  answer?: Pick<CheckoutState, 'status' | 'notices' | 'fieldErrors'>;
+  answer?: Pick<CheckoutState, 'status' | 'notices' | 'fieldErrors' | 'deliveryErrors'>;
 };
 
 const emptyValues: CheckoutState['values'] = { name: '', phone: '', address: '', landmark: '', notes: '' };
-const idle: CheckoutState = { status: 'idle', notices: [], fieldErrors: {}, values: emptyValues, answeredAt: 0 };
+const idle: CheckoutState = {
+  status: 'idle',
+  notices: [],
+  fieldErrors: {},
+  deliveryErrors: {},
+  values: emptyValues,
+  answeredAt: 0,
+};
 
 /**
  * The checkout form (data-tour="checkout-form"). It posts to placeOrderAction,
@@ -56,9 +70,21 @@ const idle: CheckoutState = { status: 'idle', notices: [], fieldErrors: {}, valu
  * messages are off (noValidate): they would be in the phone's language, not
  * the shop's. With JavaScript, the fields are checked here first with the
  * server's rules and words (src/lib/checkout-fields.ts), so a mistake shows
- * at once; the server checks every field again either way.
+ * at once; the server checks every field again either way. The same goes for
+ * the delivery time: the picker inside the form shows its error.
  */
-export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary, children, answer }: Props) {
+export function CheckoutForm({
+  locale,
+  checkoutKey,
+  seen,
+  zoneId,
+  total,
+  labels,
+  summary,
+  delivery,
+  children,
+  answer,
+}: Props) {
   // answeredAt 1: an answer from the address gets the same focus as any other.
   const initialState = answer ? { ...idle, ...answer, answeredAt: 1 } : idle;
   const { state, formAction, onSubmit, pending, update } = useFormAction(
@@ -69,6 +95,7 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
       status: 'failed',
       notices: [labels.networkError],
       fieldErrors: {},
+      deliveryErrors: {},
       answeredAt: Date.now(),
     }),
   );
@@ -93,31 +120,47 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
       const error = errorFor(field, values[field]);
       if (error) fieldErrors[field] = error;
     }
-    if (Object.keys(fieldErrors).length === 0) return onSubmit(event);
+    const deliveryErrors: CheckoutState['deliveryErrors'] = formData.get('slotId') ? {} : { slot: labels.slotRequired };
+    if (Object.keys(fieldErrors).length === 0 && !deliveryErrors.slot) return onSubmit(event);
     event.preventDefault();
-    update({ status: 'invalid', notices: [labels.fixFields], fieldErrors, values, answeredAt: Date.now() });
+    update({ status: 'invalid', notices: [labels.fixFields], fieldErrors, deliveryErrors, values, answeredAt: Date.now() });
   }
 
-  // A marked field is checked again when the shopper leaves it, so its mark
-  // goes as soon as it is fixed.
-  function recheck(event: FocusEvent<HTMLFormElement>) {
+  // Choosing a time clears the picker's error.
+  const slotError: SlotError = {
+    message: state.deliveryErrors.slot,
+    clear() {
+      if (!state.deliveryErrors.slot) return;
+      const allFixed = state.status === 'invalid' && Object.keys(state.fieldErrors).length === 0;
+      update({ ...state, deliveryErrors: {}, notices: allFixed ? [] : state.notices });
+    },
+  };
+
+  // A marked field is checked again as the shopper types, so its mark goes as
+  // soon as it is fixed, and when they leave it, so its message says what is
+  // still wrong. Fixed marks go while typing, never on leaving: the shopper
+  // often leaves the last field by tapping "Place order", and a message that
+  // vanished then would move the button from under the finger, losing the tap.
+  function recheck(event: FormEvent<HTMLFormElement> | FocusEvent<HTMLFormElement>, onlyIfFixed: boolean) {
     const target = event.target;
     if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
     const field = target.name as CheckoutField;
     if (!CHECKOUT_FIELDS.includes(field) || !state.fieldErrors[field]) return;
     const error = errorFor(field, target.value);
-    if (error === state.fieldErrors[field]) return;
+    if (error === state.fieldErrors[field] || (error && onlyIfFixed) || (!error && !onlyIfFixed)) return;
     const fieldErrors = { ...state.fieldErrors };
     if (error) fieldErrors[field] = error;
     else delete fieldErrors[field];
-    const allFixed = state.status === 'invalid' && Object.keys(fieldErrors).length === 0;
+    const allFixed = state.status === 'invalid' && Object.keys(fieldErrors).length === 0 && !state.deliveryErrors.slot;
     update({ ...state, fieldErrors, notices: allFixed ? [] : state.notices });
   }
 
-  // After each answer: go to the first field to fix, or to the messages.
+  // After each answer: go to the first field to fix (in the delivery-time
+  // group, its first time), or to the messages.
   useEffect(() => {
     if (state.answeredAt === 0) return;
-    const field = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const field = invalid?.getAttribute('role') === 'radiogroup' ? invalid.querySelector<HTMLElement>('input') : invalid;
     (field ?? noticesRef.current)?.focus();
   }, [state.answeredAt]);
 
@@ -160,7 +203,8 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
       ref={formRef}
       action={formAction}
       onSubmit={checkThenSubmit}
-      onBlur={recheck}
+      onInput={(event) => recheck(event, true)}
+      onBlur={(event) => recheck(event, false)}
       noValidate
       data-tour="checkout-form"
       className="flex flex-col gap-6"
@@ -168,6 +212,7 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="checkoutKey" value={checkoutKey} />
       <input type="hidden" name="seen" value={seen} />
+      <input type="hidden" name="zoneId" value={zoneId} />
 
       <div ref={noticesRef} tabIndex={-1} className="empty:hidden">
         {state.notices.length > 0 && (
@@ -185,6 +230,8 @@ export function CheckoutForm({ locale, checkoutKey, seen, total, labels, summary
       </div>
 
       {summary}
+
+      <SlotErrorContext value={slotError}>{delivery}</SlotErrorContext>
 
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-3 text-xl font-semibold text-primary-dark">{labels.detailsTitle}</legend>

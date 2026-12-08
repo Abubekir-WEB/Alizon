@@ -30,7 +30,9 @@ export function smallTapTargets(page: Page) {
         // product cards) is tapped anywhere on the card.
         const after = getComputedStyle(element, '::after');
         const card = after.content !== 'none' && after.position === 'absolute' ? (element as HTMLElement).offsetParent : null;
-        return { element, box: (card ?? element).getBoundingClientRect() };
+        // A radio button or checkbox is tapped anywhere on the label around it.
+        const label = element.matches('input[type="radio"], input[type="checkbox"]') ? element.closest('label') : null;
+        return { element, box: (card ?? label ?? element).getBoundingClientRect() };
       })
       // 1px boxes are visually hidden until focused (the skip link).
       .filter(({ box }) => box.width > 1 && box.height > 1 && (box.width < 48 || box.height < 48))

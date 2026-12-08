@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEtb, lineTotalSantim, sumSantim } from './money';
+import { formatEtb, formatEtbInText, lineTotalSantim, sumSantim } from './money';
 
 describe('formatEtb', () => {
   it.each([
@@ -27,6 +27,18 @@ describe('formatEtb', () => {
       expect(() => formatEtb(value)).toThrow(TypeError);
     },
   );
+});
+
+describe('formatEtbInText', () => {
+  it('joins the currency and the amount with a no-break space', () => {
+    expect(formatEtbInText(20000)).toBe('ETB 200.00');
+    expect(formatEtbInText(-2550)).toBe('-ETB 25.50');
+    expect(formatEtbInText(123456789)).toBe('ETB 1,234,567.89');
+  });
+
+  it('rejects amounts that are not whole santim', () => {
+    expect(() => formatEtbInText(1.5)).toThrow(TypeError);
+  });
 });
 
 describe('lineTotalSantim', () => {

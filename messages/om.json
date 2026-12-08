@@ -105,7 +105,12 @@
       "total": "needs native review",
       "updating": "needs native review",
       "checkout": "needs native review",
-      "nothingToBuy": "needs native review"
+      "nothingToBuy": "needs native review",
+      "deliveryFeeFor": "needs native review",
+      "deliveryFrom": "needs native review",
+      "deliveryNote": "needs native review",
+      "totalBeforeDelivery": "needs native review",
+      "belowMinimum": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -138,8 +143,6 @@
         }
       },
       "optional": "needs native review",
-      "deliveryTitle": "needs native review",
-      "deliveryText": "needs native review",
       "paymentTitle": "needs native review",
       "paymentText": "needs native review",
       "total": "needs native review",
@@ -168,7 +171,56 @@
         "required": "needs native review",
         "tooShort": "needs native review",
         "tooLong": "needs native review",
-        "phoneInvalid": "needs native review"
+        "phoneInvalid": "needs native review",
+        "slotRequired": "needs native review"
+      },
+      "zoneUnavailable": "needs native review",
+      "slotFull": "needs native review",
+      "slotClosed": "needs native review",
+      "belowMinimum": "needs native review"
+    },
+    "Delivery": {
+      "areaTitle": "needs native review",
+      "areaIntro": "needs native review",
+      "yourArea": "needs native review",
+      "fee": "needs native review",
+      "feeAndMinimum": "needs native review",
+      "changeArea": "needs native review",
+      "findLabel": "needs native review",
+      "findHint": "needs native review",
+      "find": "needs native review",
+      "listTitle": "needs native review",
+      "chosen": "needs native review",
+      "choosing": "needs native review",
+      "showAll": "needs native review",
+      "areaAnswer": {
+        "notFound": "needs native review",
+        "several": "needs native review",
+        "unavailable": "needs native review",
+        "invalid": "needs native review",
+        "failed": "needs native review",
+        "gone": "needs native review"
+      },
+      "noAreas": "needs native review",
+      "timeTitle": "needs native review",
+      "timesError": "needs native review",
+      "noTimes": "needs native review",
+      "moreDays": "needs native review",
+      "placesLeft": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "date": "needs native review",
+      "slot": "needs native review",
+      "time": {
+        "partOfDay": {
+          "morning": "needs native review",
+          "afternoon": "needs native review",
+          "evening": "needs native review",
+          "night": "needs native review"
+        },
+        "range": "needs native review",
+        "rangeAcross": "needs native review",
+        "withInternational": "needs native review"
       }
     },
     "OrderPage": {
@@ -181,7 +233,8 @@
       "status": {
         "pending_payment": "needs native review",
         "paid": "needs native review",
-        "cancelled": "needs native review"
+        "cancelled": "needs native review",
+        "expired": "needs native review"
       },
       "itemsTitle": "needs native review",
       "lineQuantity": "needs native review",
@@ -194,7 +247,9 @@
       "notes": "needs native review",
       "continueShopping": "needs native review",
       "noAccessTitle": "needs native review",
-      "noAccessText": "needs native review"
+      "noAccessText": "needs native review",
+      "area": "needs native review",
+      "deliveryTime": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -330,7 +385,12 @@
     "total": "Waliigala",
     "updating": "Haaromfamaa jira…",
     "checkout": "Gara ajajaatti darbi",
-    "nothingToBuy": "Amma gaarii keessan keessaa wanti bitamu hin jiru. Maaloo oomishaalee olitti mallattoo qaban baasaa."
+    "nothingToBuy": "Amma gaarii keessan keessaa wanti bitamu hin jiru. Maaloo oomishaalee olitti mallattoo qaban baasaa.",
+    "deliveryFeeFor": "Kaffaltii geejjibaa ({area})",
+    "deliveryFrom": "{fee} irraa eegalee",
+    "deliveryNote": "Naannoo keessan irratti hundaa'a. Fuula ajajaa irratti ni filattu.",
+    "totalBeforeDelivery": "Waliigala (kaffaltii geejjibaa malee)",
+    "belowMinimum": "Naannoo {area} keessatti ajajni xiqqaan {minimum} dha. Ajajuuf {shortfall} dabalaa."
   },
   "Checkout": {
     "title": "Ajaja xumuruu",
@@ -363,8 +423,6 @@
       }
     },
     "optional": "(dirqama miti)",
-    "deliveryTitle": "Geejjiba",
-    "deliveryText": "Magaalaa Jimmaa keessatti ni geessina. Yeroo geejjibaa waliin murteessuuf isin bilbilla.",
     "paymentTitle": "Kaffaltii",
     "paymentText": "Amma homaa hin kaffaltan. Ajajaa fi kaffaltii keessan mirkaneessuuf isin bilbilla.",
     "total": "Waliigala",
@@ -393,7 +451,56 @@
       "required": "Maaloo kana guutaa.",
       "tooShort": "Maaloo yoo xiqqaate qubee {min} barreessaa.",
       "tooLong": "Maaloo qubee {max} hin caalchisinaa.",
-      "phoneInvalid": "Lakkoofsa moobaayilaa kan akka 0911 234 567 ykn 0711 234 567 galchaa."
+      "phoneInvalid": "Lakkoofsa moobaayilaa kan akka 0911 234 567 ykn 0711 234 567 galchaa.",
+      "slotRequired": "Maaloo yeroo geejjibaa filadhaa."
+    },
+    "zoneUnavailable": "Naannoo keessanitti kana booda hin geessinu. Maaloo naannoo biraa filadhaa.",
+    "slotFull": "Dhiifama, yeroon geejjibaa sun amma guutameera. Maaloo yeroo biraa filadhaa.",
+    "slotClosed": "Yeroo geejjibaa sana kana booda filachuu hin danda'amu. Maaloo yeroo biraa filadhaa.",
+    "belowMinimum": "Ajajni keessan ajaja xiqqaa naannoo keessanii gadi. Maaloo oomishaalee dabalataa galchaa ykn naannoo biraa filadhaa."
+  },
+  "Delivery": {
+    "areaTitle": "Naannoo geejjibaa",
+    "areaIntro": "Kaffaltii geejjibaa fi yeroo geejjibaa ilaaluuf naannoo keessan filadhaa.",
+    "yourArea": "Naannoo keessan: <strong>{area}</strong>",
+    "fee": "Kaffaltii geejjibaa {fee}",
+    "feeAndMinimum": "Kaffaltii geejjibaa {fee} · Ajaja xiqqaa {minimum}",
+    "changeArea": "Naannoo jijjiiri",
+    "findLabel": "Ollaa (ganda) keessan barbaadaa",
+    "findHint": "Fakkeenyaaf: Hermaataa ykn Boosaa Kiitoo",
+    "find": "Barbaadi",
+    "listTitle": "Yookaan naannoo keessan filadhaa",
+    "chosen": "Naannoo keessan",
+    "choosing": "Filatamaa jira…",
+    "showAll": "Naannoowwan hunda agarsiisi",
+    "areaAnswer": {
+      "notFound": "Ollaa sana argachuu hin dandeenye. Barreeffama isaa mirkaneeffadhaa, ykn naannoo keessan tarree irraa filadhaa.",
+      "several": "Ollaan sun naannoo tokkoo ol keessa jira. Maaloo kan keessan filadhaa:",
+      "unavailable": "Naannoo sanatti kana booda hin geessinu. Maaloo kan biraa filadhaa.",
+      "invalid": "Maqaa ollaa keessanii barreessaa, ykn naannoo keessan tarree irraa filadhaa.",
+      "failed": "Rakkoon gama keenyaan uumameera. Maaloo irra deebi'aa yaalaa.",
+      "gone": "Naannoo duraan filattanitti kana booda hin geessinu. Maaloo kan biraa filadhaa."
+    },
+    "noAreas": "Amma ajaja fudhachuu hin dandeenyu. Maaloo booda yaalaa.",
+    "timeTitle": "Yeroo geejjibaa",
+    "timesError": "Yeroowwan geejjibaa fe'uu hin dandeenye. Maaloo fuula kana irra deebi'aa fe'aa.",
+    "noTimes": "Guyyoota 7 itti aanan keessatti naannoo keessaniif yeroon geejjibaa duwwaan hin jiru. Maaloo boru irra deebi'aa ilaalaa.",
+    "moreDays": "Guyyoota dabalataa",
+    "placesLeft": "{count, plural, one {Bakka # qofatu hafe} other {Bakkeewwan # qofatu hafan}}",
+    "today": "Har'a, {date}",
+    "tomorrow": "Boru, {date}",
+    "date": "{weekday}, {month} {day}",
+    "slot": "{date}, {time}",
+    "time": {
+      "partOfDay": {
+        "morning": "Ganama",
+        "afternoon": "Waaree booda",
+        "evening": "Galgala",
+        "night": "Halkan"
+      },
+      "range": "{part} {start}–{end}",
+      "rangeAcross": "{startPart} {start} – {endPart} {end}",
+      "withInternational": "{time} ({international})"
     }
   },
   "OrderPage": {
@@ -406,7 +513,8 @@
     "status": {
       "pending_payment": "Kaffaltii eegaa jira",
       "paid": "Kaffalameera",
-      "cancelled": "Haqameera"
+      "cancelled": "Haqameera",
+      "expired": "Yeroon isaa darbeera (yeroodhaan hin kaffalamne)"
     },
     "itemsTitle": "Oomishaalee",
     "lineQuantity": "{count} × {name}",
@@ -419,7 +527,9 @@
     "notes": "Yaadannoo keessan",
     "continueShopping": "Bituu itti fufaa",
     "noAccessTitle": "Ajaja keessan argadhaa",
-    "noAccessText": "Ajaja kana ilaaluuf lakkoofsa isaa fi lakkoofsa bilbilaa ittiin ajajattan galchaa."
+    "noAccessText": "Ajaja kana ilaaluuf lakkoofsa isaa fi lakkoofsa bilbilaa ittiin ajajattan galchaa.",
+    "area": "Naannoo geejjibaa",
+    "deliveryTime": "Yeroo geejjibaa"
   },
   "OrderLookup": {
     "title": "Ajaja keessan argadhaa",

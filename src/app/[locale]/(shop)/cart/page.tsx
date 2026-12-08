@@ -3,7 +3,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { readCart, readRemovedLine } from '@/actions/request';
+import { readCart, readDeliveryZone, readRemovedLine } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
 import { CartView, type RemovedRow } from '@/components/cart/cart-view';
 import { LoadError } from '@/components/shop/load-error';
@@ -44,10 +44,11 @@ async function CartContent() {
   // random bytes, which Next.js refuses while prerendering.
   await connection();
   const locale = await getLocale();
-  const [cart, removedLine] = await Promise.all([readCart(), readRemovedLine()]);
+  const [cart, removedLine, zoneId] = await Promise.all([readCart(), readRemovedLine(), readDeliveryZone()]);
   let priced: Awaited<ReturnType<typeof getCart>>;
   try {
-    priced = await getCart({ removedProductId: removedLine?.productId }, { cart, locale });
+    // Priced for the delivery area chosen at checkout before, if any.
+    priced = await getCart({ removedProductId: removedLine?.productId }, { cart, locale, zoneId });
   } catch (error) {
     unstable_rethrow(error);
     logError('cart page', error);

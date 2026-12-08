@@ -1,23 +1,38 @@
 import { sql } from 'drizzle-orm';
-import { bigint, check, index, integer, pgEnum, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { MAX_LINE_QUANTITY } from '../../lib/cart-cookie.ts';
 import { ORDER_FIELD_LIMITS } from '../../lib/order-fields.ts';
 import { ORDER_NUMBER_PATTERN } from '../../lib/order-number.ts';
 import { ETHIOPIAN_MOBILE_PATTERN } from '../../lib/phone.ts';
 import { products } from './catalog.ts';
 import { timestamps } from './columns.ts';
+import { deliverySlots, deliveryZones } from './delivery.ts';
 import { localeEnum, sizeUnitEnum } from './enums.ts';
 
 // Orders (Milestone 2): guests order without an account. An order keeps copies
 // of product names, sizes and prices as they were when it was placed, so later
 // catalog changes never change it. Money is integer santim; orders are never
-// deleted (cancelled ones keep their row).
+// deleted (cancelled ones keep their row). Milestone 3 adds the delivery area
+// and time slot, with copies of the area's name and the slot's times.
 
 /**
- * Milestone 2 only creates `pending_payment` orders. Payment (Milestone 4)
- * moves them on, only through allowed transitions.
+ * Orders are created `pending_payment`. Payment (Milestone 4) moves them on,
+ * only through allowed transitions. `expired`: not paid in time (expires_at),
+ * so its slot place and stock were released (src/server/order-expiry.ts).
  */
-export const orderStatusEnum = pgEnum('order_status', ['pending_payment', 'paid', 'cancelled']);
+export const orderStatusEnum = pgEnum('order_status', ['pending_payment', 'paid', 'cancelled', 'expired']);
 
 const { name, address, landmark, notes } = ORDER_FIELD_LIMITS;
 
@@ -38,7 +53,7 @@ export const orders = pgTable(
     deliveryLandmark: text('delivery_landmark').notNull(),
     notes: text('notes'),
     subtotalSantim: bigint('subtotal_santim', { mode: 'number' }).notNull(),
-    /** Flat fee until delivery zones arrive (Milestone 3). */
+    /** The delivery area's fee when the order was placed (Milestone 2 orders: the flat fee). */
     deliveryFeeSantim: bigint('delivery_fee_santim', { mode: 'number' }).notNull(),
     totalSantim: bigint('total_santim', { mode: 'number' }).notNull(),
     /**
@@ -46,6 +61,21 @@ export const orders = pgTable(
      * (double tap, retry after a lost response) returns this order, not a new one.
      */
     checkoutKey: uuid('checkout_key').notNull().unique(),
+    // Delivery (Milestone 3). All empty only for orders placed before it.
+    deliveryZoneId: integer('delivery_zone_id').references(() => deliveryZones.id, { onDelete: 'restrict' }),
+    deliverySlotId: integer('delivery_slot_id').references(() => deliverySlots.id, { onDelete: 'restrict' }),
+    /** The area's name in the order's language when it was placed. */
+    deliveryZoneName: text('delivery_zone_name'),
+    /** English area name for staff, whatever language the customer used. */
+    deliveryZoneNameEn: text('delivery_zone_name_en'),
+    /** The slot's times when the order was placed (UTC). */
+    deliveryStartsAt: timestamp('delivery_starts_at', { withTimezone: true }),
+    deliveryEndsAt: timestamp('delivery_ends_at', { withTimezone: true }),
+    /**
+     * When an unpaid order stops holding its slot place and stock; empty:
+     * never. Set from ORDER_PAYMENT_WINDOW_MINUTES when the order is placed.
+     */
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
@@ -66,9 +96,24 @@ export const orders = pgTable(
     check('orders_notes_length', sql`${t.notes} IS NULL OR char_length(${t.notes}) <= ${sql.raw(String(notes.max))}`),
     check('orders_money_not_negative', sql`${t.subtotalSantim} >= 0 AND ${t.deliveryFeeSantim} >= 0`),
     check('orders_total_is_subtotal_plus_fee', sql`${t.totalSantim} = ${t.subtotalSantim} + ${t.deliveryFeeSantim}`),
+    // The six delivery columns are all set, or (before Milestone 3) all empty.
+    check(
+      'orders_delivery_all_or_none',
+      sql`num_nulls(${t.deliveryZoneId}, ${t.deliverySlotId}, ${t.deliveryZoneName}, ${t.deliveryZoneNameEn}, ${t.deliveryStartsAt}, ${t.deliveryEndsAt}) IN (0, 6)`,
+    ),
+    check(
+      'orders_delivery_ends_after_start',
+      sql`${t.deliveryEndsAt} IS NULL OR ${t.deliveryEndsAt} > ${t.deliveryStartsAt}`,
+    ),
     // Order lookup and per-phone limits; the admin's order list later.
     index('orders_customer_phone_idx').on(t.customerPhone, t.createdAt),
     index('orders_status_idx').on(t.status, t.createdAt),
+    // Counting the orders that hold a slot's places.
+    index('orders_delivery_slot_idx').on(t.deliverySlotId, t.status),
+    // The expiry job's search for unpaid orders past their time.
+    index('orders_expires_at_idx')
+      .on(t.expiresAt)
+      .where(sql`${t.status} = 'pending_payment' AND ${t.expiresAt} IS NOT NULL`),
   ],
 );
 
@@ -91,6 +136,11 @@ export const orderItems = pgTable(
     unitPriceSantim: integer('unit_price_santim').notNull(),
     quantity: integer('quantity').notNull(),
     lineTotalSantim: bigint('line_total_santim', { mode: 'number' }).notNull(),
+    /**
+     * The order took these packs from counted stock, so releasing the order
+     * (expired, cancelled) puts them back. False when stock was not counted.
+     */
+    takenFromStock: boolean('taken_from_stock').notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.orderId, t.productId] }),

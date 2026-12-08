@@ -105,7 +105,12 @@
       "total": "needs native review",
       "updating": "needs native review",
       "checkout": "needs native review",
-      "nothingToBuy": "needs native review"
+      "nothingToBuy": "needs native review",
+      "deliveryFeeFor": "needs native review",
+      "deliveryFrom": "needs native review",
+      "deliveryNote": "needs native review",
+      "totalBeforeDelivery": "needs native review",
+      "belowMinimum": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -138,8 +143,6 @@
         }
       },
       "optional": "needs native review",
-      "deliveryTitle": "needs native review",
-      "deliveryText": "needs native review",
       "paymentTitle": "needs native review",
       "paymentText": "needs native review",
       "total": "needs native review",
@@ -168,7 +171,56 @@
         "required": "needs native review",
         "tooShort": "needs native review",
         "tooLong": "needs native review",
-        "phoneInvalid": "needs native review"
+        "phoneInvalid": "needs native review",
+        "slotRequired": "needs native review"
+      },
+      "zoneUnavailable": "needs native review",
+      "slotFull": "needs native review",
+      "slotClosed": "needs native review",
+      "belowMinimum": "needs native review"
+    },
+    "Delivery": {
+      "areaTitle": "needs native review",
+      "areaIntro": "needs native review",
+      "yourArea": "needs native review",
+      "fee": "needs native review",
+      "feeAndMinimum": "needs native review",
+      "changeArea": "needs native review",
+      "findLabel": "needs native review",
+      "findHint": "needs native review",
+      "find": "needs native review",
+      "listTitle": "needs native review",
+      "chosen": "needs native review",
+      "choosing": "needs native review",
+      "showAll": "needs native review",
+      "areaAnswer": {
+        "notFound": "needs native review",
+        "several": "needs native review",
+        "unavailable": "needs native review",
+        "invalid": "needs native review",
+        "failed": "needs native review",
+        "gone": "needs native review"
+      },
+      "noAreas": "needs native review",
+      "timeTitle": "needs native review",
+      "timesError": "needs native review",
+      "noTimes": "needs native review",
+      "moreDays": "needs native review",
+      "placesLeft": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "date": "needs native review",
+      "slot": "needs native review",
+      "time": {
+        "partOfDay": {
+          "morning": "needs native review",
+          "afternoon": "needs native review",
+          "evening": "needs native review",
+          "night": "needs native review"
+        },
+        "range": "needs native review",
+        "rangeAcross": "needs native review",
+        "withInternational": "needs native review"
       }
     },
     "OrderPage": {
@@ -181,7 +233,8 @@
       "status": {
         "pending_payment": "needs native review",
         "paid": "needs native review",
-        "cancelled": "needs native review"
+        "cancelled": "needs native review",
+        "expired": "needs native review"
       },
       "itemsTitle": "needs native review",
       "lineQuantity": "needs native review",
@@ -194,7 +247,9 @@
       "notes": "needs native review",
       "continueShopping": "needs native review",
       "noAccessTitle": "needs native review",
-      "noAccessText": "needs native review"
+      "noAccessText": "needs native review",
+      "area": "needs native review",
+      "deliveryTime": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -330,7 +385,12 @@
     "total": "ጠቅላላ",
     "updating": "በማዘመን ላይ…",
     "checkout": "ወደ ትዕዛዝ ቀጥል",
-    "nothingToBuy": "አሁን በጋሪዎ ውስጥ የሚገዛ ምርት የለም። እባክዎ ከላይ ምልክት የተደረገባቸውን ምርቶች ያስወግዱ።"
+    "nothingToBuy": "አሁን በጋሪዎ ውስጥ የሚገዛ ምርት የለም። እባክዎ ከላይ ምልክት የተደረገባቸውን ምርቶች ያስወግዱ።",
+    "deliveryFeeFor": "የማድረሻ ክፍያ ({area})",
+    "deliveryFrom": "ከ{fee} ጀምሮ",
+    "deliveryNote": "በአካባቢዎ ይወሰናል። በትዕዛዝ ገጹ ላይ ይመርጡታል።",
+    "totalBeforeDelivery": "ጠቅላላ (ያለ ማድረሻ ክፍያ)",
+    "belowMinimum": "ለ{area} ዝቅተኛው ትዕዛዝ {minimum} ነው። ለማዘዝ {shortfall} ተጨማሪ ይጨምሩ።"
   },
   "Checkout": {
     "title": "ትዕዛዝ መስጫ",
@@ -363,8 +423,6 @@
       }
     },
     "optional": "(አማራጭ)",
-    "deliveryTitle": "ማድረስ",
-    "deliveryText": "በጅማ ከተማ እናደርሳለን። የማድረሻ ሰዓቱን ለመወሰን እንደውልልዎታለን።",
     "paymentTitle": "ክፍያ",
     "paymentText": "አሁን ምንም አይከፍሉም። ትዕዛዝዎንና ክፍያውን ለማረጋገጥ እንደውልልዎታለን።",
     "total": "ጠቅላላ",
@@ -393,7 +451,56 @@
       "required": "እባክዎ ይህን ይሙሉ።",
       "tooShort": "እባክዎ ቢያንስ {min} ፊደላት ይጻፉ።",
       "tooLong": "እባክዎ ከ{max} ፊደላት አያስበልጡ።",
-      "phoneInvalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ።"
+      "phoneInvalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ።",
+      "slotRequired": "እባክዎ የማድረሻ ሰዓት ይምረጡ።"
+    },
+    "zoneUnavailable": "ወደ አካባቢዎ ከአሁን በኋላ አናደርስም። እባክዎ ሌላ አካባቢ ይምረጡ።",
+    "slotFull": "ይቅርታ፣ ያ የማድረሻ ሰዓት አሁን ሞልቷል። እባክዎ ሌላ ሰዓት ይምረጡ።",
+    "slotClosed": "ያንን የማድረሻ ሰዓት ከአሁን በኋላ መምረጥ አይቻልም። እባክዎ ሌላ ሰዓት ይምረጡ።",
+    "belowMinimum": "ትዕዛዝዎ ለአካባቢዎ ከተወሰነው ዝቅተኛ ትዕዛዝ በታች ነው። እባክዎ ተጨማሪ ምርቶችን ይጨምሩ ወይም ሌላ አካባቢ ይምረጡ።"
+  },
+  "Delivery": {
+    "areaTitle": "የማድረሻ አካባቢ",
+    "areaIntro": "የማድረሻ ክፍያውን እና የማድረሻ ሰዓቶቹን ለማየት አካባቢዎን ይምረጡ።",
+    "yourArea": "አካባቢዎ፦ <strong>{area}</strong>",
+    "fee": "የማድረሻ ክፍያ {fee}",
+    "feeAndMinimum": "የማድረሻ ክፍያ {fee} · ዝቅተኛ ትዕዛዝ {minimum}",
+    "changeArea": "አካባቢ ይቀይሩ",
+    "findLabel": "ሰፈርዎን (ቀበሌዎን) ይፈልጉ",
+    "findHint": "ለምሳሌ፦ ሄርማታ ወይም ቦሳ ኪቶ",
+    "find": "ፈልግ",
+    "listTitle": "ወይም አካባቢዎን ይምረጡ",
+    "chosen": "የእርስዎ አካባቢ",
+    "choosing": "በመምረጥ ላይ…",
+    "showAll": "ሁሉንም አካባቢዎች አሳይ",
+    "areaAnswer": {
+      "notFound": "ያንን ሰፈር ማግኘት አልቻልንም። አጻጻፉን ያረጋግጡ ወይም አካባቢዎን ከዝርዝሩ ይምረጡ።",
+      "several": "ያ ሰፈር ከአንድ በላይ በሆኑ አካባቢዎች ውስጥ ነው። እባክዎ የእርስዎን ይምረጡ፦",
+      "unavailable": "ወደዚያ አካባቢ ከአሁን በኋላ አናደርስም። እባክዎ ሌላ ይምረጡ።",
+      "invalid": "የሰፈርዎን ስም ይጻፉ ወይም አካባቢዎን ከዝርዝሩ ይምረጡ።",
+      "failed": "በእኛ በኩል ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+      "gone": "ከዚህ በፊት ወደመረጡት አካባቢ ከአሁን በኋላ አናደርስም። እባክዎ ሌላ ይምረጡ።"
+    },
+    "noAreas": "አሁን ትዕዛዝ መቀበል አንችልም። እባክዎ ቆየት ብለው ይሞክሩ።",
+    "timeTitle": "የማድረሻ ሰዓት",
+    "timesError": "የማድረሻ ሰዓቶቹን መጫን አልቻልንም። እባክዎ ገጹን እንደገና ይጫኑ።",
+    "noTimes": "በሚቀጥሉት 7 ቀናት ለአካባቢዎ ነፃ የማድረሻ ሰዓት የለም። እባክዎ ነገ እንደገና ይመልከቱ።",
+    "moreDays": "ተጨማሪ ቀናት",
+    "placesLeft": "{count, plural, one {# ቦታ ብቻ ቀርቷል} other {# ቦታዎች ብቻ ቀርተዋል}}",
+    "today": "ዛሬ፣ {date}",
+    "tomorrow": "ነገ፣ {date}",
+    "date": "{weekday}፣ {month} {day}",
+    "slot": "{date}፣ {time}",
+    "time": {
+      "partOfDay": {
+        "morning": "ጠዋት",
+        "afternoon": "ከሰዓት",
+        "evening": "ማታ",
+        "night": "ሌሊት"
+      },
+      "range": "{part} {start}–{end}",
+      "rangeAcross": "{startPart} {start} – {endPart} {end}",
+      "withInternational": "{time} ({international})"
     }
   },
   "OrderPage": {
@@ -406,7 +513,8 @@
     "status": {
       "pending_payment": "ክፍያ በመጠባበቅ ላይ",
       "paid": "ተከፍሏል",
-      "cancelled": "ተሰርዟል"
+      "cancelled": "ተሰርዟል",
+      "expired": "ጊዜው አልፎበታል (በጊዜው አልተከፈለም)"
     },
     "itemsTitle": "ምርቶች",
     "lineQuantity": "{count} × {name}",
@@ -419,7 +527,9 @@
     "notes": "ማስታወሻዎ",
     "continueShopping": "ግብይት ይቀጥሉ",
     "noAccessTitle": "ትዕዛዝዎን ያግኙ",
-    "noAccessText": "ይህን ትዕዛዝ ለማየት የትዕዛዝ ቁጥሩንና ያዘዙበትን ስልክ ቁጥር ያስገቡ።"
+    "noAccessText": "ይህን ትዕዛዝ ለማየት የትዕዛዝ ቁጥሩንና ያዘዙበትን ስልክ ቁጥር ያስገቡ።",
+    "area": "የማድረሻ አካባቢ",
+    "deliveryTime": "የማድረሻ ሰዓት"
   },
   "OrderLookup": {
     "title": "ትዕዛዝዎን ያግኙ",

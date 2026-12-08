@@ -104,7 +104,12 @@
     "total": "Total",
     "updating": "Updating…",
     "checkout": "Go to checkout",
-    "nothingToBuy": "Nothing in your cart can be bought right now. Please remove the products marked above."
+    "nothingToBuy": "Nothing in your cart can be bought right now. Please remove the products marked above.",
+    "deliveryFeeFor": "Delivery fee ({area})",
+    "deliveryFrom": "from {fee}",
+    "deliveryNote": "Depends on your area. You choose it at checkout.",
+    "totalBeforeDelivery": "Total before delivery",
+    "belowMinimum": "The minimum order for {area} is {minimum}. Add {shortfall} more to order."
   },
   "Checkout": {
     "title": "Checkout",
@@ -137,8 +142,6 @@
       }
     },
     "optional": "(optional)",
-    "deliveryTitle": "Delivery",
-    "deliveryText": "We deliver in Jimma. We'll call you to agree on a delivery time.",
     "paymentTitle": "Payment",
     "paymentText": "Nothing to pay now. We'll call you to confirm your order and payment.",
     "total": "Total",
@@ -167,7 +170,56 @@
       "required": "Please fill this in.",
       "tooShort": "Please write at least {min} characters.",
       "tooLong": "Please write at most {max} characters.",
-      "phoneInvalid": "Enter a mobile number like 0911 234 567 or 0711 234 567."
+      "phoneInvalid": "Enter a mobile number like 0911 234 567 or 0711 234 567.",
+      "slotRequired": "Please choose a delivery time."
+    },
+    "zoneUnavailable": "We no longer deliver to your area. Please choose another one.",
+    "slotFull": "Sorry, that delivery time just filled up. Please choose another time.",
+    "slotClosed": "That delivery time can no longer be chosen. Please choose another time.",
+    "belowMinimum": "Your order is below the minimum order for your area. Please add more products or choose another area."
+  },
+  "Delivery": {
+    "areaTitle": "Delivery area",
+    "areaIntro": "Choose your area to see the delivery fee and the delivery times.",
+    "yourArea": "Your area: <strong>{area}</strong>",
+    "fee": "Delivery fee {fee}",
+    "feeAndMinimum": "Delivery fee {fee} · Minimum order {minimum}",
+    "changeArea": "Change area",
+    "findLabel": "Find your neighborhood (kebele)",
+    "findHint": "For example: Hermata or Bosa Kito",
+    "find": "Find",
+    "listTitle": "Or choose your area",
+    "chosen": "Your area",
+    "choosing": "Choosing…",
+    "showAll": "Show all areas",
+    "areaAnswer": {
+      "notFound": "We couldn't find that neighborhood. Check the spelling, or choose your area from the list.",
+      "several": "That neighborhood is in more than one area. Please choose yours:",
+      "unavailable": "We don't deliver to that area any more. Please choose another one.",
+      "invalid": "Type the name of your neighborhood, or choose your area from the list.",
+      "failed": "Something went wrong on our side. Please try again.",
+      "gone": "We no longer deliver to the area you chose before. Please choose another one."
+    },
+    "noAreas": "We can't take orders right now. Please try again later.",
+    "timeTitle": "Delivery time",
+    "timesError": "We couldn't load the delivery times. Please reload the page.",
+    "noTimes": "There are no free delivery times for your area in the next 7 days. Please check again tomorrow.",
+    "moreDays": "More days",
+    "placesLeft": "{count, plural, one {Only # place left} other {Only # places left}}",
+    "today": "Today, {date}",
+    "tomorrow": "Tomorrow, {date}",
+    "date": "{weekday} {day} {month}",
+    "slot": "{date}, {time}",
+    "time": {
+      "partOfDay": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "night": "Night"
+      },
+      "range": "{part} {start}–{end}",
+      "rangeAcross": "{startPart} {start} – {endPart} {end}",
+      "withInternational": "{time} ({international})"
     }
   },
   "OrderPage": {
@@ -180,7 +232,8 @@
     "status": {
       "pending_payment": "Waiting for payment",
       "paid": "Paid",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "expired": "Expired (not paid in time)"
     },
     "itemsTitle": "Products",
     "lineQuantity": "{count} × {name}",
@@ -193,7 +246,9 @@
     "notes": "Your note",
     "continueShopping": "Continue shopping",
     "noAccessTitle": "Find your order",
-    "noAccessText": "To see this order, enter its number and the phone number you ordered with."
+    "noAccessText": "To see this order, enter its number and the phone number you ordered with.",
+    "area": "Delivery area",
+    "deliveryTime": "Delivery time"
   },
   "OrderLookup": {
     "title": "Find your order",

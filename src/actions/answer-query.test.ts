@@ -38,14 +38,26 @@ describe('checkout answers in the address', () => {
     expect(
       checkoutOutcomeQuery({ status: 'changed', changes: [{ type: 'fee', beforeSantim: 5000, afterSantim: 6000 }] }),
     ).toEqual({ problem: 'changed' });
+    // A delivery time not chosen says so, never which times were offered; a
+    // time taken meanwhile says why, not which one.
+    expect(checkoutOutcomeQuery({ status: 'invalid', fieldErrors: {}, deliveryErrors: { slot: 'required' } })).toEqual({
+      problem: 'invalid',
+      slotId: 'required',
+    });
+    expect(checkoutOutcomeQuery({ status: 'slot_unavailable', reason: 'full' })).toEqual({ problem: 'slot_full' });
   });
 
   it('are read back', () => {
     const outcomes: CheckoutOutcome[] = [
       { status: 'invalid', fieldErrors: { name: 'required', landmark: 'too_long' } },
+      { status: 'invalid', fieldErrors: { phone: 'phone_invalid' }, deliveryErrors: { zone: 'required', slot: 'required' } },
       { status: 'rate_limited', retryAfterSeconds: 180 },
       { status: 'changed', changes: [] },
       { status: 'empty' },
+      { status: 'zone_unavailable' },
+      { status: 'slot_unavailable', reason: 'full' },
+      { status: 'slot_unavailable', reason: 'closed' },
+      { status: 'below_minimum' },
       { status: 'failed' },
     ];
     for (const outcome of outcomes) {
@@ -77,17 +89,48 @@ describe('checkout answers in the address', () => {
         retryAfterSeconds: 60,
       });
     }
+    // Delivery choices come back as "required" only, never as an area or a time.
+    expect(checkoutOutcomeFromQuery({ problem: 'invalid', zoneId: '3', slotId: ['required', '7'] })).toEqual({
+      status: 'invalid',
+      fieldErrors: {},
+      deliveryErrors: { slot: 'required' },
+    });
+    expect(checkoutOutcomeFromQuery({ problem: 'slot_taken' })).toBeNull();
   });
 
   it('become the same messages the action shows', async () => {
     expect(await describeCheckoutOutcome({ status: 'invalid', fieldErrors: { phone: 'phone_invalid' } }, 'en')).toEqual({
       notices: [en.Checkout.fixFields],
       fieldErrors: { phone: en.Checkout.errors.phoneInvalid },
+      deliveryErrors: {},
     });
-    // No field to blame: a hidden field was missing or changed.
-    expect((await describeCheckoutOutcome({ status: 'invalid', fieldErrors: {} }, 'en')).notices).toEqual([
-      en.Checkout.reload,
+    // No time chosen: the delivery-time picker says so.
+    expect(
+      await describeCheckoutOutcome({ status: 'invalid', fieldErrors: {}, deliveryErrors: { slot: 'required' } }, 'en'),
+    ).toEqual({
+      notices: [en.Checkout.fixFields],
+      fieldErrors: {},
+      deliveryErrors: { slot: en.Checkout.errors.slotRequired },
+    });
+    // No field to blame: a hidden field (such as the delivery area) was missing or changed.
+    for (const deliveryErrors of [undefined, { zone: 'required' as const }]) {
+      expect((await describeCheckoutOutcome({ status: 'invalid', fieldErrors: {}, deliveryErrors }, 'en')).notices).toEqual([
+        en.Checkout.reload,
+      ]);
+    }
+    // A time that filled up or closed: said above the form, and the picker asks for another one.
+    expect(await describeCheckoutOutcome({ status: 'slot_unavailable', reason: 'full' }, 'en')).toEqual({
+      notices: [en.Checkout.slotFull],
+      fieldErrors: {},
+      deliveryErrors: { slot: en.Checkout.errors.slotRequired },
+    });
+    expect((await describeCheckoutOutcome({ status: 'slot_unavailable', reason: 'closed' }, 'en')).notices).toEqual([
+      en.Checkout.slotClosed,
     ]);
+    expect((await describeCheckoutOutcome({ status: 'zone_unavailable' }, 'en')).notices).toEqual([
+      en.Checkout.zoneUnavailable,
+    ]);
+    expect((await describeCheckoutOutcome({ status: 'below_minimum' }, 'en')).notices).toEqual([en.Checkout.belowMinimum]);
     expect((await describeCheckoutOutcome({ status: 'rate_limited', retryAfterSeconds: 61 }, 'en')).notices).toEqual([
       'Too many orders in a short time. Please try again in 2 minutes.',
     ]);

@@ -1,6 +1,6 @@
 // Database schema (Drizzle ORM), one file per area. Milestone 1 adds the
-// catalog, Milestone 2 orders, the audit log and rate limits; delivery,
-// payments and admin follow.
+// catalog, Milestone 2 orders, the audit log and rate limits, Milestone 3
+// delivery areas and slots; payments and admin follow.
 //
 // Rules (CLAUDE.md):
 // - Money columns are integer santim (`integer` / `bigint`), never float or real.
@@ -9,6 +9,7 @@
 //   driver (WebSocket Pool) for interactive transactions; `neon-http` can't do them.
 export * from './audit.ts';
 export * from './catalog.ts';
+export * from './delivery.ts';
 export * from './enums.ts';
 export * from './orders.ts';
 export * from './rate-limits.ts';

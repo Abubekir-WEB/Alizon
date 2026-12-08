@@ -1,9 +1,10 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CartTotals } from '@/components/cart/cart-totals';
 import { CheckIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { outlineButton } from '@/components/ui/styles';
+import { deliveryDayText, deliveryTimeText } from '@/i18n/delivery-text';
 import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
 import { formatOrderNumber } from '@/lib/order-number';
@@ -12,6 +13,8 @@ import type { OrderView } from '@/server/orders';
 /** An order, as its customer sees it: status, products, totals and delivery details. */
 export function OrderDetails({ order, placed }: { order: OrderView; placed: boolean }) {
   const t = useTranslations('OrderPage');
+  const delivery = useTranslations('Delivery');
+  const locale = useLocale();
   const number = formatOrderNumber(order.number);
   return (
     <>
@@ -59,12 +62,24 @@ export function OrderDetails({ order, placed }: { order: OrderView; placed: bool
           subtotalSantim={order.subtotalSantim}
           deliveryFeeSantim={order.deliveryFeeSantim}
           totalSantim={order.totalSantim}
+          delivery={{ areaName: order.delivery?.zoneName ?? null }}
         />
       </section>
 
       <section className="mb-6 rounded-card border border-border bg-surface p-3">
         <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('deliveryTitle')}</h2>
         <dl className="flex flex-col gap-2">
+          {order.delivery && (
+            <>
+              <Detail term={t('deliveryTime')}>
+                {delivery('slot', {
+                  date: deliveryDayText(delivery, locale, order.delivery.date),
+                  time: deliveryTimeText(delivery, locale, order.delivery),
+                })}
+              </Detail>
+              <Detail term={t('area')}>{order.delivery.zoneName}</Detail>
+            </>
+          )}
           <Detail term={t('name')}>{order.customerName}</Detail>
           <Detail term={t('phone')}>
             <span className="tabular-nums">{order.phoneMasked}</span>

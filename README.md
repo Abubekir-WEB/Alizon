@@ -82,9 +82,38 @@ To receive Chapa webhooks locally you need a public HTTPS URL that forwards to y
 | End-to-end tests | `npm run test:e2e` (prepares the test database, builds the app, serves it on port 3100, phone viewport 390x844) |
 | Generate migration | `npm run db:generate` |
 | Apply migrations | `npm run db:migrate` |
-| Load the sample catalog (dev) | `npm run db:seed` |
+| Load the sample catalog, delivery areas and times (dev) | `npm run db:seed` |
 | Prepare the test database | `npm run db:test:setup` (migrates and seeds the `test` branch) |
+| Run a scheduled job by hand | `npm run jobs -- generate-slots` or `npm run jobs -- expire-orders` (against `DATABASE_URL`) |
 | Pull Neon connection strings | `neon env pull` (the branch in `.neon`, into `.env.local`) |
+
+## Scheduled jobs
+
+Two jobs keep the delivery times up to date. Running one twice does no harm, and a missed run is
+made up by the next one.
+
+| Job | What it does | Route |
+|---|---|---|
+| `generate-slots` | Makes the next 14 days' delivery times from the weekly templates. Times made earlier stay as they are. | `GET /api/jobs/generate-slots` |
+| `expire-orders` | Marks unpaid orders whose payment time is over as "expired" and gives their packs back to stock. | `GET /api/jobs/expire-orders` |
+
+In production (Vercel):
+
+1. Set `CRON_SECRET` (at least 32 random characters) in the Vercel project's environment variables.
+   Vercel Cron sends it as `Authorization: Bearer <CRON_SECRET>`. The routes refuse calls without
+   it (401), and answer 500 `not_configured` while it is missing.
+2. `vercel.json` runs both jobs once a day, at 21:05 and 21:20 UTC (00:05 and 00:20 in Addis
+   Ababa). Every Vercel plan allows this. Vercel runs cron jobs for the production deployment only,
+   and on the Hobby plan at some point within the scheduled hour. A Hobby project that schedules a
+   job more often than daily fails to deploy.
+3. Leave `ORDER_PAYMENT_WINDOW_MINUTES` empty until online payment (Milestone 4) is live: orders
+   then never expire. Once it is set, an unpaid order stops holding its delivery place as soon as
+   its payment time is over, even before the job runs; the job sets the status and returns the
+   stock. On the Pro plan, `expire-orders` can run every 10 minutes (`*/10 * * * *`) so stock comes
+   back sooner.
+4. If `generate-slots` stops running, checkout runs out of delivery times within 14 days. To run a
+   job from somewhere else (another scheduler, or by hand), send the same header:
+   `curl -H "Authorization: Bearer $CRON_SECRET" https://<your-domain>/api/jobs/generate-slots`
 
 ## Translations
 

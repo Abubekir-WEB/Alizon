@@ -1,0 +1,83 @@
+'use client';
+
+import { use, useId } from 'react';
+import { AlertIcon, ChevronDownIcon } from '@/components/ui/icons';
+import { SlotErrorContext } from './slot-error';
+
+export type SlotDay = {
+  /** The Addis Ababa date (YYYY-MM-DD). */
+  date: string;
+  /** "Today, Tuesday 8 December". */
+  label: string;
+  /** `time`: "Morning 3:00–5:00 (9–11 AM)"; `note`: "Only 2 places left". */
+  slots: { id: number; time: string; note?: string }[];
+};
+
+/** Days shown at once; the others open under "More days". */
+const DAYS_SHOWN = 3;
+
+/**
+ * The delivery-time choice: radio buttons named slotId inside the checkout
+ * form, grouped by day. The words come from the server; here the picker only
+ * shows the form's "choose a time" error, marks the group with it (the form
+ * then moves the focus to the first time) and clears it once a time is chosen.
+ */
+export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; labelledBy: string; moreDays: string }) {
+  const error = use(SlotErrorContext);
+  const errorId = useId();
+  const invalid = error.message ? true : undefined;
+
+  const day = ({ date, label, slots }: SlotDay) => (
+    <div key={date}>
+      <h3 className="mb-2 font-semibold text-text">{label}</h3>
+      <ul className="flex flex-col gap-2">
+        {slots.map((slot) => (
+          <li key={slot.id}>
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-card border-2 border-border bg-surface px-3 py-2 hover:border-primary has-checked:border-primary">
+              <input
+                type="radio"
+                name="slotId"
+                value={slot.id}
+                required
+                onChange={error.clear}
+                className="size-5 shrink-0 accent-primary"
+              />
+              <span className="flex min-w-0 flex-col">
+                <span>{slot.time}</span>
+                {slot.note && <span className="text-sm font-semibold text-text">{slot.note}</span>}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
+  return (
+    <fieldset
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      aria-required="true"
+      aria-invalid={invalid}
+      aria-describedby={invalid && errorId}
+      className="flex min-w-0 flex-col gap-4"
+    >
+      {error.message && (
+        <p id={errorId} className="flex items-start gap-1.5 text-sm font-semibold text-error">
+          <AlertIcon className="mt-0.5 size-4 shrink-0" />
+          {error.message}
+        </p>
+      )}
+      {days.slice(0, DAYS_SHOWN).map(day)}
+      {days.length > DAYS_SHOWN && (
+        <details className="group">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-semibold text-primary underline underline-offset-4 hover:text-primary-dark [&::-webkit-details-marker]:hidden">
+            <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+            {moreDays}
+          </summary>
+          <div className="mt-2 flex flex-col gap-4">{days.slice(DAYS_SHOWN).map(day)}</div>
+        </details>
+      )}
+    </fieldset>
+  );
+}

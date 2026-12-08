@@ -2,10 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { Pool } from '@neondatabase/serverless';
 import { getTestDatabaseUrl } from '../src/db/test-database-url.mts';
+import { addDays, localDate, localTimeToUtc } from '../src/lib/addis-time';
 
 // Direct access to the Neon "test" branch, the database the end-to-end server
-// uses (e2e/serve-test-build.mts), for test setup only: product IDs for cart
-// cookies, and a price change in the middle of a checkout. Never the dev database.
+// uses (e2e/serve-test-build.mts), for test setup only: product and area IDs
+// for cookies, a price change in the middle of a checkout, and delivery times
+// made for a test. Never the dev database.
 
 let pool: Pool | undefined;
 
@@ -34,6 +36,66 @@ export async function productIds(slugs: string[]): Promise<Record<string, number
   const ids = Object.fromEntries(rows.map((row) => [row.slug, row.id]));
   for (const slug of slugs) if (!ids[slug]) throw new Error(`No product "${slug}" in the test database.`);
   return ids;
+}
+
+/** Database IDs of the sample delivery areas, by slug. */
+export async function zoneIds(slugs: string[]): Promise<Record<string, number>> {
+  const { rows } = await testPool().query<{ id: number; slug: string }>(
+    'SELECT id, slug FROM delivery_zones WHERE slug = ANY($1)',
+    [slugs],
+  );
+  const ids = Object.fromEntries(rows.map((row) => [row.slug, row.id]));
+  for (const slug of slugs) if (!ids[slug]) throw new Error(`No delivery area "${slug}" in the test database.`);
+  return ids;
+}
+
+/**
+ * Room for every test order: the delivery times made from the weekly
+ * templates take up to 1,000 orders instead of 10, so the orders of tests
+ * running at the same time never fill the time another test is about to
+ * choose. Tests of full times add their own (addDeliveryTime).
+ */
+export async function makeRoomInDeliveryTimes(): Promise<void> {
+  await testPool().query(
+    'UPDATE delivery_slots SET capacity = 1000 WHERE template_id IS NOT NULL AND capacity < 1000',
+  );
+}
+
+/**
+ * Adds a delivery time by hand, as an admin would: tomorrow in Addis Ababa,
+ * from `startMinute` to `endMinute` after midnight, for the given areas.
+ * Returns its ID; endDeliveryTime() takes it off the list again.
+ */
+export async function addDeliveryTime(time: {
+  startMinute: number;
+  endMinute: number;
+  capacity: number;
+  zoneIds: number[];
+}): Promise<number> {
+  const tomorrow = addDays(localDate(new Date()), 1);
+  // One statement: the time and its areas are saved together or not at all.
+  const { rows } = await testPool().query<{ id: number }>(
+    `WITH slot AS (
+       INSERT INTO delivery_slots (starts_at, ends_at, capacity, cutoff_minutes)
+       VALUES ($1, $2, $3, 120) RETURNING id
+     ), areas AS (
+       INSERT INTO delivery_slot_zones (slot_id, zone_id)
+       SELECT slot.id, zone_id FROM slot, unnest($4::int[]) AS zone_id
+     )
+     SELECT id FROM slot`,
+    [
+      localTimeToUtc(tomorrow, time.startMinute),
+      localTimeToUtc(tomorrow, time.endMinute),
+      time.capacity,
+      time.zoneIds,
+    ],
+  );
+  return rows[0].id;
+}
+
+/** Takes a delivery time made by a test off the list (its orders keep it). */
+export async function endDeliveryTime(id: number): Promise<void> {
+  await testPool().query('UPDATE delivery_slots SET is_active = false WHERE id = $1', [id]);
 }
 
 /** Sets a product's price, as an admin would (tests restore it afterwards). */

@@ -17,7 +17,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts",
-    "db:test:setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts --test"
+    "db:test:setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts --test",
+    "jobs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/jobs-cli.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

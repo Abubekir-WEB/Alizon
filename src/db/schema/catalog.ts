@@ -17,7 +17,7 @@ import { localeEnum, sizeUnitEnum } from './enums.ts';
 // and foreign keys RESTRICT deletes except for translations (CASCADE).
 
 // Lowercase words joined by single hyphens, e.g. "white-teff-1kg".
-const SLUG_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
+export const SLUG_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
 
 export const categories = pgTable(
   'categories',

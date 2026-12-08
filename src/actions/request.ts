@@ -6,6 +6,7 @@ import {
   CART_COOKIE,
   CART_COOKIE_MAX_AGE_SECONDS,
   type CartLine,
+  DELIVERY_ZONE_COOKIE,
   parseCart,
   parseRemovedLine,
   REMOVED_LINE_COOKIE,
@@ -57,6 +58,24 @@ export async function writeRemovedLine(line: RemovedLine | null): Promise<void> 
   (await cookies()).set(REMOVED_LINE_COOKIE, line ? serializeRemovedLine(line) : '', {
     path: '/',
     maxAge: line ? REMOVED_LINE_MAX_AGE_SECONDS : 0,
+    sameSite: 'lax',
+    secure,
+    httpOnly: true,
+  });
+}
+
+const DELIVERY_ZONE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
+/** The delivery area the shopper chose last, unchecked (see DELIVERY_ZONE_COOKIE). */
+export async function readDeliveryZone(): Promise<string | undefined> {
+  return (await cookies()).get(DELIVERY_ZONE_COOKIE)?.value;
+}
+
+/** Remembers the shopper's delivery area (Server Actions only). */
+export async function writeDeliveryZone(zoneId: number): Promise<void> {
+  (await cookies()).set(DELIVERY_ZONE_COOKIE, String(zoneId), {
+    path: '/',
+    maxAge: DELIVERY_ZONE_MAX_AGE_SECONDS,
     sameSite: 'lax',
     secure,
     httpOnly: true,

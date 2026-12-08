@@ -15,10 +15,11 @@ import {
   withLineAt,
   withQuantity,
 } from '@/lib/cart-cookie';
+import { deliveryTotals } from '@/lib/delivery-rules';
 import { lineTotalSantim, sumSantim } from '@/lib/money';
 import type { SizeUnit } from '@/lib/units';
 import type { Tx } from './audit';
-import { flatDeliveryFeeSantim } from './settings';
+import { type DeliveryZone, loadDeliveryZones, publicZone } from './delivery';
 
 // The cart (CLAUDE.md "Server-side truth"). The cart itself is only product IDs
 // and quantities (src/lib/cart-cookie.ts); every price, total and fee here comes
@@ -59,11 +60,15 @@ export type PricedCart = {
   /** Packs that can be bought. */
   itemCount: number;
   subtotalSantim: number;
-  /** 0 when nothing can be bought. */
+  /** The delivery area's fee; 0 when no area is chosen or nothing can be bought. */
   deliveryFeeSantim: number;
   totalSantim: number;
   /** At least one line can be bought. */
   canCheckout: boolean;
+  /** The delivery area the fee is for; null until the shopper chooses one. */
+  zone: DeliveryZone | null;
+  /** How much more the items must cost for the area's minimum order (0: reached, or no area yet). */
+  shortfallSantim: number;
 };
 
 const contextSchema = z.object({
@@ -140,11 +145,12 @@ export async function loadCartProducts(
 }
 
 /**
- * Prices cart lines with the given product rows. Lines for unknown products
+ * Prices cart lines with the given product rows, for delivery to `zone` (its
+ * fee and minimum order; none chosen yet: no fee). Lines for unknown products
  * are left out; lines that can't be bought stay in the list with an issue and
  * a quantity of 0, so the shopper sees them and can remove them.
  */
-export function priceLines(cart: CartLine[], rows: CartProductRow[], deliveryFeeSantim: number): PricedCart {
+export function priceLines(cart: CartLine[], rows: CartProductRow[], zone: DeliveryZone | null): PricedCart {
   const byId = new Map(rows.map((row) => [row.id, row]));
   const lines: PricedLine[] = [];
   for (const { productId, quantity: requested } of cart) {
@@ -179,14 +185,19 @@ export function priceLines(cart: CartLine[], rows: CartProductRow[], deliveryFee
   }
   const subtotalSantim = sumSantim(lines.map((line) => line.lineTotalSantim));
   const canCheckout = lines.some((line) => line.quantity > 0);
-  const fee = canCheckout ? deliveryFeeSantim : 0;
+  const delivery =
+    canCheckout && zone
+      ? deliveryTotals(subtotalSantim, zone)
+      : { feeSantim: 0, totalSantim: subtotalSantim, shortfallSantim: 0 };
   return {
     lines,
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
     subtotalSantim,
-    deliveryFeeSantim: fee,
-    totalSantim: sumSantim([subtotalSantim, fee]),
+    deliveryFeeSantim: delivery.feeSantim,
+    totalSantim: delivery.totalSantim,
     canCheckout,
+    zone,
+    shortfallSantim: delivery.shortfallSantim,
   };
 }
 
@@ -195,26 +206,42 @@ export type RemovedProduct = { productId: number; name: string };
 
 const getCartInputSchema = z.object({ removedProductId: productIdSchema.optional() });
 
+export type CartView = PricedCart & {
+  removed: RemovedProduct | null;
+  /** The areas served, in display order, for the shopper to choose from. */
+  zones: DeliveryZone[];
+  /** The lowest fee of any area, for "from ETB …" before an area is chosen; null: no areas. */
+  lowestFeeSantim: number | null;
+};
+
 /**
- * The cart priced from the database right now. With `removedProductId` (the
- * line the shopper removed last), also that product's name, when it can be
- * put back: not in the cart again, still sold and in stock. Same query.
+ * The cart priced from the database right now, for delivery to the area
+ * `zoneId` (the shopper's choice so far, from its cookie; unknown or no longer
+ * served: none). With `removedProductId` (the line the shopper removed last),
+ * also that product's name, when it can be put back: not in the cart again,
+ * still sold and in stock. Same query.
  */
 export async function getCart(
   input: { removedProductId?: unknown },
-  context: CartContext,
-): Promise<PricedCart & { removed: RemovedProduct | null }> {
-  // A broken removed-line cookie only means no "Undo".
+  context: CartContext & { zoneId?: unknown },
+): Promise<CartView> {
+  // A broken removed-line cookie only means no "Undo"; a broken area cookie, no area.
   const removedId = getCartInputSchema.safeParse(input).data?.removedProductId;
+  const zoneId = productIdSchema.safeParse(context.zoneId).data;
   const { cart, locale } = contextSchema.parse(context);
   const ids = cart.map((line) => line.productId);
   const askRemoved = removedId !== undefined && !ids.includes(removedId);
-  const rows = await loadCartProducts(getDb(), askRemoved ? [...ids, removedId] : ids, locale);
+  const db = getDb();
+  const rows = await loadCartProducts(db, askRemoved ? [...ids, removedId] : ids, locale);
+  const zones = await loadDeliveryZones(db, locale);
+  const zone = zones.find((candidate) => candidate.id === zoneId);
   const row = askRemoved ? rows.find((candidate) => candidate.id === removedId) : undefined;
   const canPutBack = row !== undefined && row.sellable && (row.stockQuantity === null || row.stockQuantity > 0);
   return {
-    ...priceLines(cart, rows, flatDeliveryFeeSantim()),
+    ...priceLines(cart, rows, zone ? publicZone(zone) : null),
     removed: canPutBack ? { productId: row.id, name: row.name } : null,
+    zones: zones.map(publicZone),
+    lowestFeeSantim: zones.length > 0 ? Math.min(...zones.map((candidate) => candidate.feeSantim)) : null,
   };
 }
 

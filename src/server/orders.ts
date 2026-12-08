@@ -3,6 +3,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { orderItems, orders } from '@/db/schema';
+import { type LocalDate, localDate, localEndMinute, localMinuteOfDay } from '@/lib/addis-time';
 import { normalizeOrderNumber } from '@/lib/order-number';
 import { maskEthiopianMobile, normalizeEthiopianMobile } from '@/lib/phone';
 import type { SizeUnit } from '@/lib/units';
@@ -12,7 +13,20 @@ import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
 // Reading orders: the order page (with access, see ./order-access.ts) and the
 // "Find your order" lookup by order number and phone number.
 
-export type OrderStatus = 'pending_payment' | 'paid' | 'cancelled';
+export type OrderStatus = 'pending_payment' | 'paid' | 'cancelled' | 'expired';
+
+/** When and where an order is delivered, as saved with it. */
+export type OrderDelivery = {
+  /** The area's name in the language the order was placed in. */
+  zoneName: string;
+  /** UTC instants, ISO 8601. */
+  startsAt: string;
+  endsAt: string;
+  /** The Addis Ababa date and clock times (minutes after midnight), for display. */
+  date: LocalDate;
+  startMinute: number;
+  endMinute: number;
+};
 
 export type OrderView = {
   number: string;
@@ -35,6 +49,8 @@ export type OrderView = {
   subtotalSantim: number;
   deliveryFeeSantim: number;
   totalSantim: number;
+  /** Null for orders placed before delivery areas and times (Milestone 3). */
+  delivery: OrderDelivery | null;
 };
 
 /**
@@ -77,6 +93,17 @@ export async function getOrder(
     subtotalSantim: order.subtotalSantim,
     deliveryFeeSantim: order.deliveryFeeSantim,
     totalSantim: order.totalSantim,
+    delivery:
+      order.deliveryZoneName && order.deliveryStartsAt && order.deliveryEndsAt
+        ? {
+            zoneName: order.deliveryZoneName,
+            startsAt: order.deliveryStartsAt.toISOString(),
+            endsAt: order.deliveryEndsAt.toISOString(),
+            date: localDate(order.deliveryStartsAt),
+            startMinute: localMinuteOfDay(order.deliveryStartsAt),
+            endMinute: localEndMinute(order.deliveryStartsAt, order.deliveryEndsAt),
+          }
+        : null,
   };
 }
 

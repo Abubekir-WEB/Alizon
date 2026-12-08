@@ -1,8 +1,16 @@
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import type { NeonDatabase } from 'drizzle-orm/neon-serverless';
 import { buildSearchText } from '../../lib/search-normalize.ts';
+import { generateSlots } from '../delivery-slots.ts';
 import * as schema from '../schema/index.ts';
-import { SEED_CATEGORIES, SEED_PRODUCTS, type Translated } from './data.ts';
+import {
+  SEED_CATEGORIES,
+  SEED_PRODUCTS,
+  SEED_SLOT_TEMPLATES,
+  SEED_ZONES,
+  type SeedSlotTemplate,
+  type Translated,
+} from './data.ts';
 
 type Db = NeonDatabase<typeof schema>;
 
@@ -110,4 +118,122 @@ export async function seedCatalog(db: Db): Promise<{ categories: number; product
 
     return { categories: categoryRows.length, products: productRows.length };
   });
+}
+
+/** ISO weekdays, 1 = Monday ... 7 = Sunday: the sample times run every day. */
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
+
+/**
+ * Inserts or updates the sample delivery areas and weekly delivery times in one
+ * transaction (areas matched by slug, times by weekday and clock times), then
+ * makes the coming days' slots from the templates, as the daily job does. Safe
+ * to run again. For the dev and test databases only.
+ */
+export async function seedDelivery(
+  db: Db,
+  { now }: { now: Date },
+): Promise<{ zones: number; templates: number; slots: number }> {
+  const counts = await db.transaction(async (tx) => {
+    const zoneRows = await tx
+      .insert(schema.deliveryZones)
+      .values(
+        SEED_ZONES.map((zone, i) => ({
+          slug: zone.slug,
+          feeSantim: zone.feeSantim,
+          minimumOrderSantim: zone.minimumOrderSantim,
+          searchAliases: zone.aliases,
+          searchText: buildSearchText([
+            ...LOCALES.flatMap((locale) => [zone.names[locale], zone.neighborhoods[locale]]),
+            zone.aliases,
+          ]),
+          sortOrder: (i + 1) * 10,
+        })),
+      )
+      .onConflictDoUpdate({
+        target: schema.deliveryZones.slug,
+        set: {
+          feeSantim: sql`excluded.fee_santim`,
+          minimumOrderSantim: sql`excluded.minimum_order_santim`,
+          searchAliases: sql`excluded.search_aliases`,
+          searchText: sql`excluded.search_text`,
+          sortOrder: sql`excluded.sort_order`,
+          isActive: true,
+          updatedAt: sql`now()`,
+        },
+      })
+      .returning({ id: schema.deliveryZones.id, slug: schema.deliveryZones.slug });
+    const zoneIds = new Map(zoneRows.map((row) => [row.slug, row.id]));
+
+    await tx
+      .insert(schema.deliveryZoneTranslations)
+      .values(
+        SEED_ZONES.flatMap((zone) =>
+          LOCALES.map((locale) => ({
+            zoneId: idFor(zoneIds, zone.slug),
+            locale,
+            name: zone.names[locale],
+            neighborhoods: zone.neighborhoods[locale],
+            // English is the source text; Amharic and Afaan Oromoo drafts wait for a native speaker.
+            needsReview: locale !== 'en',
+          })),
+        ),
+      )
+      .onConflictDoUpdate({
+        target: [schema.deliveryZoneTranslations.zoneId, schema.deliveryZoneTranslations.locale],
+        set: {
+          name: sql`excluded.name`,
+          neighborhoods: sql`excluded.neighborhoods`,
+          needsReview: sql`excluded.needs_review`,
+          updatedAt: sql`now()`,
+        },
+      });
+
+    const templateRows = await tx
+      .insert(schema.deliverySlotTemplates)
+      .values(
+        SEED_SLOT_TEMPLATES.flatMap(({ startMinute, endMinute, capacity, cutoffMinutes }) =>
+          WEEKDAYS.map((weekday) => ({ weekday, startMinute, endMinute, capacity, cutoffMinutes })),
+        ),
+      )
+      .onConflictDoUpdate({
+        target: [
+          schema.deliverySlotTemplates.weekday,
+          schema.deliverySlotTemplates.startMinute,
+          schema.deliverySlotTemplates.endMinute,
+        ],
+        set: {
+          capacity: sql`excluded.capacity`,
+          cutoffMinutes: sql`excluded.cutoff_minutes`,
+          isActive: true,
+          updatedAt: sql`now()`,
+        },
+      })
+      .returning({
+        id: schema.deliverySlotTemplates.id,
+        startMinute: schema.deliverySlotTemplates.startMinute,
+        endMinute: schema.deliverySlotTemplates.endMinute,
+      });
+
+    // Each template serves exactly the areas the sample data names.
+    const byTimes = new Map<string, SeedSlotTemplate>(
+      SEED_SLOT_TEMPLATES.map((template) => [`${template.startMinute}-${template.endMinute}`, template]),
+    );
+    await tx.delete(schema.deliverySlotTemplateZones).where(
+      inArray(
+        schema.deliverySlotTemplateZones.templateId,
+        templateRows.map((row) => row.id),
+      ),
+    );
+    await tx.insert(schema.deliverySlotTemplateZones).values(
+      templateRows.flatMap((row) =>
+        (byTimes.get(`${row.startMinute}-${row.endMinute}`)?.zones ?? []).map((slug) => ({
+          templateId: row.id,
+          zoneId: idFor(zoneIds, slug),
+        })),
+      ),
+    );
+    return { zones: zoneRows.length, templates: templateRows.length };
+  });
+  const { created } = await generateSlots(db, { now });
+  return { ...counts, slots: created };
 }

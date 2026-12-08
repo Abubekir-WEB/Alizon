@@ -17,11 +17,27 @@ function wholeNumber(name: string, fallback?: number): number {
 }
 
 /**
- * MILESTONE 3 PLACEHOLDER: one flat delivery fee for all of Jimma, in santim
- * (5000 = ETB 50.00). Delivery zones, each with its own fee, replace it.
+ * Minutes an unpaid order holds its delivery-slot place and its stock; after
+ * that the expiry job releases them (src/db/order-release.ts). Empty: orders
+ * never expire (production until online payment, Milestone 4, is live).
  */
-export function flatDeliveryFeeSantim(): number {
-  return wholeNumber('DELIVERY_FLAT_FEE_SANTIM');
+export function orderPaymentWindowMinutes(): number | null {
+  if (!process.env.ORDER_PAYMENT_WINDOW_MINUTES?.trim()) return null;
+  const minutes = wholeNumber('ORDER_PAYMENT_WINDOW_MINUTES');
+  if (minutes < 1) throw new Error('ORDER_PAYMENT_WINDOW_MINUTES must be at least 1, or empty for no expiry.');
+  return minutes;
+}
+
+/**
+ * The secret the scheduled jobs (src/app/api/jobs/) must send as
+ * `Authorization: Bearer …`. Vercel Cron sends CRON_SECRET this way. Never logged.
+ */
+export function cronSecret(): string {
+  const secret = process.env.CRON_SECRET?.trim() ?? '';
+  if (secret.length < 32) {
+    throw new Error('CRON_SECRET must be a random string of at least 32 characters (see .env.example).');
+  }
+  return secret;
 }
 
 /** Signs order access and hashes IP addresses and phone numbers. Never logged. */

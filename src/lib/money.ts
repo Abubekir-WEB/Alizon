@@ -51,3 +51,12 @@ export function formatEtb(santim: number): string {
   const grouped = String(birr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return `${sign}ETB ${grouped}.${String(cents).padStart(2, '0')}`;
 }
+
+/**
+ * formatEtb for a price inside a sentence on a page ("Minimum order ETB
+ * 200.00"): a no-break space keeps "ETB" and the amount on one line where the
+ * sentence wraps. Not for SMS or plain text.
+ */
+export function formatEtbInText(santim: number): string {
+  return formatEtb(santim).replace(' ', ' ');
+}
