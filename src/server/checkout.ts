@@ -3,7 +3,7 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { type Db, getDb } from '@/db/client';
-import { retryOnConnectionError } from '@/db/connection-error';
+import { isUniqueViolation, retryOnConnectionError } from '@/db/connection-error';
 import { deliverySlots, deliverySlotZones, orderItems, orders, products } from '@/db/schema';
 import { routing } from '@/i18n/routing';
 import { type CartLine, MAX_CART_LINES, MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
@@ -280,15 +280,6 @@ class OrderNotPlaced extends Error {
     super('Order not placed');
     this.result = result;
   }
-}
-
-/** True if a unique constraint (Postgres error 23505) stopped the query. */
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  for (let current = error; current && typeof current === 'object'; current = (current as { cause?: unknown }).cause) {
-    const { code, constraint: name } = current as { code?: unknown; constraint?: unknown };
-    if (code === '23505' && name === constraint) return true;
-  }
-  return false;
 }
 
 async function orderForCheckoutKey(checkoutKey: string, db: Db | Tx = getDb()) {

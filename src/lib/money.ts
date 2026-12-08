@@ -79,3 +79,9 @@ export function parseEtbInput(input: string): number | null {
   const santim = Number(birr) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
   return Number.isSafeInteger(santim) && santim <= MAX_INPUT_SANTIM ? santim : null;
 }
+
+/** Santim as an admin form shows it to edit: 125050 is "1250.50" (no grouping, no "ETB"). */
+export function etbInputText(santim: number): string {
+  if (!Number.isSafeInteger(santim) || santim < 0) throw new RangeError(`Not a santim amount: ${santim}`);
+  return `${Math.floor(santim / 100)}.${String(santim % 100).padStart(2, '0')}`;
+}

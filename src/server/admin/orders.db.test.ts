@@ -118,7 +118,7 @@ describe.skipIf(!testDatabaseUrl)('orders in the admin (test database)', { timeo
     await db.delete(rateLimits);
     await closeDb();
     vi.unstubAllEnvs();
-  });
+  }, 120_000);
 
   it('refuses everything without a valid session', async () => {
     const order = await placeTestOrder('uncounted');

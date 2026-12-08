@@ -30,9 +30,12 @@ function run(command: string, env: NodeJS.ProcessEnv = process.env): Promise<voi
 // per-address limits (10 orders / 10 min) are raised for the test server only.
 // ORDER_PAYMENT_WINDOW_MINUTES: fixed, so unpaid test orders hold their places
 // as they will once online payment is live.
+// IMAGE_STORAGE: product photos go to a git-ignored folder of their own, not R2.
 const appEnv = {
   ...process.env,
   DATABASE_URL: testDatabaseUrl,
+  IMAGE_STORAGE: 'local',
+  IMAGE_LOCAL_DIR: '.data/e2e-images',
   RATE_LIMIT_MULTIPLIER: String(E2E_RATE_LIMIT_MULTIPLIER),
   ORDER_PAYMENT_WINDOW_MINUTES: String(E2E_PAYMENT_WINDOW_MINUTES),
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEtb, formatEtbInText, lineTotalSantim, MAX_INPUT_SANTIM, parseEtbInput, sumSantim } from './money';
+import { etbInputText, formatEtb, formatEtbInText, lineTotalSantim, MAX_INPUT_SANTIM, parseEtbInput, sumSantim } from './money';
 
 describe('formatEtb', () => {
   it.each([
@@ -98,5 +98,16 @@ describe('reading an amount an admin typed', () => {
     expect(parseEtbInput('10,000,000')).toBe(MAX_INPUT_SANTIM);
     expect(parseEtbInput('10000000.01')).toBeNull();
     expect(parseEtbInput('99999999999999')).toBeNull();
+  });
+});
+
+describe('etbInputText', () => {
+  it('shows santim as an admin types ETB, and reads back the same', () => {
+    expect(etbInputText(125050)).toBe('1250.50');
+    expect(etbInputText(5)).toBe('0.05');
+    expect(etbInputText(0)).toBe('0.00');
+    for (const santim of [1, 99, 100, 123456789]) expect(parseEtbInput(etbInputText(santim))).toBe(santim);
+    expect(() => etbInputText(1.5)).toThrow(RangeError);
+    expect(() => etbInputText(-1)).toThrow(RangeError);
   });
 });

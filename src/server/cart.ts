@@ -45,6 +45,8 @@ export type PricedLine = {
   sizeUnit: SizeUnit;
   unitPriceSantim: number;
   oldPriceSantim: number | null;
+  /** Photo key, or null for the placeholder picture. */
+  imageKey: string | null;
   /** Packs the cart asks for. */
   requestedQuantity: number;
   /** Packs that can be bought now: as asked, lowered to the stock, or 0. */
@@ -104,6 +106,7 @@ export type CartProductRow = {
   priceSantim: number;
   oldPriceSantim: number | null;
   stockQuantity: number | null;
+  imageKey: string | null;
   /** Active product in an active category: the catalog shows it. */
   sellable: boolean;
 };
@@ -133,6 +136,7 @@ export async function loadCartProducts(
       priceSantim: products.priceSantim,
       oldPriceSantim: products.oldPriceSantim,
       stockQuantity: products.stockQuantity,
+      imageKey: products.imageKey,
       sellable: sql<boolean>`(${products.isActive} AND ${categories.isActive})`,
     })
     .from(products)
@@ -176,6 +180,7 @@ export function priceLines(cart: CartLine[], rows: CartProductRow[], zone: Deliv
       sizeUnit: row.sizeUnit,
       unitPriceSantim: row.priceSantim,
       oldPriceSantim: row.oldPriceSantim,
+      imageKey: row.imageKey,
       requestedQuantity: requested,
       quantity,
       stockQuantity: row.stockQuantity,

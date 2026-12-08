@@ -20,6 +20,16 @@ export const FIELD_PROBLEMS = [
   'same_as_email',
   'email_invalid',
   'email_taken',
+  'slug_invalid',
+  'slug_taken',
+  'size_invalid',
+  'unit_invalid',
+  'amount_invalid',
+  'old_price_not_above',
+  'stock_invalid',
+  'category_missing',
+  'below_zero',
+  'no_change',
 ] as const;
 export type FieldProblem = (typeof FIELD_PROBLEMS)[number];
 
@@ -31,4 +41,10 @@ export function fieldProblem(params: SearchParams, field: string): FieldProblem 
 /** The values the problem messages need: password lengths, or `max` for other fields. */
 export function problemValues(field: 'password' | 'other', max = 100) {
   return field === 'password' ? { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH } : { min: 1, max };
+}
+
+/** What the admin typed into `field`, kept in the address after a refused save (`v_<field>`). */
+export function typedValue(params: SearchParams, field: string): string | undefined {
+  const value = params[`v_${field}`];
+  return typeof value === 'string' ? value : undefined;
 }
