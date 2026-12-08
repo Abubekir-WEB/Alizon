@@ -5,7 +5,9 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { DeliveryTimesSkeleton } from '@/components/shop/skeletons';
 import { AlertIcon } from '@/components/ui/icons';
+import { outlineButton } from '@/components/ui/styles';
 import { deliveryDayText, deliveryTimeText } from '@/i18n/delivery-text';
+import { Link } from '@/i18n/navigation';
 import { localDate } from '@/lib/addis-time';
 import { type DeliveryOptions, getDeliveryOptions } from '@/server/delivery';
 import { logError } from '@/server/log-error';
@@ -49,7 +51,19 @@ async function DeliveryTimeChoices({ zoneId, locale }: { zoneId: number; locale:
   }
   // The area stopped being served since the page read it.
   if (!options) return <Problem>{t('areaAnswer.gone')}</Problem>;
-  if (options.slots.length === 0) return <p>{t('noTimes')}</p>;
+  // No time to choose: the way on is another area. data-no-times also hides
+  // the bar with "Place order" (src/components/checkout/checkout-form.tsx),
+  // which could only answer "choose a time" here.
+  if (options.slots.length === 0) {
+    return (
+      <div data-no-times className="flex flex-col items-start gap-3">
+        <p>{t('noTimes')}</p>
+        <Link href="/checkout?area=change#delivery-area" replace className={outlineButton}>
+          {t('chooseOtherArea')}
+        </Link>
+      </div>
+    );
+  }
 
   const today = localDate(new Date());
   const days: SlotDay[] = [];

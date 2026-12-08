@@ -11,7 +11,9 @@ export type AreaAnswer =
   /** The neighborhood is in these areas: the page lists only them. */
   | { status: 'several'; zoneIds: number[] }
   /** The area chosen before (its cookie) is no longer served; the page finds this itself. */
-  | { status: 'gone' };
+  | { status: 'gone' }
+  /** "Choose another area" (no delivery times left for this one): the list of areas opens. */
+  | { status: 'change' };
 
 /** More would be a strange neighborhood name; the rest are left out. */
 const MAX_AREAS = 20;
@@ -50,6 +52,7 @@ export function areaAnswerFromQuery(query: Query): AreaAnswer | null {
     case 'unavailable':
     case 'invalid':
     case 'failed':
+    case 'change':
       return { status: code };
     default:
       return null;

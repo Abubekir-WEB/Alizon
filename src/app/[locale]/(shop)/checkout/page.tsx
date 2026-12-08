@@ -140,6 +140,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
           networkError: t('networkError'),
           fixFields: t('fixFields'),
           slotRequired: t('errors.slotRequired'),
+          clearDetails: t('clearDetails'),
+          detailsCleared: t('detailsCleared'),
           errors: await checkoutFieldMessages(locale),
         }}
       >

@@ -584,6 +584,13 @@ test.describe('before the JavaScript files load', () => {
     await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue('');
     await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
 
+    // "Clear my details" works without JavaScript too: it empties the form.
+    await fill(DETAILS.en);
+    await chooseFirstTime(page);
+    await main(page).getByRole('button', { name: t('Checkout.clearDetails') }).click();
+    await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue('');
+    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
+
     await fill(DETAILS.en);
     const time = await chooseFirstTime(page);
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();

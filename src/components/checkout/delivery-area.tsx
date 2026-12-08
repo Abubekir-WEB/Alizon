@@ -113,7 +113,8 @@ function AreaChooser({
         <p id="area-neighborhood-hint" className="text-sm text-text-muted">
           {t('findHint')}
         </p>
-        <div className="flex gap-2">
+        {/* The button goes under the field when both don't fit (longer words in om). */}
+        <div className="flex flex-wrap gap-2">
           <input
             id="area-neighborhood"
             name="neighborhood"
@@ -122,7 +123,7 @@ function AreaChooser({
             autoComplete="off"
             maxLength={100}
             aria-describedby="area-neighborhood-hint"
-            className={`${inputField} min-w-0 flex-1`}
+            className={`${inputField} min-w-0 flex-[1_1_10rem]`}
           />
           <FindButton label={t('find')} pendingLabel={t('choosing')} />
         </div>

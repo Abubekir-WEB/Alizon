@@ -24,12 +24,18 @@ const DAYS_SHOWN = 3;
  */
 export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; labelledBy: string; moreDays: string }) {
   const error = use(SlotErrorContext);
-  const errorId = useId();
+  const ids = useId();
+  const errorId = `${ids}-error`;
   const invalid = error.message ? true : undefined;
 
+  // Each time is read with its day ("Tomorrow, Wednesday 9 December, Morning
+  // 3:00–5:00") and its note, so a screen reader that lands on one, or moves
+  // to the next day's first time, still knows which day it is.
   const day = ({ date, label, slots }: SlotDay) => (
     <div key={date}>
-      <h3 className="mb-2 font-semibold text-text">{label}</h3>
+      <h3 id={`${ids}-day-${date}`} className="mb-2 font-semibold text-text">
+        {label}
+      </h3>
       <ul className="flex flex-col gap-2">
         {slots.map((slot) => (
           <li key={slot.id}>
@@ -40,11 +46,17 @@ export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; la
                 value={slot.id}
                 required
                 onChange={error.clear}
+                aria-labelledby={`${ids}-day-${date} ${ids}-time-${slot.id}`}
+                aria-describedby={slot.note ? `${ids}-note-${slot.id}` : undefined}
                 className="size-5 shrink-0 accent-primary"
               />
               <span className="flex min-w-0 flex-col">
-                <span>{slot.time}</span>
-                {slot.note && <span className="text-sm font-semibold text-text">{slot.note}</span>}
+                <span id={`${ids}-time-${slot.id}`}>{slot.time}</span>
+                {slot.note && (
+                  <span id={`${ids}-note-${slot.id}`} className="text-sm font-semibold text-text">
+                    {slot.note}
+                  </span>
+                )}
               </span>
             </label>
           </li>

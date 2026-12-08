@@ -7,6 +7,7 @@ import {
   checkoutOutcomeQuery,
   describeCheckoutOutcome,
 } from './checkout-answer';
+import { areaAnswerFromQuery, areaAnswerQuery } from './delivery-answer';
 import {
   describeLookupOutcome,
   type LookupOutcome,
@@ -168,5 +169,24 @@ describe('order lookup answers in the address', () => {
       notice: en.OrderLookup.notFound,
       fieldErrors: {},
     });
+  });
+});
+
+describe('delivery area answers in the address', () => {
+  it('are read back, with codes and area ids only', () => {
+    for (const status of ['not_found', 'unavailable', 'invalid', 'failed'] as const) {
+      expect(areaAnswerFromQuery(areaAnswerQuery({ status }))).toEqual({ status });
+    }
+    expect(areaAnswerFromQuery({ area: 'several', areas: '3.7' })).toEqual({ status: 'several', zoneIds: [3, 7] });
+  });
+
+  it('open the list of areas for "Choose another area" (no delivery time left)', () => {
+    expect(areaAnswerFromQuery({ area: 'change' })).toEqual({ status: 'change' });
+  });
+
+  it('ignore anything unknown', () => {
+    expect(areaAnswerFromQuery({})).toBeNull();
+    expect(areaAnswerFromQuery({ area: 'gone' })).toBeNull();
+    expect(areaAnswerFromQuery({ area: 'several', areas: 'x.-1' })).toBeNull();
   });
 });

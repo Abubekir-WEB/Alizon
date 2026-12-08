@@ -98,6 +98,34 @@ export async function endDeliveryTime(id: number): Promise<void> {
   await testPool().query('UPDATE delivery_slots SET is_active = false WHERE id = $1', [id]);
 }
 
+/**
+ * Adds a delivery area with no delivery times, as an admin would before
+ * making its times: no fee or minimum worth noticing elsewhere (its fee is
+ * higher than the sample areas', so the cart's "from" fee stays), last in the
+ * list, and not found by "Find" (no search text). The name avoids "Jimma",
+ * which other tests running at the same time look for. Returns its slug;
+ * removeDeliveryZone() deletes it again.
+ */
+export async function addDeliveryZoneWithoutTimes(name: string): Promise<string> {
+  const slug = `test-no-times-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  // One statement: the area and its names are saved together or not at all.
+  await testPool().query(
+    `WITH zone AS (
+       INSERT INTO delivery_zones (slug, fee_santim, minimum_order_santim, sort_order)
+       VALUES ($1, 9000, 0, 999) RETURNING id
+     )
+     INSERT INTO delivery_zone_translations (zone_id, locale, name)
+     SELECT zone.id, locale, $2 FROM zone, unnest(ARRAY['en', 'am', 'om']::locale[]) AS locale`,
+    [slug, name],
+  );
+  return slug;
+}
+
+/** Deletes an area made by addDeliveryZoneWithoutTimes() (it has no orders). */
+export async function removeDeliveryZone(slug: string): Promise<void> {
+  await testPool().query('DELETE FROM delivery_zones WHERE slug = $1', [slug]);
+}
+
 /** Sets a product's price, as an admin would (tests restore it afterwards). */
 export async function setPrice(slug: string, priceSantim: number): Promise<void> {
   await testPool().query('UPDATE products SET price_santim = $1 WHERE slug = $2', [priceSantim, slug]);

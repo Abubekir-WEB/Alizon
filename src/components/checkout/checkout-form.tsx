@@ -1,12 +1,13 @@
 'use client';
 
-import { type FocusEvent, type FormEvent, type ReactNode, useEffect, useId, useRef } from 'react';
+import { type FocusEvent, type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { type CheckoutState, type CheckoutValues, placeOrderAction } from '@/actions/checkout';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon, CheckIcon } from '@/components/ui/icons';
-import { inputField, primaryButton, stickyBar } from '@/components/ui/styles';
+import { AlertIcon, CheckIcon, TrashIcon } from '@/components/ui/icons';
+import { inputField, primaryButton, stickyBar, textLink } from '@/components/ui/styles';
 import { CHECKOUT_FIELDS, type CheckoutField, checkoutFieldError, type FieldError } from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
+import { discardDraft, keepDraft, readDraft } from './checkout-draft';
 import { type SlotError, SlotErrorContext } from './slot-error';
 
 type FieldLabels = { label: string; hint?: string };
@@ -27,6 +28,10 @@ export type CheckoutLabels = {
   fixFields: string;
   /** "Please choose a delivery time." */
   slotRequired: string;
+  /** "Clear my details": empties the form (src/components/checkout/checkout-draft.ts). */
+  clearDetails: string;
+  /** Said once the details are cleared. */
+  detailsCleared: string;
   /** What to say next to a field, per problem (the server's words). */
   errors: Record<CheckoutField, Partial<Record<FieldError, string>>>;
 };
@@ -51,6 +56,12 @@ type Props = {
   /** The answer to a post without JavaScript, from the page's address. */
   answer?: Pick<CheckoutState, 'status' | 'notices' | 'fieldErrors' | 'deliveryErrors'>;
 };
+
+/** The form's text fields, as typed now. */
+function typedValues(form: HTMLFormElement): CheckoutValues {
+  const formData = new FormData(form);
+  return Object.fromEntries(CHECKOUT_FIELDS.map((field) => [field, String(formData.get(field) ?? '')])) as CheckoutValues;
+}
 
 const emptyValues: CheckoutState['values'] = { name: '', phone: '', address: '', landmark: '', notes: '' };
 const idle: CheckoutState = {
@@ -102,6 +113,7 @@ export function CheckoutForm({
   const formRef = useRef<HTMLFormElement>(null);
   const noticesRef = useRef<HTMLDivElement>(null);
   const ids = useId();
+  const [cleared, setCleared] = useState(false);
 
   const errorFor = (field: CheckoutField, typed: string) => {
     const code = checkoutFieldError(field, typed);
@@ -112,16 +124,18 @@ export function CheckoutForm({
   function checkThenSubmit(event: FormEvent<HTMLFormElement>) {
     if (pending) return onSubmit(event);
     const formData = new FormData(event.currentTarget);
-    const values = Object.fromEntries(
-      CHECKOUT_FIELDS.map((field) => [field, String(formData.get(field) ?? '')]),
-    ) as CheckoutValues;
+    const values = typedValues(event.currentTarget);
     const fieldErrors: CheckoutState['fieldErrors'] = {};
     for (const field of CHECKOUT_FIELDS) {
       const error = errorFor(field, values[field]);
       if (error) fieldErrors[field] = error;
     }
     const deliveryErrors: CheckoutState['deliveryErrors'] = formData.get('slotId') ? {} : { slot: labels.slotRequired };
-    if (Object.keys(fieldErrors).length === 0 && !deliveryErrors.slot) return onSubmit(event);
+    if (Object.keys(fieldErrors).length === 0 && !deliveryErrors.slot) {
+      // Kept again from the form if the order isn't placed (see below).
+      discardDraft();
+      return onSubmit(event);
+    }
     event.preventDefault();
     update({ status: 'invalid', notices: [labels.fixFields], fieldErrors, deliveryErrors, values, answeredAt: Date.now() });
   }
@@ -155,10 +169,44 @@ export function CheckoutForm({
     update({ ...state, fieldErrors, notices: allFixed ? [] : state.notices });
   }
 
+  // "Clear my details" (a reset button, so it also works without JavaScript):
+  // every field and the delivery time are emptied, not set back to what an
+  // earlier answer filled in, and nothing typed is kept in memory.
+  function discard(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    for (const name of CHECKOUT_FIELDS) {
+      const element = form.elements.namedItem(name);
+      if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) element.value = '';
+    }
+    for (const time of form.querySelectorAll<HTMLInputElement>('input[name="slotId"]')) time.checked = false;
+    discardDraft();
+    update({ ...idle, values: emptyValues });
+    setCleared(true);
+  }
+
+  // Once: fill the fields that are still empty with what was typed before the
+  // checkout page opened again (fields typed in before the JavaScript loaded
+  // are left alone). See checkout-draft.ts for what is kept, and for how long.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const draft = readDraft();
+    for (const name of CHECKOUT_FIELDS) {
+      const element = form.elements.namedItem(name);
+      const value = draft[name];
+      if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) continue;
+      if (element.value !== '' || typeof value !== 'string') continue;
+      element.value = element.maxLength > 0 ? value.slice(0, element.maxLength) : value;
+    }
+  }, []);
+
   // After each answer: go to the first field to fix (in the delivery-time
   // group, its first time), or to the messages.
   useEffect(() => {
     if (state.answeredAt === 0) return;
+    // An answer means no order was placed: keep what the form shows again.
+    if (formRef.current) keepDraft(typedValues(formRef.current));
     const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
     const field = invalid?.getAttribute('role') === 'radiogroup' ? invalid.querySelector<HTMLElement>('input') : invalid;
     (field ?? noticesRef.current)?.focus();
@@ -203,7 +251,12 @@ export function CheckoutForm({
       ref={formRef}
       action={formAction}
       onSubmit={checkThenSubmit}
-      onInput={(event) => recheck(event, true)}
+      onInput={(event) => {
+        keepDraft(typedValues(event.currentTarget));
+        setCleared(false);
+        recheck(event, true);
+      }}
+      onReset={discard}
       onBlur={(event) => recheck(event, false)}
       noValidate
       data-tour="checkout-form"
@@ -265,9 +318,22 @@ export function CheckoutForm({
         )}
       </fieldset>
 
+      <div className="flex flex-col items-start gap-1">
+        <button type="reset" className={`${textLink} gap-1.5`}>
+          <TrashIcon className="size-5 shrink-0" />
+          {labels.clearDetails}
+        </button>
+        {/* Always there, so screen readers announce the text when it appears. */}
+        <p role="status" className="text-sm text-text-muted">
+          {cleared ? labels.detailsCleared : ''}
+        </p>
+      </div>
+
       {children}
 
-      <div className={`${stickyBar} flex items-center justify-between gap-3`}>
+      {/* Hidden while the area has no delivery time left: "Place order" could
+          only answer "choose a time", and the picker offers another area instead. */}
+      <div className={`${stickyBar} flex items-center justify-between gap-3 [form:has([data-no-times])_&]:hidden`}>
         <p className="flex flex-col">
           <span className="text-sm text-text-muted">{labels.total}</span>
           <span className="text-lg font-semibold whitespace-nowrap text-text tabular-nums">{total}</span>

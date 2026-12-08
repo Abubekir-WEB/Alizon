@@ -15,12 +15,14 @@ import {
   timeText,
   visibleTour,
 } from './checkout-helpers';
-import { translator } from './helpers';
+import { escape, translator } from './helpers';
 import {
   addDeliveryTime,
+  addDeliveryZoneWithoutTimes,
   closeTestDatabase,
   endDeliveryTime,
   makeRoomInDeliveryTimes,
+  removeDeliveryZone,
   zoneIds,
 } from './test-database';
 
@@ -44,6 +46,26 @@ const outer = sampleZone('outer-jimma'); // ETB 80.00 fee, ETB 500.00 minimum
 const EVENING = (hour: number) => ({ startMinute: hour * 60, endMinute: (hour + 1) * 60 });
 
 const placeOrderButton = (page: Page) => page.getByRole('button', { name: t('Checkout.placeOrder') });
+const nameField = (page: Page) => page.getByLabel(t('Checkout.fields.name.label'), { exact: true });
+/** The checkout's button for an area: its name, then its neighborhoods and fee. */
+const areaButton = (page: Page, name: string) => main(page).getByRole('button', { name: new RegExp(`^${escape(name)}`) });
+
+/** Chooses another area from the checkout page's "Change area". */
+async function changeArea(page: Page, name: string) {
+  await main(page).getByText(t('Delivery.changeArea')).click();
+  await areaButton(page, name).click();
+  await expect(visibleTour(page, 'delivery-zone')).toContainText(
+    t.markup('Delivery.yourArea', { area: name, strong: (chunks) => chunks }),
+  );
+}
+
+/** Everything the page has put in the browser's storage, as one text. */
+const storedText = (page: Page) =>
+  page.evaluate(() =>
+    [localStorage, sessionStorage]
+      .flatMap((storage) => Object.keys(storage).map((key) => `${key}=${storage.getItem(key)}`))
+      .join(' '),
+  );
 
 test('choose the area and time, see the fee in the total and order; a full time is no longer offered', async ({
   page,
@@ -229,5 +251,75 @@ test('the server refuses an area or time changed in the page and ignores a fee s
   } finally {
     await endDeliveryTime(outerOnly);
     await endDeliveryTime(full);
+  }
+});
+
+test('no delivery time left offers another area; what was typed stays when the area changes, until cleared or ordered', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const noTimes = await addDeliveryZoneWithoutTimes('Test area without times');
+  try {
+    // Four onions: over Inner Jimma's minimum order.
+    await setShopper(context, baseURL!, { cart: [[onions, 4]], zone: noTimes });
+    await page.goto('/en/checkout');
+
+    // No time to choose: no "Place order", which could only answer "choose a time".
+    await expect(visibleTour(page, 'delivery-slot').getByText(t('Delivery.noTimes'))).toBeVisible();
+    await expect(main(page).getByRole('radio')).toHaveCount(0);
+    await expect(placeOrderButton(page)).toBeHidden();
+
+    // The shopper has started typing, then chooses another area from there.
+    await (await hydrated(nameField(page))).fill(DETAILS.en.name);
+    await main(page).getByRole('link', { name: t('Delivery.chooseOtherArea') }).click();
+    await expect(page).toHaveURL('/en/checkout?area=change#delivery-area');
+    await areaButton(page, inner.names.en).click();
+    await expect(page).toHaveURL('/en/checkout');
+    await expect(visibleTour(page, 'delivery-zone')).toContainText(
+      t.markup('Delivery.yourArea', { area: inner.names.en, strong: (chunks) => chunks }),
+    );
+
+    // The times are back, and so is what was typed.
+    await expect(main(page).getByRole('radio').first()).toBeVisible();
+    await expect(placeOrderButton(page)).toBeVisible();
+    await expect(nameField(page)).toHaveValue(DETAILS.en.name);
+
+    // Changing the area again, from its own control, keeps it too.
+    const landmarkField = page.getByLabel(t('Checkout.fields.landmark.label'), { exact: true });
+    await landmarkField.fill(DETAILS.en.landmark);
+    await changeArea(page, centre.names.en);
+    await expect(nameField(page)).toHaveValue(DETAILS.en.name);
+    await expect(landmarkField).toHaveValue(DETAILS.en.landmark);
+    // Only in the page's memory: nothing typed is in the browser's storage.
+    expect(await storedText(page)).not.toContain(DETAILS.en.name);
+
+    // "Clear my details" empties the form and the time, and forgets them:
+    // they don't come back when the area changes.
+    await chooseFirstTime(page);
+    await main(page).getByRole('button', { name: t('Checkout.clearDetails') }).click();
+    await expect(main(page).getByRole('status').filter({ hasText: t('Checkout.detailsCleared') })).toBeVisible();
+    await expect(nameField(page)).toHaveValue('');
+    await expect(landmarkField).toHaveValue('');
+    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
+    await changeArea(page, inner.names.en);
+    await expect(main(page).getByRole('radio').first()).toBeVisible();
+    await expect(nameField(page)).toHaveValue('');
+
+    // Placing the order forgets it too: the next checkout, reached inside the
+    // shop (the page's memory is still there), starts empty.
+    await fillCheckout(page, 'en', DETAILS.en);
+    await chooseFirstTime(page);
+    await placeOrderButton(page).click();
+    await expect(page).toHaveURL(placedUrl('en'), { timeout: 20_000 });
+    await setShopper(context, baseURL!, { cart: [[onions, 4]] });
+    await visibleTour(page, 'cart').click();
+    await expect(page).toHaveURL('/en/cart');
+    await main(page).getByRole('link', { name: t('Cart.checkout') }).click();
+    await expect(page).toHaveURL('/en/checkout');
+    await hydrated(placeOrderButton(page));
+    await expect(nameField(page)).toHaveValue('');
+  } finally {
+    await removeDeliveryZone(noTimes);
   }
 });
