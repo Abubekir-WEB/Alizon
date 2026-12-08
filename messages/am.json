@@ -298,7 +298,9 @@
       "users": "አስተዳዳሪዎች",
       "account": "የእኔ መለያ",
       "signOut": "ውጣ",
-      "shop": "ሱቁን ክፈት"
+      "shop": "ሱቁን ክፈት",
+      "orders": "ትዕዛዞች",
+      "deliveries": "ማድረሻዎች"
     },
     "login": {
       "title": "የአስተዳዳሪ መግቢያ",
@@ -329,7 +331,8 @@
       "same_as_email": "ኢሜይልዎን እንደ የይለፍ ቃል አይጠቀሙ።",
       "email_invalid": "እንደ name@example.com ያለ ኢሜይል ያስገቡ።",
       "email_taken": "ይህ ኢሜይል ያለው አስተዳዳሪ አስቀድሞ አለ።",
-      "failed": "ችግር ተፈጥሯል፤ ምንም አልተቀመጠም። እባክዎ እንደገና ይሞክሩ።"
+      "failed": "ችግር ተፈጥሯል፤ ምንም አልተቀመጠም። እባክዎ እንደገና ይሞክሩ።",
+      "amount_invalid": "እንደ 1250 ወይም 1,250.50 ያለ መጠን ያስገቡ።"
     },
     "roles": {
       "owner": "ባለቤት",
@@ -365,6 +368,123 @@
       "title": "ዋና ገጽ",
       "welcome": "ሰላም፣ {name}።",
       "denied": "የእርስዎ ሚና ያንን ገጽ መክፈት አይችልም። ካስፈለገዎት ባለቤቱን ይጠይቁ።"
+    },
+    "status": {
+      "pending_payment": "ክፍያ በመጠበቅ ላይ",
+      "paid": "ተከፍሏል",
+      "packing": "በመታሸግ ላይ",
+      "out_for_delivery": "ለማድረስ ወጥቷል",
+      "delivered": "ደርሷል",
+      "cancelled": "ተሰርዟል",
+      "expired": "ጊዜው አልፏል፣ በጊዜ አልተከፈለም"
+    },
+    "orders": {
+      "title": "ትዕዛዞች",
+      "number": "ትዕዛዝ {number}",
+      "search": "ፈልግ",
+      "searchHint": "የትዕዛዝ ቁጥር፣ ስልክ ቁጥር ወይም ስም",
+      "statusFilter": "ሁኔታ",
+      "open": "ገና ያልተጠናቀቁ",
+      "all": "ሁሉም ትዕዛዞች",
+      "day": "የማድረሻ ቀን (ባዶ፦ ማንኛውም ቀን)",
+      "show": "ትዕዛዞችን አሳይ",
+      "count": "{count} ትዕዛዞች",
+      "none": "የሚዛመድ ትዕዛዝ የለም።",
+      "pages": "ገጾች",
+      "page": "ገጽ {page} ከ{pages}",
+      "previous": "ቀዳሚ ገጽ",
+      "next": "ቀጣይ ገጽ",
+      "placed": "የታዘዘው፦ {time}",
+      "deliveryAt": "{time} · {zone}",
+      "noDelivery": "የማድረሻ ጊዜ የለም (የቆየ ትዕዛዝ)"
+    },
+    "order": {
+      "back": "ሁሉም ትዕዛዞች",
+      "customer": "ደንበኛ",
+      "call": "{phone} ይደውሉ",
+      "address": "አድራሻ",
+      "landmark": "መለያ ምልክት",
+      "notes": "ከደንበኛው የተሰጠ ማስታወሻ",
+      "language": "የታዘዘበት ቋንቋ፦ {language}",
+      "delivery": "ማድረሻ",
+      "items": "ዕቃዎች",
+      "quantity": "{quantity} ×",
+      "subtotal": "ዕቃዎች",
+      "fee": "የማድረሻ ክፍያ",
+      "total": "ጠቅላላ",
+      "payment": "ክፍያ",
+      "method": {
+        "bank_transfer": "የባንክ ዝውውር",
+        "chapa": "ቻፓ (በመስመር ላይ)"
+      },
+      "notPaid": "ገና አልተከፈለም።",
+      "payBy": "እስከ {time} ካልተከፈለ፣ ትዕዛዙ የማድረሻ ቦታውንና ክምችቱን ይመልሳል።",
+      "paidWith": "{amount} ደርሷል፣ የባንክ ማጣቀሻ {reference}",
+      "confirmedBy": "ያረጋገጠው፦ {name}፣ {time}",
+      "refundDue": "ይህ ትዕዛዝ ተከፍሎ ከዚያ ተሰርዟል። {amount} ለደንበኛው ይመልሱ።",
+      "slip": "የማሸጊያ ወረቀት",
+      "moveTo": {
+        "packing": "ማሸግ ጀምር",
+        "out_for_delivery": "ለማድረስ ላክ",
+        "delivered": "እንደደረሰ ምልክት አድርግ"
+      },
+      "backToPacking": "አልደረሰም፦ ወደ ማሸግ መልስ",
+      "markPaid": "የባንክ ዝውውሩን እንደተከፈለ ምልክት አድርግ",
+      "amount": "የደረሰው መጠን (ብር)",
+      "amountHint": "የትዕዛዙ ጠቅላላ {total} ነው። ትክክለኛው ጠቅላላ ብቻ ይቀበላል።",
+      "reference": "የባንክ ማጣቀሻ ቁጥር",
+      "referenceHint": "በደረሰኙ ወይም በባንኩ መልዕክት ላይ እንደተጻፈው።",
+      "note": "ማስታወሻ (አማራጭ)",
+      "confirmPaid": "ክፍያውን አረጋግጥ",
+      "cancel": "ትዕዛዙን ሰርዝ",
+      "reason": "ምክንያት",
+      "reasonHint": "ደንበኛው ለምን ብሎ ሊጠይቅ ይችላል። ክምችቱና የማድረሻ ቦታው ይመለሳሉ።",
+      "confirmCancel": "ይህን ትዕዛዝ ሰርዝ",
+      "history": "ታሪክ",
+      "by": {
+        "customer": "በደንበኛው",
+        "system": "በራሱ",
+        "admin": "በ{name}"
+      },
+      "event": {
+        "line": "{what}፣ {who}",
+        "created": "ትዕዛዝ ተሰጥቷል",
+        "paid": "እንደተከፈለ ምልክት ተደርጓል",
+        "status_changed": "ሁኔታ፦ {status}",
+        "cancelled": "ተሰርዟል ({reason})",
+        "cancelledNoReason": "ተሰርዟል",
+        "expired": "ጊዜው አልፏል፣ በጊዜ አልተከፈለም"
+      },
+      "done": {
+        "status": "ሁኔታው ተቀይሯል።",
+        "paid": "ክፍያው ተረጋግጧል። ትዕዛዙ ተከፍሏል።",
+        "cancelled": "ትዕዛዙ ተሰርዟል። ክምችቱና የማድረሻ ቦታው ተመልሰዋል።"
+      },
+      "problem": {
+        "not_allowed": "ትዕዛዙ በመሃሉ ተቀይሯል፣ ስለዚህ ምንም አልተደረገም። ሁኔታውን ያረጋግጡና እንደገና ይሞክሩ።",
+        "amount_mismatch": "መጠኑ የትዕዛዙ ጠቅላላ {total} መሆን አለበት። ደንበኛው የተለየ መጠን ከከፈለ አያረጋግጡ፤ ይደውሉላቸው።",
+        "reference_used": "ይህ የባንክ ማጣቀሻ ሌላ ትዕዛዝ ከፍሏል።",
+        "slot_full": "የክፍያ ጊዜው አልፏል፣ የማድረሻ ጊዜውም አሁን ሞልቷል፤ ስለዚህ ትዕዛዙ እንደተከፈለ ሊመዘገብ አይችልም። ደንበኛውን ይደውሉ።"
+      }
+    },
+    "slip": {
+      "title": "የማሸጊያ ወረቀት {number}",
+      "back": "ወደ ትዕዛዙ ተመለስ",
+      "print": "አትም",
+      "packed": "ታሽጓል",
+      "unpaid": "አልተከፈለም፦ ገና አያድርሱ።"
+    },
+    "deliveries": {
+      "title": "ማድረሻዎች",
+      "days": "ቀኖች",
+      "day": "ቀን",
+      "show": "አሳይ",
+      "previousDay": "ቀዳሚ ቀን",
+      "nextDay": "ቀጣይ ቀን",
+      "today": "ዛሬ",
+      "count": "የሚደርሱ ትዕዛዞች፦ {count}",
+      "none": "በዚህ ቀን የሚደርስ የተከፈለ ትዕዛዝ የለም።",
+      "packs": "{count} ፓኬቶች"
     }
   },
   "_review": {
@@ -667,7 +787,9 @@
         "users": "needs native review",
         "account": "needs native review",
         "signOut": "needs native review",
-        "shop": "needs native review"
+        "shop": "needs native review",
+        "orders": "needs native review",
+        "deliveries": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -698,7 +820,8 @@
         "same_as_email": "needs native review",
         "email_invalid": "needs native review",
         "email_taken": "needs native review",
-        "failed": "needs native review"
+        "failed": "needs native review",
+        "amount_invalid": "needs native review"
       },
       "roles": {
         "owner": "needs native review",
@@ -734,6 +857,123 @@
         "title": "needs native review",
         "welcome": "needs native review",
         "denied": "needs native review"
+      },
+      "status": {
+        "pending_payment": "needs native review",
+        "paid": "needs native review",
+        "packing": "needs native review",
+        "out_for_delivery": "needs native review",
+        "delivered": "needs native review",
+        "cancelled": "needs native review",
+        "expired": "needs native review"
+      },
+      "orders": {
+        "title": "needs native review",
+        "number": "needs native review",
+        "search": "needs native review",
+        "searchHint": "needs native review",
+        "statusFilter": "needs native review",
+        "open": "needs native review",
+        "all": "needs native review",
+        "day": "needs native review",
+        "show": "needs native review",
+        "count": "needs native review",
+        "none": "needs native review",
+        "pages": "needs native review",
+        "page": "needs native review",
+        "previous": "needs native review",
+        "next": "needs native review",
+        "placed": "needs native review",
+        "deliveryAt": "needs native review",
+        "noDelivery": "needs native review"
+      },
+      "order": {
+        "back": "needs native review",
+        "customer": "needs native review",
+        "call": "needs native review",
+        "address": "needs native review",
+        "landmark": "needs native review",
+        "notes": "needs native review",
+        "language": "needs native review",
+        "delivery": "needs native review",
+        "items": "needs native review",
+        "quantity": "needs native review",
+        "subtotal": "needs native review",
+        "fee": "needs native review",
+        "total": "needs native review",
+        "payment": "needs native review",
+        "method": {
+          "bank_transfer": "needs native review",
+          "chapa": "needs native review"
+        },
+        "notPaid": "needs native review",
+        "payBy": "needs native review",
+        "paidWith": "needs native review",
+        "confirmedBy": "needs native review",
+        "refundDue": "needs native review",
+        "slip": "needs native review",
+        "moveTo": {
+          "packing": "needs native review",
+          "out_for_delivery": "needs native review",
+          "delivered": "needs native review"
+        },
+        "backToPacking": "needs native review",
+        "markPaid": "needs native review",
+        "amount": "needs native review",
+        "amountHint": "needs native review",
+        "reference": "needs native review",
+        "referenceHint": "needs native review",
+        "note": "needs native review",
+        "confirmPaid": "needs native review",
+        "cancel": "needs native review",
+        "reason": "needs native review",
+        "reasonHint": "needs native review",
+        "confirmCancel": "needs native review",
+        "history": "needs native review",
+        "by": {
+          "customer": "needs native review",
+          "system": "needs native review",
+          "admin": "needs native review"
+        },
+        "event": {
+          "line": "needs native review",
+          "created": "needs native review",
+          "paid": "needs native review",
+          "status_changed": "needs native review",
+          "cancelled": "needs native review",
+          "cancelledNoReason": "needs native review",
+          "expired": "needs native review"
+        },
+        "done": {
+          "status": "needs native review",
+          "paid": "needs native review",
+          "cancelled": "needs native review"
+        },
+        "problem": {
+          "not_allowed": "needs native review",
+          "amount_mismatch": "needs native review",
+          "reference_used": "needs native review",
+          "slot_full": "needs native review"
+        }
+      },
+      "slip": {
+        "title": "needs native review",
+        "back": "needs native review",
+        "print": "needs native review",
+        "packed": "needs native review",
+        "unpaid": "needs native review"
+      },
+      "deliveries": {
+        "title": "needs native review",
+        "days": "needs native review",
+        "day": "needs native review",
+        "show": "needs native review",
+        "previousDay": "needs native review",
+        "nextDay": "needs native review",
+        "today": "needs native review",
+        "count": "needs native review",
+        "none": "needs native review",
+        "packs": "needs native review"
       }
     }
   }

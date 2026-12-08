@@ -29,6 +29,13 @@
       "when": 1796730615548,
       "tag": "0003_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796734509303,
+      "tag": "0004_bank_reference_unique",
+      "breakpoints": true
     }
   ]
 }

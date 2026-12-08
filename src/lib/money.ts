@@ -60,3 +60,22 @@ export function formatEtb(santim: number): string {
 export function formatEtbInText(santim: number): string {
   return formatEtb(santim).replace(' ', ' ');
 }
+
+/** The most an admin can type as an amount: ETB 10,000,000.00. */
+export const MAX_INPUT_SANTIM = 1_000_000_000;
+
+/**
+ * An amount an admin typed in ETB ("1250", "1,250.5", "ETB 1,250.00") as
+ * santim, or null when it isn't one: negative, more than two decimals, badly
+ * grouped, too large. Read from the text digit by digit, never through a
+ * floating-point number.
+ */
+export function parseEtbInput(input: string): number | null {
+  const text = input.trim().replace(/^ETB\s*/i, '').replace(/\s/g, '');
+  const match = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(text);
+  if (!match) return null;
+  const birr = match[1].replaceAll(',', '');
+  if (birr.length > 9) return null;
+  const santim = Number(birr) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+  return Number.isSafeInteger(santim) && santim <= MAX_INPUT_SANTIM ? santim : null;
+}

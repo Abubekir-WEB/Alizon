@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEtb, formatEtbInText, lineTotalSantim, sumSantim } from './money';
+import { formatEtb, formatEtbInText, lineTotalSantim, MAX_INPUT_SANTIM, parseEtbInput, sumSantim } from './money';
 
 describe('formatEtb', () => {
   it.each([
@@ -73,5 +73,30 @@ describe('sumSantim', () => {
 
   it('refuses a sum too large to stay exact', () => {
     expect(() => sumSantim([Number.MAX_SAFE_INTEGER, 1])).toThrow(TypeError);
+  });
+});
+
+describe('reading an amount an admin typed', () => {
+  it('reads birr and santim exactly, with or without separators', () => {
+    expect(parseEtbInput('1250')).toBe(125000);
+    expect(parseEtbInput('1,250')).toBe(125000);
+    expect(parseEtbInput('1250.5')).toBe(125050);
+    expect(parseEtbInput('1250.05')).toBe(125005);
+    expect(parseEtbInput(' ETB 1,250.00 ')).toBe(125000);
+    expect(parseEtbInput('0.10')).toBe(10);
+    // 0.1 + 0.2 style float errors can't happen: digits are read as text.
+    expect(parseEtbInput('1234567.89')).toBe(123456789);
+  });
+
+  it('refuses anything that is not a plain amount', () => {
+    for (const text of ['', ' ', '-5', '1.234', '1,25', '12,50.00', 'abc', '1e3', '0x10', '1.', '.5', '١٢٣']) {
+      expect(parseEtbInput(text), JSON.stringify(text)).toBeNull();
+    }
+  });
+
+  it('refuses amounts above ETB 10,000,000', () => {
+    expect(parseEtbInput('10,000,000')).toBe(MAX_INPUT_SANTIM);
+    expect(parseEtbInput('10000000.01')).toBeNull();
+    expect(parseEtbInput('99999999999999')).toBeNull();
   });
 });

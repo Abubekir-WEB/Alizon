@@ -69,8 +69,3 @@ export function canCancel(from: OrderStatus): boolean {
  * src/lib/delivery-rules.ts, placesTakenSql() in src/server/delivery.ts).
  */
 export const PLACE_HOLDING_STATUSES: readonly OrderStatus[] = ['paid', 'packing', 'out_for_delivery', 'delivered'];
-
-/** The order was paid at some point (a cancelled one may then need a refund). */
-export function wasPaid(status: OrderStatus): boolean {
-  return PLACE_HOLDING_STATUSES.includes(status);
-}

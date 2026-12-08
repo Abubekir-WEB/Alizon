@@ -3,6 +3,7 @@ import { and, eq, inArray, like } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import {
   auditLog,
+  bankTransferPayments,
   categories,
   categoryTranslations,
   deliverySlotTemplates,
@@ -15,6 +16,7 @@ import {
   orders,
   products,
   productTranslations,
+  stockAdjustments,
 } from '@/db/schema';
 import { buildSearchText } from '@/lib/search-normalize';
 
@@ -53,8 +55,10 @@ export async function removeOrderFixtures(db: Db): Promise<void> {
       const orderRows = await db.select({ number: orders.number }).from(orders).where(inArray(orders.id, orderIds));
       const numbers = orderRows.map((row) => row.number);
       await db.delete(auditLog).where(and(eq(auditLog.entityType, 'order'), inArray(auditLog.entityId, numbers)));
+      await db.delete(bankTransferPayments).where(inArray(bankTransferPayments.orderId, orderIds));
       await db.delete(orders).where(inArray(orders.id, orderIds)); // items cascade
     }
+    await db.delete(stockAdjustments).where(inArray(stockAdjustments.productId, productIds));
     await db
       .delete(auditLog)
       .where(and(eq(auditLog.entityType, 'product'), inArray(auditLog.entityId, productIds.map(String))));
@@ -166,12 +170,9 @@ export async function removeDeliveryFixtures(db: Db): Promise<void> {
         ),
       ),
     );
-    await db.delete(orders).where(
-      inArray(
-        orders.id,
-        orderRows.map((row) => row.id),
-      ),
-    );
+    const orderIds = orderRows.map((row) => row.id);
+    await db.delete(bankTransferPayments).where(inArray(bankTransferPayments.orderId, orderIds));
+    await db.delete(orders).where(inArray(orders.id, orderIds));
   }
   if (slotIds.length > 0) await db.delete(deliverySlots).where(inArray(deliverySlots.id, slotIds));
   if (templateIds.length > 0) {

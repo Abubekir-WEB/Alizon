@@ -10,6 +10,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { MAX_LINE_QUANTITY } from '../../lib/cart-cookie.ts';
@@ -183,7 +184,11 @@ export const bankTransferPayments = pgTable(
       .primaryKey()
       .references(() => orders.id, { onDelete: 'restrict' }),
     amountSantim: bigint('amount_santim', { mode: 'number' }).notNull(),
-    /** The bank's reference (transaction) number, as written on the receipt. */
+    /**
+     * The bank's reference (transaction) number from the receipt, without
+     * spaces and in capitals. One receipt pays one order: a reference used
+     * before is refused.
+     */
     bankReference: text('bank_reference').notNull(),
     note: text('note'),
     confirmedBy: integer('confirmed_by')
@@ -195,5 +200,6 @@ export const bankTransferPayments = pgTable(
     check('bank_transfer_payments_amount_positive', sql`${t.amountSantim} > 0`),
     check('bank_transfer_payments_reference_length', sql`char_length(trim(${t.bankReference})) BETWEEN 3 AND 64`),
     check('bank_transfer_payments_note_length', sql`${t.note} IS NULL OR char_length(${t.note}) <= 500`),
+    uniqueIndex('bank_transfer_payments_reference_unique').on(t.bankReference),
   ],
 );

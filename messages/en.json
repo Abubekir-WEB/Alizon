@@ -298,7 +298,9 @@
       "users": "Admins",
       "account": "My account",
       "signOut": "Sign out",
-      "shop": "Open the shop"
+      "shop": "Open the shop",
+      "orders": "Orders",
+      "deliveries": "Deliveries"
     },
     "login": {
       "title": "Admin sign-in",
@@ -329,7 +331,8 @@
       "same_as_email": "Don't use your email as the password.",
       "email_invalid": "Enter an email address like name@example.com.",
       "email_taken": "An admin with this email exists already.",
-      "failed": "Something went wrong and nothing was saved. Please try again."
+      "failed": "Something went wrong and nothing was saved. Please try again.",
+      "amount_invalid": "Enter an amount like 1250 or 1,250.50."
     },
     "roles": {
       "owner": "Owner",
@@ -365,6 +368,123 @@
       "title": "Dashboard",
       "welcome": "Hello, {name}.",
       "denied": "Your role can't open that page. Ask the owner if you need it."
+    },
+    "status": {
+      "pending_payment": "Waiting for payment",
+      "paid": "Paid",
+      "packing": "Packing",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "expired": "Expired, not paid in time"
+    },
+    "orders": {
+      "title": "Orders",
+      "number": "Order {number}",
+      "search": "Search",
+      "searchHint": "Order number, phone number or name",
+      "statusFilter": "Status",
+      "open": "Still open",
+      "all": "All orders",
+      "day": "Delivery day (empty: any day)",
+      "show": "Show orders",
+      "count": "{count, plural, one {# order} other {# orders}}",
+      "none": "No orders match.",
+      "pages": "Pages",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "placed": "Placed {time}",
+      "deliveryAt": "{time} · {zone}",
+      "noDelivery": "No delivery time (older order)"
+    },
+    "order": {
+      "back": "All orders",
+      "customer": "Customer",
+      "call": "Call {phone}",
+      "address": "Address",
+      "landmark": "Landmark",
+      "notes": "Notes from the customer",
+      "language": "Ordered in {language}",
+      "delivery": "Delivery",
+      "items": "Items",
+      "quantity": "{quantity} ×",
+      "subtotal": "Items",
+      "fee": "Delivery fee",
+      "total": "Total",
+      "payment": "Payment",
+      "method": {
+        "bank_transfer": "Bank transfer",
+        "chapa": "Chapa (online)"
+      },
+      "notPaid": "Not paid yet.",
+      "payBy": "If it isn't paid by {time}, the order gives back its delivery place and stock.",
+      "paidWith": "{amount} received, bank reference {reference}",
+      "confirmedBy": "Confirmed by {name}, {time}",
+      "refundDue": "This order was paid and then cancelled. Pay {amount} back to the customer.",
+      "slip": "Packing slip",
+      "moveTo": {
+        "packing": "Start packing",
+        "out_for_delivery": "Send out for delivery",
+        "delivered": "Mark as delivered"
+      },
+      "backToPacking": "Not delivered: back to packing",
+      "markPaid": "Mark bank transfer as paid",
+      "amount": "Amount received (ETB)",
+      "amountHint": "The order total is {total}. Only the exact total is accepted.",
+      "reference": "Bank reference number",
+      "referenceHint": "As written on the receipt or in the bank's message.",
+      "note": "Note (optional)",
+      "confirmPaid": "Confirm payment",
+      "cancel": "Cancel order",
+      "reason": "Reason",
+      "reasonHint": "The customer may ask why. Stock and the delivery place are given back.",
+      "confirmCancel": "Cancel this order",
+      "history": "History",
+      "by": {
+        "customer": "by the customer",
+        "system": "automatically",
+        "admin": "by {name}"
+      },
+      "event": {
+        "line": "{what}, {who}",
+        "created": "Order placed",
+        "paid": "Marked as paid",
+        "status_changed": "Status: {status}",
+        "cancelled": "Cancelled ({reason})",
+        "cancelledNoReason": "Cancelled",
+        "expired": "Expired, not paid in time"
+      },
+      "done": {
+        "status": "Status changed.",
+        "paid": "Payment confirmed. The order is paid.",
+        "cancelled": "Order cancelled. Its stock and delivery place are given back."
+      },
+      "problem": {
+        "not_allowed": "The order changed in the meantime, so nothing was done. Check its status and try again.",
+        "amount_mismatch": "The amount must be the order total, {total}. If the customer paid a different amount, don't confirm: call them.",
+        "reference_used": "This bank reference already paid another order.",
+        "slot_full": "The payment time is over and the delivery time is now full, so the order can't be marked paid. Call the customer."
+      }
+    },
+    "slip": {
+      "title": "Packing slip {number}",
+      "back": "Back to the order",
+      "print": "Print",
+      "packed": "Packed",
+      "unpaid": "Not paid: don't deliver yet."
+    },
+    "deliveries": {
+      "title": "Deliveries",
+      "days": "Days",
+      "day": "Day",
+      "show": "Show",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "today": "Today",
+      "count": "{count, plural, one {# order to deliver} other {# orders to deliver}}",
+      "none": "No paid orders to deliver on this day.",
+      "packs": "{count, plural, one {# pack} other {# packs}}"
     }
   }
 }

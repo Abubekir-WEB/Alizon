@@ -10,6 +10,8 @@ import { SubmitButton } from './submit-button';
 /** The admin pages, in menu order, each with the permission it needs. */
 const PAGES = [
   { href: '/admin', label: 'dashboard', permission: 'orders.view' },
+  { href: '/admin/orders', label: 'orders', permission: 'orders.view' },
+  { href: '/admin/deliveries', label: 'deliveries', permission: 'orders.view' },
   { href: '/admin/users', label: 'users', permission: 'users.manage' },
   { href: '/admin/account', label: 'account', permission: 'account.self' },
 ] as const satisfies readonly { href: string; label: string; permission: Permission }[];

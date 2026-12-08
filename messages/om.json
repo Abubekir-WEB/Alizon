@@ -298,7 +298,9 @@
       "users": "Bulchitoota",
       "account": "Herrega koo",
       "signOut": "Ba'i",
-      "shop": "Suuqii bani"
+      "shop": "Suuqii bani",
+      "orders": "Ajajawwan",
+      "deliveries": "Geejjiba"
     },
     "login": {
       "title": "Seensa bulchaa",
@@ -329,7 +331,8 @@
       "same_as_email": "Imeelii keessan akka jecha icciitiitti hin fayyadaminaa.",
       "email_invalid": "Imeelii akka name@example.com galchaa.",
       "email_taken": "Bulchaan imeelii kana qabu duraan jira.",
-      "failed": "Rakkoon uumameera, homtuu hin olkaa'amne. Maaloo irra deebi'aa yaalaa."
+      "failed": "Rakkoon uumameera, homtuu hin olkaa'amne. Maaloo irra deebi'aa yaalaa.",
+      "amount_invalid": "Hanga akka 1250 yookaan 1,250.50 galchaa."
     },
     "roles": {
       "owner": "Abbaa qabeenyaa",
@@ -365,6 +368,123 @@
       "title": "Fuula ijoo",
       "welcome": "Akkam, {name}.",
       "denied": "Gaheen keessan fuula sana banuu hin danda'u. Yoo isin barbaachise abbaa qabeenyaa gaafadhaa."
+    },
+    "status": {
+      "pending_payment": "Kaffaltii eegaa jira",
+      "paid": "Kaffalameera",
+      "packing": "Qophaa'aa jira",
+      "out_for_delivery": "Geejjibaaf ba'eera",
+      "delivered": "Ga'eera",
+      "cancelled": "Haqameera",
+      "expired": "Yeroon darbeera, yeroon hin kaffalamne"
+    },
+    "orders": {
+      "title": "Ajajawwan",
+      "number": "Ajaja {number}",
+      "search": "Barbaadi",
+      "searchHint": "Lakkoofsa ajajaa, lakkoofsa bilbilaa yookaan maqaa",
+      "statusFilter": "Haala",
+      "open": "Kanneen ammallee hin xumuramne",
+      "all": "Ajajawwan hunda",
+      "day": "Guyyaa geejjibaa (duwwaa: guyyaa kamiyyuu)",
+      "show": "Ajajawwan agarsiisi",
+      "count": "{count, plural, one {Ajaja #} other {Ajajawwan #}}",
+      "none": "Ajajni walsimu hin jiru.",
+      "pages": "Fuulota",
+      "page": "Fuula {page} keessaa {pages}",
+      "previous": "Fuula duraa",
+      "next": "Fuula itti aanu",
+      "placed": "Kan ajajame: {time}",
+      "deliveryAt": "{time} · {zone}",
+      "noDelivery": "Yeroon geejjibaa hin jiru (ajaja durii)"
+    },
+    "order": {
+      "back": "Ajajawwan hunda",
+      "customer": "Maamila",
+      "call": "{phone} bilbilaa",
+      "address": "Teessoo",
+      "landmark": "Mallattoo naannoo",
+      "notes": "Yaada maamilaa",
+      "language": "Afaan itti ajajame: {language}",
+      "delivery": "Geejjiba",
+      "items": "Meeshaalee",
+      "quantity": "{quantity} ×",
+      "subtotal": "Meeshaalee",
+      "fee": "Kaffaltii geejjibaa",
+      "total": "Waliigala",
+      "payment": "Kaffaltii",
+      "method": {
+        "bank_transfer": "Dabarsa baankii",
+        "chapa": "Chapa (toora interneetii)"
+      },
+      "notPaid": "Ammallee hin kaffalamne.",
+      "payBy": "Hanga {time}tti yoo hin kaffalamne, ajajni bakka geejjibaa fi kuusaa isaa ni deebisa.",
+      "paidWith": "{amount} ga'eera, wabii baankii {reference}",
+      "confirmedBy": "Kan mirkaneesse: {name}, {time}",
+      "refundDue": "Ajajni kun kaffalamee booda haqameera. {amount} maamilaaf deebisaa.",
+      "slip": "Waraqaa qophii",
+      "moveTo": {
+        "packing": "Qopheessuu jalqabi",
+        "out_for_delivery": "Geejjibaaf ergi",
+        "delivered": "Akka ga'etti mallatteessi"
+      },
+      "backToPacking": "Hin geenye: gara qophiitti deebisi",
+      "markPaid": "Dabarsa baankii akka kaffalametti mallatteessi",
+      "amount": "Hanga ga'e (Birrii)",
+      "amountHint": "Waliigalli ajajaa {total} dha. Waliigala sirrii qofatu fudhatama.",
+      "reference": "Lakkoofsa wabii baankii",
+      "referenceHint": "Akkuma nagahee yookaan ergaa baankii irratti barreeffame.",
+      "note": "Yaada (dirqama miti)",
+      "confirmPaid": "Kaffaltii mirkaneessi",
+      "cancel": "Ajaja haqi",
+      "reason": "Sababa",
+      "reasonHint": "Maamilli maaliif jedhee gaafachuu danda'a. Kuusaa fi bakki geejjibaa ni deebi'u.",
+      "confirmCancel": "Ajaja kana haqi",
+      "history": "Seenaa",
+      "by": {
+        "customer": "maamilaan",
+        "system": "ofumaan",
+        "admin": "{name}n"
+      },
+      "event": {
+        "line": "{what}, {who}",
+        "created": "Ajajni kennameera",
+        "paid": "Akka kaffalametti mallatteeffameera",
+        "status_changed": "Haala: {status}",
+        "cancelled": "Haqameera ({reason})",
+        "cancelledNoReason": "Haqameera",
+        "expired": "Yeroon darbeera, yeroon hin kaffalamne"
+      },
+      "done": {
+        "status": "Haalli jijjiirameera.",
+        "paid": "Kaffaltiin mirkanaa'eera. Ajajni kaffalameera.",
+        "cancelled": "Ajajni haqameera. Kuusaa fi bakki geejjibaa isaa deebi'aniiru."
+      },
+      "problem": {
+        "not_allowed": "Ajajni gidduutti jijjiirameera, kanaaf homtuu hin hojjetamne. Haala isaa ilaalaatii irra deebi'aa yaalaa.",
+        "amount_mismatch": "Hangi waliigala ajajaa, {total}, ta'uu qaba. Maamilli hanga biraa yoo kaffale, hin mirkaneessinaa: isaan bilbilaa.",
+        "reference_used": "Wabiin baankii kun ajaja biraa kaffaleera.",
+        "slot_full": "Yeroon kaffaltii darbeera, yeroon geejjibaas amma guuteera, kanaaf ajajni akka kaffalametti galmaa'uu hin danda'u. Maamila bilbilaa."
+      }
+    },
+    "slip": {
+      "title": "Waraqaa qophii {number}",
+      "back": "Gara ajajaatti deebi'i",
+      "print": "Maxxansi",
+      "packed": "Qophaa'e",
+      "unpaid": "Hin kaffalamne: ammallee hin geessinaa."
+    },
+    "deliveries": {
+      "title": "Geejjiba",
+      "days": "Guyyoota",
+      "day": "Guyyaa",
+      "show": "Agarsiisi",
+      "previousDay": "Guyyaa duraa",
+      "nextDay": "Guyyaa itti aanu",
+      "today": "Har'a",
+      "count": "{count, plural, one {Ajaja # geessamu} other {Ajajawwan # geessaman}}",
+      "none": "Guyyaa kana ajajni kaffalamee geessamu hin jiru.",
+      "packs": "{count, plural, one {Paakeejii #} other {Paakeejii #}}"
     }
   },
   "_review": {
@@ -667,7 +787,9 @@
         "users": "needs native review",
         "account": "needs native review",
         "signOut": "needs native review",
-        "shop": "needs native review"
+        "shop": "needs native review",
+        "orders": "needs native review",
+        "deliveries": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -698,7 +820,8 @@
         "same_as_email": "needs native review",
         "email_invalid": "needs native review",
         "email_taken": "needs native review",
-        "failed": "needs native review"
+        "failed": "needs native review",
+        "amount_invalid": "needs native review"
       },
       "roles": {
         "owner": "needs native review",
@@ -734,6 +857,123 @@
         "title": "needs native review",
         "welcome": "needs native review",
         "denied": "needs native review"
+      },
+      "status": {
+        "pending_payment": "needs native review",
+        "paid": "needs native review",
+        "packing": "needs native review",
+        "out_for_delivery": "needs native review",
+        "delivered": "needs native review",
+        "cancelled": "needs native review",
+        "expired": "needs native review"
+      },
+      "orders": {
+        "title": "needs native review",
+        "number": "needs native review",
+        "search": "needs native review",
+        "searchHint": "needs native review",
+        "statusFilter": "needs native review",
+        "open": "needs native review",
+        "all": "needs native review",
+        "day": "needs native review",
+        "show": "needs native review",
+        "count": "needs native review",
+        "none": "needs native review",
+        "pages": "needs native review",
+        "page": "needs native review",
+        "previous": "needs native review",
+        "next": "needs native review",
+        "placed": "needs native review",
+        "deliveryAt": "needs native review",
+        "noDelivery": "needs native review"
+      },
+      "order": {
+        "back": "needs native review",
+        "customer": "needs native review",
+        "call": "needs native review",
+        "address": "needs native review",
+        "landmark": "needs native review",
+        "notes": "needs native review",
+        "language": "needs native review",
+        "delivery": "needs native review",
+        "items": "needs native review",
+        "quantity": "needs native review",
+        "subtotal": "needs native review",
+        "fee": "needs native review",
+        "total": "needs native review",
+        "payment": "needs native review",
+        "method": {
+          "bank_transfer": "needs native review",
+          "chapa": "needs native review"
+        },
+        "notPaid": "needs native review",
+        "payBy": "needs native review",
+        "paidWith": "needs native review",
+        "confirmedBy": "needs native review",
+        "refundDue": "needs native review",
+        "slip": "needs native review",
+        "moveTo": {
+          "packing": "needs native review",
+          "out_for_delivery": "needs native review",
+          "delivered": "needs native review"
+        },
+        "backToPacking": "needs native review",
+        "markPaid": "needs native review",
+        "amount": "needs native review",
+        "amountHint": "needs native review",
+        "reference": "needs native review",
+        "referenceHint": "needs native review",
+        "note": "needs native review",
+        "confirmPaid": "needs native review",
+        "cancel": "needs native review",
+        "reason": "needs native review",
+        "reasonHint": "needs native review",
+        "confirmCancel": "needs native review",
+        "history": "needs native review",
+        "by": {
+          "customer": "needs native review",
+          "system": "needs native review",
+          "admin": "needs native review"
+        },
+        "event": {
+          "line": "needs native review",
+          "created": "needs native review",
+          "paid": "needs native review",
+          "status_changed": "needs native review",
+          "cancelled": "needs native review",
+          "cancelledNoReason": "needs native review",
+          "expired": "needs native review"
+        },
+        "done": {
+          "status": "needs native review",
+          "paid": "needs native review",
+          "cancelled": "needs native review"
+        },
+        "problem": {
+          "not_allowed": "needs native review",
+          "amount_mismatch": "needs native review",
+          "reference_used": "needs native review",
+          "slot_full": "needs native review"
+        }
+      },
+      "slip": {
+        "title": "needs native review",
+        "back": "needs native review",
+        "print": "needs native review",
+        "packed": "needs native review",
+        "unpaid": "needs native review"
+      },
+      "deliveries": {
+        "title": "needs native review",
+        "days": "needs native review",
+        "day": "needs native review",
+        "show": "needs native review",
+        "previousDay": "needs native review",
+        "nextDay": "needs native review",
+        "today": "needs native review",
+        "count": "needs native review",
+        "none": "needs native review",
+        "packs": "needs native review"
       }
     }
   }
