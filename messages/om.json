@@ -1,288 +1,4 @@
 {
-  "_review": {
-    "Metadata": {
-      "description": "needs native review"
-    },
-    "Common": {
-      "loading": "needs native review",
-      "loadError": "needs native review"
-    },
-    "Header": {
-      "skipToContent": "needs native review",
-      "home": "needs native review",
-      "languageMenu": "needs native review",
-      "searchLabel": "needs native review",
-      "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review",
-      "cart": "needs native review",
-      "cartCount": "needs native review"
-    },
-    "LanguageNames": {
-      "am": "needs native review",
-      "om": "needs native review",
-      "en": "needs native review"
-    },
-    "HomePage": {
-      "title": "needs native review",
-      "intro": "needs native review",
-      "empty": "needs native review"
-    },
-    "Catalog": {
-      "productCount": "needs native review",
-      "breadcrumbLabel": "needs native review",
-      "home": "needs native review",
-      "emptyCategory": "needs native review",
-      "oldPrice": "needs native review",
-      "save": "needs native review",
-      "outOfStock": "needs native review"
-    },
-    "Size": {
-      "g": "needs native review",
-      "kg": "needs native review",
-      "ml": "needs native review",
-      "l": "needs native review",
-      "piece": "needs native review"
-    },
-    "SearchPage": {
-      "title": "needs native review",
-      "resultsFor": "needs native review",
-      "resultCount": "needs native review",
-      "noResults": "needs native review",
-      "noResultsHint": "needs native review",
-      "browseCategories": "needs native review",
-      "emptyQuery": "needs native review"
-    },
-    "NotFound": {
-      "title": "needs native review",
-      "description": "needs native review",
-      "home": "needs native review"
-    },
-    "AddToCart": {
-      "add": "needs native review",
-      "adding": "needs native review",
-      "addName": "needs native review",
-      "addToCart": "needs native review",
-      "quantity": "needs native review",
-      "decrease": "needs native review",
-      "increase": "needs native review",
-      "viewCart": "needs native review",
-      "networkError": "needs native review"
-    },
-    "CartFeedback": {
-      "inCart": "needs native review",
-      "onlyLeft": "needs native review",
-      "maxPerProduct": "needs native review",
-      "outOfStock": "needs native review",
-      "unavailable": "needs native review",
-      "cartFull": "needs native review",
-      "invalid": "needs native review",
-      "failed": "needs native review"
-    },
-    "Cart": {
-      "title": "needs native review",
-      "empty": "needs native review",
-      "emptyHint": "needs native review",
-      "browse": "needs native review",
-      "itemCount": "needs native review",
-      "each": "needs native review",
-      "quantityOf": "needs native review",
-      "decrease": "needs native review",
-      "increase": "needs native review",
-      "remove": "needs native review",
-      "removeName": "needs native review",
-      "removed": "needs native review",
-      "undo": "needs native review",
-      "networkError": "needs native review",
-      "issue": {
-        "unavailable": "needs native review",
-        "outOfStock": "needs native review",
-        "limited": "needs native review",
-        "lastOnes": "needs native review"
-      },
-      "summaryTitle": "needs native review",
-      "subtotal": "needs native review",
-      "deliveryFee": "needs native review",
-      "total": "needs native review",
-      "updating": "needs native review",
-      "checkout": "needs native review",
-      "nothingToBuy": "needs native review",
-      "deliveryFeeFor": "needs native review",
-      "deliveryFrom": "needs native review",
-      "deliveryNote": "needs native review",
-      "totalBeforeDelivery": "needs native review",
-      "belowMinimum": "needs native review"
-    },
-    "Checkout": {
-      "title": "needs native review",
-      "summaryTitle": "needs native review",
-      "changeCart": "needs native review",
-      "lineQuantity": "needs native review",
-      "each": "needs native review",
-      "limited": "needs native review",
-      "leftOut": "needs native review",
-      "detailsTitle": "needs native review",
-      "addressTitle": "needs native review",
-      "fields": {
-        "name": {
-          "label": "needs native review"
-        },
-        "phone": {
-          "label": "needs native review",
-          "hint": "needs native review"
-        },
-        "address": {
-          "label": "needs native review",
-          "hint": "needs native review"
-        },
-        "landmark": {
-          "label": "needs native review",
-          "hint": "needs native review"
-        },
-        "notes": {
-          "label": "needs native review"
-        }
-      },
-      "optional": "needs native review",
-      "paymentTitle": "needs native review",
-      "paymentText": "needs native review",
-      "total": "needs native review",
-      "placeOrder": "needs native review",
-      "placing": "needs native review",
-      "clearDetails": "needs native review",
-      "detailsCleared": "needs native review",
-      "networkError": "needs native review",
-      "cartEmpty": "needs native review",
-      "nothingToBuy": "needs native review",
-      "browse": "needs native review",
-      "backToCart": "needs native review",
-      "fixFields": "needs native review",
-      "reload": "needs native review",
-      "failed": "needs native review",
-      "rateLimited": "needs native review",
-      "changed": {
-        "title": "needs native review",
-        "price": "needs native review",
-        "quantity": "needs native review",
-        "unavailable": "needs native review",
-        "added": "needs native review",
-        "removed": "needs native review",
-        "fee": "needs native review",
-        "unknown": "needs native review"
-      },
-      "errors": {
-        "required": "needs native review",
-        "tooShort": "needs native review",
-        "tooLong": "needs native review",
-        "phoneInvalid": "needs native review",
-        "slotRequired": "needs native review"
-      },
-      "zoneUnavailable": "needs native review",
-      "slotFull": "needs native review",
-      "slotClosed": "needs native review",
-      "belowMinimum": "needs native review"
-    },
-    "Delivery": {
-      "areaTitle": "needs native review",
-      "areaIntro": "needs native review",
-      "yourArea": "needs native review",
-      "fee": "needs native review",
-      "feeAndMinimum": "needs native review",
-      "changeArea": "needs native review",
-      "findLabel": "needs native review",
-      "findHint": "needs native review",
-      "find": "needs native review",
-      "listTitle": "needs native review",
-      "chosen": "needs native review",
-      "choosing": "needs native review",
-      "showAll": "needs native review",
-      "areaAnswer": {
-        "notFound": "needs native review",
-        "several": "needs native review",
-        "unavailable": "needs native review",
-        "invalid": "needs native review",
-        "failed": "needs native review",
-        "gone": "needs native review"
-      },
-      "noAreas": "needs native review",
-      "timeTitle": "needs native review",
-      "timesError": "needs native review",
-      "noTimes": "needs native review",
-      "chooseOtherArea": "needs native review",
-      "moreDays": "needs native review",
-      "placesLeft": "needs native review",
-      "today": "needs native review",
-      "tomorrow": "needs native review",
-      "date": "needs native review",
-      "slot": "needs native review",
-      "time": {
-        "partOfDay": {
-          "morning": "needs native review",
-          "afternoon": "needs native review",
-          "evening": "needs native review",
-          "night": "needs native review"
-        },
-        "range": "needs native review",
-        "rangeAcross": "needs native review",
-        "withInternational": "needs native review"
-      }
-    },
-    "OrderPage": {
-      "title": "needs native review",
-      "heading": "needs native review",
-      "placedTitle": "needs native review",
-      "placedText": "needs native review",
-      "keepNumber": "needs native review",
-      "statusLabel": "needs native review",
-      "status": {
-        "pending_payment": "needs native review",
-        "paid": "needs native review",
-        "cancelled": "needs native review",
-        "expired": "needs native review"
-      },
-      "itemsTitle": "needs native review",
-      "lineQuantity": "needs native review",
-      "each": "needs native review",
-      "deliveryTitle": "needs native review",
-      "name": "needs native review",
-      "phone": "needs native review",
-      "address": "needs native review",
-      "landmark": "needs native review",
-      "notes": "needs native review",
-      "continueShopping": "needs native review",
-      "noAccessTitle": "needs native review",
-      "noAccessText": "needs native review",
-      "area": "needs native review",
-      "deliveryTime": "needs native review"
-    },
-    "OrderLookup": {
-      "title": "needs native review",
-      "intro": "needs native review",
-      "number": {
-        "label": "needs native review",
-        "hint": "needs native review"
-      },
-      "phone": {
-        "label": "needs native review",
-        "hint": "needs native review"
-      },
-      "submit": "needs native review",
-      "finding": "needs native review",
-      "notFound": "needs native review",
-      "fixFields": "needs native review",
-      "failed": "needs native review",
-      "rateLimited": "needs native review",
-      "networkError": "needs native review",
-      "errors": {
-        "required": "needs native review",
-        "numberInvalid": "needs native review",
-        "phoneInvalid": "needs native review"
-      }
-    },
-    "Footer": {
-      "label": "needs native review",
-      "findOrder": "needs native review"
-    }
-  },
   "Metadata": {
     "description": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti geessina: kuduraa, muduraa, xaafii, mi'eessituu, buna fi kkf."
   },
@@ -324,7 +40,8 @@
     "kg": "{amount} kg",
     "ml": "{amount} ml",
     "l": "{amount} L",
-    "piece": "{amount} kutaa"
+    "piece": "{amount} kutaa",
+    "pack": "{amount} paakeejii"
   },
   "SearchPage": {
     "title": "Barbaacha",
@@ -506,8 +223,10 @@
       },
       "range": "{part} {start}–{end}",
       "rangeAcross": "{startPart} {start} – {endPart} {end}",
-      "withInternational": "{time} ({international})"
-    }
+      "withInternational": "{time} ({international})",
+      "at": "{part} {time}"
+    },
+    "moment": "{date}, {time}"
   },
   "OrderPage": {
     "title": "Ajaja keessan",
@@ -520,7 +239,10 @@
       "pending_payment": "Kaffaltii eegaa jira",
       "paid": "Kaffalameera",
       "cancelled": "Haqameera",
-      "expired": "Yeroon isaa darbeera (yeroodhaan hin kaffalamne)"
+      "expired": "Yeroon isaa darbeera (yeroodhaan hin kaffalamne)",
+      "packing": "Qophaa'aa jira",
+      "out_for_delivery": "Gara keessan dhufaa jira",
+      "delivered": "Ga'eera"
     },
     "itemsTitle": "Oomishaalee",
     "lineQuantity": "{count} × {name}",
@@ -564,5 +286,455 @@
   "Footer": {
     "label": "Gargaarsa",
     "findOrder": "Ajaja keessan argadhaa"
+  },
+  "Admin": {
+    "title": "Bulchiinsa Alizon",
+    "signedInAs": "Akka {name}tti seentaniirtu · {role}",
+    "sending": "Ergaa jira…",
+    "nav": {
+      "menu": "Baafata",
+      "label": "Fuulota bulchiinsaa",
+      "dashboard": "Fuula ijoo",
+      "users": "Bulchitoota",
+      "account": "Herrega koo",
+      "signOut": "Ba'i",
+      "shop": "Suuqii bani"
+    },
+    "login": {
+      "title": "Seensa bulchaa",
+      "email": "Imeelii",
+      "password": "Jecha icciitii",
+      "submit": "Seeni",
+      "refused": "Imeeliin fi jechi icciitii kun hin hojjenne, yookaan herregni yeroof cufameera. Booda irra deebi'aa yaalaa yookaan abbaa qabeenyaa gaafadhaa.",
+      "invalid": "Imeelii fi jecha icciitii keessan galchaa.",
+      "rateLimited": "Yaaliin baay'ateera. Daqiiqaa {minutes} booda irra deebi'aa yaalaa.",
+      "signedOut": "Baataniirtu.",
+      "failed": "Rakkoon uumameera. Maaloo irra deebi'aa yaalaa."
+    },
+    "account": {
+      "title": "Herrega koo",
+      "role": "Gahee: {role}",
+      "mustChange": "Osoo itti hin fufin dura jecha icciitii mataa keessanii filadhaa.",
+      "current": "Jecha icciitii ammaa",
+      "newPassword": "Jecha icciitii haaraa",
+      "passwordHint": "Yoo xiqqaate qubee {min}. Jechoota muraasa walitti aanan yaadachuun salphaadha.",
+      "submit": "Jecha icciitii jijjiiri",
+      "changed": "Jechi icciitii keessan jijjiirameera. Bilbila fi kompiitara biraa hunda irraa baataniirtu."
+    },
+    "problems": {
+      "required": "Kana guutaa.",
+      "wrong": "Kun jecha icciitii keessan isa ammaa miti.",
+      "too_short": "Yoo xiqqaate qubee {min} fayyadamaa.",
+      "too_long": "Qubee {max} hin caalchisinaa.",
+      "same_as_email": "Imeelii keessan akka jecha icciitiitti hin fayyadaminaa.",
+      "email_invalid": "Imeelii akka name@example.com galchaa.",
+      "email_taken": "Bulchaan imeelii kana qabu duraan jira.",
+      "failed": "Rakkoon uumameera, homtuu hin olkaa'amne. Maaloo irra deebi'aa yaalaa."
+    },
+    "roles": {
+      "owner": "Abbaa qabeenyaa",
+      "staff": "Hojjetaa"
+    },
+    "users": {
+      "title": "Bulchitoota",
+      "intro": "Hojjettoonni ajajaa fi kuusaa qabatu. Abbootiin qabeenyaa waan hunda gochuu danda'u.",
+      "add": "Bulchaa dabali",
+      "name": "Maqaa",
+      "email": "Imeelii",
+      "role": "Gahee",
+      "firstPassword": "Jecha icciitii jalqabaa",
+      "firstPasswordHint": "Fuuluma duratti itti himaa. Seensa isaanii jalqabaa irratti kan mataa isaanii filatu. Yoo xiqqaate qubee {min}.",
+      "create": "Bulchaa kana dabali",
+      "created": "Bulchaan dabalameera.",
+      "saved": "Jijjiiramni olkaa'ameera.",
+      "save": "Jijjiirama olkaa'i",
+      "canSignIn": "Seenuu danda'a",
+      "deactivated": "Dhaabameera",
+      "locked": "Jecha icciitii dogoggoraatiin cufameera",
+      "lastLogin": "Seensa dhumaa: {time}",
+      "neverSignedIn": "Gonkumaa hin seenne",
+      "you": "Isin",
+      "change": "{name} jijjiiri",
+      "newPassword": "Jecha icciitii haaraa",
+      "reset": "Jecha icciitii haaraa kenni",
+      "resetDone": "Jechi icciitii haaraan kaa'ameera. Seensa itti aanu irratti kan mataa isaanii filatu.",
+      "lastOwner": "Suuqiin yoo xiqqaate abbaa qabeenyaa seenuu danda'u tokko barbaada.",
+      "notFound": "Bulchaan kun hin jiru."
+    },
+    "dashboard": {
+      "title": "Fuula ijoo",
+      "welcome": "Akkam, {name}.",
+      "denied": "Gaheen keessan fuula sana banuu hin danda'u. Yoo isin barbaachise abbaa qabeenyaa gaafadhaa."
+    }
+  },
+  "_review": {
+    "Metadata": {
+      "description": "needs native review"
+    },
+    "Common": {
+      "loading": "needs native review",
+      "loadError": "needs native review"
+    },
+    "Header": {
+      "skipToContent": "needs native review",
+      "home": "needs native review",
+      "languageMenu": "needs native review",
+      "searchLabel": "needs native review",
+      "searchPlaceholder": "needs native review",
+      "searchButton": "needs native review",
+      "cart": "needs native review",
+      "cartCount": "needs native review"
+    },
+    "LanguageNames": {
+      "am": "needs native review",
+      "om": "needs native review",
+      "en": "needs native review"
+    },
+    "HomePage": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "empty": "needs native review"
+    },
+    "Catalog": {
+      "productCount": "needs native review",
+      "breadcrumbLabel": "needs native review",
+      "home": "needs native review",
+      "emptyCategory": "needs native review",
+      "oldPrice": "needs native review",
+      "save": "needs native review",
+      "outOfStock": "needs native review"
+    },
+    "Size": {
+      "g": "needs native review",
+      "kg": "needs native review",
+      "ml": "needs native review",
+      "l": "needs native review",
+      "piece": "needs native review",
+      "pack": "needs native review"
+    },
+    "SearchPage": {
+      "title": "needs native review",
+      "resultsFor": "needs native review",
+      "resultCount": "needs native review",
+      "noResults": "needs native review",
+      "noResultsHint": "needs native review",
+      "browseCategories": "needs native review",
+      "emptyQuery": "needs native review"
+    },
+    "NotFound": {
+      "title": "needs native review",
+      "description": "needs native review",
+      "home": "needs native review"
+    },
+    "AddToCart": {
+      "add": "needs native review",
+      "adding": "needs native review",
+      "addName": "needs native review",
+      "addToCart": "needs native review",
+      "quantity": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "viewCart": "needs native review",
+      "networkError": "needs native review"
+    },
+    "CartFeedback": {
+      "inCart": "needs native review",
+      "onlyLeft": "needs native review",
+      "maxPerProduct": "needs native review",
+      "outOfStock": "needs native review",
+      "unavailable": "needs native review",
+      "cartFull": "needs native review",
+      "invalid": "needs native review",
+      "failed": "needs native review"
+    },
+    "Cart": {
+      "title": "needs native review",
+      "empty": "needs native review",
+      "emptyHint": "needs native review",
+      "browse": "needs native review",
+      "itemCount": "needs native review",
+      "each": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "removed": "needs native review",
+      "undo": "needs native review",
+      "networkError": "needs native review",
+      "issue": {
+        "unavailable": "needs native review",
+        "outOfStock": "needs native review",
+        "limited": "needs native review",
+        "lastOnes": "needs native review"
+      },
+      "summaryTitle": "needs native review",
+      "subtotal": "needs native review",
+      "deliveryFee": "needs native review",
+      "total": "needs native review",
+      "updating": "needs native review",
+      "checkout": "needs native review",
+      "nothingToBuy": "needs native review",
+      "deliveryFeeFor": "needs native review",
+      "deliveryFrom": "needs native review",
+      "deliveryNote": "needs native review",
+      "totalBeforeDelivery": "needs native review",
+      "belowMinimum": "needs native review"
+    },
+    "Checkout": {
+      "title": "needs native review",
+      "summaryTitle": "needs native review",
+      "changeCart": "needs native review",
+      "lineQuantity": "needs native review",
+      "each": "needs native review",
+      "limited": "needs native review",
+      "leftOut": "needs native review",
+      "detailsTitle": "needs native review",
+      "addressTitle": "needs native review",
+      "fields": {
+        "name": {
+          "label": "needs native review"
+        },
+        "phone": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "address": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "landmark": {
+          "label": "needs native review",
+          "hint": "needs native review"
+        },
+        "notes": {
+          "label": "needs native review"
+        }
+      },
+      "optional": "needs native review",
+      "paymentTitle": "needs native review",
+      "paymentText": "needs native review",
+      "total": "needs native review",
+      "placeOrder": "needs native review",
+      "placing": "needs native review",
+      "clearDetails": "needs native review",
+      "detailsCleared": "needs native review",
+      "networkError": "needs native review",
+      "cartEmpty": "needs native review",
+      "nothingToBuy": "needs native review",
+      "browse": "needs native review",
+      "backToCart": "needs native review",
+      "fixFields": "needs native review",
+      "reload": "needs native review",
+      "failed": "needs native review",
+      "rateLimited": "needs native review",
+      "changed": {
+        "title": "needs native review",
+        "price": "needs native review",
+        "quantity": "needs native review",
+        "unavailable": "needs native review",
+        "added": "needs native review",
+        "removed": "needs native review",
+        "fee": "needs native review",
+        "unknown": "needs native review"
+      },
+      "errors": {
+        "required": "needs native review",
+        "tooShort": "needs native review",
+        "tooLong": "needs native review",
+        "phoneInvalid": "needs native review",
+        "slotRequired": "needs native review"
+      },
+      "zoneUnavailable": "needs native review",
+      "slotFull": "needs native review",
+      "slotClosed": "needs native review",
+      "belowMinimum": "needs native review"
+    },
+    "Delivery": {
+      "areaTitle": "needs native review",
+      "areaIntro": "needs native review",
+      "yourArea": "needs native review",
+      "fee": "needs native review",
+      "feeAndMinimum": "needs native review",
+      "changeArea": "needs native review",
+      "findLabel": "needs native review",
+      "findHint": "needs native review",
+      "find": "needs native review",
+      "listTitle": "needs native review",
+      "chosen": "needs native review",
+      "choosing": "needs native review",
+      "showAll": "needs native review",
+      "areaAnswer": {
+        "notFound": "needs native review",
+        "several": "needs native review",
+        "unavailable": "needs native review",
+        "invalid": "needs native review",
+        "failed": "needs native review",
+        "gone": "needs native review"
+      },
+      "noAreas": "needs native review",
+      "timeTitle": "needs native review",
+      "timesError": "needs native review",
+      "noTimes": "needs native review",
+      "chooseOtherArea": "needs native review",
+      "moreDays": "needs native review",
+      "placesLeft": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "date": "needs native review",
+      "slot": "needs native review",
+      "time": {
+        "partOfDay": {
+          "morning": "needs native review",
+          "afternoon": "needs native review",
+          "evening": "needs native review",
+          "night": "needs native review"
+        },
+        "range": "needs native review",
+        "rangeAcross": "needs native review",
+        "withInternational": "needs native review",
+        "at": "needs native review"
+      },
+      "moment": "needs native review"
+    },
+    "OrderPage": {
+      "title": "needs native review",
+      "heading": "needs native review",
+      "placedTitle": "needs native review",
+      "placedText": "needs native review",
+      "keepNumber": "needs native review",
+      "statusLabel": "needs native review",
+      "status": {
+        "pending_payment": "needs native review",
+        "paid": "needs native review",
+        "cancelled": "needs native review",
+        "expired": "needs native review",
+        "packing": "needs native review",
+        "out_for_delivery": "needs native review",
+        "delivered": "needs native review"
+      },
+      "itemsTitle": "needs native review",
+      "lineQuantity": "needs native review",
+      "each": "needs native review",
+      "deliveryTitle": "needs native review",
+      "name": "needs native review",
+      "phone": "needs native review",
+      "address": "needs native review",
+      "landmark": "needs native review",
+      "notes": "needs native review",
+      "continueShopping": "needs native review",
+      "noAccessTitle": "needs native review",
+      "noAccessText": "needs native review",
+      "area": "needs native review",
+      "deliveryTime": "needs native review"
+    },
+    "OrderLookup": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "number": {
+        "label": "needs native review",
+        "hint": "needs native review"
+      },
+      "phone": {
+        "label": "needs native review",
+        "hint": "needs native review"
+      },
+      "submit": "needs native review",
+      "finding": "needs native review",
+      "notFound": "needs native review",
+      "fixFields": "needs native review",
+      "failed": "needs native review",
+      "rateLimited": "needs native review",
+      "networkError": "needs native review",
+      "errors": {
+        "required": "needs native review",
+        "numberInvalid": "needs native review",
+        "phoneInvalid": "needs native review"
+      }
+    },
+    "Footer": {
+      "label": "needs native review",
+      "findOrder": "needs native review"
+    },
+    "Admin": {
+      "title": "needs native review",
+      "signedInAs": "needs native review",
+      "sending": "needs native review",
+      "nav": {
+        "menu": "needs native review",
+        "label": "needs native review",
+        "dashboard": "needs native review",
+        "users": "needs native review",
+        "account": "needs native review",
+        "signOut": "needs native review",
+        "shop": "needs native review"
+      },
+      "login": {
+        "title": "needs native review",
+        "email": "needs native review",
+        "password": "needs native review",
+        "submit": "needs native review",
+        "refused": "needs native review",
+        "invalid": "needs native review",
+        "rateLimited": "needs native review",
+        "signedOut": "needs native review",
+        "failed": "needs native review"
+      },
+      "account": {
+        "title": "needs native review",
+        "role": "needs native review",
+        "mustChange": "needs native review",
+        "current": "needs native review",
+        "newPassword": "needs native review",
+        "passwordHint": "needs native review",
+        "submit": "needs native review",
+        "changed": "needs native review"
+      },
+      "problems": {
+        "required": "needs native review",
+        "wrong": "needs native review",
+        "too_short": "needs native review",
+        "too_long": "needs native review",
+        "same_as_email": "needs native review",
+        "email_invalid": "needs native review",
+        "email_taken": "needs native review",
+        "failed": "needs native review"
+      },
+      "roles": {
+        "owner": "needs native review",
+        "staff": "needs native review"
+      },
+      "users": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "add": "needs native review",
+        "name": "needs native review",
+        "email": "needs native review",
+        "role": "needs native review",
+        "firstPassword": "needs native review",
+        "firstPasswordHint": "needs native review",
+        "create": "needs native review",
+        "created": "needs native review",
+        "saved": "needs native review",
+        "save": "needs native review",
+        "canSignIn": "needs native review",
+        "deactivated": "needs native review",
+        "locked": "needs native review",
+        "lastLogin": "needs native review",
+        "neverSignedIn": "needs native review",
+        "you": "needs native review",
+        "change": "needs native review",
+        "newPassword": "needs native review",
+        "reset": "needs native review",
+        "resetDone": "needs native review",
+        "lastOwner": "needs native review",
+        "notFound": "needs native review"
+      },
+      "dashboard": {
+        "title": "needs native review",
+        "welcome": "needs native review",
+        "denied": "needs native review"
+      }
+    }
   }
 }

@@ -53,7 +53,11 @@ Vitest · Playwright · Chapa payments + manual bank transfer
      so they only use that branch and refuse the database in `DATABASE_URL`.
    - **Chapa:** in the Chapa dashboard, copy the **test** secret key into `CHAPA_SECRET_KEY` and set a
      webhook secret in `CHAPA_WEBHOOK_SECRET`.
-   - **Auth:** set `AUTH_SECRET` to a long random string.
+   - **Admin:** after step 3, create the first owner: set `ADMIN_OWNER_EMAIL`, `ADMIN_OWNER_NAME` and
+     `ADMIN_OWNER_PASSWORD` (at least 12 characters), run `npm run admin -- create-owner`, then remove
+     the password again. The owner signs in at `/en/admin` and adds the other admins there.
+     `npm run admin -- unlock <email>` lifts a lock after wrong passwords; `npm run admin --
+     reset-password <email>` sets `ADMIN_NEW_PASSWORD` as a new password.
 3. Create the database tables, and on a `dev` branch load the sample catalog:
    ```sh
    npm run db:migrate

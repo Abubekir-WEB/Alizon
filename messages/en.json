@@ -40,7 +40,8 @@
     "kg": "{amount} kg",
     "ml": "{amount} ml",
     "l": "{amount} L",
-    "piece": "{amount, plural, one {# piece} other {# pieces}}"
+    "piece": "{amount, plural, one {# piece} other {# pieces}}",
+    "pack": "{amount, plural, one {# pack} other {# packs}}"
   },
   "SearchPage": {
     "title": "Search",
@@ -222,8 +223,10 @@
       },
       "range": "{part} {start}–{end}",
       "rangeAcross": "{startPart} {start} – {endPart} {end}",
-      "withInternational": "{time} ({international})"
-    }
+      "withInternational": "{time} ({international})",
+      "at": "{part} {time}"
+    },
+    "moment": "{date}, {time}"
   },
   "OrderPage": {
     "title": "Your order",
@@ -236,7 +239,10 @@
       "pending_payment": "Waiting for payment",
       "paid": "Paid",
       "cancelled": "Cancelled",
-      "expired": "Expired (not paid in time)"
+      "expired": "Expired (not paid in time)",
+      "packing": "Being packed",
+      "out_for_delivery": "On the way to you",
+      "delivered": "Delivered"
     },
     "itemsTitle": "Products",
     "lineQuantity": "{count} × {name}",
@@ -280,5 +286,85 @@
   "Footer": {
     "label": "Help",
     "findOrder": "Find your order"
+  },
+  "Admin": {
+    "title": "Alizon admin",
+    "signedInAs": "Signed in as {name} · {role}",
+    "sending": "Sending…",
+    "nav": {
+      "menu": "Menu",
+      "label": "Admin pages",
+      "dashboard": "Dashboard",
+      "users": "Admins",
+      "account": "My account",
+      "signOut": "Sign out",
+      "shop": "Open the shop"
+    },
+    "login": {
+      "title": "Admin sign-in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "refused": "That email and password didn't work, or the account is locked for a while. Try again later or ask the owner.",
+      "invalid": "Enter your email and password.",
+      "rateLimited": "Too many tries. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "signedOut": "You are signed out.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "account": {
+      "title": "My account",
+      "role": "Role: {role}",
+      "mustChange": "Choose your own password before you continue.",
+      "current": "Current password",
+      "newPassword": "New password",
+      "passwordHint": "At least {min} characters. A few words in a row are easy to remember.",
+      "submit": "Change password",
+      "changed": "Your password is changed. You are signed out on every other phone and computer."
+    },
+    "problems": {
+      "required": "Fill this in.",
+      "wrong": "That is not your current password.",
+      "too_short": "Use at least {min} characters.",
+      "too_long": "Use at most {max} characters.",
+      "same_as_email": "Don't use your email as the password.",
+      "email_invalid": "Enter an email address like name@example.com.",
+      "email_taken": "An admin with this email exists already.",
+      "failed": "Something went wrong and nothing was saved. Please try again."
+    },
+    "roles": {
+      "owner": "Owner",
+      "staff": "Staff"
+    },
+    "users": {
+      "title": "Admins",
+      "intro": "Staff handle orders and stock. Owners can do everything.",
+      "add": "Add an admin",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "firstPassword": "First password",
+      "firstPasswordHint": "Tell it to them in person. They choose their own at their first sign-in. At least {min} characters.",
+      "create": "Add this admin",
+      "created": "Admin added.",
+      "saved": "Changes saved.",
+      "save": "Save changes",
+      "canSignIn": "Can sign in",
+      "deactivated": "Deactivated",
+      "locked": "Locked after wrong passwords",
+      "lastLogin": "Last sign-in: {time}",
+      "neverSignedIn": "Never signed in",
+      "you": "You",
+      "change": "Change {name}",
+      "newPassword": "New password",
+      "reset": "Give a new password",
+      "resetDone": "New password set. They choose their own at their next sign-in.",
+      "lastOwner": "The shop needs at least one owner who can sign in.",
+      "notFound": "That admin no longer exists."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "welcome": "Hello, {name}.",
+      "denied": "Your role can't open that page. Ask the owner if you need it."
+    }
   }
 }

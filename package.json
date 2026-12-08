@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=24.7"
   },
   "scripts": {
     "dev": "next dev",
@@ -18,7 +18,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts",
     "db:test:setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts --test",
-    "jobs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/jobs-cli.ts"
+    "jobs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/jobs-cli.ts",
+    "admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/admin-cli.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

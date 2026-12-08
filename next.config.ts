@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   env: { THEME_COLOR: surfaceColor },
+  // Admin pages stay out of search engines (also their robots meta tag and robots.txt).
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [
+      { source: "/:locale/admin", headers: noindex },
+      { source: "/:locale/admin/:path*", headers: noindex },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

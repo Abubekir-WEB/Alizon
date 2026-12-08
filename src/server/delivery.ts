@@ -8,6 +8,7 @@ import { generateSlots } from '@/db/delivery-slots';
 import { deliverySlots, deliverySlotZones, deliveryZones, deliveryZoneTranslations, orders } from '@/db/schema';
 import { routing } from '@/i18n/routing';
 import { type LocalDate, localDate, localEndMinute, localMinuteOfDay } from '@/lib/addis-time';
+import { PLACE_HOLDING_STATUSES } from '@/lib/order-status';
 import { availableSlots, SLOT_DAYS_AHEAD, shownDaysEnd } from '@/lib/delivery-rules';
 import { searchTokens } from '@/lib/search-normalize';
 import type { Tx } from './audit';
@@ -125,9 +126,12 @@ export async function chooseDeliveryZone(
   return { status: 'several', zones: matches.map(publicZone) };
 }
 
+/** `('paid', 'packing', ...)`: fixed values, so written into the SQL as they are. */
+const PLACE_HOLDING_SQL = sql.raw(`(${PLACE_HOLDING_STATUSES.map((status) => `'${status}'`).join(', ')})`);
+
 /**
- * How many orders hold a place in the slot `slotId` at `now`: paid ones, and
- * unpaid ones not past their `expires_at`. holdsSlotPlace() in
+ * How many orders hold a place in the slot `slotId` at `now`: paid ones (also
+ * packed, on their way and delivered), and unpaid ones not past their `expires_at`. holdsSlotPlace() in
  * src/lib/delivery-rules.ts is the same rule; a slot is full when this count
  * reaches its capacity.
  */
@@ -135,7 +139,7 @@ export function placesTakenSql(slotId: AnyPgColumn | number, now: Date): SQL<num
   return sql<number>`(
     SELECT count(*)::int FROM ${orders}
     WHERE ${orders.deliverySlotId} = ${slotId}
-      AND (${orders.status} = 'paid'
+      AND (${orders.status} IN ${PLACE_HOLDING_SQL}
         OR (${orders.status} = 'pending_payment'
           AND (${orders.expiresAt} IS NULL OR ${orders.expiresAt} > ${now.toISOString()}::timestamptz)))
   )`;

@@ -1,7 +1,14 @@
 import type { Locale } from 'next-intl';
 import type { getTranslations } from 'next-intl/server';
-import { addDays, type LocalDate } from '@/lib/addis-time';
-import { DELIVERY_TIME_STYLE, dateNames, slotTimeText } from '@/lib/ethiopian-clock';
+import { addDays, type LocalDate, localDate, localMinuteOfDay } from '@/lib/addis-time';
+import {
+  DELIVERY_TIME_STYLE,
+  dateNames,
+  ethiopianClockTime,
+  internationalTime,
+  partOfDay,
+  slotTimeText,
+} from '@/lib/ethiopian-clock';
 
 // Delivery days and times in the shopper's language (DESIGN.md §6), for the
 // checkout's time picker and the order page: the words come from the
@@ -44,4 +51,18 @@ export function deliveryDayText(t: DeliveryTranslate, locale: Locale, date: Loca
   if (date === today) return t('today', { date: text });
   if (date === addDays(today, 1)) return t('tomorrow', { date: text });
   return text;
+}
+
+/**
+ * A moment (an order placed, a sign-in) on the Ethiopian clock with its day:
+ * "Today, Thursday 10 December, Morning 3:05 (9:05 AM)" in English.
+ */
+export function momentText(t: DeliveryTranslate, locale: Locale, instant: Date, today?: LocalDate): string {
+  const minute = localMinuteOfDay(instant);
+  const part = partOfDay(minute);
+  const clock = t('time.at', { part: t(`time.partOfDay.${part}`), time: ethiopianClockTime(minute) });
+  const time = DELIVERY_TIME_STYLE[locale].internationalTime
+    ? t('time.withInternational', { time: clock, international: internationalTime(minute) })
+    : clock;
+  return t('moment', { date: deliveryDayText(t, locale, localDate(instant), today), time });
 }

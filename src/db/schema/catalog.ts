@@ -5,10 +5,13 @@ import {
   check,
   index,
   integer,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
+  timestamp,
 } from 'drizzle-orm/pg-core';
+import { adminUsers } from './admin.ts';
 import { timestamps } from './columns.ts';
 import { localeEnum, sizeUnitEnum } from './enums.ts';
 
@@ -29,6 +32,8 @@ export const categories = pgTable(
     imageKey: text('image_key'),
     sortOrder: integer('sort_order').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
+    /** Deleted by an admin (kept for history); hidden everywhere, restorable by the owner. */
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
@@ -82,6 +87,8 @@ export const products = pgTable(
     imageKey: text('image_key'),
     sortOrder: integer('sort_order').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
+    /** Deleted by an admin (ordered products must keep existing); hidden everywhere, restorable by the owner. */
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
@@ -115,5 +122,48 @@ export const productTranslations = pgTable(
   (t) => [
     primaryKey({ columns: [t.productId, t.locale] }),
     check('product_translations_name_not_blank', sql`length(trim(${t.name})) > 0`),
+  ],
+);
+
+/** Why an admin changed a product's stock (orders change it too, see order_items.taken_from_stock). */
+export const stockAdjustmentReasonEnum = pgEnum('stock_adjustment_reason', [
+  'delivery_received',
+  'damaged',
+  'count_correction',
+  'returned',
+  'other',
+]);
+
+/**
+ * Stock changes made by admins, with their reason (Milestone 4): the product's
+ * stock history. Made under a lock on the product's row, so `quantity_before`
+ * and `quantity_after` are exact; an audit log entry is written with each.
+ */
+export const stockAdjustments = pgTable(
+  'stock_adjustments',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'restrict' }),
+    /** Packs added (positive) or taken away (negative). */
+    change: integer('change').notNull(),
+    quantityBefore: integer('quantity_before').notNull(),
+    quantityAfter: integer('quantity_after').notNull(),
+    reason: stockAdjustmentReasonEnum('reason').notNull(),
+    note: text('note'),
+    adminId: integer('admin_id')
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('stock_adjustments_change_not_zero', sql`${t.change} <> 0`),
+    check(
+      'stock_adjustments_after',
+      sql`${t.quantityAfter} = ${t.quantityBefore} + ${t.change} AND ${t.quantityAfter} >= 0`,
+    ),
+    check('stock_adjustments_note_length', sql`${t.note} IS NULL OR char_length(${t.note}) <= 500`),
+    index('stock_adjustments_product_idx').on(t.productId, t.createdAt),
   ],
 );

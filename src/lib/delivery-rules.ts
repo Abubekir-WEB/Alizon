@@ -6,6 +6,7 @@
 // jobs scripts, so its imports are relative with an extension.
 import { addDays, isoWeekday, type LocalDate, localDate, localTimeToUtc } from './addis-time.ts';
 import { sumSantim } from './money.ts';
+import { type OrderStatus, PLACE_HOLDING_STATUSES } from './order-status.ts';
 
 /** Days of delivery times the checkout offers: today and the next 6, so each weekday appears once. */
 export const DELIVERY_DAYS_SHOWN = 7;
@@ -29,13 +30,14 @@ export function isSlotOpen(slot: { startsAt: Date; cutoffMinutes: number; isActi
 }
 
 /**
- * An order holds a place in its slot while it is paid, or waiting for payment
- * and not past `expiresAt` (none: it doesn't expire). Cancelled and expired
- * orders don't, so their place is free again at once, before the expiry job
- * runs. The SQL in src/server/delivery.ts (placesTakenSql) is the same rule.
+ * An order holds a place in its slot once paid (also while packed, on its way
+ * and delivered), or while waiting for payment and not past `expiresAt`
+ * (none: it doesn't expire). Cancelled and expired orders don't, so their
+ * place is free again at once, before the expiry job runs. The SQL in
+ * src/server/delivery.ts (placesTakenSql) is the same rule.
  */
 export function holdsSlotPlace(order: { status: string; expiresAt: Date | null }, now: Date): boolean {
-  if (order.status === 'paid') return true;
+  if (PLACE_HOLDING_STATUSES.includes(order.status as OrderStatus)) return true;
   return order.status === 'pending_payment' && (order.expiresAt === null || order.expiresAt.getTime() > now.getTime());
 }
 

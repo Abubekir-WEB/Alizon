@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dateNames,
   ethiopianClockTime,
+  internationalTime,
   internationalTimeRange,
   partOfDay,
   type SlotTimeMessages,
@@ -44,6 +45,13 @@ describe('the Ethiopian clock', () => {
     expect(internationalTimeRange(h(9, 30), h(11))).toBe('9:30–11 AM');
     expect(internationalTimeRange(h(12), h(14))).toBe('12–2 PM');
     expect(internationalTimeRange(h(22), h(24))).toBe('10 PM–12 AM');
+  });
+
+  it('writes one international time with its half of the day', () => {
+    expect(internationalTime(h(9))).toBe('9 AM');
+    expect(internationalTime(h(21, 5))).toBe('9:05 PM');
+    expect(internationalTime(h(0, 30))).toBe('12:30 AM');
+    expect(internationalTime(h(12))).toBe('12 PM');
   });
 });
 

@@ -16,6 +16,7 @@ import { MAX_LINE_QUANTITY } from '../../lib/cart-cookie.ts';
 import { ORDER_FIELD_LIMITS } from '../../lib/order-fields.ts';
 import { ORDER_NUMBER_PATTERN } from '../../lib/order-number.ts';
 import { ETHIOPIAN_MOBILE_PATTERN } from '../../lib/phone.ts';
+import { adminUsers } from './admin.ts';
 import { products } from './catalog.ts';
 import { timestamps } from './columns.ts';
 import { deliverySlots, deliveryZones } from './delivery.ts';
@@ -28,11 +29,28 @@ import { localeEnum, sizeUnitEnum } from './enums.ts';
 // and time slot, with copies of the area's name and the slot's times.
 
 /**
- * Orders are created `pending_payment`. Payment (Milestone 4) moves them on,
- * only through allowed transitions. `expired`: not paid in time (expires_at),
- * so its slot place and stock were released (src/server/order-expiry.ts).
+ * Orders are created `pending_payment`, then move on only through the allowed
+ * transitions in src/lib/order-status.ts (Milestone 4): paid, packing, out for
+ * delivery, delivered; or cancelled. `expired`: not paid in time
+ * (expires_at), so its slot place and stock were released (src/server/order-expiry.ts).
+ * New values go at the end: Postgres adds enum values, it doesn't reorder them.
  */
-export const orderStatusEnum = pgEnum('order_status', ['pending_payment', 'paid', 'cancelled', 'expired']);
+export const orderStatusEnum = pgEnum('order_status', [
+  'pending_payment',
+  'paid',
+  'cancelled',
+  'expired',
+  'packing',
+  'out_for_delivery',
+  'delivered',
+]);
+
+/**
+ * How the customer pays. Until online payment exists every order is a bank
+ * transfer, confirmed by an admin (bank_transfer_payments); `chapa` orders
+ * become paid only through a verified Chapa webhook (CLAUDE.md).
+ */
+export const paymentMethodEnum = pgEnum('payment_method', ['bank_transfer', 'chapa']);
 
 const { name, address, landmark, notes } = ORDER_FIELD_LIMITS;
 
@@ -56,6 +74,7 @@ export const orders = pgTable(
     /** The delivery area's fee when the order was placed (Milestone 2 orders: the flat fee). */
     deliveryFeeSantim: bigint('delivery_fee_santim', { mode: 'number' }).notNull(),
     totalSantim: bigint('total_santim', { mode: 'number' }).notNull(),
+    paymentMethod: paymentMethodEnum('payment_method').notNull().default('bank_transfer'),
     /**
      * Random key of the checkout page that placed the order: the same key twice
      * (double tap, retry after a lost response) returns this order, not a new one.
@@ -148,5 +167,33 @@ export const orderItems = pgTable(
     check('order_items_quantity_range', sql`${t.quantity} BETWEEN 1 AND ${sql.raw(String(MAX_LINE_QUANTITY))}`),
     check('order_items_line_total', sql`${t.lineTotalSantim} = ${t.unitPriceSantim}::bigint * ${t.quantity}`),
     index('order_items_product_id_idx').on(t.productId),
+  ],
+);
+
+/**
+ * A bank transfer an admin confirmed (CLAUDE.md "Payments and order status"):
+ * the only way, besides a verified Chapa webhook, for an order to become paid.
+ * One per order; who confirmed it, when, the bank's reference and the amount
+ * received. The amount must be the order's total (src/server/admin/orders.ts).
+ */
+export const bankTransferPayments = pgTable(
+  'bank_transfer_payments',
+  {
+    orderId: bigint('order_id', { mode: 'number' })
+      .primaryKey()
+      .references(() => orders.id, { onDelete: 'restrict' }),
+    amountSantim: bigint('amount_santim', { mode: 'number' }).notNull(),
+    /** The bank's reference (transaction) number, as written on the receipt. */
+    bankReference: text('bank_reference').notNull(),
+    note: text('note'),
+    confirmedBy: integer('confirmed_by')
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: 'restrict' }),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('bank_transfer_payments_amount_positive', sql`${t.amountSantim} > 0`),
+    check('bank_transfer_payments_reference_length', sql`char_length(trim(${t.bankReference})) BETWEEN 3 AND 64`),
+    check('bank_transfer_payments_note_length', sql`${t.note} IS NULL OR char_length(${t.note}) <= 500`),
   ],
 );

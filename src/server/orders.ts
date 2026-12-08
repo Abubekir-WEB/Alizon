@@ -7,13 +7,14 @@ import { type LocalDate, localDate, localEndMinute, localMinuteOfDay } from '@/l
 import { normalizeOrderNumber } from '@/lib/order-number';
 import { maskEthiopianMobile, normalizeEthiopianMobile } from '@/lib/phone';
 import type { SizeUnit } from '@/lib/units';
+import type { OrderStatus } from '@/lib/order-status';
 import { grantedOrderNumbers } from './order-access';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
 
 // Reading orders: the order page (with access, see ./order-access.ts) and the
 // "Find your order" lookup by order number and phone number.
 
-export type OrderStatus = 'pending_payment' | 'paid' | 'cancelled' | 'expired';
+export type { OrderStatus } from '@/lib/order-status';
 
 /** When and where an order is delivered, as saved with it. */
 export type OrderDelivery = {

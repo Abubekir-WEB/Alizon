@@ -72,6 +72,12 @@ describe('places in a slot', () => {
     expect(holdsSlotPlace({ status: 'pending_payment', expiresAt: at('2026-12-09T08:00:01Z') }, now)).toBe(true);
   });
 
+  it('stay taken while an order is packed, on its way and after delivery', () => {
+    for (const status of ['packing', 'out_for_delivery', 'delivered']) {
+      expect(holdsSlotPlace({ status, expiresAt: at('2026-12-09T07:00:00Z') }, now), status).toBe(true);
+    }
+  });
+
   it('are free again once an unpaid order is past its time, cancelled or expired', () => {
     expect(holdsSlotPlace({ status: 'pending_payment', expiresAt: now }, now)).toBe(false);
     expect(holdsSlotPlace({ status: 'cancelled', expiresAt: null }, now)).toBe(false);

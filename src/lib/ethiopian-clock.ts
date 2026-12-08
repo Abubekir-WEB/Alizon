@@ -54,6 +54,12 @@ function twelveHour(minuteOfDay: number): { time: string; period: 'AM' | 'PM' } 
   };
 }
 
+/** International 12-hour time: "9 AM", "9:05 PM". */
+export function internationalTime(minuteOfDay: number): string {
+  const { time, period } = twelveHour(minuteOfDay);
+  return `${time} ${period}`;
+}
+
 /** International 12-hour range: "9–11 AM", "11 AM–1 PM", "9:30–11 AM". */
 export function internationalTimeRange(startMinute: number, endMinute: number): string {
   const start = twelveHour(startMinute);

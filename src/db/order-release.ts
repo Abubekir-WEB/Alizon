@@ -1,5 +1,6 @@
-// Releasing unpaid orders (Milestone 3). An order that was not paid in time
-// (`expires_at`) expires; later an admin can also cancel one. Its delivery-slot
+// Releasing orders. An order that was not paid in time (`expires_at`)
+// expires (Milestone 3); an admin can cancel one that is waiting for payment,
+// paid or being packed (Milestone 4, src/lib/order-status.ts). Its delivery-slot
 // place is free as soon as its status changes (an expired order's place even
 // as soon as `expires_at` passes, see holdsSlotPlace in
 // src/lib/delivery-rules.ts), and the packs it took from counted stock go back.
@@ -18,16 +19,26 @@ export type ReleaseActor = { actorType: 'customer' | 'admin' | 'system'; actorId
 /** The expiry job's audit log actor. */
 export const SYSTEM_ACTOR: ReleaseActor = { actorType: 'system', actorId: null };
 
+/** The statuses an order may be released from: only unpaid ones expire. */
+const RELEASABLE_FROM = {
+  expired: ['pending_payment'],
+  cancelled: ['pending_payment', 'paid', 'packing'],
+} as const satisfies Record<'expired' | 'cancelled', readonly (typeof schema.orderStatusEnum.enumValues)[number][]>;
+
+type ReleasableStatus = (typeof RELEASABLE_FROM)[keyof typeof RELEASABLE_FROM][number];
+
 /**
- * Moves `pending_payment` orders to `to` and puts the packs they took back
- * into counted stock, with audit log entries, inside the caller's transaction.
- * The caller has locked the order rows (FOR UPDATE). Products are locked in id
- * order, as placing an order does, so two releases can't deadlock.
+ * Moves orders to `to` (expired: only unpaid ones; cancelled: also paid and
+ * packed ones) and puts the packs they took back into counted stock, with
+ * audit log entries, inside the caller's transaction. The caller has locked
+ * the order rows (FOR UPDATE) and read their status in that lock. Products are
+ * locked in id order, as placing an order does, so two releases can't
+ * deadlock. `reason` (a cancellation's) goes into the order's audit entry.
  */
 export async function releaseOrders(
   tx: Tx,
-  lockedOrders: readonly { id: number; number: string }[],
-  { to, actor }: { to: 'expired' | 'cancelled'; actor: ReleaseActor },
+  lockedOrders: readonly { id: number; number: string; status?: ReleasableStatus }[],
+  { to, actor, reason }: { to: 'expired' | 'cancelled'; actor: ReleaseActor; reason?: string },
 ): Promise<void> {
   if (lockedOrders.length === 0) return;
   const ids = lockedOrders.map((order) => order.id);
@@ -80,7 +91,7 @@ export async function releaseOrders(
   const changed = await tx
     .update(schema.orders)
     .set({ status: to })
-    .where(and(inArray(schema.orders.id, ids), eq(schema.orders.status, 'pending_payment')))
+    .where(and(inArray(schema.orders.id, ids), inArray(schema.orders.status, [...RELEASABLE_FROM[to]])))
     .returning({ id: schema.orders.id });
   // The rows are locked, so this can't happen; if it does, nothing is saved.
   if (changed.length !== ids.length) throw new Error('An order changed while it was being released.');
@@ -90,8 +101,8 @@ export async function releaseOrders(
       action: `order.${to}`,
       entityType: 'order',
       entityId: order.number,
-      before: { status: 'pending_payment' },
-      after: { status: to },
+      before: { status: order.status ?? 'pending_payment' },
+      after: reason ? { status: to, reason } : { status: to },
     });
   }
   await tx.insert(schema.auditLog).values(audit);

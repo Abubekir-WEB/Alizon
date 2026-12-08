@@ -49,13 +49,13 @@ const pool = new Pool({ connectionString: url });
 const db = drizzle({ client: pool, schema });
 try {
   if (testMode) {
-    // Test branch only: every end-to-end run starts without earlier test orders,
-    // so stock, rate limits and delivery places start fresh too (the seed resets
-    // stock and makes the slots again).
+    // Test branch only: every end-to-end run starts without earlier test orders
+    // and admins, so stock, rate limits and delivery places start fresh too (the
+    // seed resets stock and makes the slots again).
     await db.execute(
-      sql`TRUNCATE ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}`,
+      sql`TRUNCATE ${schema.bankTransferPayments}, ${schema.stockAdjustments}, ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}, ${schema.adminSessions}, ${schema.adminUsers}`,
     );
-    console.log('Test database: orders, audit log, rate limits and delivery slots cleared.');
+    console.log('Test database: orders, admins, audit log, rate limits and delivery slots cleared.');
   }
   const name = testMode ? 'Test' : 'Dev';
   const counts = await seedCatalog(db);
