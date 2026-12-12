@@ -44,6 +44,7 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
       priceSantim: 9500,
       oldPriceSantim: null,
       inStock: true,
+      imageKey: null,
     });
   });
 

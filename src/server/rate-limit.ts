@@ -21,6 +21,9 @@ export const RATE_LIMITS = {
   orderPerPhone: { bucket: 'order-phone', limit: 5, windowSeconds: 60 * 60 },
   lookupPerAddress: { bucket: 'lookup-ip', limit: 10, windowSeconds: 10 * 60 },
   lookupPerOrder: { bucket: 'lookup-order', limit: 5, windowSeconds: 60 * 60 },
+  // Admin sign-in: the account itself also locks after 5 wrong passwords (src/server/admin/login.ts).
+  adminLoginPerAddress: { bucket: 'admin-login-ip', limit: 20, windowSeconds: 15 * 60 },
+  adminLoginPerEmail: { bucket: 'admin-login-email', limit: 10, windowSeconds: 15 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };

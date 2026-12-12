@@ -22,5 +22,10 @@ export const auditLog = pgTable(
     before: jsonb('before'),
     after: jsonb('after'),
   },
-  (t) => [index('audit_log_entity_idx').on(t.entityType, t.entityId, t.occurredAt)],
+  (t) => [
+    index('audit_log_entity_idx').on(t.entityType, t.entityId, t.occurredAt),
+    // The owner's audit view (Milestone 4): newest first, and by admin.
+    index('audit_log_occurred_at_idx').on(t.occurredAt),
+    index('audit_log_actor_idx').on(t.actorId, t.occurredAt),
+  ],
 );

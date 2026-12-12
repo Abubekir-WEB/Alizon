@@ -2,9 +2,9 @@ import 'server-only';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Locale } from 'next-intl';
 import { z } from 'zod';
-import { getDb } from '@/db/client';
-import { retryOnConnectionError } from '@/db/connection-error';
-import { orderItems, orders, products } from '@/db/schema';
+import { type Db, getDb } from '@/db/client';
+import { isUniqueViolation, retryOnConnectionError } from '@/db/connection-error';
+import { deliverySlots, deliverySlotZones, orderItems, orders, products } from '@/db/schema';
 import { routing } from '@/i18n/routing';
 import { type CartLine, MAX_CART_LINES, MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
 import {
@@ -15,20 +15,24 @@ import {
   type FieldError,
   type FieldErrors,
 } from '@/lib/checkout-fields';
+import { slotAvailability } from '@/lib/delivery-rules';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
 import { generateOrderNumber } from '@/lib/order-number';
 import { normalizeEthiopianMobile } from '@/lib/phone';
-import { type AuditEntry, writeAudit } from './audit';
+import { type AuditEntry, type Tx, writeAudit } from './audit';
 import { loadCartProducts, type PricedCart, priceLines } from './cart';
+import { loadDeliveryZones, placesTakenSql, publicZone } from './delivery';
 import { logError } from './log-error';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
-import { flatDeliveryFeeSantim } from './settings';
+import { orderPaymentWindowMinutes } from './settings';
 
-// Guest checkout (Milestone 2, no payment yet). placeOrder re-prices the cart
-// from the database inside one transaction, checks it against what the
-// shopper saw, takes the stock and saves the order with copies of names and
-// prices. Prices or totals sent by the browser are never used for money: the
-// snapshot of what the shopper saw is only compared (CLAUDE.md "Server-side truth").
+// Guest checkout (Milestone 2, no payment yet; Milestone 3 adds the delivery
+// area and time). placeOrder re-prices the cart from the database inside one
+// transaction, checks it against what the shopper saw, reserves a place in the
+// delivery slot, takes the stock and saves the order with copies of names,
+// prices and delivery details. Prices, fees or totals sent by the browser are
+// never used for money: the snapshot of what the shopper saw is only compared
+// (CLAUDE.md "Server-side truth").
 
 export type { CheckoutField, FieldError, FieldErrors } from '@/lib/checkout-fields';
 
@@ -42,11 +46,26 @@ export type CartChange =
   | { type: 'fee'; beforeSantim: number; afterSantim: number }
   | { type: 'unknown' };
 
+/** A delivery choice the form didn't send: no area, or no time chosen. */
+export type DeliveryErrors = Partial<Record<'zone' | 'slot', 'required'>>;
+
 export type PlaceOrderResult =
   | { status: 'created'; orderNumber: string }
-  /** Field errors; none at all means a broken form (e.g. a missing hidden field). */
-  | { status: 'invalid'; fieldErrors: FieldErrors }
+  /**
+   * Field errors and missing delivery choices; none at all means a broken form
+   * (e.g. a missing hidden field).
+   */
+  | { status: 'invalid'; fieldErrors: FieldErrors; deliveryErrors?: DeliveryErrors }
   | { status: 'changed'; changes: CartChange[]; cart: PricedCart }
+  /** The delivery area doesn't exist or is no longer served. */
+  | { status: 'zone_unavailable' }
+  /**
+   * The delivery time can't take the order: `full`, or `closed` (past its
+   * cutoff, stopped, gone, or not for this area).
+   */
+  | { status: 'slot_unavailable'; reason: 'full' | 'closed' }
+  /** The items cost less than the area's minimum order (the fee doesn't count toward it). */
+  | { status: 'below_minimum'; minimumOrderSantim: number; shortfallSantim: number }
   | { status: 'empty' }
   | { status: 'rate_limited'; retryAfterSeconds: number };
 
@@ -55,6 +74,8 @@ export type PlaceOrderContext = {
   locale: Locale;
   /** Who is asking, for rate limits: the client's IP address. */
   clientKey: string;
+  /** The time of the order (tests set it); default: now. */
+  now?: Date;
 };
 
 export type PlaceOrderInput = {
@@ -64,6 +85,9 @@ export type PlaceOrderInput = {
   address: unknown;
   landmark: unknown;
   notes?: unknown;
+  /** The delivery area (listDeliveryZones) and time (getDeliveryOptions) chosen. */
+  zoneId: unknown;
+  slotId: unknown;
   /** cartSnapshot() of the checkout page the shopper saw. */
   seen: unknown;
 };
@@ -97,6 +121,8 @@ const phoneField = z
 
 const { name, address, landmark, notes } = ORDER_FIELD_LIMITS;
 
+const idField = z.coerce.number().int().positive().max(2_147_483_647);
+
 const checkoutInputSchema = z.object({
   checkoutKey: z.uuid(),
   name: textField(name),
@@ -109,6 +135,8 @@ const checkoutInputSchema = z.object({
     .transform((value) => cleanText(value ?? '', true))
     .pipe(z.string().max(notes.max, { error: 'too_long' }))
     .transform((value) => (value === '' ? null : value)),
+  zoneId: idField,
+  slotId: idField,
   seen: z.string().max(10_000),
 });
 
@@ -123,6 +151,7 @@ const contextSchema = z.object({
     .max(MAX_CART_LINES),
   locale: z.enum(routing.locales),
   clientKey: z.string().min(1).max(200),
+  now: z.date().optional(),
 });
 
 /** The first problem per field, as a code the page translates. */
@@ -134,6 +163,16 @@ export function fieldErrorsFrom(issues: z.core.$ZodIssue[]): FieldErrors {
     errors[field as CheckoutField] ??= FIELD_ERRORS.includes(issue.message as FieldError)
       ? (issue.message as FieldError)
       : 'required';
+  }
+  return errors;
+}
+
+/** A missing (or broken) delivery area or time, from the form's issues. */
+function deliveryErrorsFrom(issues: z.core.$ZodIssue[]): DeliveryErrors {
+  const errors: DeliveryErrors = {};
+  for (const issue of issues) {
+    if (issue.path[0] === 'zoneId') errors.zone = 'required';
+    if (issue.path[0] === 'slotId') errors.slot = 'required';
   }
   return errors;
 }
@@ -243,17 +282,8 @@ class OrderNotPlaced extends Error {
   }
 }
 
-/** True if a unique constraint (Postgres error 23505) stopped the query. */
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  for (let current = error; current && typeof current === 'object'; current = (current as { cause?: unknown }).cause) {
-    const { code, constraint: name } = current as { code?: unknown; constraint?: unknown };
-    if (code === '23505' && name === constraint) return true;
-  }
-  return false;
-}
-
-async function orderForCheckoutKey(checkoutKey: string) {
-  const [order] = await getDb()
+async function orderForCheckoutKey(checkoutKey: string, db: Db | Tx = getDb()) {
+  const [order] = await db
     .select({ number: orders.number, customerPhone: orders.customerPhone })
     .from(orders)
     .where(eq(orders.checkoutKey, checkoutKey))
@@ -261,18 +291,35 @@ async function orderForCheckoutKey(checkoutKey: string) {
   return order;
 }
 
+/** The answer when this checkout page already placed an order: that order, for the same phone number only. */
+function alreadyPlaced(placed: { number: string; customerPhone: string }, phone: string): PlaceOrderResult {
+  return placed.customerPhone === phone
+    ? { status: 'created', orderNumber: placed.number }
+    : { status: 'invalid', fieldErrors: {} };
+}
+
 const MAX_NUMBER_ATTEMPTS = 5;
 
 /**
  * Places a guest order with status `pending_payment`, or says why not. In one
- * transaction: lock the cart's products, price them from the database, compare
- * with what the shopper saw, take the counted stock, save the order, its items
- * and the audit log. The same checkout key twice returns the first order.
+ * transaction: lock the delivery slot and check it has a free place for the
+ * area, lock the cart's products, price them and the area's fee from the
+ * database, compare with what the shopper saw, check the area's minimum order,
+ * take the counted stock, save the order (which holds the slot place until it
+ * expires, see orderPaymentWindowMinutes), its items and the audit log. The
+ * same checkout key twice returns the first order.
  */
 export async function placeOrder(input: PlaceOrderInput, context: PlaceOrderContext): Promise<PlaceOrderResult> {
-  const { cart, locale, clientKey } = contextSchema.parse(context);
+  const { cart, locale, clientKey, now = new Date() } = contextSchema.parse(context);
   const parsed = checkoutInputSchema.safeParse(input);
-  if (!parsed.success) return { status: 'invalid', fieldErrors: fieldErrorsFrom(parsed.error.issues) };
+  if (!parsed.success) {
+    const deliveryErrors = deliveryErrorsFrom(parsed.error.issues);
+    return {
+      status: 'invalid',
+      fieldErrors: fieldErrorsFrom(parsed.error.issues),
+      ...(Object.keys(deliveryErrors).length > 0 && { deliveryErrors }),
+    };
+  }
   const order = parsed.data;
 
   // When the connection to the database fails (a slow network, or Neon waking
@@ -286,11 +333,7 @@ export async function placeOrder(input: PlaceOrderInput, context: PlaceOrderCont
       // A double tap, or a retry after a lost response: answer with the order
       // this checkout page already placed.
       const existing = await orderForCheckoutKey(order.checkoutKey);
-      if (existing) {
-        return existing.customerPhone === order.phone
-          ? { status: 'created', orderNumber: existing.number }
-          : { status: 'invalid', fieldErrors: {} };
-      }
+      if (existing) return alreadyPlaced(existing, order.phone);
       if (cart.length === 0) return { status: 'empty' };
 
       if (!limitCounted) {
@@ -301,33 +344,87 @@ export async function placeOrder(input: PlaceOrderInput, context: PlaceOrderCont
         if (!limit.allowed) return { status: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds };
         limitCounted = true;
       }
-      return saveOrder(order, cart, locale);
+      return saveOrder(order, cart, locale, now);
     },
     (error) => logError('placeOrder, trying once more', error),
   );
 }
 
-/** The transaction of placeOrder(): checks the cart against what the shopper saw and saves the order. */
+/**
+ * The transaction of placeOrder(): reserves a place in the delivery slot,
+ * checks the cart against what the shopper saw and saves the order.
+ */
 async function saveOrder(
   order: z.infer<typeof checkoutInputSchema>,
   cart: CartLine[],
   locale: Locale,
+  now: Date,
 ): Promise<PlaceOrderResult> {
-  const deliveryFeeSantim = flatDeliveryFeeSantim();
   const seen = readSnapshot(order.seen);
+  const paymentWindow = orderPaymentWindowMinutes();
+  const expiresAt = paymentWindow === null ? null : new Date(now.getTime() + paymentWindow * 60_000);
 
   try {
+    // Read committed, Postgres' default, set here because the checks below
+    // rely on it: each statement sees what was committed before it started.
     return await getDb().transaction(async (tx) => {
+      // The slot row first, locked until this transaction ends: orders for the
+      // same slot take turns here, so the count below, a statement of its own
+      // that starts after the lock is granted, sees every order saved before.
+      // (A count in the locking statement would read data from before the wait.)
+      const [slot] = await tx
+        .select({
+          id: deliverySlots.id,
+          startsAt: deliverySlots.startsAt,
+          endsAt: deliverySlots.endsAt,
+          capacity: deliverySlots.capacity,
+          cutoffMinutes: deliverySlots.cutoffMinutes,
+          isActive: deliverySlots.isActive,
+        })
+        .from(deliverySlots)
+        .where(eq(deliverySlots.id, order.slotId))
+        .for('update');
+      // The same checkout page sent twice at once (a double tap without
+      // JavaScript, or a retry while the first answer was on its way): the
+      // first request held this lock until its order was saved, so the order
+      // shows now. Answer with it, not with "full" for the place it took.
+      const twin = await orderForCheckoutKey(order.checkoutKey, tx);
+      if (twin) return alreadyPlaced(twin, order.phone);
+      // The area's row is share-locked: its fee can't change before the order is saved.
+      const [zone] = await loadDeliveryZones(tx, locale, { zoneId: order.zoneId, lock: true });
+      if (!zone) throw new OrderNotPlaced({ status: 'zone_unavailable' });
+      if (!slot) throw new OrderNotPlaced({ status: 'slot_unavailable', reason: 'closed' });
+
+      const served = await tx
+        .select({ zoneId: deliverySlotZones.zoneId })
+        .from(deliverySlotZones)
+        .where(eq(deliverySlotZones.slotId, slot.id));
+      const taken = await tx.execute<{ places_taken: number }>(
+        sql`SELECT ${placesTakenSql(slot.id, now)} AS places_taken`,
+      );
+      const availability = slotAvailability(
+        { ...slot, zoneIds: served.map((row) => row.zoneId) },
+        { zoneId: zone.id, placesTaken: Number(taken.rows[0]?.places_taken ?? 0), now },
+      );
+      if (availability !== 'open') throw new OrderNotPlaced({ status: 'slot_unavailable', reason: availability });
+
       const rows = await loadCartProducts(
         tx,
         cart.map((line) => line.productId),
         locale,
         { lock: true },
       );
-      const priced = priceLines(cart, rows, deliveryFeeSantim);
+      const priced = priceLines(cart, rows, publicZone(zone));
       const changes = diffCart(seen, priced);
       if (changes.length > 0 || !priced.canCheckout) {
         throw new OrderNotPlaced({ status: 'changed', changes, cart: priced });
+      }
+      if (priced.shortfallSantim > 0) {
+        throw new OrderNotPlaced({
+          status: 'below_minimum',
+          minimumOrderSantim: zone.minimumOrderSantim,
+          shortfallSantim: priced.shortfallSantim,
+        });
       }
       const lines = priced.lines.filter((line) => line.quantity > 0);
       const audit: AuditEntry[] = [];
@@ -370,6 +467,13 @@ async function saveOrder(
             deliveryFeeSantim: priced.deliveryFeeSantim,
             totalSantim: priced.totalSantim,
             checkoutKey: order.checkoutKey,
+            deliveryZoneId: zone.id,
+            deliverySlotId: slot.id,
+            deliveryZoneName: zone.name,
+            deliveryZoneNameEn: zone.nameEn,
+            deliveryStartsAt: slot.startsAt,
+            deliveryEndsAt: slot.endsAt,
+            expiresAt,
           })
           .onConflictDoNothing({ target: orders.number })
           .returning({ id: orders.id, number: orders.number });
@@ -388,6 +492,7 @@ async function saveOrder(
           unitPriceSantim: line.unitPriceSantim,
           quantity: line.quantity,
           lineTotalSantim: line.lineTotalSantim,
+          takenFromStock: line.stockQuantity !== null,
         })),
       );
 
@@ -405,6 +510,10 @@ async function saveOrder(
           subtotalSantim: priced.subtotalSantim,
           deliveryFeeSantim: priced.deliveryFeeSantim,
           totalSantim: priced.totalSantim,
+          deliveryZoneId: zone.id,
+          deliverySlotId: slot.id,
+          deliveryStartsAt: slot.startsAt.toISOString(),
+          expiresAt: expiresAt?.toISOString() ?? null,
           items: lines.map((line) => ({
             productId: line.productId,
             quantity: line.quantity,
@@ -415,7 +524,7 @@ async function saveOrder(
       await writeAudit(tx, audit);
 
       return { status: 'created', orderNumber: created.number } as const;
-    });
+    }, { isolationLevel: 'read committed' });
   } catch (error) {
     if (error instanceof OrderNotPlaced) return error.result;
     // The same checkout key placed an order at the same moment: answer with it.

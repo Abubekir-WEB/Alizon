@@ -59,7 +59,12 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
     <>
       <Breadcrumbs items={[{ href: `/categories/${product.category.slug}`, label: product.category.name }]} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <ProductPhoto priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} large />
+        <ProductPhoto
+          imageKey={product.imageKey}
+          priceSantim={product.priceSantim}
+          oldPriceSantim={product.oldPriceSantim}
+          large={{ alt: product.name }}
+        />
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{product.name}</h1>
           <p className="text-text-muted">

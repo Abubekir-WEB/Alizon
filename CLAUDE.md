@@ -41,7 +41,9 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Unit and integration tests | `npm test` (Vitest, single run; DB tests use `DATABASE_URL_TEST` only) |
 | End-to-end tests | `npm run test:e2e` (sets up test DB, builds, serves on port 3100, phone 390x844) |
 | Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev) |
-| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, audit log and rate limits) |
+| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, admins, audit log, rate limits and delivery slots) |
+| Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders` (against `DATABASE_URL`) |
+| Admin accounts | `npm run admin -- create-owner` (first owner from `ADMIN_OWNER_*`), `npm run admin -- unlock <email>`, `npm run admin -- reset-password <email>` (from `ADMIN_NEW_PASSWORD`) |
 | Neon env vars | `neon env pull` (linked branch's `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_*` into `.env.local`) |
 
 ## Non-negotiable rules
@@ -93,7 +95,8 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 
 ## Planned language gate, guided ordering tour and voice assistant (DESIGN.md §10)
 - Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `cart-page`,
-  `checkout-form`, `delivery-slot`, `address`, `payment-options`. Never rename or remove them.
+  `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `address`, `payment-options`.
+  Never rename or remove them.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
   validated input object plus explicit context (user, locale), a plain serializable result, no
   `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, so the voice

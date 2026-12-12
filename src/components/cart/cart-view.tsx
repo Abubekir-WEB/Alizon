@@ -5,10 +5,11 @@ import { SizeText } from '@/components/ui/size-text';
 import { outlineButton, primaryButton, stickyBar } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
+import { imageUrl } from '@/lib/image-url';
 import { formatEtb } from '@/lib/money';
-import type { PricedCart, PricedLine, RemovedProduct } from '@/server/cart';
+import type { CartView as Cart, PricedLine, RemovedProduct } from '@/server/cart';
 import { CartLineControls } from './cart-line-controls';
-import { CartTotals } from './cart-totals';
+import { CartTotals, MinimumOrderNotice } from './cart-totals';
 import { CartUndo } from './cart-undo';
 
 /** The line the shopper removed last, shown with "Undo" where it was (0 = first). */
@@ -22,7 +23,7 @@ const dimWhilePending = 'transition-opacity duration-150 group-has-[form[data-pe
 const dimLineWhilePending = 'transition-opacity duration-150 has-[form[data-pending]]:opacity-60';
 
 /** The cart page's content (data-tour="cart-page"): lines, totals and the way to checkout. */
-export function CartView({ cart, removed }: { cart: PricedCart; removed: RemovedRow | null }) {
+export function CartView({ cart, removed }: { cart: Cart; removed: RemovedRow | null }) {
   const t = useTranslations('Cart');
   const locale = useLocale();
   const undo = removed && (
@@ -68,14 +69,18 @@ export function CartView({ cart, removed }: { cart: PricedCart; removed: Removed
             subtotalSantim={cart.subtotalSantim}
             deliveryFeeSantim={cart.deliveryFeeSantim}
             totalSantim={cart.totalSantim}
+            delivery={cart.zone ? { areaName: cart.zone.name } : { fromSantim: cart.lowestFeeSantim, showNote: true }}
           />
+          <MinimumOrderNotice cart={cart} />
         </div>
       </section>
       {cart.canCheckout ? (
         <div className={`${stickyBar} flex items-center justify-between gap-3`}>
           <p className="flex flex-col">
             <span className="text-sm text-text-muted">
-              <span className="group-has-[form[data-pending]]/cart:hidden">{t('total')}</span>
+              <span className="group-has-[form[data-pending]]/cart:hidden">
+                {cart.zone ? t('total') : t('totalBeforeDelivery')}
+              </span>
               <span className="hidden group-has-[form[data-pending]]/cart:inline">{t('updating')}</span>
             </span>
             <span className={`text-lg font-semibold whitespace-nowrap text-text tabular-nums ${dimWhilePending}`}>
@@ -114,9 +119,22 @@ function CartLineItem({ line }: { line: PricedLine }) {
     <li className={`flex flex-col gap-2 py-3 ${dimLineWhilePending}`}>
       {/* The product link covers the picture, name and price (not the buttons); this row shows its focus ring. */}
       <div className="relative flex items-start gap-3 rounded-card has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark">
-        {/* Stand-in picture until product photos exist (`image_key`). */}
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-card bg-background text-text-muted">
-          <BasketIcon className="size-8" />
+        {/* The product's card photo (the name follows), or a stand-in picture. */}
+        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-card bg-background text-text-muted">
+          {line.imageKey ? (
+            // eslint-disable-next-line @next/next/no-img-element -- already a 320 px WebP file
+            <img
+              src={imageUrl(line.imageKey, 320)}
+              width={56}
+              height={56}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-full object-contain"
+            />
+          ) : (
+            <BasketIcon className="size-8" />
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-medium text-text wrap-anywhere">

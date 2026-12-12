@@ -4,6 +4,7 @@ import { BasketIcon } from '@/components/ui/icons';
 import { Price } from '@/components/ui/price';
 import { SizeText } from '@/components/ui/size-text';
 import { Link } from '@/i18n/navigation';
+import { productImage } from '@/lib/image-url';
 import { formatEtb } from '@/lib/money';
 import type { ProductCard as ProductCardData } from '@/server/catalog';
 
@@ -41,7 +42,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     <article
       className={`relative flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-150 hover:border-primary has-[a:active]:border-primary-dark has-[a:active]:bg-background has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark ${cardRows}`}
     >
-      <ProductPhoto priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
+      <ProductPhoto imageKey={product.imageKey} priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
       <div className="flex flex-1 flex-col gap-1 p-3 with-subgrid:row-span-5 with-subgrid:grid with-subgrid:grid-rows-subgrid">
         {/* wrap-anywhere: a word longer than the card breaks instead of being cut off. */}
         <h2 className="font-medium text-text wrap-anywhere">
@@ -81,20 +82,46 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   );
 }
 
-type ProductPhotoProps = { priceSantim: number; oldPriceSantim: number | null; large?: boolean };
+type ProductPhotoProps = {
+  imageKey: string | null;
+  priceSantim: number;
+  oldPriceSantim: number | null;
+  /** The product page's big photo (with alt text, loaded first); cards otherwise. */
+  large?: { alt: string };
+};
 
 /**
- * Placeholder picture until product photos exist (`image_key`), with the
+ * The product's photo (or a placeholder picture when it has none), with the
  * saving on discounted products. The saving is integer santim arithmetic.
+ * Card photos are 320 px WebP files of 30 KB or less, loaded lazily; the
+ * product page picks the 960 px file on larger screens (DESIGN.md §8). A card's
+ * photo has empty alt text: the product name, the card's link text, follows.
  */
-export function ProductPhoto({ priceSantim, oldPriceSantim, large = false }: ProductPhotoProps) {
+export function ProductPhoto({ imageKey, priceSantim, oldPriceSantim, large }: ProductPhotoProps) {
   const t = useTranslations('Catalog');
   const savingSantim = oldPriceSantim === null ? 0 : oldPriceSantim - priceSantim;
+  const photo = imageKey ? productImage(imageKey) : null;
   return (
     <div
       className={`relative flex w-full items-center justify-center bg-background text-text-muted ${large ? 'aspect-[4/3] rounded-card' : 'aspect-square'}`}
     >
-      <BasketIcon className={large ? 'size-24' : 'size-14'} />
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- files are already sized WebP; no paid image optimization (plan §5)
+        <img
+          src={photo.src}
+          srcSet={photo.srcSet}
+          sizes={large ? '(min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw'}
+          width={320}
+          height={320}
+          alt={large?.alt ?? ''}
+          loading={large ? 'eager' : 'lazy'}
+          fetchPriority={large ? 'high' : undefined}
+          decoding="async"
+          className={`size-full object-contain ${large ? 'rounded-card' : ''}`}
+        />
+      ) : (
+        <BasketIcon className={large ? 'size-24' : 'size-14'} />
+      )}
       {savingSantim > 0 && (
         <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-text">
           {t('save', { amount: formatEtb(savingSantim) })}

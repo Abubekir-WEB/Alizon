@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEtb, lineTotalSantim, sumSantim } from './money';
+import { etbInputText, formatEtb, formatEtbInText, lineTotalSantim, MAX_INPUT_SANTIM, parseEtbInput, sumSantim } from './money';
 
 describe('formatEtb', () => {
   it.each([
@@ -27,6 +27,18 @@ describe('formatEtb', () => {
       expect(() => formatEtb(value)).toThrow(TypeError);
     },
   );
+});
+
+describe('formatEtbInText', () => {
+  it('joins the currency and the amount with a no-break space', () => {
+    expect(formatEtbInText(20000)).toBe('ETB 200.00');
+    expect(formatEtbInText(-2550)).toBe('-ETB 25.50');
+    expect(formatEtbInText(123456789)).toBe('ETB 1,234,567.89');
+  });
+
+  it('rejects amounts that are not whole santim', () => {
+    expect(() => formatEtbInText(1.5)).toThrow(TypeError);
+  });
 });
 
 describe('lineTotalSantim', () => {
@@ -61,5 +73,41 @@ describe('sumSantim', () => {
 
   it('refuses a sum too large to stay exact', () => {
     expect(() => sumSantim([Number.MAX_SAFE_INTEGER, 1])).toThrow(TypeError);
+  });
+});
+
+describe('reading an amount an admin typed', () => {
+  it('reads birr and santim exactly, with or without separators', () => {
+    expect(parseEtbInput('1250')).toBe(125000);
+    expect(parseEtbInput('1,250')).toBe(125000);
+    expect(parseEtbInput('1250.5')).toBe(125050);
+    expect(parseEtbInput('1250.05')).toBe(125005);
+    expect(parseEtbInput(' ETB 1,250.00 ')).toBe(125000);
+    expect(parseEtbInput('0.10')).toBe(10);
+    // 0.1 + 0.2 style float errors can't happen: digits are read as text.
+    expect(parseEtbInput('1234567.89')).toBe(123456789);
+  });
+
+  it('refuses anything that is not a plain amount', () => {
+    for (const text of ['', ' ', '-5', '1.234', '1,25', '12,50.00', 'abc', '1e3', '0x10', '1.', '.5', '١٢٣']) {
+      expect(parseEtbInput(text), JSON.stringify(text)).toBeNull();
+    }
+  });
+
+  it('refuses amounts above ETB 10,000,000', () => {
+    expect(parseEtbInput('10,000,000')).toBe(MAX_INPUT_SANTIM);
+    expect(parseEtbInput('10000000.01')).toBeNull();
+    expect(parseEtbInput('99999999999999')).toBeNull();
+  });
+});
+
+describe('etbInputText', () => {
+  it('shows santim as an admin types ETB, and reads back the same', () => {
+    expect(etbInputText(125050)).toBe('1250.50');
+    expect(etbInputText(5)).toBe('0.05');
+    expect(etbInputText(0)).toBe('0.00');
+    for (const santim of [1, 99, 100, 123456789]) expect(parseEtbInput(etbInputText(santim))).toBe(santim);
+    expect(() => etbInputText(1.5)).toThrow(RangeError);
+    expect(() => etbInputText(-1)).toThrow(RangeError);
   });
 });

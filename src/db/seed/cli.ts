@@ -1,7 +1,9 @@
-// Loads the sample catalog (src/db/seed/data.ts). Run with Node directly:
+// Loads the sample catalog and delivery areas and times (src/db/seed/data.ts),
+// and makes the coming days' delivery slots. Run with Node directly:
 //   npm run db:seed        -> the dev database (DATABASE_URL)
 //   npm run db:test:setup  -> migrates the test database (DATABASE_URL_TEST), clears
-//                             its orders, audit log and rate limits, then seeds it
+//                             its orders, audit log, rate limits and delivery slots,
+//                             then seeds it
 // Node runs this TypeScript file as is, so imports are relative with a `.ts`
 // extension, and nothing here may import `server-only`.
 import { existsSync } from 'node:fs';
@@ -11,7 +13,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import { applyMigrations } from '../apply-migrations.ts';
 import * as schema from '../schema/index.ts';
 import { getTestDatabaseUrl } from '../test-database-url.mts';
-import { seedCatalog } from './seed.ts';
+import { seedCatalog, seedDelivery } from './seed.ts';
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 
@@ -47,14 +49,20 @@ const pool = new Pool({ connectionString: url });
 const db = drizzle({ client: pool, schema });
 try {
   if (testMode) {
-    // Test branch only: every end-to-end run starts without earlier test orders,
-    // so stock and rate limits start fresh too (the seed resets stock).
-    await db.execute(sql`TRUNCATE ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}`);
-    console.log('Test database: orders, audit log and rate limits cleared.');
+    // Test branch only: every end-to-end run starts without earlier test orders
+    // and admins, so stock, rate limits and delivery places start fresh too (the
+    // seed resets stock and makes the slots again).
+    await db.execute(
+      sql`TRUNCATE ${schema.bankTransferPayments}, ${schema.stockAdjustments}, ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}, ${schema.adminSessions}, ${schema.adminUsers}`,
+    );
+    console.log('Test database: orders, admins, audit log, rate limits and delivery slots cleared.');
   }
+  const name = testMode ? 'Test' : 'Dev';
   const counts = await seedCatalog(db);
+  console.log(`${name} database: ${counts.categories} categories and ${counts.products} sample products loaded.`);
+  const delivery = await seedDelivery(db, { now: new Date() });
   console.log(
-    `${testMode ? 'Test' : 'Dev'} database: ${counts.categories} categories and ${counts.products} sample products loaded.`,
+    `${name} database: ${delivery.zones} sample delivery areas and ${delivery.templates} weekly delivery times loaded, ${delivery.slots} new delivery slots made.`,
   );
 } finally {
   await pool.end();

@@ -1,26 +1,40 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import type { Locale } from 'next-intl';
-import { SEED_PRODUCTS, type SeedProduct } from '../src/db/seed/data';
+import type { SeedProduct } from '../src/db/seed/data';
 import { routing } from '../src/i18n/routing';
 import { CART_COOKIE } from '../src/lib/cart-cookie';
-import { formatEtb } from '../src/lib/money';
+import { formatEtb, formatEtbInText } from '../src/lib/money';
 import { formatOrderNumber } from '../src/lib/order-number';
-import { expectNoSidewaysScroll, smallTapTargets, translator } from './helpers';
-import { closeTestDatabase, productIds, setPrice } from './test-database';
-import { E2E_DELIVERY_FEE_SANTIM as FEE } from './test-settings.mts';
+import {
+  amount,
+  chooseFirstTime,
+  DETAILS,
+  type Details,
+  fillCheckout,
+  hydrated,
+  main,
+  placedUrl,
+  placeOrder,
+  sample,
+  sampleZone,
+  setShopper,
+  visibleTour,
+} from './checkout-helpers';
+import { escape, expectNoSidewaysScroll, smallTapTargets, translator } from './helpers';
+import { closeTestDatabase, makeRoomInDeliveryTimes, productIds, setPrice } from './test-database';
 
-// Cart and guest checkout (Milestone 2) on the production build, against the
-// test database. Orders use products whose stock is not counted, so tests can
-// run in parallel and run again without a new seed.
+// Cart and guest checkout (Milestones 2 and 3) on the production build, against
+// the test database. Orders use products whose stock is not counted, so tests
+// can run in parallel and run again without a new seed. Delivery areas and
+// times have their own spec (e2e/delivery.spec.ts); here every order goes to
+// Jimma centre, at the first time offered.
 
 test.describe.configure({ timeout: 60_000 });
+test.beforeAll(makeRoomInDeliveryTimes);
 test.afterAll(closeTestDatabase);
 
-function sample(slug: string): SeedProduct {
-  const found = SEED_PRODUCTS.find((product) => product.slug === slug);
-  if (!found) throw new Error(`No sample product "${slug}"`);
-  return found;
-}
+// ETB 30.00 delivery, ETB 200.00 minimum order: the lowest fee of the sample areas.
+const centre = sampleZone('jimma-centre');
 
 // Stock not counted.
 const onions = sample('red-onions-1kg');
@@ -31,36 +45,8 @@ const greenCoffee = sample('jimma-coffee-green-1kg'); // out of stock
 // Only the price-change test uses it (stock not counted).
 const salt = sample('salt-1kg');
 
-type Details = { name: string; phone: string; address: string; landmark: string; notes?: string };
-
-// Test data typed by the shopper, in each language's script.
-const DETAILS: Record<Locale, Details> = {
-  am: { name: 'አበበ ከበደ', phone: '0911 000 101', address: 'ሄርማታ፣ ከክሊኒኩ ጀርባ', landmark: 'አረንጓዴ በር' },
-  om: { name: 'Caalaa Tolaa', phone: '0711 000 102', address: 'Hermataa, duuba kilinikaa', landmark: 'Karra magariisa' },
-  en: {
-    name: 'Test Shopper',
-    phone: '0911 000 103',
-    address: 'Hermata, behind the clinic',
-    landmark: 'Green gate',
-    notes: 'Please call before you come.',
-  },
-};
-
-const placedUrl = (locale: Locale) => new RegExp(`/${locale}/orders/[0-9A-Z]{8}\\?placed=1$`);
-// Next.js keeps visited pages in the document, hidden (React Activity). Role
-// locators skip hidden copies; CSS locators keep the visible one.
-const main = (page: Page) => page.getByRole('main');
-const visibleTour = (page: Page, name: string) => page.locator(`[data-tour="${name}"]`).filter({ visible: true });
-/** An amount as the page shows it (computed from santim, never parsed from the page). */
-const amount = (page: Page, santim: number) => main(page).getByText(formatEtb(santim), { exact: true }).first();
-
-/** Waits until React has hydrated the element, so a tap runs its JavaScript, not a plain form post. */
-async function hydrated(locator: Locator): Promise<Locator> {
-  await expect
-    .poll(() => locator.evaluate((element) => Object.keys(element).some((key) => key.startsWith('__reactProps'))))
-    .toBe(true);
-  return locator;
-}
+// A neighborhood of Jimma centre, as a shopper types it in each language.
+const NEIGHBORHOOD: Record<Locale, string> = { am: 'ሄርማታ', om: 'Hermaataa', en: 'Hermata' };
 
 /** The answer under a product card's "Add" button. */
 function cardStatus(page: Page, locale: Locale, product: SeedProduct) {
@@ -78,24 +64,17 @@ async function addFromCard(page: Page, locale: Locale, product: SeedProduct, cou
   await expect(cardStatus(page, locale, product)).toHaveText(t('CartFeedback.inCart', { count }));
 }
 
-async function fillCheckout(page: Page, locale: Locale, details: Details) {
-  const t = translator(locale);
-  await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
-  await page.getByLabel(t('Checkout.fields.name.label'), { exact: true }).fill(details.name);
-  await page.getByLabel(t('Checkout.fields.phone.label'), { exact: true }).fill(details.phone);
-  await page.getByLabel(t('Checkout.fields.address.label'), { exact: true }).fill(details.address);
-  await page.getByLabel(t('Checkout.fields.landmark.label'), { exact: true }).fill(details.landmark);
-  if (details.notes) await page.getByLabel(t('Checkout.fields.notes.label')).fill(details.notes);
-}
+/** The checkout's button for an area: its name, then its neighborhoods and fee. */
+const areaButton = (page: Page, locale: Locale, zone: typeof centre) =>
+  main(page).getByRole('button', { name: new RegExp(`^${escape(zone.names[locale])}`) });
 
-/** Places an order from the current cart; returns its number. */
-async function placeOrder(page: Page, locale: Locale, details: Details): Promise<string> {
-  const t = translator(locale);
-  await page.goto(`/${locale}/checkout`);
-  await fillCheckout(page, locale, details);
-  await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
-  await expect(page).toHaveURL(placedUrl(locale), { timeout: 20_000 });
-  return new URL(page.url()).pathname.split('/').pop()!;
+/** "The minimum order for Jimma centre is ETB 200.00. Add ETB 10.00 more to order." */
+function belowMinimum(locale: Locale, subtotalSantim: number) {
+  return translator(locale)('Cart.belowMinimum', {
+    area: centre.names[locale],
+    minimum: formatEtbInText(centre.minimumOrderSantim),
+    shortfall: formatEtbInText(centre.minimumOrderSantim - subtotalSantim),
+  });
 }
 
 for (const locale of routing.locales) {
@@ -103,7 +82,8 @@ for (const locale of routing.locales) {
     const t = translator(locale);
     const details = DETAILS[locale];
 
-    test('add to cart, change the cart and place an order', async ({ page }) => {
+    test('add to cart, change the cart, choose the area and time and place an order', async ({ page }) => {
+      test.setTimeout(90_000);
       const cartButton = visibleTour(page, 'cart');
 
       // A product card's "Add": one pack, the answer under the button, the count in the header.
@@ -120,15 +100,20 @@ for (const locale of routing.locales) {
       await expect(cartButton).toContainText(t('Header.cartCount', { count: 3 }));
       await expectNoSidewaysScroll(page);
 
-      // The cart, priced by the server: one more onion, then no tomatoes.
+      // The cart, priced by the server: one more onion, then no tomatoes. No
+      // area chosen yet: the lowest delivery fee, and a total without it.
       await page.getByRole('link', { name: t('AddToCart.viewCart') }).click();
       await expect(page).toHaveURL(`/${locale}/cart`);
       await expect(visibleTour(page, 'cart-page')).toBeVisible();
       await expect(main(page).getByText(t('Cart.itemCount', { count: 3 }))).toBeVisible();
-      await expect(amount(page, onions.priceSantim + 2 * tomatoes.priceSantim + FEE)).toBeVisible();
+      await expect(amount(page, onions.priceSantim + 2 * tomatoes.priceSantim)).toBeVisible();
+      await expect(visibleTour(page, 'delivery-fee')).toContainText(
+        t('Cart.deliveryFrom', { fee: formatEtbInText(centre.feeSantim) }),
+      );
+      await expect(main(page).getByText(t('Cart.deliveryNote'))).toBeVisible();
       const moreOnions = main(page).getByRole('button', { name: t('Cart.increase', { name: onions.names[locale] }) });
       await (await hydrated(moreOnions)).click();
-      await expect(amount(page, 2 * onions.priceSantim + 2 * tomatoes.priceSantim + FEE)).toBeVisible();
+      await expect(amount(page, 2 * onions.priceSantim + 2 * tomatoes.priceSantim)).toBeVisible();
 
       // Remove leaves "Undo" in the line's place, and the focus moves there.
       const removeTomatoes = main(page).getByRole('button', {
@@ -139,8 +124,7 @@ for (const locale of routing.locales) {
       await expect(main(page).getByText(t('Cart.removed', { name: tomatoes.names[locale] }))).toBeVisible();
       await expect(undo).toBeFocused();
       await expect(removeTomatoes).toHaveCount(0);
-      const orderTotal = 2 * onions.priceSantim + FEE;
-      await expect(amount(page, orderTotal)).toBeVisible();
+      await expect(amount(page, 2 * onions.priceSantim)).toBeVisible();
       await expect(cartButton).toContainText(t('Header.cartCount', { count: 2 }));
       await expectNoSidewaysScroll(page);
       expect(await smallTapTargets(page), 'cart with Undo').toEqual([]);
@@ -149,22 +133,51 @@ for (const locale of routing.locales) {
       await undo.click();
       await expect(removeTomatoes).toBeFocused();
       await expect(main(page).getByRole('listitem').nth(1)).toContainText(tomatoes.names[locale]);
-      await expect(amount(page, 2 * onions.priceSantim + 2 * tomatoes.priceSantim + FEE)).toBeVisible();
+      await expect(amount(page, 2 * onions.priceSantim + 2 * tomatoes.priceSantim)).toBeVisible();
       await expect(cartButton).toContainText(t('Header.cartCount', { count: 4 }));
       await removeTomatoes.click();
       await expect(undo).toBeVisible();
-      await expect(amount(page, orderTotal)).toBeVisible();
+      await expect(amount(page, 2 * onions.priceSantim)).toBeVisible();
       await expect(cartButton).toContainText(t('Header.cartCount', { count: 2 }));
       expect(await smallTapTargets(page), 'cart').toEqual([]);
 
-      // Checkout as a guest.
+      // Checkout asks for the delivery area first, here found by its neighborhood.
       await page.getByRole('link', { name: t('Cart.checkout') }).click();
       await expect(page).toHaveURL(`/${locale}/checkout`);
-      for (const name of ['checkout-form', 'address', 'delivery-slot']) {
+      await expect(visibleTour(page, 'delivery-zone')).toBeVisible();
+      await expect(areaButton(page, locale, centre)).toBeVisible();
+      await expect(visibleTour(page, 'checkout-form')).toHaveCount(0);
+      await expectNoSidewaysScroll(page);
+      expect(await smallTapTargets(page), 'area').toEqual([]);
+      await main(page).getByLabel(t('Delivery.findLabel')).fill(NEIGHBORHOOD[locale]);
+      await (await hydrated(main(page).getByRole('button', { name: t('Delivery.find') }))).click();
+      await expect(visibleTour(page, 'delivery-zone')).toContainText(
+        t.markup('Delivery.yourArea', { area: centre.names[locale], strong: (chunks) => chunks }),
+      );
+      await expect(visibleTour(page, 'delivery-fee')).toContainText(
+        t('Cart.deliveryFeeFor', { area: centre.names[locale] }),
+      );
+
+      // Two onions are below the area's minimum order: back to the cart for one more.
+      await expect(main(page).getByText(belowMinimum(locale, 2 * onions.priceSantim))).toBeVisible();
+      await expect(visibleTour(page, 'checkout-form')).toHaveCount(0);
+      await main(page).getByRole('link', { name: t('Checkout.backToCart') }).click();
+      await expect(page).toHaveURL(`/${locale}/cart`);
+      await expect(main(page).getByText(belowMinimum(locale, 2 * onions.priceSantim))).toBeVisible();
+      await (await hydrated(moreOnions)).click();
+      const orderTotal = 3 * onions.priceSantim + centre.feeSantim;
+      await expect(amount(page, orderTotal)).toBeVisible();
+      await expect(main(page).getByText(belowMinimum(locale, 2 * onions.priceSantim))).toHaveCount(0);
+
+      // Checkout as a guest, at the first delivery time offered.
+      await page.getByRole('link', { name: t('Cart.checkout') }).click();
+      await expect(page).toHaveURL(`/${locale}/checkout`);
+      for (const name of ['checkout-form', 'delivery-zone', 'delivery-fee', 'delivery-slot', 'address']) {
         await expect(visibleTour(page, name), name).toBeVisible();
       }
       await expect(amount(page, orderTotal)).toBeVisible();
       await fillCheckout(page, locale, details);
+      const time = await chooseFirstTime(page);
       await expectNoSidewaysScroll(page);
       expect(await smallTapTargets(page), 'checkout').toEqual([]);
       await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
@@ -179,9 +192,11 @@ for (const locale of routing.locales) {
       );
       await expect(main(page).getByText(t('OrderPage.status.pending_payment'))).toBeVisible();
       await expect(
-        main(page).getByText(t('OrderPage.lineQuantity', { count: 2, name: onions.names[locale] })),
+        main(page).getByText(t('OrderPage.lineQuantity', { count: 3, name: onions.names[locale] })),
       ).toBeVisible();
       await expect(main(page).getByText(formatEtb(orderTotal), { exact: true })).toBeVisible();
+      await expect(main(page).getByText(centre.names[locale], { exact: true })).toBeVisible();
+      await expect(main(page).getByText(time)).toBeVisible();
       await expect(main(page).getByText(details.name)).toBeVisible();
       await expect(main(page).getByText(details.address)).toBeVisible();
       await expect(cartButton).toHaveText(t('Header.cart'));
@@ -194,9 +209,8 @@ for (const locale of routing.locales) {
       await expect(main(page).getByText(t('Cart.empty'))).toBeVisible();
     });
 
-    test('checkout explains missing and wrong details and keeps what was typed', async ({ page }) => {
-      await page.goto(`/${locale}/categories/vegetables`);
-      await addFromCard(page, locale, onions, 1);
+    test('checkout explains missing and wrong details and keeps what was typed', async ({ page, context, baseURL }) => {
+      await setShopper(context, baseURL!, { cart: [[onions, 3]], zone: centre.slug });
       await page.goto(`/${locale}/checkout`);
       const placeOrderButton = await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
       const field = (name: 'name' | 'phone' | 'address' | 'landmark') =>
@@ -213,7 +227,14 @@ for (const locale of routing.locales) {
       for (const name of ['name', 'phone', 'address', 'landmark'] as const) {
         await expect(field(name), name).toHaveAttribute('aria-invalid', 'true');
       }
-      await expect(field('name')).toBeFocused();
+      // The delivery time comes first on the page, so the focus goes there.
+      const times = main(page).getByRole('radiogroup', { name: t('Delivery.timeTitle') });
+      await expect(times).toHaveAttribute('aria-invalid', 'true');
+      await expect(times.getByText(t('Checkout.errors.slotRequired'))).toBeVisible();
+      await expect(times.getByRole('radio').first()).toBeFocused();
+      await chooseFirstTime(page);
+      await expect(times).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(times.getByText(t('Checkout.errors.slotRequired'))).toHaveCount(0);
 
       await field('name').fill('A');
       await field('phone').fill('12345');
@@ -228,12 +249,22 @@ for (const locale of routing.locales) {
       await expectNoSidewaysScroll(page);
       expect(posts, 'checked in the browser').toEqual([]);
 
-      // A fixed field loses its mark when the shopper leaves it.
+      // A fixed field loses its mark as it is typed; a field still wrong gets
+      // its new message when the shopper leaves it.
       await field('name').fill(details.name);
-      await field('phone').focus();
       await expect(field('name')).not.toHaveAttribute('aria-invalid', 'true');
+      await field('phone').fill('');
+      await field('address').focus();
+      await expect(main(page).getByText(t('Checkout.errors.required'))).toBeVisible();
+      await expect(main(page).getByText(t('Checkout.errors.phoneInvalid'))).toHaveCount(0);
 
+      // Fixing the last field, then tapping "Place order" at the end of the
+      // page, places the order: the message went while typing, so nothing moves
+      // as the field is left. (A message vanishing then would pull the button
+      // up from under the finger, and the tap would land below it.)
       await field('phone').fill(details.phone);
+      await expect(main(page).getByText(t('Checkout.errors.required'))).toHaveCount(0);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await placeOrderButton.click();
       await expect(page).toHaveURL(placedUrl(locale), { timeout: 20_000 });
     });
@@ -266,21 +297,25 @@ test('a product that is out of stock cannot be added or ordered', async ({ page,
   ]);
   await page.goto('/en/cart');
   await expect(main(page).getByText(t('Cart.issue.outOfStock'))).toBeVisible();
-  await expect(amount(page, onions.priceSantim + FEE)).toBeVisible();
+  await expect(amount(page, onions.priceSantim)).toBeVisible(); // no area chosen yet: no fee
   await page.getByRole('link', { name: t('Cart.checkout') }).click();
   await expect(main(page).getByText(t('Checkout.leftOut', { count: 1 }))).toBeVisible();
-  await expect(amount(page, onions.priceSantim + FEE)).toBeVisible();
+  await expect(amount(page, onions.priceSantim)).toBeVisible();
 });
 
-test('a price that changes during checkout is shown before the order is placed', async ({ page }) => {
+test('a price that changes during checkout is shown before the order is placed', async ({ page, context, baseURL }) => {
   const t = translator('en');
   const newPrice = salt.priceSantim + 100;
+  // Two onions and the salt: over the area's minimum order.
+  const others = 2 * onions.priceSantim;
+  await setShopper(context, baseURL!, { cart: [[onions, 2]], zone: centre.slug });
   try {
     await page.goto(`/en/products/${salt.slug}`);
     await (await hydrated(page.getByRole('button', { name: t('AddToCart.addToCart'), exact: true }))).click();
     await expect(page.getByRole('status').filter({ hasText: t('CartFeedback.inCart', { count: 1 }) })).toBeVisible();
     await page.goto('/en/checkout');
     await fillCheckout(page, 'en', DETAILS.en);
+    await chooseFirstTime(page);
     await setPrice(salt.slug, newPrice); // e.g. an admin changes it right now
 
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
@@ -295,13 +330,14 @@ test('a price that changes during checkout is shown before the order is placed',
       ),
     ).toBeVisible();
     await expect(page).toHaveURL('/en/checkout');
-    // The page shows the new total and keeps what was typed.
-    await expect(amount(page, newPrice + FEE)).toBeVisible();
+    // The page shows the new total and keeps what was typed and the time chosen.
+    await expect(amount(page, others + newPrice + centre.feeSantim)).toBeVisible();
     await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue(DETAILS.en.name);
+    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(1);
 
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
     await expect(page).toHaveURL(placedUrl('en'), { timeout: 20_000 });
-    await expect(main(page).getByText(formatEtb(newPrice + FEE), { exact: true })).toBeVisible();
+    await expect(main(page).getByText(formatEtb(others + newPrice + centre.feeSantim), { exact: true })).toBeVisible();
   } finally {
     await setPrice(salt.slug, salt.priceSantim);
   }
@@ -315,16 +351,18 @@ test('the server ignores broken carts, edited pages and prices sent by the brows
   const t = translator('en');
   const ids = await productIds([onions.slug]);
   // A cart cookie with an unknown product, a quantity over 99 and junk: only the valid line counts.
+  await setShopper(context, baseURL!, { zone: centre.slug });
   await context.addCookies([
-    { name: CART_COOKIE, value: `v1.999999x5.${ids[onions.slug]}x1.${ids[onions.slug] + 1}x500.junk`, url: baseURL! },
+    { name: CART_COOKIE, value: `v1.999999x5.${ids[onions.slug]}x3.${ids[onions.slug] + 1}x500.junk`, url: baseURL! },
   ]);
   await page.goto('/en/cart');
-  await expect(main(page).getByText(t('Cart.itemCount', { count: 1 }))).toBeVisible();
+  await expect(main(page).getByText(t('Cart.itemCount', { count: 3 }))).toBeVisible();
   await expect(main(page).getByRole('listitem')).toHaveCount(1);
 
   // The hidden "seen" field edited to a cheaper cart: nothing is ordered.
   await page.goto('/en/checkout');
   await fillCheckout(page, 'en', DETAILS.en);
+  await chooseFirstTime(page);
   await page.evaluate(() => {
     const seen = document.querySelector<HTMLInputElement>('[data-tour="checkout-form"] input[name="seen"]')!;
     seen.value = JSON.stringify({ lines: [[1, 1, 100]], fee: 0, total: 100 });
@@ -346,7 +384,7 @@ test('the server ignores broken carts, edited pages and prices sent by the brows
   });
   await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
   await expect(page).toHaveURL(placedUrl('en'), { timeout: 20_000 });
-  await expect(main(page).getByText(formatEtb(onions.priceSantim + FEE), { exact: true })).toBeVisible();
+  await expect(main(page).getByText(formatEtb(3 * onions.priceSantim + centre.feeSantim), { exact: true })).toBeVisible();
 });
 
 test('POST /api/cart refuses other sites and anything but JSON', async ({ request }) => {
@@ -364,10 +402,9 @@ test('POST /api/cart refuses other sites and anything but JSON', async ({ reques
   expect(ok.headers()['cache-control']).toContain('no-store');
 });
 
-test('an order opens in another browser only with its number and phone', async ({ page, context }) => {
+test('an order opens in another browser only with its number and phone', async ({ page, context, baseURL }) => {
   const t = translator('en');
-  await page.goto('/en/categories/vegetables');
-  await addFromCard(page, 'en', onions, 1);
+  await setShopper(context, baseURL!, { cart: [[onions, 3]], zone: centre.slug });
   const number = await placeOrder(page, 'en', DETAILS.en);
 
   // Another browser: no access cookie.
@@ -440,14 +477,14 @@ test('"Add" on a card leaves the card beside it where it is', async ({ page }) =
   for (const i of sameRow) expect(after[i], `card ${i + 1}`).toBeCloseTo(before[i], 0);
 });
 
-test('a field reached with Tab stops above the bottom bar', async ({ page }) => {
+test('a field reached with Tab stops above the bottom bar', async ({ page, context, baseURL }) => {
   // Amharic: the tallest text, so the tallest bar.
   const t = translator('am');
-  await page.goto('/am/categories/vegetables');
-  await addFromCard(page, 'am', onions, 1);
+  await setShopper(context, baseURL!, { cart: [[onions, 3]], zone: centre.slug });
   await page.goto('/am/checkout');
   await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
-  await page.getByLabel(t('Checkout.fields.name.label'), { exact: true }).focus();
+  // From the first delivery time on: the times, then every field.
+  await main(page).getByRole('radio').first().focus();
   const reached: string[] = [];
   for (let step = 0; step < 20; step++) {
     const where = await page.evaluate(() => {
@@ -463,7 +500,9 @@ test('a field reached with Tab stops above the bottom bar', async ({ page }) => 
     await page.keyboard.press('Tab');
   }
   expect(reached.filter((where) => !where.startsWith('ok')), reached.join(', ')).toEqual([]);
-  expect(reached, 'every field').toEqual(expect.arrayContaining(['ok name', 'ok phone', 'ok address', 'ok landmark', 'ok notes']));
+  expect(reached, 'every field').toEqual(
+    expect.arrayContaining(['ok slotId', 'ok name', 'ok phone', 'ok address', 'ok landmark', 'ok notes']),
+  );
 });
 
 // On a slow network the page arrives before the app's JavaScript files, or
@@ -499,39 +538,66 @@ test.describe('before the JavaScript files load', () => {
     await page.getByRole('spinbutton', { name: t('AddToCart.quantity') }).fill('2');
     await page.getByRole('button', { name: t('AddToCart.addToCart'), exact: true }).click();
     await expect(page).toHaveURL('/en/cart');
-    await expect(amount(page, onions.priceSantim + 3 * tomatoes.priceSantim + FEE)).toBeVisible();
+    await expect(amount(page, onions.priceSantim + 3 * tomatoes.priceSantim)).toBeVisible();
 
     // − / + and Remove reload the cart page.
     await main(page).getByRole('button', { name: t('Cart.increase', { name: onions.names.en }) }).click();
-    await expect(amount(page, 2 * onions.priceSantim + 3 * tomatoes.priceSantim + FEE)).toBeVisible();
+    await expect(amount(page, 2 * onions.priceSantim + 3 * tomatoes.priceSantim)).toBeVisible();
     await main(page).getByRole('button', { name: t('Cart.removeName', { name: tomatoes.names.en }) }).click();
     await expect(main(page).getByText(tomatoes.names.en, { exact: true })).toHaveCount(0);
     await expect(page).toHaveURL('/en/cart');
     // Undo too: the line comes back with its 3 packs, then it is removed again.
     await main(page).getByRole('button', { name: t('Cart.undo'), exact: true }).click();
     await expect(page).toHaveURL('/en/cart');
-    await expect(amount(page, 2 * onions.priceSantim + 3 * tomatoes.priceSantim + FEE)).toBeVisible();
+    await expect(amount(page, 2 * onions.priceSantim + 3 * tomatoes.priceSantim)).toBeVisible();
     await main(page).getByRole('button', { name: t('Cart.removeName', { name: tomatoes.names.en }) }).click();
     await expect(main(page).getByText(tomatoes.names.en, { exact: true })).toHaveCount(0);
 
+    // Checkout asks for the area first: a neighborhood it doesn't know, then
+    // an area from the list. Two onions are below its minimum order: one more.
+    await main(page).getByRole('link', { name: t('Cart.checkout') }).click();
+    await main(page).getByLabel(t('Delivery.findLabel')).fill('Addis Ketema');
+    await main(page).getByRole('button', { name: t('Delivery.find') }).click();
+    await expect(page).toHaveURL('/en/checkout?area=not_found');
+    await expect(main(page).getByText(t('Delivery.areaAnswer.notFound'))).toBeVisible();
+    await areaButton(page, 'en', centre).click();
+    await expect(page).toHaveURL('/en/checkout');
+    await expect(main(page).getByText(belowMinimum('en', 2 * onions.priceSantim))).toBeVisible();
+    await main(page).getByRole('link', { name: t('Checkout.backToCart') }).click();
+    await main(page).getByRole('button', { name: t('Cart.increase', { name: onions.names.en }) }).click();
+    const orderTotal = 3 * onions.priceSantim + centre.feeSantim;
+    await expect(amount(page, orderTotal)).toBeVisible();
+
     // Problems open the checkout page again, with only codes in its address:
-    // what was typed is gone and has to be typed again.
+    // what was typed and the time chosen are gone and have to be given again.
     await main(page).getByRole('link', { name: t('Cart.checkout') }).click();
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
     await expect(page).toHaveURL(/\/en\/checkout\?problem=invalid&/);
     await expect(main(page).getByText(t('Checkout.fixFields'))).toBeVisible();
     await expect(main(page).getByText(t('Checkout.errors.required'))).toHaveCount(4);
+    await expect(main(page).getByText(t('Checkout.errors.slotRequired'))).toBeVisible();
     await fill({ ...DETAILS.en, phone: '0471 11 22 33' }); // a landline
+    await chooseFirstTime(page);
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
     await expect(main(page).getByText(t('Checkout.errors.phoneInvalid'))).toBeVisible();
     expect(new URL(page.url()).search).toBe('?problem=invalid&phone=phone_invalid');
     await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue('');
+    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
+
+    // "Clear my details" works without JavaScript too: it empties the form.
+    await fill(DETAILS.en);
+    await chooseFirstTime(page);
+    await main(page).getByRole('button', { name: t('Checkout.clearDetails') }).click();
+    await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue('');
+    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
 
     await fill(DETAILS.en);
+    const time = await chooseFirstTime(page);
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
     await expect(page).toHaveURL(placedUrl('en'), { timeout: 20_000 });
     await expect(main(page).getByText(t('OrderPage.placedTitle'))).toBeVisible();
-    await expect(main(page).getByText(formatEtb(2 * onions.priceSantim + FEE), { exact: true })).toBeVisible();
+    await expect(main(page).getByText(formatEtb(orderTotal), { exact: true })).toBeVisible();
+    await expect(main(page).getByText(time)).toBeVisible();
     const number = new URL(page.url()).pathname.split('/').pop()!;
 
     // In another browser, the order page's lookup answers on the same page.
@@ -560,7 +626,7 @@ test.describe('before the JavaScript files load', () => {
 test.describe('at 360 px wide, in Afaan Oromoo (the longest text)', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  test('cart, checkout and the order lookup fit the screen with 48 px targets', async ({ page }) => {
+  test('cart, checkout and the order lookup fit the screen with 48 px targets', async ({ page, context, baseURL }) => {
     const t = translator('om');
     await page.goto(`/om/products/${onions.slug}`);
     await (await hydrated(page.getByRole('button', { name: t('AddToCart.addToCart'), exact: true }))).click();
@@ -568,6 +634,14 @@ test.describe('at 360 px wide, in Afaan Oromoo (the longest text)', () => {
     await expectNoSidewaysScroll(page);
     expect(await smallTapTargets(page), 'product').toEqual([]);
 
+    // Checkout's first step, the delivery area.
+    await page.goto('/om/checkout');
+    await expect(areaButton(page, 'om', centre)).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    expect(await smallTapTargets(page), 'area').toEqual([]);
+
+    // Then with an area chosen and enough in the cart for its minimum order.
+    await setShopper(context, baseURL!, { cart: [[onions, 3]], zone: centre.slug });
     await page.goto('/om/cart');
     await expect(visibleTour(page, 'cart-page')).toBeVisible();
     await expectNoSidewaysScroll(page);
@@ -576,6 +650,10 @@ test.describe('at 360 px wide, in Afaan Oromoo (the longest text)', () => {
     await page.goto('/om/checkout');
     await (await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }))).click();
     await expect(main(page).getByText(t('Checkout.errors.required'))).toHaveCount(4);
+    // Every delivery day and the area list open too.
+    await main(page).getByText(t('Delivery.moreDays')).click();
+    await main(page).getByText(t('Delivery.changeArea')).click();
+    await expect(areaButton(page, 'om', centre)).toBeVisible();
     await expectNoSidewaysScroll(page);
     expect(await smallTapTargets(page), 'checkout').toEqual([]);
 

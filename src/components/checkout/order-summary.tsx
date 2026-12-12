@@ -1,14 +1,18 @@
 import { useTranslations } from 'next-intl';
-import { CartTotals } from '@/components/cart/cart-totals';
+import { CartTotals, MinimumOrderNotice } from '@/components/cart/cart-totals';
 import { AlertIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { textLink } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
-import type { PricedCart } from '@/server/cart';
+import type { CartView } from '@/server/cart';
 
-/** What the order will contain, with prices and totals, at the top of the checkout page. */
-export function OrderSummary({ cart }: { cart: PricedCart }) {
+/**
+ * What the order will contain, with prices, the delivery fee for the
+ * shopper's area (or "from …" before one is chosen) and the total, on the
+ * checkout page.
+ */
+export function OrderSummary({ cart }: { cart: CartView }) {
   const t = useTranslations('Checkout');
   const lines = cart.lines.filter((line) => line.quantity > 0);
   const leftOut = cart.lines.length - lines.length;
@@ -55,7 +59,9 @@ export function OrderSummary({ cart }: { cart: PricedCart }) {
         subtotalSantim={cart.subtotalSantim}
         deliveryFeeSantim={cart.deliveryFeeSantim}
         totalSantim={cart.totalSantim}
+        delivery={cart.zone ? { areaName: cart.zone.name } : { fromSantim: cart.lowestFeeSantim, showNote: false }}
       />
+      <MinimumOrderNotice cart={cart} />
     </section>
   );
 }

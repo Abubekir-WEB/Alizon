@@ -128,3 +128,81 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   { slug: 'dish-soap-750ml', category: 'household', names: { en: 'Dish soap', am: 'የዕቃ ማጠቢያ ሳሙና', om: 'Saamunaa meeshaa dhiquu' }, size: 750, unit: 'ml', priceSantim: 9500, aliases: 'samuna, dish soap' },
   { slug: 'toilet-paper-4', category: 'household', names: { en: 'Toilet paper', am: 'የመጸዳጃ ቤት ወረቀት', om: 'Waraqaa mana fincaanii' }, size: 4, unit: 'piece', priceSantim: 8000, aliases: 'soft, tissue' },
 ];
+
+// SAMPLE delivery areas and weekly delivery times (Milestone 3), for the dev
+// and test databases. The client supplies the real areas, fees and minimums
+// for production. Amounts in santim: 3000 = ETB 30.00.
+
+export type SeedZone = {
+  slug: string;
+  names: Translated;
+  /** The neighborhoods (kebeles) it covers, as shoppers read them. */
+  neighborhoods: Translated;
+  feeSantim: number;
+  minimumOrderSantim: number;
+  /** Other spellings shoppers may type. */
+  aliases: string;
+};
+
+export const SEED_ZONES: SeedZone[] = [
+  {
+    slug: 'jimma-centre',
+    names: { en: 'Jimma centre', am: 'የጅማ መሀል ከተማ', om: 'Giddugala Jimmaa' },
+    neighborhoods: {
+      en: 'Merkato, Hermata, Mentina',
+      am: 'መርካቶ፣ ሄርማታ፣ መንቲና',
+      om: 'Markaatoo, Hermaataa, Mantiinaa',
+    },
+    feeSantim: 3000,
+    minimumOrderSantim: 20000,
+    aliases: 'mercato markato hirmata mantina center centre',
+  },
+  {
+    slug: 'inner-jimma',
+    names: { en: 'Inner Jimma', am: 'የውስጥ ጅማ', om: 'Jimmaa keessaa' },
+    neighborhoods: {
+      en: 'Bosa Kito, Mendera Kochi, Ginjo, Awetu',
+      am: 'ቦሳ ኪቶ፣ መንደራ ቆጪ፣ ጊንጆ፣ አዌቱ',
+      om: 'Boosaa Kiitoo, Mandaraa Qocii, Ginjoo, Awwaatuu',
+    },
+    feeSantim: 5000,
+    minimumOrderSantim: 30000,
+    aliases: 'bossa kitto boso kito mendera kocho ginjo guduru awetu',
+  },
+  {
+    slug: 'outer-jimma',
+    names: { en: 'Outer Jimma', am: 'የጅማ ዳርቻ', om: 'Jimmaa alaa' },
+    neighborhoods: {
+      en: 'Jiren, Becho Bore, Seto Semero',
+      am: 'ጅሬን፣ በጮ ቦሬ፣ ሰቶ ሰመሮ',
+      om: 'Jiren, Beccoo Boorree, Seetoo Semeroo',
+    },
+    feeSantim: 8000,
+    minimumOrderSantim: 50000,
+    aliases: 'jireen becho bore seto semero',
+  },
+];
+
+/** A weekly delivery time, every day of the week, in Addis Ababa clock time. */
+export type SeedSlotTemplate = {
+  /** Minutes after midnight: 540 = 09:00 (3:00 on the Ethiopian clock). */
+  startMinute: number;
+  endMinute: number;
+  capacity: number;
+  /** Orders close this many minutes before the start. */
+  cutoffMinutes: number;
+  zones: string[];
+};
+
+export const SEED_SLOT_TEMPLATES: SeedSlotTemplate[] = [
+  // 09:00-11:00 (morning 3:00-5:00): the nearer areas only.
+  { startMinute: 9 * 60, endMinute: 11 * 60, capacity: 10, cutoffMinutes: 120, zones: ['jimma-centre', 'inner-jimma'] },
+  // 15:00-17:00 (afternoon 9:00-11:00): every area.
+  {
+    startMinute: 15 * 60,
+    endMinute: 17 * 60,
+    capacity: 10,
+    cutoffMinutes: 120,
+    zones: ['jimma-centre', 'inner-jimma', 'outer-jimma'],
+  },
+];

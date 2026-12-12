@@ -28,6 +28,8 @@ export type ProductCard = {
   priceSantim: number;
   oldPriceSantim: number | null;
   inStock: boolean;
+  /** Photo key (src/lib/image-url.ts), or null for the placeholder picture. */
+  imageKey: string | null;
 };
 
 export type CategoryTile = { slug: string; name: string; productCount: number };
@@ -80,6 +82,7 @@ async function selectProductCards(locale: Locale, where: SQL | undefined, limit:
       priceSantim: products.priceSantim,
       oldPriceSantim: products.oldPriceSantim,
       stockQuantity: products.stockQuantity,
+      imageKey: products.imageKey,
     })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
@@ -164,6 +167,7 @@ export async function getProduct(input: { slug: string }, context: CatalogContex
       priceSantim: products.priceSantim,
       oldPriceSantim: products.oldPriceSantim,
       stockQuantity: products.stockQuantity,
+      imageKey: products.imageKey,
       categorySlug: categories.slug,
       categoryName: translated<string>(categoryLocal.name, categoryFallback.name),
     })

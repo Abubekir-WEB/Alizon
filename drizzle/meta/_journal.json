@@ -15,6 +15,27 @@
       "when": 1796582544638,
       "tag": "0001_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796674606087,
+      "tag": "0002_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796730615548,
+      "tag": "0003_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796734509303,
+      "tag": "0004_bank_reference_unique",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "bank_transfer_payments_reference_unique" ON "bank_transfer_payments" USING btree ("bank_reference");

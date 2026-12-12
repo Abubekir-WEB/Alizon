@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { CHECKOUT_FIELDS, type CheckoutField, FIELD_ERRORS, type FieldError, type FieldErrors } from '@/lib/checkout-fields';
 import { formatEtb } from '@/lib/money';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
-import type { CartChange, PlaceOrderResult } from '@/server/checkout';
+import type { CartChange, DeliveryErrors, PlaceOrderResult } from '@/server/checkout';
 import { firstValue, type Query, retryAfterFromQuery, waitMinutes } from './answer-query';
 
 // The answers of "Place order" other than a placed order, as translated
@@ -13,8 +13,10 @@ import { firstValue, type Query, retryAfterFromQuery, waitMinutes } from './answ
 // its address, never with what the shopper typed.
 
 export type CheckoutOutcome =
-  | Extract<PlaceOrderResult, { status: 'invalid' | 'empty' | 'rate_limited' }>
+  | Extract<PlaceOrderResult, { status: 'invalid' | 'empty' | 'rate_limited' | 'zone_unavailable' | 'slot_unavailable' }>
   | { status: 'changed'; changes: CartChange[] }
+  /** The amounts are on the page itself (its order summary). */
+  | { status: 'below_minimum' }
   /**
    * The server failed, so the order may or may not be saved. `checkoutKey`:
    * the form's key, for the page to use again, so tapping "Place order" again
@@ -22,11 +24,15 @@ export type CheckoutOutcome =
    */
   | { status: 'failed'; checkoutKey?: string };
 
+/** A message for the delivery-time picker (choose a time, or another one). */
+export type DeliveryMessages = { slot?: string };
+
 export type CheckoutMessages = {
   /** Messages above the form; the first one is the main one. */
   notices: string[];
   /** One message per field with a problem. */
   fieldErrors: Partial<Record<CheckoutField, string>>;
+  deliveryErrors: DeliveryMessages;
 };
 
 /** A checkout key's form (randomUUID()); placeOrder() checks it properly. */
@@ -43,19 +49,37 @@ export async function describeCheckoutOutcome(outcome: CheckoutOutcome, locale: 
         const code = outcome.fieldErrors[field];
         if (code) fieldErrors[field] = fieldErrorMessage(t, field, code);
       }
-      // No field to blame: a hidden field was missing or changed.
-      const notices = Object.keys(fieldErrors).length > 0 ? [t('fixFields')] : [t('reload')];
-      return { notices, fieldErrors };
+      const deliveryErrors: DeliveryMessages = outcome.deliveryErrors?.slot ? { slot: t('errors.slotRequired') } : {};
+      // No field to blame: a hidden field (e.g. the delivery area) was missing or changed.
+      const notices =
+        Object.keys(fieldErrors).length > 0 || deliveryErrors.slot ? [t('fixFields')] : [t('reload')];
+      return { notices, fieldErrors, deliveryErrors };
     }
     case 'changed':
-      return { notices: [t('changed.title'), ...outcome.changes.map((change) => describeChange(t, change))], fieldErrors: {} };
+      return only([t('changed.title'), ...outcome.changes.map((change) => describeChange(t, change))]);
     case 'empty':
-      return { notices: [t('cartEmpty')], fieldErrors: {} };
+      return only([t('cartEmpty')]);
+    case 'zone_unavailable':
+      return only([t('zoneUnavailable')]);
+    case 'slot_unavailable':
+      // The page shows the times left; the picker asks for one of them.
+      return {
+        notices: [outcome.reason === 'full' ? t('slotFull') : t('slotClosed')],
+        fieldErrors: {},
+        deliveryErrors: { slot: t('errors.slotRequired') },
+      };
+    case 'below_minimum':
+      return only([t('belowMinimum')]);
     case 'rate_limited':
-      return { notices: [t('rateLimited', { minutes: waitMinutes(outcome.retryAfterSeconds) })], fieldErrors: {} };
+      return only([t('rateLimited', { minutes: waitMinutes(outcome.retryAfterSeconds) })]);
     case 'failed':
-      return { notices: [t('failed')], fieldErrors: {} };
+      return only([t('failed')]);
   }
+}
+
+/** Messages above the form only. */
+function only(notices: string[]): CheckoutMessages {
+  return { notices, fieldErrors: {}, deliveryErrors: {} };
 }
 
 /**
@@ -70,8 +94,12 @@ export function checkoutOutcomeQuery(outcome: CheckoutOutcome): Record<string, s
         const code = outcome.fieldErrors[field];
         if (code) query[field] = code;
       }
+      if (outcome.deliveryErrors?.zone) query.zoneId = outcome.deliveryErrors.zone;
+      if (outcome.deliveryErrors?.slot) query.slotId = outcome.deliveryErrors.slot;
       return query;
     }
+    case 'slot_unavailable':
+      return { problem: outcome.reason === 'full' ? 'slot_full' : 'slot_closed' };
     case 'rate_limited':
       return { problem: 'rate_limited', minutes: String(waitMinutes(outcome.retryAfterSeconds)) };
     case 'failed':
@@ -79,7 +107,8 @@ export function checkoutOutcomeQuery(outcome: CheckoutOutcome): Record<string, s
         ? { problem: 'failed', key: outcome.checkoutKey }
         : { problem: 'failed' };
     default:
-      // 'changed': the page shows the cart as it is now.
+      // 'changed', 'empty', 'zone_unavailable', 'below_minimum': the page
+      // shows the cart and the delivery area as they are now.
       return { problem: outcome.status };
   }
 }
@@ -93,12 +122,24 @@ export function checkoutOutcomeFromQuery(query: Query): CheckoutOutcome | null {
         const code = firstValue(query[field]);
         if (FIELD_ERRORS.includes(code as FieldError)) fieldErrors[field] = code as FieldError;
       }
-      return { status: 'invalid', fieldErrors };
+      const deliveryErrors: DeliveryErrors = {};
+      if (firstValue(query.zoneId) === 'required') deliveryErrors.zone = 'required';
+      if (firstValue(query.slotId) === 'required') deliveryErrors.slot = 'required';
+      // The same shape as placeOrder's answer: deliveryErrors only when there are some.
+      return { status: 'invalid', fieldErrors, ...(Object.keys(deliveryErrors).length > 0 && { deliveryErrors }) };
     }
     case 'changed':
       return { status: 'changed', changes: [] };
     case 'empty':
       return { status: 'empty' };
+    case 'zone_unavailable':
+      return { status: 'zone_unavailable' };
+    case 'slot_full':
+      return { status: 'slot_unavailable', reason: 'full' };
+    case 'slot_closed':
+      return { status: 'slot_unavailable', reason: 'closed' };
+    case 'below_minimum':
+      return { status: 'below_minimum' };
     case 'rate_limited':
       return { status: 'rate_limited', retryAfterSeconds: retryAfterFromQuery(query.minutes) };
     case 'failed': {

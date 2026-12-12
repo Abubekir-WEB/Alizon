@@ -10,6 +10,10 @@ export const primaryButton =
 export const outlineButton =
   'inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-card border-2 border-primary bg-surface px-3 font-semibold text-primary hover:bg-background active:border-primary-dark active:text-primary-dark aria-disabled:cursor-wait';
 
+/** An action that can't be undone (cancel an order): outline in the error color. */
+export const dangerButton =
+  'inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-card border-2 border-error bg-surface px-3 font-semibold text-error hover:bg-background active:bg-background aria-disabled:cursor-wait';
+
 /** Tertiary action or a link in text. */
 export const textLink =
   'inline-flex min-h-12 min-w-12 items-center justify-center text-primary underline underline-offset-4 hover:text-primary-dark active:text-primary-dark';

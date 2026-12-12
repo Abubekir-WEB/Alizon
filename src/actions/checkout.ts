@@ -7,7 +7,7 @@ import { CHECKOUT_FIELDS, type CheckoutField } from '@/lib/checkout-fields';
 import { placeOrder, type PlaceOrderResult } from '@/server/checkout';
 import { logError } from '@/server/log-error';
 import { withOrderGrant } from '@/server/order-access';
-import { checkoutOutcomeQuery, describeCheckoutOutcome } from './checkout-answer';
+import { checkoutOutcomeQuery, type DeliveryMessages, describeCheckoutOutcome } from './checkout-answer';
 import {
   clientAddress,
   formLocale,
@@ -27,15 +27,34 @@ import {
 export type CheckoutValues = Record<CheckoutField, string>;
 
 export type CheckoutState = {
-  status: 'idle' | 'invalid' | 'changed' | 'empty' | 'rate_limited' | 'failed';
+  status:
+    | 'idle'
+    | 'invalid'
+    | 'changed'
+    | 'empty'
+    | 'zone_unavailable'
+    | 'slot_unavailable'
+    | 'below_minimum'
+    | 'rate_limited'
+    | 'failed';
   /** Messages above the form, translated. */
   notices: string[];
   /** One translated message per field with a problem. */
   fieldErrors: Partial<Record<CheckoutField, string>>;
+  /** Translated: the delivery time to choose (again). */
+  deliveryErrors: DeliveryMessages;
   /** What the shopper typed, to fill in the form again. */
   values: CheckoutValues;
   answeredAt: number;
 };
+
+const REFRESH_AFTER = new Set<CheckoutState['status']>([
+  'changed',
+  'empty',
+  'zone_unavailable',
+  'slot_unavailable',
+  'below_minimum',
+]);
 
 export async function placeOrderAction(_previous: CheckoutState, formData: FormData): Promise<CheckoutState> {
   const locale = formLocale(formData);
@@ -47,7 +66,13 @@ export async function placeOrderAction(_previous: CheckoutState, formData: FormD
   let result: PlaceOrderResult | { status: 'failed' };
   try {
     result = await placeOrder(
-      { ...values, checkoutKey: formText(formData, 'checkoutKey'), seen: formText(formData, 'seen') },
+      {
+        ...values,
+        checkoutKey: formText(formData, 'checkoutKey'),
+        seen: formText(formData, 'seen'),
+        zoneId: formText(formData, 'zoneId'),
+        slotId: formText(formData, 'slotId'),
+      },
       { cart: await readCart(), locale, clientKey: await clientAddress() },
     );
   } catch (error) {
@@ -76,8 +101,9 @@ export async function placeOrderAction(_previous: CheckoutState, formData: FormD
     redirect({ href: { pathname: '/checkout', query: checkoutOutcomeQuery(outcome) }, locale });
   }
 
-  // Show the cart as it is now, with a new "seen" snapshot.
-  if (result.status === 'changed' || result.status === 'empty') refresh();
-  const { notices, fieldErrors } = await describeCheckoutOutcome(result, locale);
-  return { status: result.status, notices, fieldErrors, values, answeredAt: Date.now() };
+  // Show the cart, the delivery area and the times as they are now, with a new
+  // "seen" snapshot.
+  if (REFRESH_AFTER.has(result.status)) refresh();
+  const { notices, fieldErrors, deliveryErrors } = await describeCheckoutOutcome(result, locale);
+  return { status: result.status, notices, fieldErrors, deliveryErrors, values, answeredAt: Date.now() };
 }

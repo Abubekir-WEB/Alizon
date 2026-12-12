@@ -11,6 +11,12 @@ export const MAX_CART_LINES = 50;
 export const MAX_LINE_QUANTITY = 99;
 /** Fired on `window` after the server changed the cart cookie. */
 export const CART_CHANGED_EVENT = 'alizon:cart-changed';
+/**
+ * The delivery area the shopper chose last (an area ID), for the delivery fee
+ * on the cart and checkout pages. Only the server reads and writes it
+ * (HttpOnly), and checks it against the areas served wherever it is used.
+ */
+export const DELIVERY_ZONE_COOKIE = 'alizon_zone';
 
 /** The cart cookie's value in a `document.cookie` string, if there is one. */
 export function cartCookieValue(cookies: string): string | undefined {

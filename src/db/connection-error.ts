@@ -74,3 +74,12 @@ export async function retryOnConnectionError<T>(
     return work();
   }
 }
+
+/** True if a unique constraint (Postgres error 23505) stopped the query. */
+export function isUniqueViolation(error: unknown, constraint: string): boolean {
+  for (let current = error; current && typeof current === 'object'; current = (current as { cause?: unknown }).cause) {
+    const { code, constraint: name } = current as { code?: unknown; constraint?: unknown };
+    if (code === '23505' && name === constraint) return true;
+  }
+  return false;
+}

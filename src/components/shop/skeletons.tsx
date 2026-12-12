@@ -48,6 +48,17 @@ export function CheckoutSkeleton() {
   );
 }
 
+/** The delivery times on the checkout page, while they load. */
+export function DeliveryTimesSkeleton() {
+  return (
+    <Loading>
+      <div className="mb-2 h-6 w-1/2 rounded-card bg-border" />
+      <div className="mb-2 h-12 w-full rounded-card bg-border" />
+      <div className="h-12 w-full rounded-card bg-border" />
+    </Loading>
+  );
+}
+
 export function OrderSkeleton() {
   return (
     <Loading>

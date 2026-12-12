@@ -126,7 +126,10 @@ predictability is the lesson.
   e.g. "Morning 3:00–5:00 (9–11 AM)".
 - Store every time as UTC (`timestamptz`) and convert to the Ethiopian clock only in one shared
   display formatter, with unit tests (incl. the 6 AM / 6 PM boundaries).
-- **Open question for the client**: calendar dates in Ethiopian or Gregorian calendar?
+- **Dates** (default approved with Milestone 3; the client can still change it): the Ethiopian
+  calendar in `am` and `om`, the Gregorian calendar in `en`, with the weekday, and "Today" or
+  "Tomorrow" when it is. Delivery days and times go through `src/lib/ethiopian-clock.ts` and
+  `src/i18n/delivery-text.ts`; the days and times shoppers see are Addis Ababa's.
 
 ## 7. Prices (ETB)
 
@@ -183,7 +186,9 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   | `cart` | Cart button in the header |
   | `cart-page` | Cart page content: lines, totals and the way to checkout (or the empty cart) |
   | `checkout-form` | Checkout form |
-  | `delivery-slot` | Delivery-slot picker (until Milestone 3: the delivery note on checkout) |
+  | `delivery-zone` | Delivery-area choice on checkout (once chosen: the area, its fee and minimum order) |
+  | `delivery-fee` | Delivery fee line in the totals (cart, checkout and order pages) |
+  | `delivery-slot` | Delivery-time picker on checkout |
   | `address` | Address form |
   | `payment-options` | Payment method choice |
 

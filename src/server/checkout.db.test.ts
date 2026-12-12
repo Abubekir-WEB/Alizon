@@ -1,22 +1,43 @@
 import { randomUUID } from 'node:crypto';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Locale } from 'next-intl';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyMigrations } from '@/db/apply-migrations';
 import { closeDb, getDb } from '@/db/client';
-import { auditLog, orderItems, orders, products, rateLimits } from '@/db/schema';
+import { generateSlots } from '@/db/delivery-slots';
+import { expireOrders, releaseOrders } from '@/db/order-release';
+import {
+  auditLog,
+  deliverySlots,
+  deliverySlotTemplates,
+  deliverySlotTemplateZones,
+  deliverySlotZones,
+  orderItems,
+  orders,
+  products,
+  rateLimits,
+} from '@/db/schema';
+import { addDays, isoWeekday, localDate, localTimeToUtc } from '@/lib/addis-time';
 import { type CartLine, parseCart } from '@/lib/cart-cookie';
 import { generateOrderNumber } from '@/lib/order-number';
 import {
+  createDeliveryFixtures,
   createOrderFixtures,
+  createSlot,
   FIXTURE_PRODUCTS,
+  FIXTURE_ZONES,
   type FixtureName,
   type Fixtures,
+  later,
   randomPhone,
+  removeDeliveryFixtures,
   removeOrderFixtures,
+  type ZoneName,
 } from '@/test/order-fixtures';
+import type { Tx } from './audit';
 import { addToCart, getCart, removeFromCart, restoreCartLine, setCartQuantity } from './cart';
 import { cartSnapshot, type PlaceOrderInput, type PlaceOrderResult, placeOrder } from './checkout';
+import { chooseDeliveryZone, getDeliveryOptions, listDeliveryZones } from './delivery';
 import { withOrderGrant } from './order-access';
 import { findOrder, getOrder } from './orders';
 import { consumeRateLimits } from './rate-limit';
@@ -24,7 +45,14 @@ import { consumeRateLimits } from './rate-limit';
 // Runs against the Neon "test" branch only (see catalog.db.test.ts), on
 // products of its own (src/test/order-fixtures.ts). Skipped without it.
 const testDatabaseUrl = process.env.DATABASE_URL ?? '';
-const FEE = 5000;
+/** The fee of fixture area A, where the order tests deliver unless they say otherwise. */
+const FEE = FIXTURE_ZONES.a.feeSantim;
+
+// Set in beforeAll: the fixture products and delivery areas, and a slot with
+// room for every order the tests place.
+let ids: Fixtures;
+let zones: Record<ZoneName, number>;
+let openSlot: number;
 
 vi.mock('@/lib/order-number', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/order-number')>();
@@ -44,8 +72,8 @@ const cartOf = (...lines: [number, number][]): CartLine[] =>
   lines.map(([productId, quantity]) => ({ productId, quantity }));
 const context = (cart: CartLine[], locale: Locale = 'en') => ({ cart, locale, clientKey: randomUUID() });
 
-async function seenFor(cart: CartLine[], locale: Locale = 'en') {
-  return cartSnapshot(await getCart({}, { cart, locale }));
+async function seenFor(cart: CartLine[], locale: Locale = 'en', zoneId: number = zones.a) {
+  return cartSnapshot(await getCart({}, { cart, locale, zoneId }));
 }
 
 function checkoutInput(seen: string, overrides: Partial<PlaceOrderInput> = {}): PlaceOrderInput {
@@ -56,6 +84,8 @@ function checkoutInput(seen: string, overrides: Partial<PlaceOrderInput> = {}): 
     address: 'Kebele 03, behind the stadium',
     landmark: 'Blue gate next to the pharmacy',
     notes: '',
+    zoneId: zones.a,
+    slotId: openSlot,
     seen,
     ...overrides,
   };
@@ -71,6 +101,30 @@ async function orderByNumber(number: string) {
   return order;
 }
 
+/**
+ * Waits until another connection waits for a lock that the transaction `tx`
+ * holds (placeOrder() in its own transaction, behind the slot `tx` locked).
+ * Fails at once if placeOrder() ends without waiting. pg_locks, because inside
+ * a transaction pg_stat_activity keeps showing what it showed at its first read.
+ */
+async function waitForSlotLockWait(tx: Tx, pending: Promise<PlaceOrderResult>) {
+  let ended: string | undefined;
+  pending.then(
+    (result) => (ended = JSON.stringify(result)),
+    (error: unknown) => (ended = String(error)),
+  );
+  const started = Date.now();
+  while (Date.now() - started < 60_000) {
+    if (ended) throw new Error(`placeOrder() ended without waiting for the slot lock: ${ended}`);
+    const result = await tx.execute<{ waiting: number }>(sql`
+      SELECT count(*)::int AS waiting FROM pg_locks
+      WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))`);
+    if (Number(result.rows[0]?.waiting) > 0) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`placeOrder() never waited for the slot lock (${Date.now() - started} ms).`);
+}
+
 async function orderExists(checkoutKey: unknown) {
   const rows = await getDb()
     .select({ id: orders.id })
@@ -80,7 +134,6 @@ async function orderExists(checkoutKey: unknown) {
 }
 
 describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', { timeout: 60_000 }, () => {
-  let ids: Fixtures;
 
   const stockOf = async (name: FixtureName) => {
     const [row] = await getDb()
@@ -94,10 +147,12 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
 
   beforeAll(async () => {
     vi.stubEnv('APP_SECRET', 'test-only-secret-for-vitest-0123456789abcdef');
-    vi.stubEnv('DELIVERY_FLAT_FEE_SANTIM', String(FEE));
     vi.stubEnv('RATE_LIMIT_MULTIPLIER', '1');
+    vi.stubEnv('ORDER_PAYMENT_WINDOW_MINUTES', '');
     await applyMigrations(testDatabaseUrl);
     ids = await createOrderFixtures(getDb());
+    zones = await createDeliveryFixtures(getDb());
+    openSlot = await createSlot(getDb(), { startsAt: later({ days: 2 }), capacity: 1000, zoneIds: [zones.a, zones.b] });
   }, 120_000);
 
   // Every test starts with the fixture prices and stock.
@@ -109,6 +164,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
 
   afterAll(async () => {
     await removeOrderFixtures(getDb());
+    await removeDeliveryFixtures(getDb());
     await getDb().delete(rateLimits);
     await closeDb();
     vi.unstubAllEnvs();
@@ -116,7 +172,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
 
   describe('pricing the cart', () => {
     it('prices every line from the database, in the shopper’s language', async () => {
-      const cart = await getCart({}, { cart: cartOf([ids.counted, 2], [ids.uncounted, 3]), locale: 'am' });
+      const cart = await getCart({}, { cart: cartOf([ids.counted, 2], [ids.uncounted, 3]), locale: 'am', zoneId: zones.a });
       expect(cart.lines.map((l) => [l.name, l.quantity, l.unitPriceSantim, l.lineTotalSantim, l.issue])).toEqual([
         ['የሙከራ ምስር', 2, 12000, 24000, null],
         ['የሙከራ ሽንኩርት', 3, 4500, 13500, null],
@@ -138,7 +194,11 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
     it('keeps lines that can’t be bought as asked, without charging for them', async () => {
       const cart = await getCart(
         {},
-        { cart: cartOf([ids.retired, 1], [ids.soldOut, 2], [ids.counted, 8], [999_999_999, 1]), locale: 'en' },
+        {
+          cart: cartOf([ids.retired, 1], [ids.soldOut, 2], [ids.counted, 8], [999_999_999, 1]),
+          locale: 'en',
+          zoneId: zones.a,
+        },
       );
       expect(cart.lines.map((l) => [l.productId, l.requestedQuantity, l.quantity, l.issue])).toEqual([
         [ids.retired, 1, 0, 'unavailable'],
@@ -149,14 +209,14 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
     });
 
     it('charges no delivery fee when nothing can be bought', async () => {
-      const cart = await getCart({}, { cart: cartOf([ids.soldOut, 1]), locale: 'en' });
+      const cart = await getCart({}, { cart: cartOf([ids.soldOut, 1]), locale: 'en', zoneId: zones.a });
       expect(cart).toMatchObject({ subtotalSantim: 0, deliveryFeeSantim: 0, totalSantim: 0, canCheckout: false });
     });
 
     it('drops impossible quantities and unknown products from a hand-edited cookie', async () => {
       const lines = parseCart(`v1.${ids.uncounted}x5000.${ids.counted}x-3.${ids.uncounted}x2.abc.${ids.counted}x1`);
       expect(lines).toEqual(cartOf([ids.uncounted, 2], [ids.counted, 1]));
-      const cart = await getCart({}, { cart: lines, locale: 'en' });
+      const cart = await getCart({}, { cart: lines, locale: 'en', zoneId: zones.a });
       expect(cart.totalSantim).toBe(2 * 4500 + 12000 + FEE);
     });
   });
@@ -339,8 +399,10 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       ]);
       expect(audit[0].after).toMatchObject({ status: 'pending_payment', totalSantim: 42500 });
       expect(audit[1]).toMatchObject({ before: { stockQuantity: 5 }, after: { stockQuantity: 3 } });
-      // No personal data in the audit log.
-      expect(JSON.stringify(audit)).not.toMatch(/Almaz|Kebele|pharmacy|251/);
+      // No personal data in the audit log (the entries' own ids are numbers too, so only what they say).
+      const said = JSON.stringify(audit.map((entry) => [entry.before, entry.after]));
+      expect(said).not.toMatch(/Almaz|Kebele|pharmacy|Call me/);
+      expect(said).not.toContain(phone.slice(4));
     });
 
     it('ignores prices and totals sent along with the order', async () => {
@@ -527,6 +589,8 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
           address: 'ab',
           landmark: 'x'.repeat(121),
           notes: 'n'.repeat(301),
+          zoneId: zones.a,
+          slotId: openSlot,
           seen: '',
         },
         context(cartOf([ids.uncounted, 1])),
@@ -553,6 +617,434 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       const sixth = await placeOrder(checkoutInput(await seenFor(cart), { phone }), context(cart));
       expect(sixth).toMatchObject({ status: 'rate_limited' });
       if (sixth.status === 'rate_limited') expect(sixth.retryAfterSeconds).toBeLessThanOrEqual(3600);
+    });
+  });
+
+  describe('delivery areas', () => {
+    it('lists the areas served, in the shopper’s language, with their fees and minimums', async () => {
+      const ours = (zone: { id: number }) => Object.values(zones).includes(zone.id);
+      expect((await listDeliveryZones({}, { locale: 'am' })).filter(ours)).toEqual([
+        {
+          id: zones.a,
+          slug: 'm2-test-zone-a',
+          name: 'የሙከራ አካባቢ አንድ',
+          // Not translated yet: in English.
+          neighborhoods: 'Test Kebele One, Shared Kebele',
+          feeSantim: 5000,
+          minimumOrderSantim: 0,
+        },
+        {
+          id: zones.b,
+          slug: 'm2-test-zone-b',
+          name: 'የሙከራ አካባቢ ሁለት',
+          neighborhoods: 'Test Kebele Two, Shared Kebele',
+          feeSantim: 8000,
+          minimumOrderSantim: 50000,
+        },
+      ]);
+      const om = (await listDeliveryZones({}, { locale: 'om' })).find((zone) => zone.id === zones.a);
+      expect(om?.name).toBe('Test area A');
+    });
+
+    it('finds an area by the name of a neighborhood in it, however it is typed', async () => {
+      const find = (neighborhood: unknown) => chooseDeliveryZone({ neighborhood }, { locale: 'en' });
+      expect(await find('test kebele one')).toMatchObject({ status: 'chosen', zone: { id: zones.a } });
+      expect(await find('  TEST-Kebele  Twoo ')).toMatchObject({ status: 'chosen', zone: { id: zones.b } });
+      expect(await find('የሙከራ አካባቢ ሑለት')).toMatchObject({ status: 'chosen', zone: { id: zones.b } });
+      const several = await find('Shared Kebele');
+      expect(several).toMatchObject({ status: 'several' });
+      if (several.status === 'several') expect(several.zones.map((zone) => zone.id)).toEqual([zones.a, zones.b]);
+      expect(await find('Test Kebele Three')).toEqual({ status: 'not_found' }); // area C is no longer served
+      expect(await find('Nowhere kebele')).toEqual({ status: 'not_found' });
+      expect(await find(' ')).toEqual({ status: 'invalid' });
+      expect(await find(undefined)).toEqual({ status: 'invalid' });
+    });
+
+    it('chooses an area from the list only while it is served', async () => {
+      expect(await chooseDeliveryZone({ zoneId: String(zones.b) }, { locale: 'am' })).toMatchObject({
+        status: 'chosen',
+        zone: { id: zones.b, name: 'የሙከራ አካባቢ ሁለት', feeSantim: 8000 },
+      });
+      expect(await chooseDeliveryZone({ zoneId: zones.closed }, { locale: 'en' })).toEqual({ status: 'unavailable' });
+      expect(await chooseDeliveryZone({ zoneId: 999_999_999 }, { locale: 'en' })).toEqual({ status: 'unavailable' });
+    });
+
+    it('prices the cart for the chosen area: its fee, and what is missing for its minimum order', async () => {
+      const cart = cartOf([ids.counted, 2]); // ETB 240
+      expect(await getCart({}, { cart, locale: 'en', zoneId: zones.b })).toMatchObject({
+        subtotalSantim: 24000,
+        deliveryFeeSantim: 8000,
+        totalSantim: 32000,
+        shortfallSantim: 26000,
+        zone: { id: zones.b, minimumOrderSantim: 50000 },
+      });
+      // No area chosen yet, or one no longer served: no fee yet, and the lowest fee of any area.
+      const fees = (await listDeliveryZones({}, { locale: 'en' })).map((zone) => zone.feeSantim);
+      for (const zoneId of [undefined, zones.closed, 'abc']) {
+        expect(await getCart({}, { cart, locale: 'en', zoneId })).toMatchObject({
+          deliveryFeeSantim: 0,
+          totalSantim: 24000,
+          shortfallSantim: 0,
+          zone: null,
+          lowestFeeSantim: Math.min(...fees),
+        });
+      }
+    });
+  });
+
+  describe('delivery times', () => {
+    it('offers the open slots of the area with a free place, in the days shown, earliest first', async () => {
+      const db = getDb();
+      const soon = await createSlot(db, { startsAt: later({ days: 1 }), capacity: 3, zoneIds: [zones.a] });
+      // Starts in an hour, so its 2-hour cutoff has passed.
+      const closed = await createSlot(db, { startsAt: later({ minutes: 60 }), zoneIds: [zones.a] });
+      const stopped = await createSlot(db, { startsAt: later({ days: 1, minutes: 30 }), isActive: false, zoneIds: [zones.a] });
+      const onlyB = await createSlot(db, { startsAt: later({ days: 1, minutes: 60 }), zoneIds: [zones.b] });
+      const nextWeek = await createSlot(db, { startsAt: later({ days: 8 }), zoneIds: [zones.a] });
+
+      const options = await getDeliveryOptions({ zoneId: zones.a }, { locale: 'am' });
+      expect(options?.zone).toMatchObject({ id: zones.a, name: 'የሙከራ አካባቢ አንድ', feeSantim: 5000 });
+      const offered = options?.slots.map((slot) => slot.id) ?? [];
+      expect(offered).toEqual(expect.arrayContaining([soon, openSlot]));
+      expect(offered.indexOf(soon)).toBeLessThan(offered.indexOf(openSlot));
+      for (const id of [closed, stopped, onlyB, nextWeek]) expect(offered).not.toContain(id);
+      const first = options?.slots.find((slot) => slot.id === soon);
+      expect(first).toMatchObject({ placesLeft: 3, date: localDate(new Date(first?.startsAt ?? 0)) });
+
+      const forB = (await getDeliveryOptions({ zoneId: zones.b }, { locale: 'en' }))?.slots.map((slot) => slot.id);
+      expect(forB).toEqual(expect.arrayContaining([onlyB, openSlot]));
+      expect(forB).not.toContain(soon);
+      expect(await getDeliveryOptions({ zoneId: zones.closed }, { locale: 'en' })).toBeNull();
+      expect(await getDeliveryOptions({ zoneId: 'abc' }, { locale: 'en' })).toBeNull();
+    });
+  });
+
+  describe('placing an order for delivery', () => {
+    it('saves the area, its fee and the slot’s times with the order', async () => {
+      const db = getDb();
+      const cart = cartOf([ids.uncounted, 2]);
+      const slot = await createSlot(db, { startsAt: later({ days: 2, minutes: 180 }), zoneIds: [zones.a] });
+      const number = created(await placeOrder(checkoutInput(await seenFor(cart, 'am'), { slotId: slot }), context(cart, 'am')));
+      const [slotRow] = await db.select().from(deliverySlots).where(eq(deliverySlots.id, slot));
+      expect(await orderByNumber(number)).toMatchObject({
+        deliveryZoneId: zones.a,
+        deliverySlotId: slot,
+        deliveryZoneName: 'የሙከራ አካባቢ አንድ',
+        deliveryZoneNameEn: 'Test area A',
+        deliveryStartsAt: slotRow.startsAt,
+        deliveryEndsAt: slotRow.endsAt,
+        deliveryFeeSantim: FEE,
+        totalSantim: 9000 + FEE,
+        expiresAt: null,
+      });
+      const [audit] = await db
+        .select()
+        .from(auditLog)
+        .where(and(eq(auditLog.entityId, number), eq(auditLog.action, 'order.created')));
+      expect(audit.after).toMatchObject({ deliveryZoneId: zones.a, deliverySlotId: slot, deliveryFeeSantim: FEE });
+      const view = await getOrder({ number }, { orderAccess: withOrderGrant(undefined, number) });
+      expect(view?.delivery).toMatchObject({ zoneName: 'የሙከራ አካባቢ አንድ', startsAt: slotRow.startsAt.toISOString() });
+    });
+
+    it('charges the chosen area’s fee from the database, whatever fee the page sent', async () => {
+      const cart = cartOf([ids.counted, 5]); // ETB 600: above area B's minimum
+      // A page priced for area A (lower fee), sent for area B.
+      const result = await placeOrder(checkoutInput(await seenFor(cart, 'en', zones.a), { zoneId: zones.b }), context(cart));
+      expect(result).toMatchObject({ status: 'changed', changes: [{ type: 'fee', beforeSantim: 5000, afterSantim: 8000 }] });
+      const number = created(
+        await placeOrder(checkoutInput(await seenFor(cart, 'en', zones.b), { zoneId: zones.b }), context(cart)),
+      );
+      expect(await orderByNumber(number)).toMatchObject({
+        deliveryZoneId: zones.b,
+        subtotalSantim: 60000,
+        deliveryFeeSantim: 8000,
+        totalSantim: 68000,
+      });
+    });
+
+    it('keeps the area’s minimum order, without counting the fee toward it', async () => {
+      const cart = cartOf([ids.counted, 4]); // ETB 480, plus an ETB 80 fee: still ETB 20 short of ETB 500
+      const input = checkoutInput(await seenFor(cart, 'en', zones.b), { zoneId: zones.b });
+      expect(await placeOrder(input, context(cart))).toEqual({
+        status: 'below_minimum',
+        minimumOrderSantim: 50000,
+        shortfallSantim: 2000,
+      });
+      expect(await orderExists(input.checkoutKey)).toBe(false);
+      expect(await stockOf('counted')).toBe(5);
+    });
+
+    it('refuses a slot that is closed, stopped, gone or not for the area, and an area no longer served', async () => {
+      const db = getDb();
+      const cart = cartOf([ids.uncounted, 1]);
+      const seen = await seenFor(cart);
+      const closed = await createSlot(db, { startsAt: later({ minutes: 90 }), zoneIds: [zones.a] });
+      const stopped = await createSlot(db, { startsAt: later({ days: 2 }), isActive: false, zoneIds: [zones.a] });
+      const onlyB = await createSlot(db, { startsAt: later({ days: 2 }), zoneIds: [zones.b] });
+      for (const slotId of [closed, stopped, onlyB, 999_999_999]) {
+        const input = checkoutInput(seen, { slotId });
+        expect(await placeOrder(input, context(cart))).toEqual({ status: 'slot_unavailable', reason: 'closed' });
+        expect(await orderExists(input.checkoutKey)).toBe(false);
+      }
+      for (const zoneId of [zones.closed, 999_999_999]) {
+        expect(await placeOrder(checkoutInput(seen, { zoneId }), context(cart))).toEqual({ status: 'zone_unavailable' });
+      }
+    });
+
+    it('asks for the area and the time when the form has neither', async () => {
+      const cart = cartOf([ids.uncounted, 1]);
+      const input = checkoutInput(await seenFor(cart), { zoneId: '', slotId: undefined });
+      expect(await placeOrder(input, context(cart))).toEqual({
+        status: 'invalid',
+        fieldErrors: {},
+        deliveryErrors: { zone: 'required', slot: 'required' },
+      });
+    });
+
+    it('gives the last place in a slot to one of two shoppers ordering at the same moment', async () => {
+      const slot = await createSlot(getDb(), { startsAt: later({ days: 3 }), capacity: 1, zoneIds: [zones.a] });
+      const cart = cartOf([ids.uncounted, 1]);
+      const seen = await seenFor(cart);
+      const results = await Promise.all([
+        placeOrder(checkoutInput(seen, { slotId: slot }), context(cart)),
+        placeOrder(checkoutInput(seen, { slotId: slot }), context(cart)),
+      ]);
+      expect(results.map((result) => result.status).sort()).toEqual(['created', 'slot_unavailable']);
+      expect(results).toContainEqual({ status: 'slot_unavailable', reason: 'full' });
+      expect(await getDb().$count(orders, eq(orders.deliverySlotId, slot))).toBe(1);
+      // A full slot is no longer offered.
+      const offered = (await getDeliveryOptions({ zoneId: zones.a }, { locale: 'en' }))?.slots.map((option) => option.id);
+      expect(offered).not.toContain(slot);
+    });
+
+    it('counts the places only once it holds the slot, so an order saved meanwhile is never missed', async () => {
+      // One transaction holds the slot, like an order being saved; placeOrder()
+      // has to wait for it. The holder saves an order for the last place and
+      // ends; placeOrder() must then find the slot full.
+      const db = getDb();
+      const startsAt = later({ days: 3, minutes: 30 });
+      const slot = await createSlot(db, { startsAt, capacity: 1, zoneIds: [zones.a] });
+      const cart = cartOf([ids.uncounted, 1]);
+      const input = checkoutInput(await seenFor(cart), { slotId: slot });
+      let pending: Promise<PlaceOrderResult> = Promise.resolve({ status: 'empty' });
+      try {
+        await db.transaction(async (tx) => {
+          await tx.select({ id: deliverySlots.id }).from(deliverySlots).where(eq(deliverySlots.id, slot)).for('update');
+          pending = placeOrder(input, context(cart));
+          await waitForSlotLockWait(tx, pending);
+          await tx.insert(orders).values({
+            number: generateOrderNumber(),
+            locale: 'en',
+            customerName: 'Other Shopper',
+            customerPhone: randomPhone(),
+            deliveryAddress: 'Kebele 01, near the market',
+            deliveryLandmark: 'Green door',
+            subtotalSantim: 4500,
+            deliveryFeeSantim: FEE,
+            totalSantim: 4500 + FEE,
+            checkoutKey: randomUUID(),
+            deliveryZoneId: zones.a,
+            deliverySlotId: slot,
+            deliveryZoneName: 'Test area A',
+            deliveryZoneNameEn: 'Test area A',
+            deliveryStartsAt: startsAt,
+            deliveryEndsAt: later({ minutes: 120 }, startsAt),
+          });
+        });
+      } finally {
+        // placeOrder() ends before the next test (or the cleanup) starts, even when this one fails.
+        await pending.catch(() => undefined);
+      }
+      expect(await pending).toEqual({ status: 'slot_unavailable', reason: 'full' });
+      expect(await orderExists(input.checkoutKey)).toBe(false);
+    }, 120_000); // new connections to Neon can take many seconds from here
+
+    it('answers the same checkout page sent twice at once with its order, even when that order took the last place', async () => {
+      // A double tap without JavaScript: the first request holds the slot (this
+      // transaction) and saves the order for its last place; the second one,
+      // waiting behind it, must answer with that order, not "full".
+      const db = getDb();
+      const startsAt = later({ days: 3, minutes: 45 });
+      const slot = await createSlot(db, { startsAt, capacity: 1, zoneIds: [zones.a] });
+      const cart = cartOf([ids.uncounted, 1]);
+      const checkoutKey = randomUUID();
+      const phone = randomPhone();
+      const input = checkoutInput(await seenFor(cart), { slotId: slot, checkoutKey, phone });
+      const number = generateOrderNumber();
+      let pending: Promise<PlaceOrderResult> = Promise.resolve({ status: 'empty' });
+      try {
+        await db.transaction(async (tx) => {
+          await tx.select({ id: deliverySlots.id }).from(deliverySlots).where(eq(deliverySlots.id, slot)).for('update');
+          pending = placeOrder(input, context(cart));
+          await waitForSlotLockWait(tx, pending);
+          await tx.insert(orders).values({
+            number,
+            locale: 'en',
+            customerName: 'Abebe Kebede',
+            customerPhone: phone,
+            deliveryAddress: 'Kebele 03, behind the stadium',
+            deliveryLandmark: 'Blue gate next to the pharmacy',
+            subtotalSantim: 4500,
+            deliveryFeeSantim: FEE,
+            totalSantim: 4500 + FEE,
+            checkoutKey,
+            deliveryZoneId: zones.a,
+            deliverySlotId: slot,
+            deliveryZoneName: 'Test area A',
+            deliveryZoneNameEn: 'Test area A',
+            deliveryStartsAt: startsAt,
+            deliveryEndsAt: later({ minutes: 120 }, startsAt),
+          });
+        });
+      } finally {
+        await pending.catch(() => undefined);
+      }
+      expect(await pending).toEqual({ status: 'created', orderNumber: number });
+      expect(await db.$count(orders, eq(orders.checkoutKey, checkoutKey))).toBe(1);
+    }, 120_000);
+  });
+
+  describe('unpaid orders that expire', () => {
+    beforeEach(() => {
+      vi.stubEnv('ORDER_PAYMENT_WINDOW_MINUTES', '60');
+    });
+    afterEach(() => {
+      vi.stubEnv('ORDER_PAYMENT_WINDOW_MINUTES', '');
+    });
+
+    const restoredFor = (number: string) =>
+      getDb()
+        .select()
+        .from(auditLog)
+        .where(
+          and(eq(auditLog.action, 'stock.restored'), sql`${auditLog.after} @> ${JSON.stringify({ orders: [number] })}::jsonb`),
+        );
+
+    it('hold their slot place until they expire, then give back the place and the counted stock', async () => {
+      const db = getDb();
+      const placedAt = new Date();
+      const slot = await createSlot(db, { startsAt: later({ days: 4 }), capacity: 1, zoneIds: [zones.a] });
+      const cart = cartOf([ids.counted, 2], [ids.uncounted, 1]);
+      const input = checkoutInput(await seenFor(cart), { slotId: slot });
+      const number = created(await placeOrder(input, { ...context(cart), now: placedAt }));
+      expect((await orderByNumber(number)).expiresAt).toEqual(later({ minutes: 60 }, placedAt));
+      expect(await stockOf('counted')).toBe(3);
+
+      const offered = async (now: Date) =>
+        (await getDeliveryOptions({ zoneId: zones.a }, { locale: 'en', now }))?.slots.map((option) => option.id);
+      expect(await offered(later({ minutes: 59 }, placedAt))).not.toContain(slot);
+      // From expires_at on, the place is free again, even before the job runs.
+      expect(await offered(later({ minutes: 60 }, placedAt))).toContain(slot);
+
+      // The job: the order expires and its counted packs go back.
+      expect(await expireOrders(db, { now: later({ minutes: 61 }, placedAt) })).toContain(number);
+      expect(await orderByNumber(number)).toMatchObject({ status: 'expired' });
+      expect(await stockOf('counted')).toBe(5);
+      expect(await stockOf('uncounted')).toBeNull();
+      const [expiredEntry] = await db
+        .select()
+        .from(auditLog)
+        .where(and(eq(auditLog.action, 'order.expired'), eq(auditLog.entityId, number)));
+      expect(expiredEntry).toMatchObject({
+        actorType: 'system',
+        actorId: null,
+        before: { status: 'pending_payment' },
+        after: { status: 'expired' },
+      });
+      expect(await restoredFor(number)).toEqual([
+        expect.objectContaining({
+          actorType: 'system',
+          entityId: String(ids.counted),
+          before: { stockQuantity: 3 },
+          after: { stockQuantity: 5, orders: [number] },
+        }),
+      ]);
+
+      // Running the job again changes nothing.
+      expect(await expireOrders(db, { now: later({ minutes: 70 }, placedAt) })).not.toContain(number);
+      expect(await stockOf('counted')).toBe(5);
+      expect(await getOrder({ number }, { orderAccess: withOrderGrant(undefined, number) })).toMatchObject({
+        status: 'expired',
+      });
+    });
+
+    it('can be cancelled, which gives back the stock once', async () => {
+      const db = getDb();
+      const cart = cartOf([ids.lastOne, 1]);
+      const number = created(await placeOrder(checkoutInput(await seenFor(cart)), context(cart)));
+      expect(await stockOf('lastOne')).toBe(0);
+      await db.transaction(async (tx) => {
+        const locked = await tx
+          .select({ id: orders.id, number: orders.number })
+          .from(orders)
+          .where(eq(orders.number, number))
+          .for('update');
+        await releaseOrders(tx, locked, { to: 'cancelled', actor: { actorType: 'admin', actorId: 'test-admin' } });
+      });
+      expect(await orderByNumber(number)).toMatchObject({ status: 'cancelled' });
+      expect(await stockOf('lastOne')).toBe(1);
+      // A cancelled order never expires, so its stock can't come back twice.
+      expect(await expireOrders(db, { now: later({ days: 1 }) })).not.toContain(number);
+      expect(await stockOf('lastOne')).toBe(1);
+      expect(await restoredFor(number)).toEqual([expect.objectContaining({ actorType: 'admin', actorId: 'test-admin' })]);
+    });
+
+    it('leave stock alone that is no longer counted', async () => {
+      const placedAt = new Date();
+      const cart = cartOf([ids.counted, 1]);
+      const number = created(await placeOrder(checkoutInput(await seenFor(cart)), { ...context(cart), now: placedAt }));
+      await update('counted', { stockQuantity: null });
+      expect(await expireOrders(getDb(), { now: later({ minutes: 61 }, placedAt) })).toContain(number);
+      expect(await stockOf('counted')).toBeNull();
+      expect(await restoredFor(number)).toEqual([]);
+    });
+  });
+
+  describe('making slots from the weekly templates', () => {
+    it('adds each template’s times once, for its areas, and keeps slots changed by hand', async () => {
+      const db = getDb();
+      const now = new Date();
+      // Tomorrow's weekday in Addis Ababa, 23:10-23:50 (no sample template uses it).
+      const tomorrow = addDays(localDate(now), 1);
+      const times = { weekday: isoWeekday(tomorrow), startMinute: 1390, endMinute: 1430 };
+      await db
+        .delete(deliverySlotTemplates)
+        .where(
+          and(
+            eq(deliverySlotTemplates.weekday, times.weekday),
+            eq(deliverySlotTemplates.startMinute, times.startMinute),
+            eq(deliverySlotTemplates.endMinute, times.endMinute),
+          ),
+        );
+      const [template] = await db
+        .insert(deliverySlotTemplates)
+        .values({ ...times, capacity: 4, cutoffMinutes: 90 })
+        .returning({ id: deliverySlotTemplates.id });
+      await db.insert(deliverySlotTemplateZones).values([
+        { templateId: template.id, zoneId: zones.a },
+        { templateId: template.id, zoneId: zones.b },
+      ]);
+
+      await generateSlots(db, { now, days: 14 });
+      const made = await db
+        .select()
+        .from(deliverySlots)
+        .where(eq(deliverySlots.templateId, template.id))
+        .orderBy(asc(deliverySlots.startsAt));
+      expect(made.map((slot) => slot.startsAt)).toEqual([
+        localTimeToUtc(tomorrow, 1390),
+        localTimeToUtc(addDays(tomorrow, 7), 1390),
+      ]);
+      expect(made[0]).toMatchObject({ endsAt: localTimeToUtc(tomorrow, 1430), capacity: 4, cutoffMinutes: 90, isActive: true });
+      const served = await db.select().from(deliverySlotZones).where(eq(deliverySlotZones.slotId, made[0].id));
+      expect(served.map((row) => row.zoneId).sort((x, y) => x - y)).toEqual([zones.a, zones.b].sort((x, y) => x - y));
+
+      // Changed by hand, then made again: kept as it is, and nothing added twice.
+      await db.update(deliverySlots).set({ capacity: 9 }).where(eq(deliverySlots.id, made[0].id));
+      await generateSlots(db, { now, days: 14 });
+      const again = await db.select().from(deliverySlots).where(eq(deliverySlots.templateId, template.id));
+      expect(again).toHaveLength(2);
+      expect(again.find((slot) => slot.id === made[0].id)?.capacity).toBe(9);
     });
   });
 
@@ -621,6 +1113,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
         subtotalSantim: 9000,
         deliveryFeeSantim: FEE,
         totalSantim: 9000 + FEE,
+        delivery: { zoneName: 'Test area A' },
       });
 
       expect(await getOrder({ number }, { orderAccess: undefined })).toBeNull();

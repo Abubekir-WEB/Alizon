@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/jobs/generate-slots", "schedule": "5 21 * * *" },
+    { "path": "/api/jobs/expire-orders", "schedule": "20 21 * * *" }
+  ]
+}
