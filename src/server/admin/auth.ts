@@ -2,7 +2,9 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
 import { type Db, getDb } from '@/db/client';
+import { retryOnConnectionError } from '@/db/connection-error';
 import { adminSessions, adminUsers } from '@/db/schema';
+import { logError } from '@/server/log-error';
 import { type AdminRole, can, type Permission } from './permissions';
 
 // Admin sessions (Milestone 4). The cookie holds a random 32-byte token; the
@@ -66,19 +68,26 @@ export async function currentAdmin(context: AdminContext): Promise<Admin | null>
   const now = context.now ?? new Date();
   const db = getDb();
   const tokenHash = hashSessionToken(token);
-  const [row] = await db
-    .select({
-      id: adminUsers.id,
-      name: adminUsers.name,
-      email: adminUsers.email,
-      role: adminUsers.role,
-      mustChangePassword: adminUsers.mustChangePassword,
-      lastSeenAt: adminSessions.lastSeenAt,
-    })
-    .from(adminSessions)
-    .innerJoin(adminUsers, eq(adminUsers.id, adminSessions.adminId))
-    .where(and(eq(adminSessions.tokenHash, tokenHash), gt(adminSessions.expiresAt, now), eq(adminUsers.isActive, true)))
-    .limit(1);
+  // Every admin page and action reads this first, often several times, so a
+  // connection that fails to open (slow network, Neon waking up) is tried
+  // once more; a read is safe to repeat.
+  const [row] = await retryOnConnectionError(
+    () =>
+      db
+        .select({
+          id: adminUsers.id,
+          name: adminUsers.name,
+          email: adminUsers.email,
+          role: adminUsers.role,
+          mustChangePassword: adminUsers.mustChangePassword,
+          lastSeenAt: adminSessions.lastSeenAt,
+        })
+        .from(adminSessions)
+        .innerJoin(adminUsers, eq(adminUsers.id, adminSessions.adminId))
+        .where(and(eq(adminSessions.tokenHash, tokenHash), gt(adminSessions.expiresAt, now), eq(adminUsers.isActive, true)))
+        .limit(1),
+    (error) => logError('currentAdmin, trying once more', error),
+  );
   if (!row) return null;
   if (now.getTime() - row.lastSeenAt.getTime() > ADMIN_SESSION_IDLE_MS) {
     await db.delete(adminSessions).where(eq(adminSessions.tokenHash, tokenHash));
