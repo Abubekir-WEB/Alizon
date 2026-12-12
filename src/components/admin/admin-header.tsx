@@ -14,7 +14,11 @@ const PAGES = [
   { href: '/admin/deliveries', label: 'deliveries', permission: 'orders.view' },
   { href: '/admin/products', label: 'products', permission: 'stock.adjust' },
   { href: '/admin/categories', label: 'categories', permission: 'catalog.manage' },
+  { href: '/admin/zones', label: 'zones', permission: 'delivery.manage' },
+  { href: '/admin/slots', label: 'slots', permission: 'delivery.manage' },
+  { href: '/admin/slot-templates', label: 'slotTemplates', permission: 'delivery.manage' },
   { href: '/admin/users', label: 'users', permission: 'users.manage' },
+  { href: '/admin/audit', label: 'audit', permission: 'audit.view' },
   { href: '/admin/account', label: 'account', permission: 'account.self' },
 ] as const satisfies readonly { href: string; label: string; permission: Permission }[];
 

@@ -66,3 +66,9 @@ export function momentText(t: DeliveryTranslate, locale: Locale, instant: Date, 
     : clock;
   return t('moment', { date: deliveryDayText(t, locale, localDate(instant), today), time });
 }
+
+/** The name of an ISO weekday (1 = Monday) in `locale`: "Monday", "ሰኞ", "Wiixata". */
+export function weekdayText(locale: Locale, weekday: number): string {
+  // 2024-01-01 was a Monday.
+  return dateNames(addDays('2024-01-01', weekday - 1), locale).weekday;
+}

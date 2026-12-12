@@ -302,7 +302,11 @@
       "orders": "Orders",
       "deliveries": "Deliveries",
       "products": "Products",
-      "categories": "Categories"
+      "categories": "Categories",
+      "zones": "Delivery areas",
+      "slots": "Delivery times",
+      "slotTemplates": "Weekly times",
+      "audit": "Audit log"
     },
     "login": {
       "title": "Admin sign-in",
@@ -343,7 +347,14 @@
       "stock_invalid": "Enter a whole number, like 12.",
       "category_missing": "Choose a category that still exists.",
       "below_zero": "Stock can't go below 0.",
-      "no_change": "That leaves the stock as it is."
+      "no_change": "That leaves the stock as it is.",
+      "number_invalid": "Enter a whole number, like 10.",
+      "time_invalid": "Enter a time like 09:00.",
+      "end_before_start": "The end must be after the start, on the same day.",
+      "time_taken": "This day already has a weekly time with these clock times.",
+      "zones_missing": "Choose at least one area.",
+      "date_invalid": "Enter a date.",
+      "in_past": "That time has already passed."
     },
     "roles": {
       "owner": "Owner",
@@ -378,7 +389,15 @@
     "dashboard": {
       "title": "Dashboard",
       "welcome": "Hello, {name}.",
-      "denied": "Your role can't open that page. Ask the owner if you need it."
+      "denied": "Your role can't open that page. Ask the owner if you need it.",
+      "ordersToday": "Orders today",
+      "seeOrders": "See orders",
+      "waiting": "Waiting for payment",
+      "oldest": "Oldest: {time}",
+      "seeWaiting": "See them",
+      "seeLowStock": "See products",
+      "busy": "Busy delivery times (next 48 hours)",
+      "busyNone": "No delivery time in the next 48 hours is 80% full or more."
     },
     "status": {
       "pending_payment": "Waiting for payment",
@@ -725,6 +744,120 @@
         "show": "The category is in the shop again.",
         "delete": "Category deleted.",
         "restore": "Category restored. It stays hidden until you show it."
+      }
+    },
+    "zones": {
+      "title": "Delivery areas",
+      "intro": "Each area has its own delivery fee and minimum order. Shoppers find their area by its name or a neighborhood in it. An area that is no longer served is hidden, never deleted.",
+      "add": "Add an area",
+      "create": "Add area",
+      "save": "Save area",
+      "change": "Change",
+      "none": "No delivery areas yet.",
+      "neighborhoods": "Neighborhoods ({language})",
+      "neighborhoodsHint": "The kebeles and places in this area, separated by commas.",
+      "fee": "Delivery fee (ETB)",
+      "minimumOrder": "Minimum order (ETB)",
+      "minimumHint": "For the items, without the delivery fee. 0 for none.",
+      "active": "Shoppers can choose this area",
+      "more": "Search words, notes, web name and position",
+      "aliasesHint": "Other spellings shoppers type, like: Markaato, Mercato",
+      "notes": "Notes for staff",
+      "notesHint": "Never shown to shoppers.",
+      "slugTaken": "Another area already uses this web name.",
+      "notFound": "That area doesn't exist.",
+      "done": {
+        "created": "Area added.",
+        "saved": "Area saved."
+      }
+    },
+    "slots": {
+      "title": "Delivery times",
+      "intro": "Times are made every day from the weekly times. Here you change one day's times or add one by hand.",
+      "weekly": "Change the weekly times",
+      "add": "Add a delivery time",
+      "create": "Add time",
+      "save": "Save time",
+      "change": "Change",
+      "count": "{count, plural, one {# delivery time} other {# delivery times}}",
+      "none": "No delivery times on this day.",
+      "places": "{taken} of {capacity} places taken",
+      "open": "Open for orders",
+      "full": "Full",
+      "closed": "Ordering closed",
+      "inactive": "Closed by staff",
+      "byHand": "Added by hand",
+      "fixedTimes": "The date and clock times can't change: orders already show them. Close this time and add another instead.",
+      "date": "Date",
+      "clockHint": "Clock times are on the 24-hour international clock: 09:00 is 3:00 in the morning on the Ethiopian clock.",
+      "start": "Starts",
+      "end": "Ends",
+      "capacity": "Orders it can take",
+      "capacityHint": "Up to {max}. 0 takes no more orders. Lowering it never cancels orders already placed.",
+      "cutoff": "Ordering closes (minutes before the start)",
+      "cutoffHint": "Like 120 for 2 hours. Up to {max}.",
+      "zones": "Areas served",
+      "zonesHint": "Choose at least one.",
+      "active": "Open for orders",
+      "over": "This time is over and can't be changed.",
+      "notFound": "That delivery time doesn't exist.",
+      "done": {
+        "created": "Delivery time added.",
+        "saved": "Delivery time saved."
+      }
+    },
+    "templates": {
+      "title": "Weekly times",
+      "intro": "Each day, the shop makes delivery times from these for the next {days} days. Changing a weekly time doesn't change times already made.",
+      "daily": "Change one day's times",
+      "make": "Make times now",
+      "makeHint": "The shop does this by itself every day. Use it right after adding or changing weekly times.",
+      "add": "Add a weekly time",
+      "create": "Add weekly time",
+      "save": "Save weekly time",
+      "change": "Change or delete",
+      "delete": "Delete weekly time",
+      "deleteHint": "Times already made from it stay, with their orders.",
+      "none": "No weekly times yet.",
+      "paused": "Not in use",
+      "details": "{capacity, plural, one {# order} other {# orders}} · ordering closes {cutoff} minutes before",
+      "weekday": "Day of the week",
+      "capacityHint": "At least 1, up to {max}.",
+      "active": "In use",
+      "notFound": "That weekly time doesn't exist.",
+      "done": {
+        "created": "Weekly time added. Use “Make times now” to make its times.",
+        "saved": "Weekly time saved.",
+        "deleted": "Weekly time deleted.",
+        "made": "{count, plural, =0 {No new times: they were made already.} one {# delivery time made.} other {# delivery times made.}}"
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Every change to orders, payments, stock, prices, delivery and admins: who, what, before and after. Newest first.",
+      "type": "What changed",
+      "allTypes": "Everything",
+      "admin": "Who",
+      "allAdmins": "Everyone",
+      "filter": "Show entries",
+      "count": "{count, plural, one {# entry} other {# entries}}",
+      "none": "No entries.",
+      "removedAdmin": "A removed admin",
+      "system": "The shop (automatic)",
+      "customer": "A shopper",
+      "before": "Before",
+      "after": "After",
+      "pages": "Pages",
+      "newer": "Newer",
+      "older": "Older",
+      "types": {
+        "order": "Order",
+        "product": "Product",
+        "category": "Category",
+        "admin_user": "Admin",
+        "delivery_zone": "Delivery area",
+        "delivery_slot": "Delivery time",
+        "delivery_template": "Weekly time"
       }
     }
   }

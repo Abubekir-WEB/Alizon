@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, eq, gt, lt, type SQL, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableName, gt, lt, type SQL, sql } from 'drizzle-orm';
 import { alias, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Locale } from 'next-intl';
 import { z } from 'zod';
@@ -136,9 +136,13 @@ const PLACE_HOLDING_SQL = sql.raw(`(${PLACE_HOLDING_STATUSES.map((status) => `'$
  * reaches its capacity.
  */
 export function placesTakenSql(slotId: AnyPgColumn | number, now: Date): SQL<number> {
+  // Spelled out with its table: Drizzle leaves column names bare in a query on
+  // one table, and a bare "id" here would mean the order's id.
+  const slot =
+    typeof slotId === 'number' ? sql`${slotId}` : sql`${sql.identifier(getTableName(slotId.table))}.${sql.identifier(slotId.name)}`;
   return sql<number>`(
     SELECT count(*)::int FROM ${orders}
-    WHERE ${orders.deliverySlotId} = ${slotId}
+    WHERE ${orders.deliverySlotId} = ${slot}
       AND (${orders.status} IN ${PLACE_HOLDING_SQL}
         OR (${orders.status} = 'pending_payment'
           AND (${orders.expiresAt} IS NULL OR ${orders.expiresAt} > ${now.toISOString()}::timestamptz)))
