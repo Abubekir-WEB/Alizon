@@ -44,7 +44,7 @@ export default async function ImportPage() {
         <h1 className="text-2xl font-semibold text-primary-dark">{t('import.title')}</h1>
         <ol className="flex list-decimal flex-col gap-1 ps-6">
           <li>
-            <a href={`/api/admin/products-csv?locale=${locale}`} className="text-primary underline underline-offset-4" download>
+            <a href={`/api/admin/products-csv?locale=${locale}`} className={`${textLink} justify-start text-start`} download>
               {t('import.download')}
             </a>
           </li>

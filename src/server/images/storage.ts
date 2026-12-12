@@ -26,15 +26,18 @@ export function storageDriver(): 'r2' | 'local' | null {
   return process.env.NODE_ENV === 'production' ? null : 'local';
 }
 
+// The local driver's files are photos written at run time, never part of the
+// build: the turbopackIgnore comments keep `next build` from tracing (and
+// shipping) the whole project because of these run-time paths.
 export function localImageDir(): string {
-  return resolve(process.env.IMAGE_LOCAL_DIR || join(process.cwd(), '.data', 'images'));
+  return resolve(/*turbopackIgnore: true*/ process.env.IMAGE_LOCAL_DIR || join(/*turbopackIgnore: true*/ process.cwd(), '.data', 'images'));
 }
 
 /** Reads a stored file for /media (local driver only); null if there is none. */
 export async function readLocalImage(key: string): Promise<Uint8Array | null> {
   if (storageDriver() !== 'local' || !IMAGE_FILE_KEY.test(key)) return null;
   try {
-    return await readFile(join(localImageDir(), key));
+    return await readFile(/*turbopackIgnore: true*/ join(localImageDir(), key));
   } catch {
     return null;
   }
@@ -43,9 +46,9 @@ export async function readLocalImage(key: string): Promise<Uint8Array | null> {
 const localStorage: ImageStorage = {
   async put(key, body) {
     if (!IMAGE_FILE_KEY.test(key)) throw new Error('Bad image key');
-    const path = join(localImageDir(), key);
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, body);
+    const path = join(/*turbopackIgnore: true*/ localImageDir(), key);
+    await mkdir(/*turbopackIgnore: true*/ dirname(path), { recursive: true });
+    await writeFile(/*turbopackIgnore: true*/ path, body);
   },
 };
 

@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { Pool } from '@neondatabase/serverless';
+import { hashPassword } from '../src/db/admin-accounts';
 import { getTestDatabaseUrl } from '../src/db/test-database-url.mts';
 import { addDays, localDate, localTimeToUtc } from '../src/lib/addis-time';
 
@@ -129,6 +131,36 @@ export async function removeDeliveryZone(slug: string): Promise<void> {
 /** Sets a product's price, as an admin would (tests restore it afterwards). */
 export async function setPrice(slug: string, priceSantim: number): Promise<void> {
   await testPool().query('UPDATE products SET price_santim = $1 WHERE slug = $2', [priceSantim, slug]);
+}
+
+export type TestAdmin = { email: string; password: string; name: string };
+
+/**
+ * An admin account with a random password, as the owner would add one
+ * (`npm run db:test:setup` removes every admin before the next run).
+ */
+export async function createAdmin(role: 'owner' | 'staff'): Promise<TestAdmin> {
+  const admin = {
+    email: `e2e-${role}-${randomUUID()}@example.com`,
+    password: randomBytes(18).toString('base64url'),
+    name: role === 'owner' ? 'Test Owner' : 'Test Staff',
+  };
+  await testPool().query('INSERT INTO admin_users (email, name, password_hash, role) VALUES ($1, $2, $3, $4)', [
+    admin.email,
+    admin.name,
+    await hashPassword(admin.password),
+    role,
+  ]);
+  return admin;
+}
+
+/** A product's stock count, for checking what orders and cancellations did. */
+export async function stockOf(slug: string): Promise<number | null> {
+  const { rows } = await testPool().query<{ stock: number | null }>(
+    'SELECT stock_quantity AS stock FROM products WHERE slug = $1',
+    [slug],
+  );
+  return rows[0]?.stock ?? null;
 }
 
 export async function closeTestDatabase(): Promise<void> {

@@ -33,7 +33,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    // Locally there are no retries, so a failure keeps its trace instead.
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
   },
   projects: [
     {
