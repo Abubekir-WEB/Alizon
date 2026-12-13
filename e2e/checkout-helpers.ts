@@ -76,7 +76,16 @@ export async function setShopper(
   await context.addCookies(cookies);
 }
 
-export async function fillCheckout(page: Page, locale: Locale, details: Details) {
+export type PayMethod = 'chapa' | 'bank_transfer' | 'cash_on_delivery';
+
+/** Chooses how to pay on the checkout page (the first method offered is chosen already). */
+export async function choosePayment(page: Page, locale: Locale, method: PayMethod): Promise<void> {
+  const t = translator(locale);
+  await main(page).getByRole('radio', { name: t(`Checkout.payment.methods.${method}.title`) }).check();
+}
+
+/** Fills the checkout form. Orders in the tests pay by bank transfer unless a test says otherwise. */
+export async function fillCheckout(page: Page, locale: Locale, details: Details, method: PayMethod = 'bank_transfer') {
   const t = translator(locale);
   await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
   await page.getByLabel(t('Checkout.fields.name.label'), { exact: true }).fill(details.name);
@@ -84,6 +93,7 @@ export async function fillCheckout(page: Page, locale: Locale, details: Details)
   await page.getByLabel(t('Checkout.fields.address.label'), { exact: true }).fill(details.address);
   await page.getByLabel(t('Checkout.fields.landmark.label'), { exact: true }).fill(details.landmark);
   if (details.notes) await page.getByLabel(t('Checkout.fields.notes.label')).fill(details.notes);
+  await choosePayment(page, locale, method);
 }
 
 /** Chooses the first delivery time on the checkout page; returns its time as shown ("Morning 3:00–5:00 (9–11 AM)"). */
@@ -100,10 +110,15 @@ export async function timeText(time: Locator): Promise<string> {
 }
 
 /** Places an order from the current cart, for the delivery area already chosen; returns its number. */
-export async function placeOrder(page: Page, locale: Locale, details: Details): Promise<string> {
+export async function placeOrder(
+  page: Page,
+  locale: Locale,
+  details: Details,
+  method: PayMethod = 'bank_transfer',
+): Promise<string> {
   const t = translator(locale);
   await page.goto(`/${locale}/checkout`);
-  await fillCheckout(page, locale, details);
+  await fillCheckout(page, locale, details, method);
   await chooseFirstTime(page);
   await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
   await expect(page).toHaveURL(placedUrl(locale), { timeout: 20_000 });

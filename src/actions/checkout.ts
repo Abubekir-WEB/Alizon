@@ -1,12 +1,13 @@
 'use server';
 
 import { refresh } from 'next/cache';
-import { RedirectType, unstable_rethrow } from 'next/navigation';
+import { redirect as externalRedirect, RedirectType, unstable_rethrow } from 'next/navigation';
 import { redirect } from '@/i18n/navigation';
 import { CHECKOUT_FIELDS, type CheckoutField } from '@/lib/checkout-fields';
 import { placeOrder, type PlaceOrderResult } from '@/server/checkout';
 import { logError } from '@/server/log-error';
 import { withOrderGrant } from '@/server/order-access';
+import { startChapaPayment, type StartPaymentResult } from '@/server/payments/start';
 import { checkoutOutcomeQuery, type DeliveryMessages, describeCheckoutOutcome } from './checkout-answer';
 import {
   clientAddress,
@@ -35,6 +36,7 @@ export type CheckoutState = {
     | 'zone_unavailable'
     | 'slot_unavailable'
     | 'below_minimum'
+    | 'payment_unavailable'
     | 'rate_limited'
     | 'failed';
   /** Messages above the form, translated. */
@@ -54,6 +56,7 @@ const REFRESH_AFTER = new Set<CheckoutState['status']>([
   'zone_unavailable',
   'slot_unavailable',
   'below_minimum',
+  'payment_unavailable',
 ]);
 
 export async function placeOrderAction(_previous: CheckoutState, formData: FormData): Promise<CheckoutState> {
@@ -72,6 +75,7 @@ export async function placeOrderAction(_previous: CheckoutState, formData: FormD
         seen: formText(formData, 'seen'),
         zoneId: formText(formData, 'zoneId'),
         slotId: formText(formData, 'slotId'),
+        paymentMethod: formText(formData, 'paymentMethod'),
       },
       { cart: await readCart(), locale, clientKey: await clientAddress() },
     );
@@ -83,7 +87,28 @@ export async function placeOrderAction(_previous: CheckoutState, formData: FormD
 
   if (result.status === 'created') {
     await writeCart([]);
-    await writeOrderAccess(withOrderGrant(await readOrderAccess(), result.orderNumber));
+    const access = withOrderGrant(await readOrderAccess(), result.orderNumber);
+    await writeOrderAccess(access);
+    // Paying online: straight on to Chapa's checkout. If it can't be started the order
+    // is saved all the same, and its page offers "Pay now" (src/actions/payments.ts).
+    if (result.paymentMethod === 'chapa') {
+      let started: StartPaymentResult;
+      try {
+        started = await startChapaPayment(
+          { orderNumber: result.orderNumber },
+          { orderAccess: access, clientKey: await clientAddress() },
+        );
+      } catch (error) {
+        unstable_rethrow(error);
+        logError('placeOrderAction, starting payment', error);
+        started = { status: 'unavailable' };
+      }
+      if (started.status === 'redirect') externalRedirect(started.url, RedirectType.push);
+      redirect(
+        { href: { pathname: `/orders/${result.orderNumber}`, query: { placed: '1', pay: 'start_failed' } }, locale },
+        RedirectType.replace,
+      );
+    }
     // Replace: "Back" from the order page skips the checkout page.
     redirect(
       { href: { pathname: `/orders/${result.orderNumber}`, query: { placed: '1' } }, locale },

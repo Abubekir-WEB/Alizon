@@ -143,8 +143,6 @@
       }
     },
     "optional": "(አማራጭ)",
-    "paymentTitle": "ክፍያ",
-    "paymentText": "አሁን ምንም አይከፍሉም። ትዕዛዝዎንና ክፍያውን ለማረጋገጥ እንደውልልዎታለን።",
     "total": "ጠቅላላ",
     "placeOrder": "ትዕዛዙን ላክ",
     "placing": "ትዕዛዙ እየተላከ ነው…",
@@ -179,7 +177,27 @@
     "zoneUnavailable": "ወደ አካባቢዎ ከአሁን በኋላ አናደርስም። እባክዎ ሌላ አካባቢ ይምረጡ።",
     "slotFull": "ይቅርታ፣ ያ የማድረሻ ሰዓት አሁን ሞልቷል። እባክዎ ሌላ ሰዓት ይምረጡ።",
     "slotClosed": "ያንን የማድረሻ ሰዓት ከአሁን በኋላ መምረጥ አይቻልም። እባክዎ ሌላ ሰዓት ይምረጡ።",
-    "belowMinimum": "ትዕዛዝዎ ለአካባቢዎ ከተወሰነው ዝቅተኛ ትዕዛዝ በታች ነው። እባክዎ ተጨማሪ ምርቶችን ይጨምሩ ወይም ሌላ አካባቢ ይምረጡ።"
+    "belowMinimum": "ትዕዛዝዎ ለአካባቢዎ ከተወሰነው ዝቅተኛ ትዕዛዝ በታች ነው። እባክዎ ተጨማሪ ምርቶችን ይጨምሩ ወይም ሌላ አካባቢ ይምረጡ።",
+    "payment": {
+      "title": "እንዴት መክፈል ይፈልጋሉ?",
+      "none": "አሁን ምንም የክፍያ መንገድ የለም። እባክዎ ቆይተው እንደገና ይሞክሩ ወይም ይደውሉልን።",
+      "methods": {
+        "chapa": {
+          "title": "በቻፓ በመስመር ላይ ይክፈሉ",
+          "text": "በሞባይል ገንዘብ ወይም በባንክ ካርድ በቻፓ ደህንነቱ በተጠበቀ ገጽ ይክፈሉ። ክፍያው ሲሳካ ትዕዛዝዎ ይረጋገጣል።"
+        },
+        "bank_transfer": {
+          "title": "የባንክ ዝውውር",
+          "text": "ትዕዛዙን ካዘዙ በኋላ የባንክ አካውንታችንን እናሳያለን። ከባንክዎ ወይም ከሞባይል ባንኪንግ ይክፈሉ፤ ገንዘቡ ሲደርሰን ትዕዛዝዎን እናረጋግጣለን።"
+        },
+        "cash_on_delivery": {
+          "title": "ሲደርስ በጥሬ ገንዘብ መክፈል",
+          "text": "ትዕዛዝዎ ሲደርስ ለአድራሹ በጥሬ ገንዘብ ይክፈሉ። እስከ {max} ለሚደርሱ ትዕዛዞች።",
+          "newCustomer": "ከዚህ በፊት ከእኛ አዝዘው የማያውቁ ከሆነ፣ ከማሸጋችን በፊት ትዕዛዙን ለማረጋገጥ እንደውልልዎታለን።"
+        }
+      }
+    },
+    "paymentUnavailable": "የመረጡት የክፍያ መንገድ አሁን አይሰራም። እባክዎ ሌላ ይምረጡ።"
   },
   "Delivery": {
     "areaTitle": "የማድረሻ አካባቢ",
@@ -232,7 +250,6 @@
     "title": "ትዕዛዝዎ",
     "heading": "ትዕዛዝ <nowrap>{number}</nowrap>",
     "placedTitle": "እናመሰግናለን! ትዕዛዝዎ ተመዝግቧል።",
-    "placedText": "ትዕዛዝዎንና ክፍያውን ለማረጋገጥ እንደውልልዎታለን።",
     "keepNumber": "የትዕዛዝ ቁጥርዎን {number} ያስቀምጡ፤ በእሱና በስልክ ቁጥርዎ ይህን ትዕዛዝ እንደገና ማግኘት ይችላሉ።",
     "statusLabel": "ሁኔታ፦",
     "status": {
@@ -242,7 +259,8 @@
       "expired": "ጊዜው አልፎበታል (በጊዜው አልተከፈለም)",
       "packing": "በመታሸግ ላይ",
       "out_for_delivery": "ወደ እርስዎ በመምጣት ላይ",
-      "delivered": "ደርሷል"
+      "delivered": "ደርሷል",
+      "awaiting_delivery_payment": "ተረጋግጧል፣ ሲደርስ ይከፈላል"
     },
     "itemsTitle": "ምርቶች",
     "lineQuantity": "{count} × {name}",
@@ -257,7 +275,81 @@
     "noAccessTitle": "ትዕዛዝዎን ያግኙ",
     "noAccessText": "ይህን ትዕዛዝ ለማየት የትዕዛዝ ቁጥሩንና ያዘዙበትን ስልክ ቁጥር ያስገቡ።",
     "area": "የማድረሻ አካባቢ",
-    "deliveryTime": "የማድረሻ ሰዓት"
+    "deliveryTime": "የማድረሻ ሰዓት",
+    "placedByMethod": {
+      "chapa": "ለማረጋገጥ አሁን በመስመር ላይ ይክፈሉ።",
+      "bank_transfer": "ለማረጋገጥ ከታች ያለውን የባንክ ዝውውር ይላኩ።",
+      "cash_on_delivery": "ሲደርስ በጥሬ ገንዘብ ይከፍላሉ። መጀመሪያ ለማረጋገጥ ልንደውልልዎ እንችላለን።"
+    },
+    "payment": {
+      "title": "ክፍያ",
+      "sending": "እባክዎ ይጠብቁ…",
+      "payNow": "አሁን በቻፓ ይክፈሉ",
+      "tryAgain": "እንደገና ለመክፈል ይሞክሩ",
+      "checkAgain": "ክፍያዬን ፈትሽ",
+      "checkHint": "ከፍለዋል? ለመፈተሽ እዚህ ይጫኑ። አንድ ደቂቃ ሊወስድ ይችላል።",
+      "payWithin": "እባክዎ በ{duration} ውስጥ ይክፈሉ። ከዚያ በኋላ ትዕዛዙ ይሰረዛል።",
+      "minutes": "{count, plural, one {# ደቂቃ} other {# ደቂቃዎች}}",
+      "hours": "{count, plural, one {# ሰዓት} other {# ሰዓታት}}",
+      "chapa": {
+        "start": "ጠቅላላዎ {total} ነው። በቻፓ ደህንነቱ በተጠበቀ ገጽ ለመክፈል ቁልፉን ይጫኑ።",
+        "open": "የክፍያ ገጽዎ ዝግጁ ነው። {total} ለመክፈል ለመቀጠል ቁልፉን ይጫኑ።",
+        "retry": "ያለፈው ክፍያ አልተሳካም። እንደገና መሞከር ይችላሉ።",
+        "paid": "ክፍያዎ ተረጋግጧል። እናመሰግናለን!",
+        "review": "ክፍያዎ ደርሶናል፤ ቡድናችን እየፈተሸው ነው። የሚያስፈልገን ነገር ካለ እንደውልልዎታለን።",
+        "notPaid": "ይህ ትዕዛዝ አልተከፈለም፤ ከአሁን በኋላም መክፈል አይቻልም።"
+      },
+      "bank": {
+        "title": "በባንክ ዝውውር ይክፈሉ",
+        "paid": "የባንክ ዝውውርዎ ደርሶናል። እናመሰግናለን!",
+        "intro": "እባክዎ {total} ወደዚህ አካውንት ይላኩ፦",
+        "bank": "ባንክ",
+        "accountName": "የአካውንት ስም",
+        "accountNumber": "የአካውንት ቁጥር",
+        "reference": "የክፍያ ማጣቀሻ",
+        "referenceHelp": "ክፍያዎን ማግኘት እንድንችል በዝውውሩ ማጣቀሻ ወይም ማስታወሻ ላይ {number} ይጻፉ።",
+        "next": "ገንዘቡ ሲደርሰን ትዕዛዙን እናረጋግጣለን። ሌላ ምንም ማድረግ አያስፈልግዎትም።",
+        "missing": "የባንክ መረጃችን አሁን አይገኝም። ለመክፈል እባክዎ ይደውሉልን።"
+      },
+      "cod": {
+        "title": "ሲደርስ በጥሬ ገንዘብ መክፈል",
+        "paid": "ገንዘቡ ደርሶናል። እናመሰግናለን!",
+        "text": "ትዕዛዝዎ ሲደርስ {total} በጥሬ ገንዘብ ያዘጋጁ።",
+        "confirm": "ከማሸጋችን በፊት ትዕዛዙን ለማረጋገጥ እንደውልልዎታለን። እባክዎ ስልክዎን ክፍት ያድርጉ።",
+        "next": "ትዕዛዝዎ ተረጋግጧል። እባክዎ ለአድራሹ በጥሬ ገንዘብ ይክፈሉ።",
+        "within": "ትዕዛዙን በ{duration} ውስጥ ማረጋገጥ ካልቻልን ይሰረዛል።"
+      },
+      "pay": {
+        "paid": {
+          "title": "ክፍያ ደርሷል",
+          "text": "እናመሰግናለን! ትዕዛዝዎ ተከፍሏል።"
+        },
+        "pending": {
+          "title": "ክፍያዎን አሁንም እየፈተሽን ነው",
+          "text": "ጥቂት ደቂቃዎች ሊወስድ ይችላል። ከፍለው ከሆነ፣ ትንሽ ቆይተው «ክፍያዬን ፈትሽ» ይጫኑ።"
+        },
+        "failed": {
+          "title": "ክፍያው አልተሳካም",
+          "text": "ክፍያው አልተጠናቀቀም። እንደገና መሞከር ይችላሉ።"
+        },
+        "review": {
+          "title": "ክፍያዎን እየፈተሽን ነው",
+          "text": "ቡድናችን መፈተሽ ያለበት ክፍያ ደርሶናል። እንደውልልዎታለን።"
+        },
+        "start_failed": {
+          "title": "የክፍያ ገጹን መክፈት አልቻልንም",
+          "text": "ትዕዛዝዎ ተመዝግቧል። እንደገና ለመሞከር «አሁን በቻፓ ይክፈሉ» ይጫኑ።"
+        },
+        "too_late": {
+          "title": "በመስመር ላይ ለመክፈል ዘግይቷል",
+          "text": "ይህን ትዕዛዝ ለመክፈል የተሰጠው ጊዜ ሊያልቅ ነው። እባክዎ ይደውሉልን ወይም አዲስ ትዕዛዝ ያዙ።"
+        },
+        "rate_limited": {
+          "title": "በጣም ብዙ ሙከራዎች",
+          "text": "እባክዎ ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።"
+        }
+      }
+    }
   },
   "OrderLookup": {
     "title": "ትዕዛዝዎን ያግኙ",
@@ -306,7 +398,9 @@
       "zones": "የማድረሻ አካባቢዎች",
       "slots": "የማድረሻ ሰዓቶች",
       "slotTemplates": "ሳምንታዊ ሰዓቶች",
-      "audit": "የለውጥ መዝገብ"
+      "audit": "የለውጥ መዝገብ",
+      "payments": "የሚፈተሹ ክፍያዎች",
+      "paymentSettings": "የክፍያ ቅንብሮች"
     },
     "login": {
       "title": "የአስተዳዳሪ መግቢያ",
@@ -397,7 +491,9 @@
       "seeWaiting": "ይመልከቷቸው",
       "seeLowStock": "ምርቶቹን ይመልከቱ",
       "busy": "የተጨናነቁ የማድረሻ ሰዓቶች (በሚቀጥሉት 48 ሰዓታት)",
-      "busyNone": "በሚቀጥሉት 48 ሰዓታት 80% ወይም ከዚያ በላይ የሞላ የማድረሻ ሰዓት የለም።"
+      "busyNone": "በሚቀጥሉት 48 ሰዓታት 80% ወይም ከዚያ በላይ የሞላ የማድረሻ ሰዓት የለም።",
+      "paymentsToReview": "የሚፈተሹ ክፍያዎች",
+      "seePayments": "ዝርዝሩን ክፈት"
     },
     "status": {
       "pending_payment": "ክፍያ በመጠበቅ ላይ",
@@ -406,7 +502,8 @@
       "out_for_delivery": "ለማድረስ ወጥቷል",
       "delivered": "ደርሷል",
       "cancelled": "ተሰርዟል",
-      "expired": "ጊዜው አልፏል፣ በጊዜ አልተከፈለም"
+      "expired": "ጊዜው አልፏል፣ በጊዜ አልተከፈለም",
+      "awaiting_delivery_payment": "ሲደርስ የሚከፈል"
     },
     "orders": {
       "title": "ትዕዛዞች",
@@ -445,7 +542,8 @@
       "payment": "ክፍያ",
       "method": {
         "bank_transfer": "የባንክ ዝውውር",
-        "chapa": "ቻፓ (በመስመር ላይ)"
+        "chapa": "ቻፓ (በመስመር ላይ)",
+        "cash_on_delivery": "ሲደርስ በጥሬ ገንዘብ"
       },
       "notPaid": "ገና አልተከፈለም።",
       "payBy": "እስከ {time} ካልተከፈለ፣ ትዕዛዙ የማድረሻ ቦታውንና ክምችቱን ይመልሳል።",
@@ -488,13 +586,24 @@
       "done": {
         "status": "ሁኔታው ተቀይሯል።",
         "paid": "ክፍያው ተረጋግጧል። ትዕዛዙ ተከፍሏል።",
-        "cancelled": "ትዕዛዙ ተሰርዟል። ክምችቱና የማድረሻ ቦታው ተመልሰዋል።"
+        "cancelled": "ትዕዛዙ ተሰርዟል። ክምችቱና የማድረሻ ቦታው ተመልሰዋል።",
+        "reverified": "ቻፓ እንደገና ተጠይቋል።",
+        "cod_confirmed": "ተረጋግጧል። ትዕዛዙ አሁን መታሸግ ይችላል።",
+        "cash_collected": "ገንዘቡ ተመዝግቧል። ትዕዛዙ ደርሷል፤ ተከፍሏልም።"
       },
       "problem": {
         "not_allowed": "ትዕዛዙ በመሃሉ ተቀይሯል፣ ስለዚህ ምንም አልተደረገም። ሁኔታውን ያረጋግጡና እንደገና ይሞክሩ።",
         "amount_mismatch": "መጠኑ የትዕዛዙ ጠቅላላ {total} መሆን አለበት። ደንበኛው የተለየ መጠን ከከፈለ አያረጋግጡ፤ ይደውሉላቸው።",
         "reference_used": "ይህ የባንክ ማጣቀሻ ሌላ ትዕዛዝ ከፍሏል።",
-        "slot_full": "የክፍያ ጊዜው አልፏል፣ የማድረሻ ጊዜውም አሁን ሞልቷል፤ ስለዚህ ትዕዛዙ እንደተከፈለ ሊመዘገብ አይችልም። ደንበኛውን ይደውሉ።"
+        "slot_full": "የክፍያ ጊዜው አልፏል፣ የማድረሻ ጊዜውም አሁን ሞልቷል፤ ስለዚህ ትዕዛዙ እንደተከፈለ ሊመዘገብ አይችልም። ደንበኛውን ይደውሉ።",
+        "cod_not_confirmed": "ከማሸግዎ በፊት ለደንበኛው ደውለው ትዕዛዙን ያረጋግጡ።"
+      },
+      "checked": {
+        "paid": "ክፍያው ተረጋግጧል፤ ትዕዛዙ ተከፍሏል።",
+        "pending": "ቻፓ ክፍያው ገና አልተጠናቀቀም ይላል።",
+        "failed": "ቻፓ ክፍያው አልተሳካም ወይም ተሰርዟል ይላል።",
+        "review": "ክፍያው መፈተሽ አለበት፦ ከታች ይመልከቱ።",
+        "error": "ቻፓን ማግኘት አልተቻለም። ከደቂቃ በኋላ እንደገና ይሞክሩ።"
       }
     },
     "slip": {
@@ -514,7 +623,8 @@
       "today": "ዛሬ",
       "count": "የሚደርሱ ትዕዛዞች፦ {count}",
       "none": "በዚህ ቀን የሚደርስ የተከፈለ ትዕዛዝ የለም።",
-      "packs": "{count} ፓኬቶች"
+      "packs": "{count} ፓኬቶች",
+      "collect": "{amount} በጥሬ ገንዘብ ይቀበሉ"
     },
     "products": {
       "title": "ምርቶች",
@@ -857,7 +967,123 @@
         "admin_user": "አስተዳዳሪ",
         "delivery_zone": "የማድረሻ አካባቢ",
         "delivery_slot": "የማድረሻ ሰዓት",
-        "delivery_template": "ሳምንታዊ ሰዓት"
+        "delivery_template": "ሳምንታዊ ሰዓት",
+        "payment": "ክፍያ",
+        "payment_settings": "የክፍያ ቅንብሮች"
+      }
+    },
+    "testMode": "የሙከራ ሁነታ፦ የመስመር ላይ ክፍያዎች የቻፓ የሙከራ ቁልፎችን ይጠቀማሉ። እውነተኛ ገንዘብ አይንቀሳቀስም።",
+    "pay": {
+      "title": "የክፍያ ሙከራዎች",
+      "attempt": "ሙከራ {number}፦ {method}",
+      "amount": "የሚጠበቀው፦ {amount}",
+      "reported": "ቻፓ ያሳወቀው፦ {amount}",
+      "reference": "የእኛ ማጣቀሻ፦ {reference}",
+      "chapaReference": "የቻፓ ማጣቀሻ፦ {reference}",
+      "providerStatus": "የቻፓ ሁኔታ፦ {status}",
+      "checked": "መጨረሻ የተፈተሸው {time}",
+      "neverChecked": "ገና አልተፈተሸም",
+      "paidAt": "የተከፈለው {time}",
+      "paidWith": "{amount} ተከፍሏል",
+      "codConfirmedAt": "ተደውሎ የተረጋገጠው {time}",
+      "codWaitsConfirm": "የስልክ ማረጋገጫ በመጠበቅ ላይ",
+      "history": "ከቻፓ ጋር የተደረጉ ፍተሻዎች",
+      "checkLine": "{time}፦ {source}፣ {result} (ቻፓ፦ {status})",
+      "reverify": "በቻፓ እንደገና አረጋግጥ",
+      "reverifyHint": "ቻፓን በዚህ ክፍያ ምን እንደተከሰተ ይጠይቃል። እንደተከፈለ ምልክት ማድረግ የሚችለው የቻፓ መልስ ብቻ ነው።",
+      "needsReviewNotice": "ለዚህ ትዕዛዝ የተደረገ አንድ ክፍያ መፈተሽ አለበት።",
+      "openReview": "ዝርዝሩን ክፈት",
+      "confirmCodTitle": "የስልክ ማረጋገጫ ያስፈልጋል",
+      "confirmCodHint": "ይህ ደንበኛ ከዚህ በፊት ትዕዛዝ አልተቀበለም። ወደ {phone} ይደውሉ፣ ከዚያ ያረጋግጡ።",
+      "confirmCod": "ለደንበኛው ደውዬ አረጋግጫለሁ",
+      "collectCash": "ደርሷል፣ ገንዘብ ተቀብያለሁ",
+      "cashAmount": "የተቀበሉት ገንዘብ (ብር)",
+      "cashAmountHint": "የትዕዛዙ ጠቅላላ {total} ነው። ትክክለኛው ጠቅላላ ብቻ ይቀበላል።",
+      "collectCashConfirm": "የተቀበልኩትን ገንዘብ አረጋግጥ",
+      "status": {
+        "created": "አልተጀመረም",
+        "pending": "ደንበኛውን በመጠበቅ ላይ",
+        "paid": "ተከፍሏል",
+        "failed": "አልተሳካም",
+        "cancelled": "ተሰርዟል",
+        "expired": "ጊዜው አልፏል",
+        "needs_review": "መፈተሽ አለበት",
+        "resolved": "ከፍተሻ በኋላ ተዘግቷል",
+        "initiation_failed": "መጀመር አልተቻለም"
+      },
+      "reason": {
+        "amount_mismatch": "ቻፓ ከትዕዛዙ ጠቅላላ የተለየ መጠን ያሳውቃል",
+        "currency_mismatch": "ቻፓ ከብር (ETB) ሌላ ገንዘብ ያሳውቃል",
+        "reference_mismatch": "የቻፓ መልስ ከክፍያ ማጣቀሻችን ጋር አይመሳሰልም",
+        "order_cancelled": "ይህ ክፍያ ከመድረሱ በፊት ትዕዛዙ ተሰርዞ ነበር",
+        "order_expired": "ይህ ክፍያ ከመድረሱ በፊት የትዕዛዙ ጊዜ አልፎ ነበር",
+        "slot_full": "ይህ ክፍያ ከመድረሱ በፊት የማድረሻ ሰዓቱ ሞልቶ ነበር",
+        "duplicate_payment": "ትዕዛዙ ቀድሞውኑ በሌላ መንገድ ተከፍሎ ነበር",
+        "unexpected_status": "ቻፓ የማናውቀውን ሁኔታ አሳውቋል"
+      },
+      "source": {
+        "return": "ደንበኛው ከቻፓ ተመልሷል",
+        "callback": "የቻፓ ጥሪ",
+        "webhook": "የቻፓ ዌብሁክ",
+        "admin": "የአስተዳዳሪ ፍተሻ",
+        "sweep": "አውቶማቲክ ፍተሻ",
+        "start": "ሲጀመር"
+      },
+      "outcome": {
+        "paid": "ተከፍሏል",
+        "pending": "አሁንም በመጠባበቅ ላይ",
+        "failed": "አልተሳካም",
+        "review": "መፈተሽ አለበት",
+        "error": "መልስ የለም",
+        "already_paid": "ቀድሞ ተከፍሏል"
+      }
+    },
+    "review": {
+      "title": "የሚፈተሹ ክፍያዎች",
+      "intro": "ቻፓ እነዚህን ክፍያዎች አረጋግጧል፤ ነገር ግን ከትዕዛዙ ጋር የማይመሳሰል ነገር ስላለ በራሳቸው አልተመዘገቡም። እያንዳንዳቸውን ይፈትሹ፣ ካስፈለገ ለደንበኛው ይደውሉ፣ ገንዘቡን ይመልሱ ወይም ትዕዛዙን ያስተካክሉ። ዝርዝሩን መዝጋት የሚችለው ባለቤቱ ብቻ ነው።",
+      "none": "የሚፈተሽ ምንም ነገር የለም።",
+      "done": "ተዘግቷል። ማስታወሻዎ በለውጥ መዝገቡ ውስጥ አለ።",
+      "notFound": "ያ ክፍያ ከአሁን በኋላ ፍተሻ እየጠበቀ አይደለም።",
+      "flagged": "የተመዘገበው {time}",
+      "resolve": "ይህን ዝርዝር ዝጋ",
+      "note": "ምን ተደረገ?",
+      "noteHint": "ለምሳሌ፦ በቻፓ ዳሽቦርድ ተመልሷል፣ ለደንበኛው ተደውሏል። ቢያንስ 3 ፊደላት።",
+      "confirmResolve": "ይህን ዝርዝር ዝጋ",
+      "ownerOnly": "ይህን ዝርዝር መዝጋት የሚችለው ባለቤቱ ብቻ ነው።"
+    },
+    "paySettings": {
+      "title": "የክፍያ ቅንብሮች",
+      "intro": "ደንበኞች እንዴት መክፈል እንደሚችሉ። ለውጦች ለአዲስ ትዕዛዞች ይተገበራሉ፤ በለውጥ መዝገቡም ይጻፋሉ።",
+      "chapa": {
+        "off": "የቻፓ የመስመር ላይ ክፍያ፦ ጠፍቷል (ቁልፍ አልተዘጋጀም)።",
+        "test": "የቻፓ የመስመር ላይ ክፍያ፦ በርቷል፣ የሙከራ ሁነታ።",
+        "live": "የቻፓ የመስመር ላይ ክፍያ፦ በርቷል፣ እውነተኛ ሁነታ።"
+      },
+      "bank": "የባንክ ዝውውር",
+      "bankHint": "ደንበኞች ካዘዙ በኋላ ይህን አካውንት ያያሉ። የባንክ ዝውውርን ለማጥፋት ሦስቱንም መስኮች ባዶ ይተዉ።",
+      "bankName": "ባንክ",
+      "bankAccountName": "የአካውንት ስም",
+      "bankAccountNumber": "የአካውንት ቁጥር",
+      "bankNote": "ለደንበኞች ማስታወሻ (አማራጭ)",
+      "cod": "ሲደርስ በጥሬ ገንዘብ መክፈል",
+      "codEnabled": "ሲደርስ በጥሬ ገንዘብ መክፈልን አቅርብ",
+      "codMax": "በጥሬ ገንዘብ የሚከፈል ትልቁ ትዕዛዝ (ብር)",
+      "codMaxHint": "ከዚህ የሚበልጡ ትዕዛዞች በጥሬ ገንዘብ መክፈል አይችሉም።",
+      "codNewCustomer": "ለአዲስ ደንበኛ ከማሸግ በፊት ደውል",
+      "windows": "የመክፈያ ጊዜ (ደቂቃ)",
+      "windowsHint": "ከዚህ ጊዜ በኋላ ያልተከፈለ ትዕዛዝ ይሰረዛል፤ ክምችቱንና የማድረሻ ቦታውንም ይመልሳል። ከ10 እስከ 10080 ደቂቃ።",
+      "chapaWindow": "የመስመር ላይ ክፍያ (ቻፓ)",
+      "bankWindow": "የባንክ ዝውውር",
+      "codConfirmWindow": "ሲደርስ ለሚከፈል ትዕዛዝ የስልክ ማረጋገጫ",
+      "save": "ቅንብሮችን አስቀምጥ",
+      "done": "ቅንብሮች ተቀምጠዋል።",
+      "fixFields": "እባክዎ ከታች ምልክት የተደረገባቸውን መስኮች ይፈትሹ።",
+      "problem": {
+        "required": "ይህን ይሙሉ።",
+        "too_long": "ቢበዛ {max} ፊደላት ይጠቀሙ።",
+        "too_short": "በጣም አጭር ነው።",
+        "invalid": "ይህ እሴት ትክክል አይደለም።",
+        "partial_bank": "ባንኩን፣ የአካውንት ስሙንና የአካውንት ቁጥሩን አንድ ላይ ይሙሉ፤ አለዚያ ሁሉንም ባዶ ይተዉ።"
       }
     }
   },
@@ -1006,8 +1232,6 @@
         }
       },
       "optional": "needs native review",
-      "paymentTitle": "needs native review",
-      "paymentText": "needs native review",
       "total": "needs native review",
       "placeOrder": "needs native review",
       "placing": "needs native review",
@@ -1042,7 +1266,27 @@
       "zoneUnavailable": "needs native review",
       "slotFull": "needs native review",
       "slotClosed": "needs native review",
-      "belowMinimum": "needs native review"
+      "belowMinimum": "needs native review",
+      "payment": {
+        "title": "needs native review",
+        "none": "needs native review",
+        "methods": {
+          "chapa": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "bank_transfer": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "cash_on_delivery": {
+            "title": "needs native review",
+            "text": "needs native review",
+            "newCustomer": "needs native review"
+          }
+        }
+      },
+      "paymentUnavailable": "needs native review"
     },
     "Delivery": {
       "areaTitle": "needs native review",
@@ -1095,7 +1339,6 @@
       "title": "needs native review",
       "heading": "needs native review",
       "placedTitle": "needs native review",
-      "placedText": "needs native review",
       "keepNumber": "needs native review",
       "statusLabel": "needs native review",
       "status": {
@@ -1105,7 +1348,8 @@
         "expired": "needs native review",
         "packing": "needs native review",
         "out_for_delivery": "needs native review",
-        "delivered": "needs native review"
+        "delivered": "needs native review",
+        "awaiting_delivery_payment": "needs native review"
       },
       "itemsTitle": "needs native review",
       "lineQuantity": "needs native review",
@@ -1120,7 +1364,81 @@
       "noAccessTitle": "needs native review",
       "noAccessText": "needs native review",
       "area": "needs native review",
-      "deliveryTime": "needs native review"
+      "deliveryTime": "needs native review",
+      "placedByMethod": {
+        "chapa": "needs native review",
+        "bank_transfer": "needs native review",
+        "cash_on_delivery": "needs native review"
+      },
+      "payment": {
+        "title": "needs native review",
+        "sending": "needs native review",
+        "payNow": "needs native review",
+        "tryAgain": "needs native review",
+        "checkAgain": "needs native review",
+        "checkHint": "needs native review",
+        "payWithin": "needs native review",
+        "minutes": "needs native review",
+        "hours": "needs native review",
+        "chapa": {
+          "start": "needs native review",
+          "open": "needs native review",
+          "retry": "needs native review",
+          "paid": "needs native review",
+          "review": "needs native review",
+          "notPaid": "needs native review"
+        },
+        "bank": {
+          "title": "needs native review",
+          "paid": "needs native review",
+          "intro": "needs native review",
+          "bank": "needs native review",
+          "accountName": "needs native review",
+          "accountNumber": "needs native review",
+          "reference": "needs native review",
+          "referenceHelp": "needs native review",
+          "next": "needs native review",
+          "missing": "needs native review"
+        },
+        "cod": {
+          "title": "needs native review",
+          "paid": "needs native review",
+          "text": "needs native review",
+          "confirm": "needs native review",
+          "next": "needs native review",
+          "within": "needs native review"
+        },
+        "pay": {
+          "paid": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "pending": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "failed": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "review": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "start_failed": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "too_late": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "rate_limited": {
+            "title": "needs native review",
+            "text": "needs native review"
+          }
+        }
+      }
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1169,7 +1487,9 @@
         "zones": "needs native review",
         "slots": "needs native review",
         "slotTemplates": "needs native review",
-        "audit": "needs native review"
+        "audit": "needs native review",
+        "payments": "needs native review",
+        "paymentSettings": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -1260,7 +1580,9 @@
         "seeWaiting": "needs native review",
         "seeLowStock": "needs native review",
         "busy": "needs native review",
-        "busyNone": "needs native review"
+        "busyNone": "needs native review",
+        "paymentsToReview": "needs native review",
+        "seePayments": "needs native review"
       },
       "status": {
         "pending_payment": "needs native review",
@@ -1269,7 +1591,8 @@
         "out_for_delivery": "needs native review",
         "delivered": "needs native review",
         "cancelled": "needs native review",
-        "expired": "needs native review"
+        "expired": "needs native review",
+        "awaiting_delivery_payment": "needs native review"
       },
       "orders": {
         "title": "needs native review",
@@ -1308,7 +1631,8 @@
         "payment": "needs native review",
         "method": {
           "bank_transfer": "needs native review",
-          "chapa": "needs native review"
+          "chapa": "needs native review",
+          "cash_on_delivery": "needs native review"
         },
         "notPaid": "needs native review",
         "payBy": "needs native review",
@@ -1351,13 +1675,24 @@
         "done": {
           "status": "needs native review",
           "paid": "needs native review",
-          "cancelled": "needs native review"
+          "cancelled": "needs native review",
+          "reverified": "needs native review",
+          "cod_confirmed": "needs native review",
+          "cash_collected": "needs native review"
         },
         "problem": {
           "not_allowed": "needs native review",
           "amount_mismatch": "needs native review",
           "reference_used": "needs native review",
-          "slot_full": "needs native review"
+          "slot_full": "needs native review",
+          "cod_not_confirmed": "needs native review"
+        },
+        "checked": {
+          "paid": "needs native review",
+          "pending": "needs native review",
+          "failed": "needs native review",
+          "review": "needs native review",
+          "error": "needs native review"
         }
       },
       "slip": {
@@ -1377,7 +1712,8 @@
         "today": "needs native review",
         "count": "needs native review",
         "none": "needs native review",
-        "packs": "needs native review"
+        "packs": "needs native review",
+        "collect": "needs native review"
       },
       "products": {
         "title": "needs native review",
@@ -1720,7 +2056,123 @@
           "admin_user": "needs native review",
           "delivery_zone": "needs native review",
           "delivery_slot": "needs native review",
-          "delivery_template": "needs native review"
+          "delivery_template": "needs native review",
+          "payment": "needs native review",
+          "payment_settings": "needs native review"
+        }
+      },
+      "testMode": "needs native review",
+      "pay": {
+        "title": "needs native review",
+        "attempt": "needs native review",
+        "amount": "needs native review",
+        "reported": "needs native review",
+        "reference": "needs native review",
+        "chapaReference": "needs native review",
+        "providerStatus": "needs native review",
+        "checked": "needs native review",
+        "neverChecked": "needs native review",
+        "paidAt": "needs native review",
+        "paidWith": "needs native review",
+        "codConfirmedAt": "needs native review",
+        "codWaitsConfirm": "needs native review",
+        "history": "needs native review",
+        "checkLine": "needs native review",
+        "reverify": "needs native review",
+        "reverifyHint": "needs native review",
+        "needsReviewNotice": "needs native review",
+        "openReview": "needs native review",
+        "confirmCodTitle": "needs native review",
+        "confirmCodHint": "needs native review",
+        "confirmCod": "needs native review",
+        "collectCash": "needs native review",
+        "cashAmount": "needs native review",
+        "cashAmountHint": "needs native review",
+        "collectCashConfirm": "needs native review",
+        "status": {
+          "created": "needs native review",
+          "pending": "needs native review",
+          "paid": "needs native review",
+          "failed": "needs native review",
+          "cancelled": "needs native review",
+          "expired": "needs native review",
+          "needs_review": "needs native review",
+          "resolved": "needs native review",
+          "initiation_failed": "needs native review"
+        },
+        "reason": {
+          "amount_mismatch": "needs native review",
+          "currency_mismatch": "needs native review",
+          "reference_mismatch": "needs native review",
+          "order_cancelled": "needs native review",
+          "order_expired": "needs native review",
+          "slot_full": "needs native review",
+          "duplicate_payment": "needs native review",
+          "unexpected_status": "needs native review"
+        },
+        "source": {
+          "return": "needs native review",
+          "callback": "needs native review",
+          "webhook": "needs native review",
+          "admin": "needs native review",
+          "sweep": "needs native review",
+          "start": "needs native review"
+        },
+        "outcome": {
+          "paid": "needs native review",
+          "pending": "needs native review",
+          "failed": "needs native review",
+          "review": "needs native review",
+          "error": "needs native review",
+          "already_paid": "needs native review"
+        }
+      },
+      "review": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "none": "needs native review",
+        "done": "needs native review",
+        "notFound": "needs native review",
+        "flagged": "needs native review",
+        "resolve": "needs native review",
+        "note": "needs native review",
+        "noteHint": "needs native review",
+        "confirmResolve": "needs native review",
+        "ownerOnly": "needs native review"
+      },
+      "paySettings": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "chapa": {
+          "off": "needs native review",
+          "test": "needs native review",
+          "live": "needs native review"
+        },
+        "bank": "needs native review",
+        "bankHint": "needs native review",
+        "bankName": "needs native review",
+        "bankAccountName": "needs native review",
+        "bankAccountNumber": "needs native review",
+        "bankNote": "needs native review",
+        "cod": "needs native review",
+        "codEnabled": "needs native review",
+        "codMax": "needs native review",
+        "codMaxHint": "needs native review",
+        "codNewCustomer": "needs native review",
+        "windows": "needs native review",
+        "windowsHint": "needs native review",
+        "chapaWindow": "needs native review",
+        "bankWindow": "needs native review",
+        "codConfirmWindow": "needs native review",
+        "save": "needs native review",
+        "done": "needs native review",
+        "fixFields": "needs native review",
+        "problem": {
+          "required": "needs native review",
+          "too_long": "needs native review",
+          "too_short": "needs native review",
+          "invalid": "needs native review",
+          "partial_bank": "needs native review"
         }
       }
     }

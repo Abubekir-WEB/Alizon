@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, asc, count, eq, gte, isNotNull, isNull, lt, lte, min, or, sql } from 'drizzle-orm';
 import { getDb } from '@/db/client';
-import { deliverySlots, orders, products } from '@/db/schema';
+import { deliverySlots, orders, payments, products } from '@/db/schema';
 import { type LocalDate, localDate, localEndMinute, localMinuteOfDay, localTimeToUtc } from '@/lib/addis-time';
 import { placesTakenSql } from '../delivery';
 import { type AdminContext, authorize } from './auth';
@@ -27,6 +27,8 @@ export type Dashboard = {
   waitingPayment: number;
   oldestWaiting: Date | null;
   lowStock: number;
+  /** Online payments Chapa confirmed that wait for an admin to look (Milestone 5). */
+  paymentsToReview: number;
   busySlots: BusySlot[];
 };
 
@@ -53,6 +55,10 @@ export async function getDashboard(_input: Record<string, never>, context: Admin
         or(isNull(orders.expiresAt), sql`${orders.expiresAt} > ${now.toISOString()}::timestamptz`),
       ),
     );
+  const [{ paymentsToReview }] = await db
+    .select({ paymentsToReview: count() })
+    .from(payments)
+    .where(eq(payments.status, 'needs_review'));
   const [{ lowStock }] = await db
     .select({ lowStock: count() })
     .from(products)
@@ -80,6 +86,7 @@ export async function getDashboard(_input: Record<string, never>, context: Admin
     waitingPayment: waiting.waitingPayment,
     oldestWaiting: waiting.oldestWaiting ? new Date(waiting.oldestWaiting) : null,
     lowStock,
+    paymentsToReview,
     busySlots: soon
       // Integer math: taken / capacity >= 0.8 is 5 * taken >= 4 * capacity.
       .filter((slot) => slot.capacity > 0 && 5 * slot.placesTaken >= 4 * slot.capacity)

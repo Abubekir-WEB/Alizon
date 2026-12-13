@@ -163,6 +163,17 @@ export async function stockOf(slug: string): Promise<number | null> {
   return rows[0]?.stock ?? null;
 }
 
+/**
+ * Turns cash on delivery on or off (and sets its largest order), as the owner
+ * would on the payment settings page. The bank account stays the test one.
+ */
+export async function setCashOnDelivery(enabled: boolean, maxSantim = 5_000_000): Promise<void> {
+  await testPool().query('UPDATE payment_settings SET cod_enabled = $1, cod_max_santim = $2 WHERE id = 1', [
+    enabled,
+    maxSantim,
+  ]);
+}
+
 export async function closeTestDatabase(): Promise<void> {
   await pool?.end();
   pool = undefined;

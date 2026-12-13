@@ -34,6 +34,8 @@ import { localeEnum, sizeUnitEnum } from './enums.ts';
  * transitions in src/lib/order-status.ts (Milestone 4): paid, packing, out for
  * delivery, delivered; or cancelled. `expired`: not paid in time
  * (expires_at), so its slot place and stock were released (src/server/order-expiry.ts).
+ * `awaiting_delivery_payment` (Milestone 5): a cash-on-delivery order, placed
+ * and waiting to be packed; its cash is collected at the door.
  * New values go at the end: Postgres adds enum values, it doesn't reorder them.
  */
 export const orderStatusEnum = pgEnum('order_status', [
@@ -44,14 +46,16 @@ export const orderStatusEnum = pgEnum('order_status', [
   'packing',
   'out_for_delivery',
   'delivered',
+  'awaiting_delivery_payment',
 ]);
 
 /**
- * How the customer pays. Until online payment exists every order is a bank
- * transfer, confirmed by an admin (bank_transfer_payments); `chapa` orders
- * become paid only through a verified Chapa webhook (CLAUDE.md).
+ * How the customer pays (Milestone 5, see ./payments.ts): `bank_transfer`
+ * is confirmed by an admin (bank_transfer_payments); `chapa` orders become
+ * paid only through a verified Chapa payment; `cash_on_delivery` is collected
+ * by the rider and marked by an admin (CLAUDE.md "Payments and order status").
  */
-export const paymentMethodEnum = pgEnum('payment_method', ['bank_transfer', 'chapa']);
+export const paymentMethodEnum = pgEnum('payment_method', ['bank_transfer', 'chapa', 'cash_on_delivery']);
 
 const { name, address, landmark, notes } = ORDER_FIELD_LIMITS;
 
@@ -130,10 +134,11 @@ export const orders = pgTable(
     index('orders_status_idx').on(t.status, t.createdAt),
     // Counting the orders that hold a slot's places.
     index('orders_delivery_slot_idx').on(t.deliverySlotId, t.status),
-    // The expiry job's search for unpaid orders past their time.
+    // The expiry job's search for unpaid orders past their time (waiting for
+    // payment, or a cash order still to be confirmed by phone).
     index('orders_expires_at_idx')
       .on(t.expiresAt)
-      .where(sql`${t.status} = 'pending_payment' AND ${t.expiresAt} IS NOT NULL`),
+      .where(sql`${t.expiresAt} IS NOT NULL`),
   ],
 );
 

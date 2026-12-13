@@ -13,7 +13,10 @@ import { firstValue, type Query, retryAfterFromQuery, waitMinutes } from './answ
 // its address, never with what the shopper typed.
 
 export type CheckoutOutcome =
-  | Extract<PlaceOrderResult, { status: 'invalid' | 'empty' | 'rate_limited' | 'zone_unavailable' | 'slot_unavailable' }>
+  | Extract<
+      PlaceOrderResult,
+      { status: 'invalid' | 'empty' | 'rate_limited' | 'zone_unavailable' | 'slot_unavailable' | 'payment_unavailable' }
+    >
   | { status: 'changed'; changes: CartChange[] }
   /** The amounts are on the page itself (its order summary). */
   | { status: 'below_minimum' }
@@ -70,6 +73,8 @@ export async function describeCheckoutOutcome(outcome: CheckoutOutcome, locale: 
       };
     case 'below_minimum':
       return only([t('belowMinimum')]);
+    case 'payment_unavailable':
+      return only([t('paymentUnavailable')]);
     case 'rate_limited':
       return only([t('rateLimited', { minutes: waitMinutes(outcome.retryAfterSeconds) })]);
     case 'failed':
@@ -140,6 +145,8 @@ export function checkoutOutcomeFromQuery(query: Query): CheckoutOutcome | null {
       return { status: 'slot_unavailable', reason: 'closed' };
     case 'below_minimum':
       return { status: 'below_minimum' };
+    case 'payment_unavailable':
+      return { status: 'payment_unavailable' };
     case 'rate_limited':
       return { status: 'rate_limited', retryAfterSeconds: retryAfterFromQuery(query.minutes) };
     case 'failed': {

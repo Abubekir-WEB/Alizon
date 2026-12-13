@@ -4,7 +4,7 @@ import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { type Db, getDb } from '@/db/client';
 import { isUniqueViolation, retryOnConnectionError } from '@/db/connection-error';
-import { deliverySlots, deliverySlotZones, orderItems, orders, products } from '@/db/schema';
+import { deliverySlots, deliverySlotZones, orderItems, orders, payments, products } from '@/db/schema';
 import { routing } from '@/i18n/routing';
 import { type CartLine, MAX_CART_LINES, MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
 import {
@@ -24,15 +24,19 @@ import { loadCartProducts, type PricedCart, priceLines } from './cart';
 import { loadDeliveryZones, placesTakenSql, publicZone } from './delivery';
 import { logError } from './log-error';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
-import { orderPaymentWindowMinutes } from './settings';
+import { paymentOptionsFor, type PaymentMethod } from './payments/options';
+import { loadPaymentSettings, paymentWindowMinutes } from './payments/settings';
 
-// Guest checkout (Milestone 2, no payment yet; Milestone 3 adds the delivery
-// area and time). placeOrder re-prices the cart from the database inside one
+// Guest checkout (Milestone 2; Milestone 3 adds the delivery area and time,
+// Milestone 5 the payment method). The order is placed waiting for payment
+// (cash on delivery: waiting for delivery); paying happens afterwards (Chapa:
+// src/server/payments/start.ts). placeOrder re-prices the cart from the database inside one
 // transaction, checks it against what the shopper saw, reserves a place in the
 // delivery slot, takes the stock and saves the order with copies of names,
 // prices and delivery details. Prices, fees or totals sent by the browser are
 // never used for money: the snapshot of what the shopper saw is only compared
-// (CLAUDE.md "Server-side truth").
+// (CLAUDE.md "Server-side truth"). The payment method must be one the shop offers
+// for this total (src/server/payments/options.ts), checked again here.
 
 export type { CheckoutField, FieldError, FieldErrors } from '@/lib/checkout-fields';
 
@@ -50,7 +54,7 @@ export type CartChange =
 export type DeliveryErrors = Partial<Record<'zone' | 'slot', 'required'>>;
 
 export type PlaceOrderResult =
-  | { status: 'created'; orderNumber: string }
+  | { status: 'created'; orderNumber: string; paymentMethod: PaymentMethod }
   /**
    * Field errors and missing delivery choices; none at all means a broken form
    * (e.g. a missing hidden field).
@@ -67,6 +71,8 @@ export type PlaceOrderResult =
   /** The items cost less than the area's minimum order (the fee doesn't count toward it). */
   | { status: 'below_minimum'; minimumOrderSantim: number; shortfallSantim: number }
   | { status: 'empty' }
+  /** No payment method chosen, or the one chosen isn't offered for this order (e.g. cash over its limit). */
+  | { status: 'payment_unavailable' }
   | { status: 'rate_limited'; retryAfterSeconds: number };
 
 export type PlaceOrderContext = {
@@ -88,6 +94,8 @@ export type PlaceOrderInput = {
   /** The delivery area (listDeliveryZones) and time (getDeliveryOptions) chosen. */
   zoneId: unknown;
   slotId: unknown;
+  /** One of getPaymentOptions()' methods; checked again when the order is placed. */
+  paymentMethod: unknown;
   /** cartSnapshot() of the checkout page the shopper saw. */
   seen: unknown;
 };
@@ -137,6 +145,7 @@ const checkoutInputSchema = z.object({
     .transform((value) => (value === '' ? null : value)),
   zoneId: idField,
   slotId: idField,
+  paymentMethod: z.string().max(30).catch(''),
   seen: z.string().max(10_000),
 });
 
@@ -284,7 +293,7 @@ class OrderNotPlaced extends Error {
 
 async function orderForCheckoutKey(checkoutKey: string, db: Db | Tx = getDb()) {
   const [order] = await db
-    .select({ number: orders.number, customerPhone: orders.customerPhone })
+    .select({ number: orders.number, customerPhone: orders.customerPhone, paymentMethod: orders.paymentMethod })
     .from(orders)
     .where(eq(orders.checkoutKey, checkoutKey))
     .limit(1);
@@ -292,9 +301,12 @@ async function orderForCheckoutKey(checkoutKey: string, db: Db | Tx = getDb()) {
 }
 
 /** The answer when this checkout page already placed an order: that order, for the same phone number only. */
-function alreadyPlaced(placed: { number: string; customerPhone: string }, phone: string): PlaceOrderResult {
+function alreadyPlaced(
+  placed: { number: string; customerPhone: string; paymentMethod: PaymentMethod },
+  phone: string,
+): PlaceOrderResult {
   return placed.customerPhone === phone
-    ? { status: 'created', orderNumber: placed.number }
+    ? { status: 'created', orderNumber: placed.number, paymentMethod: placed.paymentMethod }
     : { status: 'invalid', fieldErrors: {} };
 }
 
@@ -361,8 +373,6 @@ async function saveOrder(
   now: Date,
 ): Promise<PlaceOrderResult> {
   const seen = readSnapshot(order.seen);
-  const paymentWindow = orderPaymentWindowMinutes();
-  const expiresAt = paymentWindow === null ? null : new Date(now.getTime() + paymentWindow * 60_000);
 
   try {
     // Read committed, Postgres' default, set here because the checks below
@@ -426,6 +436,24 @@ async function saveOrder(
           shortfallSantim: priced.shortfallSantim,
         });
       }
+      // The payment method must be one the shop offers for this total (the
+      // settings are read inside the transaction, so a switch-off is seen).
+      const settings = await loadPaymentSettings(tx);
+      const method = paymentOptionsFor(priced.totalSantim, settings).methods.find((m) => m === order.paymentMethod);
+      if (!method) throw new OrderNotPlaced({ status: 'payment_unavailable' });
+      // A cash order from a phone with no delivered order yet is phoned before packing.
+      let codNeedsConfirmation = false;
+      if (method === 'cash_on_delivery' && settings.codNewCustomerConfirmation) {
+        const [delivered] = await tx
+          .select({ id: orders.id })
+          .from(orders)
+          .where(and(eq(orders.customerPhone, order.phone), eq(orders.status, 'delivered')))
+          .limit(1);
+        codNeedsConfirmation = !delivered;
+      }
+      const paymentWindow = paymentWindowMinutes(method, settings, { needsConfirmation: codNeedsConfirmation });
+      const expiresAt = paymentWindow === null ? null : new Date(now.getTime() + paymentWindow * 60_000);
+      const status = method === 'cash_on_delivery' ? 'awaiting_delivery_payment' : 'pending_payment';
       const lines = priced.lines.filter((line) => line.quantity > 0);
       const audit: AuditEntry[] = [];
 
@@ -467,6 +495,8 @@ async function saveOrder(
             deliveryFeeSantim: priced.deliveryFeeSantim,
             totalSantim: priced.totalSantim,
             checkoutKey: order.checkoutKey,
+            status,
+            paymentMethod: method,
             deliveryZoneId: zone.id,
             deliverySlotId: slot.id,
             deliveryZoneName: zone.name,
@@ -496,6 +526,30 @@ async function saveOrder(
         })),
       );
 
+      // Bank transfer and cash orders have their one payment row from the start; a
+      // Chapa order gets one per attempt when the customer goes to pay (start.ts).
+      if (method !== 'chapa') {
+        const [payment] = await tx
+          .insert(payments)
+          .values({
+            orderId: created.id,
+            method,
+            status: 'pending',
+            amountSantim: priced.totalSantim,
+            codNeedsConfirmation,
+          })
+          .returning({ id: payments.id });
+        audit.push({
+          actorType: 'customer',
+          actorId: null,
+          action: 'payment.created',
+          entityType: 'payment',
+          entityId: String(payment.id),
+          before: null,
+          after: { order: created.number, method, amountSantim: priced.totalSantim, codNeedsConfirmation },
+        });
+      }
+
       // No name, phone or address in the audit log.
       audit.unshift({
         actorType: 'customer',
@@ -505,7 +559,8 @@ async function saveOrder(
         entityId: created.number,
         before: null,
         after: {
-          status: 'pending_payment',
+          status,
+          paymentMethod: method,
           locale,
           subtotalSantim: priced.subtotalSantim,
           deliveryFeeSantim: priced.deliveryFeeSantim,
@@ -523,14 +578,16 @@ async function saveOrder(
       });
       await writeAudit(tx, audit);
 
-      return { status: 'created', orderNumber: created.number } as const;
+      return { status: 'created', orderNumber: created.number, paymentMethod: method } as const;
     }, { isolationLevel: 'read committed' });
   } catch (error) {
     if (error instanceof OrderNotPlaced) return error.result;
     // The same checkout key placed an order at the same moment: answer with it.
     if (isUniqueViolation(error, 'orders_checkout_key_unique')) {
       const placed = await orderForCheckoutKey(order.checkoutKey);
-      if (placed && placed.customerPhone === order.phone) return { status: 'created', orderNumber: placed.number };
+      if (placed && placed.customerPhone === order.phone) {
+        return { status: 'created', orderNumber: placed.number, paymentMethod: placed.paymentMethod };
+      }
     }
     throw error;
   }

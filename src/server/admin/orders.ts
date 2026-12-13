@@ -3,18 +3,20 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, like, lt, or, type SQL,
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { releaseOrders } from '@/db/order-release';
-import { adminUsers, auditLog, bankTransferPayments, deliverySlots, orderItems, orders } from '@/db/schema';
+import { adminUsers, auditLog, bankTransferPayments, deliverySlots, orderItems, orders, payments, paymentVerifications } from '@/db/schema';
 import { addDays, type LocalDate, localDate, localEndMinute, localMinuteOfDay, localTimeToUtc } from '@/lib/addis-time';
 import { parseEtbInput } from '@/lib/money';
 import { normalizeOrderNumber } from '@/lib/order-number';
 import {
-  canCancel,
-  canChangeStatus,
+  canCancelOrder,
+  canChangeStatusFor,
   canMarkPaid,
   isOrderStatus,
-  nextStatuses,
+  nextStatusesFor,
+  type OrderPaymentMethod,
   type OrderStatus,
 } from '@/lib/order-status';
+import type { PaymentStatus, ReviewReason } from '@/lib/payments';
 import type { SizeUnit } from '@/lib/units';
 import { writeAudit } from '../audit';
 import { placesTakenSql } from '../delivery';
@@ -31,10 +33,25 @@ import { can } from './permissions';
 const PAGE_SIZE = 20;
 
 /** Orders still being worked on: the list's default. */
-export const OPEN_STATUSES: readonly OrderStatus[] = ['pending_payment', 'paid', 'packing', 'out_for_delivery'];
+export const OPEN_STATUSES: readonly OrderStatus[] = [
+  'pending_payment',
+  'awaiting_delivery_payment',
+  'paid',
+  'packing',
+  'out_for_delivery',
+];
 
-/** Orders the rider takes out on their day (unpaid ones never leave the shop). */
-const DELIVERY_STATUSES: readonly OrderStatus[] = ['paid', 'packing', 'out_for_delivery', 'delivered'];
+/**
+ * Orders the rider takes out on their day (unpaid ones never leave the shop;
+ * a cash order does, to be paid at the door).
+ */
+const DELIVERY_STATUSES: readonly OrderStatus[] = [
+  'awaiting_delivery_payment',
+  'paid',
+  'packing',
+  'out_for_delivery',
+  'delivered',
+];
 
 export type OrderListFilter = {
   /** One status, 'open' (the default) or 'all'. */
@@ -63,7 +80,7 @@ export type AdminOrderRow = {
   /** International form, +2519XXXXXXXX: admins call the customer. */
   customerPhone: string;
   totalSantim: number;
-  paymentMethod: 'bank_transfer' | 'chapa';
+  paymentMethod: OrderPaymentMethod;
   /** ISO 8601. */
   placedAt: string;
   delivery: AdminOrderDelivery | null;
@@ -146,7 +163,7 @@ function toRow(row: {
   customerName: string;
   customerPhone: string;
   totalSantim: number;
-  paymentMethod: 'bank_transfer' | 'chapa';
+  paymentMethod: OrderPaymentMethod;
   createdAt: Date;
   deliveryZoneNameEn: string | null;
   deliveryStartsAt: Date | null;
@@ -239,9 +256,40 @@ export type AdminOrder = AdminOrderRow & {
   } | null;
   /** Cancelled after a confirmed payment: the customer is owed their money back. */
   refundDue: boolean;
+  /** Every payment attempt of the order (Milestone 5), newest first, with Chapa's recent answers. */
+  payments: AdminPayment[];
   history: OrderHistoryEntry[];
   /** What this admin may do to the order now. */
-  actions: { nextStatuses: OrderStatus[]; markPaid: boolean; cancel: boolean };
+  actions: {
+    nextStatuses: OrderStatus[];
+    markPaid: boolean;
+    cancel: boolean;
+    /** Ask Chapa again about this order's online payment. */
+    reverify: boolean;
+    /** A cash order of a new customer that staff still have to phone. */
+    confirmCod: boolean;
+    /** A cash order out for delivery: "Delivered, cash collected". */
+    collectCash: boolean;
+  };
+};
+
+export type AdminPayment = {
+  id: number;
+  method: OrderPaymentMethod;
+  status: PaymentStatus;
+  amountSantim: number;
+  merchantReference: string | null;
+  providerReference: string | null;
+  providerStatus: string | null;
+  reviewReason: ReviewReason | null;
+  /** What Chapa last reported (santim, currency), when it was asked. */
+  reported: { amountSantim: number | null; currency: string | null } | null;
+  createdAt: string;
+  paidAt: string | null;
+  lastVerifiedAt: string | null;
+  codNeedsConfirmation: boolean;
+  codConfirmedAt: string | null;
+  verifications: { at: string; source: string; providerStatus: string | null; outcome: string; detail: string | null }[];
 };
 
 function statusOf(value: unknown): OrderStatus | null {
@@ -254,12 +302,73 @@ function reasonOf(value: unknown): string | null {
   return null;
 }
 
-function allowedActions(admin: Admin, status: OrderStatus, paymentMethod: 'bank_transfer' | 'chapa') {
+function allowedActions(
+  admin: Admin,
+  status: OrderStatus,
+  paymentMethod: OrderPaymentMethod,
+  attempts: Pick<AdminPayment, 'status' | 'codNeedsConfirmation' | 'codConfirmedAt'>[],
+) {
+  const markPaid = can(admin.role, 'orders.markPaid');
+  const hasOpenAttempt = attempts.some((attempt) => attempt.status !== 'paid' && attempt.status !== 'resolved');
   return {
-    nextStatuses: can(admin.role, 'orders.update') ? nextStatuses(status) : [],
-    markPaid: can(admin.role, 'orders.markPaid') && paymentMethod === 'bank_transfer' && canMarkPaid(status),
-    cancel: can(admin.role, 'orders.cancel') && canCancel(status),
+    nextStatuses: can(admin.role, 'orders.update') ? nextStatusesFor(status, paymentMethod) : [],
+    markPaid: markPaid && paymentMethod === 'bank_transfer' && canMarkPaid(status),
+    cancel: can(admin.role, 'orders.cancel') && canCancelOrder(status, paymentMethod),
+    reverify: markPaid && paymentMethod === 'chapa' && hasOpenAttempt,
+    confirmCod:
+      markPaid &&
+      paymentMethod === 'cash_on_delivery' &&
+      status === 'awaiting_delivery_payment' &&
+      attempts.some((attempt) => attempt.codNeedsConfirmation && !attempt.codConfirmedAt),
+    collectCash: markPaid && paymentMethod === 'cash_on_delivery' && status === 'out_for_delivery',
   };
+}
+
+/** The order's payment attempts for the admin page, with each one's last Chapa answers. */
+async function loadAdminPayments(orderId: number): Promise<AdminPayment[]> {
+  const db = getDb();
+  const rows = await db.select().from(payments).where(eq(payments.orderId, orderId)).orderBy(desc(payments.id));
+  if (rows.length === 0) return [];
+  const checks = await db
+    .select()
+    .from(paymentVerifications)
+    .where(inArray(paymentVerifications.paymentId, rows.map((row) => row.id)))
+    .orderBy(desc(paymentVerifications.createdAt), desc(paymentVerifications.id))
+    .limit(60);
+  return rows.map((row) => {
+    const stored = row.verification && typeof row.verification === 'object' ? (row.verification as Record<string, unknown>) : null;
+    return {
+      id: row.id,
+      method: row.method,
+      status: row.status,
+      amountSantim: row.amountSantim,
+      merchantReference: row.merchantReference,
+      providerReference: row.providerReference,
+      providerStatus: row.providerStatus,
+      reviewReason: row.reviewReason,
+      reported: stored
+        ? {
+            amountSantim: typeof stored.amountSantim === 'number' ? stored.amountSantim : null,
+            currency: typeof stored.currency === 'string' ? stored.currency : null,
+          }
+        : null,
+      createdAt: row.createdAt.toISOString(),
+      paidAt: row.paidAt?.toISOString() ?? null,
+      lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
+      codNeedsConfirmation: row.codNeedsConfirmation,
+      codConfirmedAt: row.codConfirmedAt?.toISOString() ?? null,
+      verifications: checks
+        .filter((check) => check.paymentId === row.id)
+        .slice(0, 8)
+        .map((check) => ({
+          at: check.createdAt.toISOString(),
+          source: check.source,
+          providerStatus: check.providerStatus,
+          outcome: check.outcome,
+          detail: check.detail,
+        })),
+    };
+  });
 }
 
 /** One order with its items, payment and history, or null when there is no such order. */
@@ -271,7 +380,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
   const [order] = await db.select().from(orders).where(eq(orders.number, number)).limit(1);
   if (!order) return null;
 
-  const [items, [payment], history] = await Promise.all([
+  const [items, [payment], history, attempts] = await Promise.all([
     db
       .select({
         productId: orderItems.productId,
@@ -312,6 +421,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
       )
       .where(and(eq(auditLog.entityType, 'order'), eq(auditLog.entityId, order.number)))
       .orderBy(asc(auditLog.occurredAt), asc(auditLog.id)),
+    loadAdminPayments(order.id),
   ]);
 
   return {
@@ -325,7 +435,11 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
     deliveryFeeSantim: order.deliveryFeeSantim,
     expiresAt: order.expiresAt?.toISOString() ?? null,
     payment: payment ? { ...payment, confirmedAt: payment.confirmedAt.toISOString() } : null,
-    refundDue: order.status === 'cancelled' && payment !== undefined,
+    // Money was received (a bank transfer, or Chapa) and the order was cancelled; cash is never taken before delivery.
+    refundDue:
+      order.status === 'cancelled' &&
+      (payment !== undefined || attempts.some((attempt) => attempt.status === 'paid' && attempt.method !== 'cash_on_delivery')),
+    payments: attempts,
     history: history.map((entry) => ({
       at: entry.at.toISOString(),
       action: entry.action,
@@ -334,7 +448,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
       status: entry.action === 'order.created' ? 'pending_payment' : statusOf(entry.after),
       reason: reasonOf(entry.after),
     })),
-    actions: allowedActions(admin, order.status, order.paymentMethod),
+    actions: allowedActions(admin, order.status, order.paymentMethod, attempts),
   };
 }
 
@@ -347,22 +461,24 @@ export type OrderChangeResult =
   | { status: 'invalid'; fieldErrors: Partial<Record<'amount' | 'reference' | 'note' | 'reason', OrderFieldProblem>> }
   | { status: 'amount_mismatch'; totalSantim: number }
   | { status: 'reference_used' }
+  /** A new customer's cash order must be phoned and confirmed before it is packed. */
+  | { status: 'cod_not_confirmed' }
   /** The order's payment time passed and its delivery time has no room left. */
   | { status: 'slot_full' };
 
 export type OrderFieldProblem = 'required' | 'too_short' | 'too_long' | 'amount_invalid';
 
-const numberInput = z.string().max(40).transform((value) => normalizeOrderNumber(value));
+export const numberInput = z.string().max(40).transform((value) => normalizeOrderNumber(value));
 const statusInput = z.string().refine(isOrderStatus);
 
-type LockedOrder = typeof orders.$inferSelect;
+export type LockedOrder = typeof orders.$inferSelect;
 
 /**
  * Locks the order's row for the rest of the transaction and checks that it is
  * still in the status the admin saw (`from`), so a second tap or a second
  * admin can't apply a change twice.
  */
-async function lockOrder(
+export async function lockOrder(
   tx: Parameters<Parameters<ReturnType<typeof getDb>['transaction']>[0]>[0],
   number: string,
 ): Promise<LockedOrder | undefined> {
@@ -384,8 +500,13 @@ export async function changeOrderStatus(
   return getDb().transaction(async (tx) => {
     const order = await lockOrder(tx, number);
     if (!order) return { status: 'not_found' } as const;
-    if (order.status !== from || !canChangeStatus(order.status, to)) {
+    if (order.status !== from || !canChangeStatusFor(order.status, to, order.paymentMethod)) {
       return { status: 'not_allowed', orderStatus: order.status } as const;
+    }
+    // A new customer's cash order is packed only after staff confirmed it by phone.
+    if (order.paymentMethod === 'cash_on_delivery' && order.status === 'awaiting_delivery_payment') {
+      const [cash] = await tx.select().from(payments).where(eq(payments.orderId, order.id)).for('update');
+      if (cash?.codNeedsConfirmation && !cash.codConfirmedAt) return { status: 'cod_not_confirmed' } as const;
     }
     await tx.update(orders).set({ status: to, updatedAt: context.now ?? new Date() }).where(eq(orders.id, order.id));
     await writeAudit(tx, [
@@ -483,6 +604,12 @@ export async function markBankTransferPaid(
       confirmedAt: now,
     });
     await tx.update(orders).set({ status: 'paid', updatedAt: now }).where(eq(orders.id, order.id));
+    // The order's payment row (Milestone 5) ends here too.
+    const [bankPayment] = await tx
+      .update(payments)
+      .set({ status: 'paid', paidAt: now })
+      .where(and(eq(payments.orderId, order.id), eq(payments.method, 'bank_transfer')))
+      .returning({ id: payments.id });
     await writeAudit(tx, [
       {
         ...adminActor(admin),
@@ -492,6 +619,18 @@ export async function markBankTransferPaid(
         before: { status: order.status },
         after: { status: 'paid', method: 'bank_transfer', amountSantim, bankReference: reference },
       },
+      ...(bankPayment
+        ? [
+            {
+              ...adminActor(admin),
+              action: 'payment.paid',
+              entityType: 'payment',
+              entityId: String(bankPayment.id),
+              before: { status: 'pending' },
+              after: { status: 'paid', amountSantim, bankReference: reference },
+            },
+          ]
+        : []),
     ]);
     return { status: 'done', orderStatus: 'paid' } as const;
   });
@@ -519,12 +658,18 @@ export async function cancelOrder(
   return getDb().transaction(async (tx) => {
     const order = await lockOrder(tx, number);
     if (!order) return { status: 'not_found' } as const;
-    if (order.status !== parsed.data.from || !canCancel(order.status)) {
+    if (order.status !== parsed.data.from || !canCancelOrder(order.status, order.paymentMethod)) {
       return { status: 'not_allowed', orderStatus: order.status } as const;
     }
     await releaseOrders(
       tx,
-      [{ id: order.id, number: order.number, status: order.status as 'pending_payment' | 'paid' | 'packing' }],
+      [
+        {
+          id: order.id,
+          number: order.number,
+          status: order.status as 'pending_payment' | 'awaiting_delivery_payment' | 'paid' | 'packing' | 'out_for_delivery',
+        },
+      ],
       { to: 'cancelled', actor: adminActor(admin), reason },
     );
     return { status: 'done', orderStatus: 'cancelled' } as const;

@@ -12,6 +12,7 @@ import { CheckoutForm } from '@/components/checkout/checkout-form';
 import { DeliveryArea } from '@/components/checkout/delivery-area';
 import { DeliveryTimes } from '@/components/checkout/delivery-times';
 import { OrderSummary } from '@/components/checkout/order-summary';
+import { PaymentOptions } from '@/components/checkout/payment-options';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
@@ -23,6 +24,7 @@ import { formatEtb } from '@/lib/money';
 import { type CartView, getCart } from '@/server/cart';
 import { cartSnapshot } from '@/server/checkout';
 import { logError } from '@/server/log-error';
+import { getPaymentOptions, type PaymentOptions as Options } from '@/server/payments/options';
 
 type Props = PageProps<'/[locale]/checkout'>;
 
@@ -32,9 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Guest checkout (no payment yet; we call the shopper). First the delivery
- * area, which sets the fee, the minimum order and the delivery times; then the
- * order form with the summary, the delivery time and the shopper's details.
+ * Guest checkout. First the delivery area, which sets the fee, the minimum
+ * order and the delivery times; then the order form with the summary, the
+ * delivery time, the shopper's details and how to pay (data-tour="payment-options").
  * Everything comes from this shopper's cart and area, priced on every request.
  * After a form post without JavaScript, the address carries the answer
  * (src/actions/checkout-answer.ts, src/actions/delivery-answer.ts).
@@ -61,8 +63,10 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   const locale = await getLocale();
   const [cart, zoneCookie] = await Promise.all([readCart(), readDeliveryZone()]);
   let priced: CartView;
+  let payment: Options | null = null;
   try {
     priced = await getCart({}, { cart, locale, zoneId: zoneCookie });
+    if (priced.canCheckout) payment = await getPaymentOptions({ totalSantim: priced.totalSantim });
   } catch (error) {
     unstable_rethrow(error);
     logError('checkout page', error);
@@ -145,10 +149,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
           errors: await checkoutFieldMessages(locale),
         }}
       >
-        <section>
-          <h2 className="mb-1 text-xl font-semibold text-primary-dark">{t('paymentTitle')}</h2>
-          <p>{t('paymentText')}</p>
-        </section>
+        {payment && <PaymentOptions options={payment} />}
       </CheckoutForm>
     </div>
   );

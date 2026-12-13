@@ -9,7 +9,11 @@ export const PERMISSIONS = [
   'orders.view',
   /** Move an order on (packing, out for delivery, delivered). */
   'orders.update',
-  /** Mark a bank transfer as paid, with its reference. */
+  /**
+   * Mark a bank transfer as paid, with its reference; ask Chapa again about
+   * an online payment; confirm a cash order by phone and mark its cash
+   * collected (Milestone 5).
+   */
   'orders.markPaid',
   'orders.cancel',
   /** See products and stock history; change stock with a reason. */
@@ -21,6 +25,10 @@ export const PERMISSIONS = [
   /** Add admins, change their role, reset passwords, deactivate. */
   'users.manage',
   'audit.view',
+  /** Close a payment that needs review, with a note (Milestone 5). */
+  'payments.review',
+  /** The bank account, cash on delivery rules and payment windows (Milestone 5). */
+  'payments.settings',
   /** Change one's own password (allowed even while a new one is required). */
   'account.self',
 ] as const;

@@ -21,8 +21,9 @@ export const SYSTEM_ACTOR: ReleaseActor = { actorType: 'system', actorId: null }
 
 /** The statuses an order may be released from: only unpaid ones expire. */
 const RELEASABLE_FROM = {
-  expired: ['pending_payment'],
-  cancelled: ['pending_payment', 'paid', 'packing'],
+  expired: ['pending_payment', 'awaiting_delivery_payment'],
+  // 'out_for_delivery': a cash order the customer refused at the door.
+  cancelled: ['pending_payment', 'awaiting_delivery_payment', 'paid', 'packing', 'out_for_delivery'],
 } as const satisfies Record<'expired' | 'cancelled', readonly (typeof schema.orderStatusEnum.enumValues)[number][]>;
 
 type ReleasableStatus = (typeof RELEASABLE_FROM)[keyof typeof RELEASABLE_FROM][number];
@@ -95,6 +96,35 @@ export async function releaseOrders(
     .returning({ id: schema.orders.id });
   // The rows are locked, so this can't happen; if it does, nothing is saved.
   if (changed.length !== ids.length) throw new Error('An order changed while it was being released.');
+  // A payment still waiting for its customer ends with the order. A Chapa
+  // checkout the customer still pays later is caught when Chapa is asked: an
+  // expired or cancelled order is never fulfilled, it goes to review
+  // (src/server/payments/apply.ts).
+  const open = await tx
+    .select({
+      id: schema.payments.id,
+      orderId: schema.payments.orderId,
+      status: schema.payments.status,
+    })
+    .from(schema.payments)
+    .where(and(inArray(schema.payments.orderId, ids), inArray(schema.payments.status, ['created', 'pending'])))
+    .for('update');
+  if (open.length > 0) {
+    await tx
+      .update(schema.payments)
+      .set({ status: to })
+      .where(inArray(schema.payments.id, open.map((payment) => payment.id)));
+    for (const payment of open) {
+      audit.push({
+        ...actor,
+        action: `payment.${to}`,
+        entityType: 'payment',
+        entityId: String(payment.id),
+        before: { status: payment.status, order: numberById.get(payment.orderId) },
+        after: { status: to },
+      });
+    }
+  }
   for (const order of lockedOrders) {
     audit.push({
       ...actor,
@@ -117,13 +147,22 @@ export async function releaseOrders(
 export async function expireOrders(db: Db, { now, limit = 100 }: { now: Date; limit?: number }): Promise<string[]> {
   return db.transaction(async (tx) => {
     const due = await tx
-      .select({ id: schema.orders.id, number: schema.orders.number })
+      .select({ id: schema.orders.id, number: schema.orders.number, status: schema.orders.status })
       .from(schema.orders)
-      .where(and(eq(schema.orders.status, 'pending_payment'), lte(schema.orders.expiresAt, now)))
+      .where(
+        and(
+          inArray(schema.orders.status, ['pending_payment', 'awaiting_delivery_payment']),
+          lte(schema.orders.expiresAt, now),
+        ),
+      )
       .orderBy(asc(schema.orders.expiresAt), asc(schema.orders.id))
       .limit(limit)
       .for('update', { skipLocked: true });
-    await releaseOrders(tx, due, { to: 'expired', actor: SYSTEM_ACTOR });
+    await releaseOrders(
+      tx,
+      due.map((order) => ({ ...order, status: order.status as 'pending_payment' | 'awaiting_delivery_payment' })),
+      { to: 'expired', actor: SYSTEM_ACTOR },
+    );
     return due.map((order) => order.number);
   });
 }

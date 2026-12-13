@@ -1,14 +1,15 @@
 import 'server-only';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
-import { orderItems, orders } from '@/db/schema';
+import { orderItems, orders, payments } from '@/db/schema';
 import { type LocalDate, localDate, localEndMinute, localMinuteOfDay } from '@/lib/addis-time';
 import { normalizeOrderNumber } from '@/lib/order-number';
 import { maskEthiopianMobile, normalizeEthiopianMobile } from '@/lib/phone';
 import type { SizeUnit } from '@/lib/units';
 import type { OrderStatus } from '@/lib/order-status';
 import { grantedOrderNumbers } from './order-access';
+import { loadPaymentSettings } from './payments/settings';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
 
 // Reading orders: the order page (with access, see ./order-access.ts) and the
@@ -29,9 +30,29 @@ export type OrderDelivery = {
   endMinute: number;
 };
 
+/**
+ * What the customer sees about paying for the order (Milestone 5), by method.
+ * `chapa.state`: `start` (nothing started yet), `open` (a checkout is waiting),
+ * `retry` (the last try ended without payment), `paid`, `review` (staff are
+ * looking at a payment). `bank`: the shop's account, while the order waits.
+ * `cod`: whether staff still have to phone the customer.
+ */
+export type OrderPaymentView =
+  | { method: 'chapa'; state: 'start' | 'open' | 'retry' | 'paid' | 'review' }
+  | {
+      method: 'bank_transfer';
+      /** Shown only while the order waits for the transfer; null once paid, expired or cancelled. */
+      bank: { name: string; accountName: string; accountNumber: string; note: string } | null;
+      paid: boolean;
+    }
+  | { method: 'cash_on_delivery'; needsConfirmation: boolean; paid: boolean };
+
 export type OrderView = {
   number: string;
   status: OrderStatus;
+  payment: OrderPaymentView;
+  /** Whole minutes left to pay (a waiting order), or null when there is no deadline or it is not waiting. */
+  minutesToPay: number | null;
   customerName: string;
   /** "09•• ••• 567": the full number is never shown again. */
   phoneMasked: string;
@@ -60,7 +81,7 @@ export type OrderView = {
  */
 export async function getOrder(
   input: { number: unknown },
-  context: { orderAccess: string | null | undefined },
+  context: { orderAccess: string | null | undefined; now?: Date },
 ): Promise<OrderView | null> {
   const number = normalizeOrderNumber(z.string().max(40).catch('').parse(input.number));
   if (!number || !grantedOrderNumbers(context.orderAccess).includes(number)) return null;
@@ -82,9 +103,60 @@ export async function getOrder(
     .where(eq(orderItems.orderId, order.id))
     .orderBy(asc(orderItems.productName), asc(orderItems.productId));
 
+  const attempts = await db
+    .select({
+      status: payments.status,
+      checkoutUrl: payments.checkoutUrl,
+      checkoutExpiresAt: payments.checkoutExpiresAt,
+      codNeedsConfirmation: payments.codNeedsConfirmation,
+      codConfirmedAt: payments.codConfirmedAt,
+    })
+    .from(payments)
+    .where(eq(payments.orderId, order.id))
+    .orderBy(desc(payments.id));
+  const now = context.now ?? new Date();
+  const waiting = order.status === 'pending_payment' || order.status === 'awaiting_delivery_payment';
+  const minutesToPay =
+    waiting && order.expiresAt && order.expiresAt.getTime() > now.getTime()
+      ? Math.max(1, Math.ceil((order.expiresAt.getTime() - now.getTime()) / 60_000))
+      : null;
+  let payment: OrderPaymentView;
+  if (order.paymentMethod === 'chapa') {
+    const latest = attempts[0];
+    let state: 'start' | 'open' | 'retry' | 'paid' | 'review' = 'start';
+    if (attempts.some((attempt) => attempt.status === 'paid')) state = 'paid';
+    else if (attempts.some((attempt) => attempt.status === 'needs_review')) state = 'review';
+    else if (
+      latest?.status === 'pending' &&
+      latest.checkoutUrl &&
+      (latest.checkoutExpiresAt === null || latest.checkoutExpiresAt.getTime() > now.getTime())
+    ) {
+      state = 'open';
+    } else if (latest) state = 'retry';
+    payment = { method: 'chapa', state };
+  } else if (order.paymentMethod === 'bank_transfer') {
+    const bank = order.status === 'pending_payment' ? await loadPaymentSettings(db) : null;
+    payment = {
+      method: 'bank_transfer',
+      bank: bank && bank.bankName
+        ? { name: bank.bankName, accountName: bank.bankAccountName, accountNumber: bank.bankAccountNumber, note: bank.bankNote }
+        : null,
+      paid: attempts.some((attempt) => attempt.status === 'paid'),
+    };
+  } else {
+    const cash = attempts[0];
+    payment = {
+      method: 'cash_on_delivery',
+      needsConfirmation: Boolean(cash?.codNeedsConfirmation && !cash.codConfirmedAt),
+      paid: attempts.some((attempt) => attempt.status === 'paid'),
+    };
+  }
+
   return {
     number: order.number,
     status: order.status,
+    payment,
+    minutesToPay,
     customerName: order.customerName,
     phoneMasked: maskEthiopianMobile(order.customerPhone),
     deliveryAddress: order.deliveryAddress,

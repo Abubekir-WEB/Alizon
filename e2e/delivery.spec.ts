@@ -267,7 +267,7 @@ test('no delivery time left offers another area; what was typed stays when the a
 
     // No time to choose: no "Place order", which could only answer "choose a time".
     await expect(visibleTour(page, 'delivery-slot').getByText(t('Delivery.noTimes'))).toBeVisible();
-    await expect(main(page).getByRole('radio')).toHaveCount(0);
+    await expect(visibleTour(page, 'delivery-slot').getByRole('radio')).toHaveCount(0);
     await expect(placeOrderButton(page)).toBeHidden();
 
     // The shopper has started typing, then chooses another area from there.
@@ -301,7 +301,7 @@ test('no delivery time left offers another area; what was typed stays when the a
     await expect(main(page).getByRole('status').filter({ hasText: t('Checkout.detailsCleared') })).toBeVisible();
     await expect(nameField(page)).toHaveValue('');
     await expect(landmarkField).toHaveValue('');
-    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(visibleTour(page, 'delivery-slot').getByRole('radio', { checked: true })).toHaveCount(0);
     await changeArea(page, inner.names.en);
     await expect(main(page).getByRole('radio').first()).toBeVisible();
     await expect(nameField(page)).toHaveValue('');

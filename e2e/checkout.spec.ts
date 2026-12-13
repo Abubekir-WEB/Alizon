@@ -18,6 +18,7 @@ import {
   sample,
   sampleZone,
   setShopper,
+  choosePayment,
   visibleTour,
 } from './checkout-helpers';
 import { escape, expectNoSidewaysScroll, smallTapTargets, translator } from './helpers';
@@ -185,7 +186,7 @@ for (const locale of routing.locales) {
       // The order page, with what the server stored.
       await expect(page).toHaveURL(placedUrl(locale), { timeout: 20_000 });
       await expect(main(page).getByText(t('OrderPage.placedTitle'))).toBeVisible();
-      await expect(main(page).getByText(t('OrderPage.placedText'))).toBeVisible();
+      await expect(main(page).getByText(t('OrderPage.placedByMethod.bank_transfer'))).toBeVisible();
       const number = formatOrderNumber(new URL(page.url()).pathname.split('/').pop()!);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         t.markup('OrderPage.heading', { number, nowrap: (chunks) => chunks }),
@@ -264,6 +265,7 @@ for (const locale of routing.locales) {
       // up from under the finger, and the tap would land below it.)
       await field('phone').fill(details.phone);
       await expect(main(page).getByText(t('Checkout.errors.required'))).toHaveCount(0);
+      await choosePayment(page, locale, 'bank_transfer');
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await placeOrderButton.click();
       await expect(page).toHaveURL(placedUrl(locale), { timeout: 20_000 });
@@ -333,7 +335,7 @@ test('a price that changes during checkout is shown before the order is placed',
     // The page shows the new total and keeps what was typed and the time chosen.
     await expect(amount(page, others + newPrice + centre.feeSantim)).toBeVisible();
     await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue(DETAILS.en.name);
-    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(1);
+    await expect(visibleTour(page, 'delivery-slot').getByRole('radio', { checked: true })).toHaveCount(1);
 
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
     await expect(page).toHaveURL(placedUrl('en'), { timeout: 20_000 });
@@ -582,17 +584,18 @@ test.describe('before the JavaScript files load', () => {
     await expect(main(page).getByText(t('Checkout.errors.phoneInvalid'))).toBeVisible();
     expect(new URL(page.url()).search).toBe('?problem=invalid&phone=phone_invalid');
     await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue('');
-    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(visibleTour(page, 'delivery-slot').getByRole('radio', { checked: true })).toHaveCount(0);
 
     // "Clear my details" works without JavaScript too: it empties the form.
     await fill(DETAILS.en);
     await chooseFirstTime(page);
     await main(page).getByRole('button', { name: t('Checkout.clearDetails') }).click();
     await expect(page.getByLabel(t('Checkout.fields.name.label'), { exact: true })).toHaveValue('');
-    await expect(main(page).getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(visibleTour(page, 'delivery-slot').getByRole('radio', { checked: true })).toHaveCount(0);
 
     await fill(DETAILS.en);
     const time = await chooseFirstTime(page);
+    await choosePayment(page, 'en', 'bank_transfer');
     await page.getByRole('button', { name: t('Checkout.placeOrder') }).click();
     await expect(page).toHaveURL(placedUrl('en'), { timeout: 20_000 });
     await expect(main(page).getByText(t('OrderPage.placedTitle'))).toBeVisible();

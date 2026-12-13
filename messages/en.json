@@ -143,8 +143,6 @@
       }
     },
     "optional": "(optional)",
-    "paymentTitle": "Payment",
-    "paymentText": "Nothing to pay now. We'll call you to confirm your order and payment.",
     "total": "Total",
     "placeOrder": "Place order",
     "placing": "Placing order…",
@@ -179,7 +177,27 @@
     "zoneUnavailable": "We no longer deliver to your area. Please choose another one.",
     "slotFull": "Sorry, that delivery time just filled up. Please choose another time.",
     "slotClosed": "That delivery time can no longer be chosen. Please choose another time.",
-    "belowMinimum": "Your order is below the minimum order for your area. Please add more products or choose another area."
+    "belowMinimum": "Your order is below the minimum order for your area. Please add more products or choose another area.",
+    "payment": {
+      "title": "How would you like to pay?",
+      "none": "No payment method is available right now. Please try again later or call us.",
+      "methods": {
+        "chapa": {
+          "title": "Pay online with Chapa",
+          "text": "Pay with mobile money or a bank card on Chapa's secure page. Your order is confirmed when the payment goes through."
+        },
+        "bank_transfer": {
+          "title": "Bank transfer",
+          "text": "After you place the order we show our bank account. Pay from your bank or mobile banking; we confirm your order when the money arrives."
+        },
+        "cash_on_delivery": {
+          "title": "Cash on delivery",
+          "text": "Pay the rider in cash when your order arrives. For orders up to {max}.",
+          "newCustomer": "If you haven't ordered from us before, we phone you to confirm the order before we pack it."
+        }
+      }
+    },
+    "paymentUnavailable": "The payment method you chose is not available now. Please choose another one."
   },
   "Delivery": {
     "areaTitle": "Delivery area",
@@ -232,7 +250,6 @@
     "title": "Your order",
     "heading": "Order <nowrap>{number}</nowrap>",
     "placedTitle": "Thank you! Your order is placed.",
-    "placedText": "We'll call you to confirm your order and payment.",
     "keepNumber": "Keep your order number, {number}: with it and your phone number you can find this order again.",
     "statusLabel": "Status:",
     "status": {
@@ -242,7 +259,8 @@
       "expired": "Expired (not paid in time)",
       "packing": "Being packed",
       "out_for_delivery": "On the way to you",
-      "delivered": "Delivered"
+      "delivered": "Delivered",
+      "awaiting_delivery_payment": "Confirmed, pay on delivery"
     },
     "itemsTitle": "Products",
     "lineQuantity": "{count} × {name}",
@@ -257,7 +275,81 @@
     "noAccessTitle": "Find your order",
     "noAccessText": "To see this order, enter its number and the phone number you ordered with.",
     "area": "Delivery area",
-    "deliveryTime": "Delivery time"
+    "deliveryTime": "Delivery time",
+    "placedByMethod": {
+      "chapa": "Pay online now to confirm it.",
+      "bank_transfer": "Send the bank transfer below to confirm it.",
+      "cash_on_delivery": "You will pay in cash when it arrives. We may phone you to confirm it first."
+    },
+    "payment": {
+      "title": "Payment",
+      "sending": "Please wait…",
+      "payNow": "Pay now with Chapa",
+      "tryAgain": "Try paying again",
+      "checkAgain": "Check my payment",
+      "checkHint": "Already paid? Tap here to check. This can take a minute.",
+      "payWithin": "Please pay within {duration}. After that the order is cancelled.",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "chapa": {
+        "start": "Your total is {total}. Tap the button to pay on Chapa's secure page.",
+        "open": "Your payment page is ready. Tap the button to go on and pay {total}.",
+        "retry": "The last payment did not go through. You can try again.",
+        "paid": "Your payment is confirmed. Thank you!",
+        "review": "We received your payment and our team is checking it. We will phone you if we need anything.",
+        "notPaid": "This order was not paid and can no longer be paid."
+      },
+      "bank": {
+        "title": "Pay by bank transfer",
+        "paid": "We received your bank transfer. Thank you!",
+        "intro": "Please send {total} to this account:",
+        "bank": "Bank",
+        "accountName": "Account name",
+        "accountNumber": "Account number",
+        "reference": "Payment reference",
+        "referenceHelp": "Write {number} in the reference or note of your transfer, so we can find your payment.",
+        "next": "When your money arrives we confirm the order. You don't need to do anything else.",
+        "missing": "Our bank details are not available right now. Please call us to pay."
+      },
+      "cod": {
+        "title": "Cash on delivery",
+        "paid": "Cash received. Thank you!",
+        "text": "Please have {total} in cash ready when your order arrives.",
+        "confirm": "We will phone you to confirm this order before we pack it. Please keep your phone on.",
+        "next": "Your order is confirmed. Please pay the rider in cash.",
+        "within": "If we can't confirm the order within {duration}, it is cancelled."
+      },
+      "pay": {
+        "paid": {
+          "title": "Payment received",
+          "text": "Thank you! Your order is paid."
+        },
+        "pending": {
+          "title": "We are still checking your payment",
+          "text": "This can take a few minutes. If you have paid, tap “Check my payment” in a moment."
+        },
+        "failed": {
+          "title": "The payment did not go through",
+          "text": "The payment was not completed. You can try again."
+        },
+        "review": {
+          "title": "We are checking your payment",
+          "text": "We received a payment that our team needs to check. We will phone you."
+        },
+        "start_failed": {
+          "title": "We could not open the payment page",
+          "text": "Your order is placed. Tap “Pay now with Chapa” to try again."
+        },
+        "too_late": {
+          "title": "Too late to pay online",
+          "text": "The time to pay this order is almost over. Please call us or place a new order."
+        },
+        "rate_limited": {
+          "title": "Too many tries",
+          "text": "Please wait a few minutes and try again."
+        }
+      }
+    }
   },
   "OrderLookup": {
     "title": "Find your order",
@@ -306,7 +398,9 @@
       "zones": "Delivery areas",
       "slots": "Delivery times",
       "slotTemplates": "Weekly times",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "payments": "Payments to review",
+      "paymentSettings": "Payment settings"
     },
     "login": {
       "title": "Admin sign-in",
@@ -397,7 +491,9 @@
       "seeWaiting": "See them",
       "seeLowStock": "See products",
       "busy": "Busy delivery times (next 48 hours)",
-      "busyNone": "No delivery time in the next 48 hours is 80% full or more."
+      "busyNone": "No delivery time in the next 48 hours is 80% full or more.",
+      "paymentsToReview": "Payments to review",
+      "seePayments": "Open the list"
     },
     "status": {
       "pending_payment": "Waiting for payment",
@@ -406,7 +502,8 @@
       "out_for_delivery": "Out for delivery",
       "delivered": "Delivered",
       "cancelled": "Cancelled",
-      "expired": "Expired, not paid in time"
+      "expired": "Expired, not paid in time",
+      "awaiting_delivery_payment": "To pay on delivery"
     },
     "orders": {
       "title": "Orders",
@@ -445,7 +542,8 @@
       "payment": "Payment",
       "method": {
         "bank_transfer": "Bank transfer",
-        "chapa": "Chapa (online)"
+        "chapa": "Chapa (online)",
+        "cash_on_delivery": "Cash on delivery"
       },
       "notPaid": "Not paid yet.",
       "payBy": "If it isn't paid by {time}, the order gives back its delivery place and stock.",
@@ -488,13 +586,24 @@
       "done": {
         "status": "Status changed.",
         "paid": "Payment confirmed. The order is paid.",
-        "cancelled": "Order cancelled. Its stock and delivery place are given back."
+        "cancelled": "Order cancelled. Its stock and delivery place are given back.",
+        "reverified": "Chapa was asked again.",
+        "cod_confirmed": "Confirmed. The order can now be packed.",
+        "cash_collected": "Cash recorded. The order is delivered and paid."
       },
       "problem": {
         "not_allowed": "The order changed in the meantime, so nothing was done. Check its status and try again.",
         "amount_mismatch": "The amount must be the order total, {total}. If the customer paid a different amount, don't confirm: call them.",
         "reference_used": "This bank reference already paid another order.",
-        "slot_full": "The payment time is over and the delivery time is now full, so the order can't be marked paid. Call the customer."
+        "slot_full": "The payment time is over and the delivery time is now full, so the order can't be marked paid. Call the customer.",
+        "cod_not_confirmed": "Phone the customer and confirm the order before packing it."
+      },
+      "checked": {
+        "paid": "The payment is confirmed and the order is paid.",
+        "pending": "Chapa says the payment is not finished yet.",
+        "failed": "Chapa says the payment failed or was cancelled.",
+        "review": "The payment needs review: see below.",
+        "error": "Chapa could not be reached. Try again in a minute."
       }
     },
     "slip": {
@@ -514,7 +623,8 @@
       "today": "Today",
       "count": "{count, plural, one {# order to deliver} other {# orders to deliver}}",
       "none": "No paid orders to deliver on this day.",
-      "packs": "{count, plural, one {# pack} other {# packs}}"
+      "packs": "{count, plural, one {# pack} other {# packs}}",
+      "collect": "Collect {amount} in cash"
     },
     "products": {
       "title": "Products",
@@ -857,7 +967,123 @@
         "admin_user": "Admin",
         "delivery_zone": "Delivery area",
         "delivery_slot": "Delivery time",
-        "delivery_template": "Weekly time"
+        "delivery_template": "Weekly time",
+        "payment": "Payment",
+        "payment_settings": "Payment settings"
+      }
+    },
+    "testMode": "TEST MODE: online payments use Chapa test keys. No real money moves.",
+    "pay": {
+      "title": "Payment attempts",
+      "attempt": "Attempt {number}: {method}",
+      "amount": "Expected: {amount}",
+      "reported": "Chapa reported: {amount}",
+      "reference": "Our reference: {reference}",
+      "chapaReference": "Chapa reference: {reference}",
+      "providerStatus": "Chapa status: {status}",
+      "checked": "Last checked {time}",
+      "neverChecked": "Not checked yet",
+      "paidAt": "Paid {time}",
+      "paidWith": "{amount} paid",
+      "codConfirmedAt": "Phoned and confirmed {time}",
+      "codWaitsConfirm": "Waiting for a phone confirmation",
+      "history": "Checks with Chapa",
+      "checkLine": "{time}: {source}, {result} (Chapa: {status})",
+      "reverify": "Re-verify with Chapa",
+      "reverifyHint": "Asks Chapa what happened to this payment. Only Chapa's answer can mark it paid.",
+      "needsReviewNotice": "A payment for this order needs review.",
+      "openReview": "Open the list",
+      "confirmCodTitle": "Phone confirmation needed",
+      "confirmCodHint": "This customer has not received an order before. Phone {phone}, then confirm.",
+      "confirmCod": "I phoned the customer and confirmed",
+      "collectCash": "Delivered, cash collected",
+      "cashAmount": "Cash received (ETB)",
+      "cashAmountHint": "The order total is {total}. Only the exact total is accepted.",
+      "collectCashConfirm": "Confirm cash received",
+      "status": {
+        "created": "Not started",
+        "pending": "Waiting for the customer",
+        "paid": "Paid",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "expired": "Expired",
+        "needs_review": "Needs review",
+        "resolved": "Closed after review",
+        "initiation_failed": "Could not start"
+      },
+      "reason": {
+        "amount_mismatch": "Chapa reports a different amount than the order total",
+        "currency_mismatch": "Chapa reports a currency other than ETB",
+        "reference_mismatch": "Chapa's answer does not match our payment reference",
+        "order_cancelled": "The order was cancelled before this payment arrived",
+        "order_expired": "The order had expired before this payment arrived",
+        "slot_full": "The delivery time filled up before this payment arrived",
+        "duplicate_payment": "The order was already paid another way",
+        "unexpected_status": "Chapa reported a status we don't know"
+      },
+      "source": {
+        "return": "customer came back from Chapa",
+        "callback": "Chapa callback",
+        "webhook": "Chapa webhook",
+        "admin": "admin check",
+        "sweep": "automatic check",
+        "start": "at start"
+      },
+      "outcome": {
+        "paid": "paid",
+        "pending": "still pending",
+        "failed": "failed",
+        "review": "needs review",
+        "error": "no answer",
+        "already_paid": "already paid"
+      }
+    },
+    "review": {
+      "title": "Payments to review",
+      "intro": "Chapa confirmed these payments, but something did not match the order, so they were not applied on their own. Check each one, phone the customer if needed, and refund or fix the order. Only the owner can close an item.",
+      "none": "Nothing to review.",
+      "done": "Closed. Your note is in the audit log.",
+      "notFound": "That payment is not waiting for review any more.",
+      "flagged": "Flagged {time}",
+      "resolve": "Close this item",
+      "note": "What was done?",
+      "noteHint": "For example: refunded in the Chapa dashboard, customer phoned. At least 3 characters.",
+      "confirmResolve": "Close this item",
+      "ownerOnly": "Only the owner can close this item."
+    },
+    "paySettings": {
+      "title": "Payment settings",
+      "intro": "How customers can pay. Changes apply to new orders and are written to the audit log.",
+      "chapa": {
+        "off": "Chapa online payments: off (no key set).",
+        "test": "Chapa online payments: on, TEST mode.",
+        "live": "Chapa online payments: on, LIVE mode."
+      },
+      "bank": "Bank transfer",
+      "bankHint": "Customers see this account after they order. Leave all three fields empty to turn bank transfer off.",
+      "bankName": "Bank",
+      "bankAccountName": "Account name",
+      "bankAccountNumber": "Account number",
+      "bankNote": "Note for customers (optional)",
+      "cod": "Cash on delivery",
+      "codEnabled": "Offer cash on delivery",
+      "codMax": "Largest order for cash on delivery (ETB)",
+      "codMaxHint": "Bigger orders can't be paid in cash.",
+      "codNewCustomer": "Phone a first-time customer before packing",
+      "windows": "Time to pay (minutes)",
+      "windowsHint": "After this time an unpaid order is cancelled and gives back its stock and delivery place. 10 to 10080 minutes.",
+      "chapaWindow": "Online payment (Chapa)",
+      "bankWindow": "Bank transfer",
+      "codConfirmWindow": "Phone confirmation for cash on delivery",
+      "save": "Save settings",
+      "done": "Settings saved.",
+      "fixFields": "Please check the fields marked below.",
+      "problem": {
+        "required": "Fill this in.",
+        "too_long": "Use at most {max} characters.",
+        "too_short": "Too short.",
+        "invalid": "That value is not valid.",
+        "partial_bank": "Fill in the bank, account name and account number together, or leave all empty."
       }
     }
   }

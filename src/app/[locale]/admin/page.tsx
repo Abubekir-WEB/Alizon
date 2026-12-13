@@ -65,6 +65,11 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<'/[
             }
           />
           <Tile
+            label={t('dashboard.paymentsToReview')}
+            value={board.paymentsToReview}
+            link={<Link href="/admin/payments" className={tileLink}>{t('dashboard.seePayments')}</Link>}
+          />
+          <Tile
             label={t('products.shows.low', { low: LOW_STOCK })}
             value={board.lowStock}
             link={

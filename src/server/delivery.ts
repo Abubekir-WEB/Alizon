@@ -144,7 +144,7 @@ export function placesTakenSql(slotId: AnyPgColumn | number, now: Date): SQL<num
     SELECT count(*)::int FROM ${orders}
     WHERE ${orders.deliverySlotId} = ${slot}
       AND (${orders.status} IN ${PLACE_HOLDING_SQL}
-        OR (${orders.status} = 'pending_payment'
+        OR (${orders.status} IN ('pending_payment', 'awaiting_delivery_payment')
           AND (${orders.expiresAt} IS NULL OR ${orders.expiresAt} > ${now.toISOString()}::timestamptz)))
   )`;
 }

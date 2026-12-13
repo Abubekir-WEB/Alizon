@@ -1,7 +1,8 @@
 // Database schema (Drizzle ORM), one file per area. Milestone 1 adds the
 // catalog, Milestone 2 orders, the audit log and rate limits, Milestone 3
 // delivery areas and slots, Milestone 4 admin accounts, bank-transfer
-// payments and stock adjustments.
+// payments and stock adjustments, Milestone 5 payment attempts, Chapa
+// verifications and webhooks, and the shop's payment settings.
 //
 // Rules (CLAUDE.md):
 // - Money columns are integer santim (`integer` / `bigint`), never float or real.
@@ -14,4 +15,5 @@ export * from './catalog.ts';
 export * from './delivery.ts';
 export * from './enums.ts';
 export * from './orders.ts';
+export * from './payments.ts';
 export * from './rate-limits.ts';
