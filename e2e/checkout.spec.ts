@@ -486,7 +486,7 @@ test('a field reached with Tab stops above the bottom bar', async ({ page, conte
   await page.goto('/am/checkout');
   await hydrated(page.getByRole('button', { name: t('Checkout.placeOrder') }));
   // From the first delivery time on: the times, then every field.
-  await main(page).getByRole('radio').first().focus();
+  await visibleTour(page, 'delivery-slot').getByRole('radio').first().focus();
   const reached: string[] = [];
   for (let step = 0; step < 20; step++) {
     const where = await page.evaluate(() => {

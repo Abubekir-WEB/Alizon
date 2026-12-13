@@ -5,17 +5,20 @@ import { formatEtb } from '../src/lib/money';
 import { formatOrderNumber } from '../src/lib/order-number';
 import {
   chooseFirstTime,
+  choosePayment,
   DETAILS,
   type Details,
   fillCheckout,
+  hydrated,
   main,
   placeOrder,
   type PayMethod,
   sample,
+  sampleZone,
   setShopper,
   visibleTour,
 } from './checkout-helpers';
-import { expectNoSidewaysScroll, smallTapTargets, translator } from './helpers';
+import { escape, expectNoSidewaysScroll, smallTapTargets, translator } from './helpers';
 import {
   closeTestDatabase,
   createAdmin,
@@ -56,8 +59,11 @@ const details = (locale: Locale): Details => ({
 
 const mock = (path: string, init?: RequestInit) => fetch(`${E2E_CHAPA_URL}${path}`, init);
 type MockPayment = { merchantReference: string; orderNumber: string; amount: number; status: string };
-async function lastPayment(): Promise<MockPayment> {
-  const answer = await mock('/_test/last');
+/** The stand-in's payment whose checkout page is open: the one this test started. */
+async function lastPayment(page: Page): Promise<MockPayment> {
+  const checkout = new URL(page.url()).pathname.match(/^\/checkout\/payment\/([^/]+)$/)?.[1];
+  expect(checkout, 'the stand-in checkout page is open').toBeTruthy();
+  const answer = await mock(`/_test/last?checkout=${encodeURIComponent(checkout!)}`);
   expect(answer.status).toBe(200);
   return (await answer.json()) as MockPayment;
 }
@@ -109,7 +115,7 @@ for (const locale of routing.locales) {
   test(`online payment with Chapa, from checkout to paid (${locale})`, async ({ page, context, baseURL }) => {
     const t = translator(locale);
     await startOnlinePayment(page, locale, context, baseURL!);
-    const attempt = await lastPayment();
+    const attempt = await lastPayment(page);
     // Chapa is asked for the server-computed total, not for anything the browser sent.
     expect(attempt.amount).toBe(TOTAL);
     await expect(page.locator('#reference')).toHaveText(attempt.merchantReference);
@@ -129,7 +135,7 @@ for (const locale of routing.locales) {
 
 test('coming back from Chapa without paying leaves the order unpaid until Chapa confirms', async ({ page, context, baseURL }) => {
   await startOnlinePayment(page, 'en', context, baseURL!);
-  const attempt = await lastPayment();
+  const attempt = await lastPayment(page);
   await page.locator('#back').click();
   await expect(page).toHaveURL(/\/en\/orders\/[0-9A-Z]{8}\?pay=pending$/, { timeout: 30_000 });
   await expect(main(page).getByText(en('OrderPage.payment.pay.pending.title'))).toBeVisible();
@@ -150,7 +156,7 @@ test('coming back from Chapa without paying leaves the order unpaid until Chapa 
 
 test('a failed online payment can be tried again, with a new reference', async ({ page, context, baseURL }) => {
   await startOnlinePayment(page, 'en', context, baseURL!);
-  const first = await lastPayment();
+  const first = await lastPayment(page);
   await page.locator('#fail').click();
   await expect(page).toHaveURL(/\/en\/orders\/[0-9A-Z]{8}\?pay=failed$/, { timeout: 30_000 });
   await expect(main(page).getByText(en('OrderPage.payment.pay.failed.title'))).toBeVisible();
@@ -158,7 +164,7 @@ test('a failed online payment can be tried again, with a new reference', async (
 
   await main(page).getByRole('button', { name: en('OrderPage.payment.tryAgain') }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:4010\/checkout\/payment\//, { timeout: 30_000 });
-  const second = await lastPayment();
+  const second = await lastPayment(page);
   expect(second.merchantReference).not.toBe(first.merchantReference);
   await page.locator('#pay').click();
   await expect(page).toHaveURL(/pay=paid/, { timeout: 30_000 });
@@ -167,7 +173,7 @@ test('a failed online payment can be tried again, with a new reference', async (
 
 test('the webhook pays an order only with a valid signature, and only after Chapa confirms', async ({ page, context, baseURL, request }) => {
   await startOnlinePayment(page, 'en', context, baseURL!);
-  const attempt = await lastPayment();
+  const attempt = await lastPayment(page);
   const orderPage = `/en/orders/${attempt.orderNumber}`;
   const status = (label: string) => main(page).getByText(en(`OrderPage.status.${label}` as 'OrderPage.status.paid'), { exact: true });
 
@@ -201,7 +207,7 @@ test('the webhook pays an order only with a valid signature, and only after Chap
 
 test('money that does not match the order goes to review, and the owner sees it', async ({ page, context, baseURL }) => {
   await startOnlinePayment(page, 'en', context, baseURL!);
-  const attempt = await lastPayment();
+  const attempt = await lastPayment(page);
   // Chapa reports 1 birr for this 315-birr order.
   await change(attempt.merchantReference, { amount: 100 });
   await page.locator('#pay').click();
@@ -322,4 +328,53 @@ test('a cash order is confirmed by phone, packed, sent and delivered with the ca
   await page.goto(`/en/orders/${number}`);
   await expect(main(page).getByText(en('OrderPage.status.delivered'), { exact: true })).toBeVisible();
   await expect(main(page).getByText(en('OrderPage.payment.cod.paid'))).toBeVisible();
+});
+
+test('the payment choice and the delivery time stay when the checkout page is made again', async ({ page, context, baseURL }) => {
+  // Four onions: over the minimum of both areas used here.
+  await setShopper(context, baseURL!, { cart: [[onions, 4]], zone: 'jimma-centre' });
+  await page.goto('/en/checkout');
+  const nameField = page.getByLabel(en('Checkout.fields.name.label'), { exact: true });
+  const payment = (method: string) =>
+    main(page).getByRole('radio', { name: en(`Checkout.payment.methods.${method}.title` as 'Checkout.payment.methods.chapa.title') });
+  const chosenTime = visibleTour(page, 'delivery-slot').getByRole('radio', { checked: true });
+  /** Chooses an area (the same one again, too) and waits until the checkout form has been made again. */
+  async function chooseArea(name: string) {
+    const before = await visibleTour(page, 'checkout-form').elementHandle();
+    // The list of areas stays open after an answer.
+    const area = main(page).getByRole('button', { name: new RegExp(`^${escape(name)}`) });
+    if (!(await area.isVisible())) await main(page).getByText(en('Delivery.changeArea')).click();
+    await area.click();
+    await expect.poll(() => before!.evaluate((form) => form.isConnected), { timeout: 30_000 }).toBe(false);
+    await expect(visibleTour(page, 'delivery-zone')).toContainText(
+      en.markup('Delivery.yourArea', { area: name, strong: (chunks) => chunks }),
+    );
+    await hydrated(visibleTour(page, 'checkout-form'));
+  }
+
+  await (await hydrated(nameField)).fill(DETAILS.en.name);
+  const time = visibleTour(page, 'delivery-slot').getByRole('radio').first();
+  const timeValue = await time.getAttribute('value');
+  await time.check();
+  await choosePayment(page, 'en', 'cash_on_delivery');
+
+  // The same area again: the page and its form are made again, and nothing chosen is lost.
+  await chooseArea(sampleZone('jimma-centre').names.en);
+  await expect(nameField).toHaveValue(DETAILS.en.name);
+  await expect(payment('cash_on_delivery')).toBeChecked();
+  await expect(chosenTime).toHaveCount(1);
+  await expect(chosenTime).toHaveAttribute('value', timeValue!);
+
+  // Another area has other times: the time is not carried over, how to pay is.
+  await chooseArea(sampleZone('inner-jimma').names.en);
+  await expect(nameField).toHaveValue(DETAILS.en.name);
+  await expect(payment('cash_on_delivery')).toBeChecked();
+  await expect(chosenTime).toHaveCount(0);
+
+  // "Clear my details" forgets all of it: the next form starts with the first method.
+  await main(page).getByRole('button', { name: en('Checkout.clearDetails') }).click();
+  await chooseArea(sampleZone('jimma-centre').names.en);
+  await expect(nameField).toHaveValue('');
+  await expect(payment('chapa')).toBeChecked();
+  await expect(chosenTime).toHaveCount(0);
 });

@@ -164,7 +164,11 @@ export function startMockChapa(options: MockChapaOptions): Promise<Server> {
         return send(response, 200, payment);
       }
       if (request.method === 'GET' && path === '/_test/last') {
-        const last = [...byMerchant.values()].at(-1);
+        // ?checkout=<Chapa's reference, from the checkout page's address>: that
+        // payment, so tests running side by side don't get each other's.
+        const checkout = url.searchParams.get('checkout');
+        const payments = [...byMerchant.values()];
+        const last = checkout ? payments.find((payment) => payment.chapaReference === checkout) : payments.at(-1);
         return send(response, last ? 200 : 404, last ?? { error: 'no payment yet' });
       }
       if (request.method === 'POST' && path === '/_test/webhook') {

@@ -1,7 +1,8 @@
 'use client';
 
-import { use, useId } from 'react';
+import { use, useEffect, useId, useRef } from 'react';
 import { AlertIcon, ChevronDownIcon } from '@/components/ui/icons';
+import { chooseTimeAgain } from './checkout-draft';
 import { SlotErrorContext } from './slot-error';
 
 export type SlotDay = {
@@ -21,12 +22,20 @@ const DAYS_SHOWN = 3;
  * form, grouped by day. The words come from the server; here the picker only
  * shows the form's "choose a time" error, marks the group with it (the form
  * then moves the focus to the first time) and clears it once a time is chosen.
+ * The times arrive after the form is made: the time chosen before the page was
+ * made again is chosen again here (checkout-draft.ts).
  */
 export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; labelledBy: string; moreDays: string }) {
   const error = use(SlotErrorContext);
   const ids = useId();
   const errorId = `${ids}-error`;
   const invalid = error.message ? true : undefined;
+  const group = useRef<HTMLFieldSetElement>(null);
+
+  useEffect(() => {
+    const form = group.current?.form;
+    if (form) chooseTimeAgain(form);
+  }, []);
 
   // Each time is read with its day ("Tomorrow, Wednesday 9 December, Morning
   // 3:00–5:00") and its note, so a screen reader that lands on one, or moves
@@ -67,6 +76,7 @@ export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; la
 
   return (
     <fieldset
+      ref={group}
       role="radiogroup"
       aria-labelledby={labelledBy}
       aria-required="true"

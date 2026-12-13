@@ -7,7 +7,7 @@ import { AlertIcon, CheckIcon, TrashIcon } from '@/components/ui/icons';
 import { inputField, primaryButton, stickyBar, textLink } from '@/components/ui/styles';
 import { CHECKOUT_FIELDS, type CheckoutField, checkoutFieldError, type FieldError } from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
-import { discardDraft, keepDraft, readDraft } from './checkout-draft';
+import { type CheckoutDraft, chooseTimeAgain, discardDraft, keepDraft, readDraft } from './checkout-draft';
 import { type SlotError, SlotErrorContext } from './slot-error';
 
 type FieldLabels = { label: string; hint?: string };
@@ -61,6 +61,32 @@ type Props = {
 function typedValues(form: HTMLFormElement): CheckoutValues {
   const formData = new FormData(form);
   return Object.fromEntries(CHECKOUT_FIELDS.map((field) => [field, String(formData.get(field) ?? '')])) as CheckoutValues;
+}
+
+/** What the page memory keeps (checkout-draft.ts): the text fields, how to pay, and the time with its area. */
+function draftValues(form: HTMLFormElement): Record<string, string> {
+  const formData = new FormData(form);
+  const chosen = (name: string) => String(formData.get(name) ?? '');
+  return { ...typedValues(form), paymentMethod: chosen('paymentMethod'), slotId: chosen('slotId'), zoneId: chosen('zoneId') };
+}
+
+/** Radio buttons named `name` in the form. */
+function radios(form: HTMLFormElement, name: string): HTMLInputElement[] {
+  return [...form.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${name}"]`)];
+}
+
+/**
+ * Chooses again, in a form made from scratch, how the shopper wanted to pay
+ * (from the page memory), if the shop still offers it and the shopper hasn't
+ * chosen another meanwhile (before the JavaScript loaded); and the delivery
+ * time, if its times are already there (chooseTimeAgain).
+ */
+function chooseAgain(form: HTMLFormElement, draft: CheckoutDraft): void {
+  const methods = radios(form, 'paymentMethod');
+  const method = methods.find((radio) => radio.value === draft.paymentMethod && !radio.disabled);
+  const current = methods.find((radio) => radio.checked);
+  if (method && (!current || current.defaultChecked)) method.checked = true;
+  chooseTimeAgain(form);
 }
 
 const emptyValues: CheckoutState['values'] = { name: '', phone: '', address: '', landmark: '', notes: '' };
@@ -185,9 +211,10 @@ export function CheckoutForm({
     setCleared(true);
   }
 
-  // Once: fill the fields that are still empty with what was typed before the
-  // checkout page opened again (fields typed in before the JavaScript loaded
-  // are left alone). See checkout-draft.ts for what is kept, and for how long.
+  // Once per form: fill the fields that are still empty with what was typed
+  // before the checkout page opened again (fields typed in before the
+  // JavaScript loaded are left alone), and choose again how to pay and the
+  // time. See checkout-draft.ts for what is kept, and for how long.
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
@@ -199,6 +226,7 @@ export function CheckoutForm({
       if (element.value !== '' || typeof value !== 'string') continue;
       element.value = element.maxLength > 0 ? value.slice(0, element.maxLength) : value;
     }
+    chooseAgain(form, draft);
   }, []);
 
   // After each answer: go to the first field to fix (in the delivery-time
@@ -206,7 +234,7 @@ export function CheckoutForm({
   useEffect(() => {
     if (state.answeredAt === 0) return;
     // An answer means no order was placed: keep what the form shows again.
-    if (formRef.current) keepDraft(typedValues(formRef.current));
+    if (formRef.current) keepDraft(draftValues(formRef.current));
     const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
     const field = invalid?.getAttribute('role') === 'radiogroup' ? invalid.querySelector<HTMLElement>('input') : invalid;
     (field ?? noticesRef.current)?.focus();
@@ -252,7 +280,7 @@ export function CheckoutForm({
       action={formAction}
       onSubmit={checkThenSubmit}
       onInput={(event) => {
-        keepDraft(typedValues(event.currentTarget));
+        keepDraft(draftValues(event.currentTarget));
         setCleared(false);
         recheck(event, true);
       }}

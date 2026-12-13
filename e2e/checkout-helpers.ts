@@ -98,7 +98,8 @@ export async function fillCheckout(page: Page, locale: Locale, details: Details,
 
 /** Chooses the first delivery time on the checkout page; returns its time as shown ("Morning 3:00–5:00 (9–11 AM)"). */
 export async function chooseFirstTime(page: Page): Promise<string> {
-  const time = main(page).getByRole('radio').first();
+  // Among the times only: while they load, the first radio on the page is a payment method.
+  const time = visibleTour(page, 'delivery-slot').getByRole('radio').first();
   await time.check();
   return timeText(time);
 }
