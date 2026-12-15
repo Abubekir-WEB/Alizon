@@ -1219,6 +1219,12 @@
       }
     }
   },
+  "Errors": {
+    "title": "Rakkoon uumameera",
+    "text": "Fuulli kun fe’amuu hin dandeenye. Mee irra deebi’aa yaalaa. Yoo itti fufe nu bilbilaa.",
+    "retry": "Irra deebi’aa yaalaa",
+    "home": "Gara fuula jalqabaatti deemi"
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -2439,6 +2445,12 @@
           "cash_on_delivery": "needs native review"
         }
       }
+    },
+    "Errors": {
+      "title": "needs native review",
+      "text": "needs native review",
+      "retry": "needs native review",
+      "home": "needs native review"
     }
   }
 }

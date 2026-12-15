@@ -144,7 +144,7 @@ predictability is the lesson.
 
 | Budget | Target |
 |---|---|
-| JS on first load per route | ≤ 150 KB gzipped |
+| JS on first load per route | ≤ 151 KB gzipped (150 until Milestone 6; +1 KB for the error pages, which load on every route) |
 | Total transfer, first view of home/category | ≤ 500 KB |
 | Product thumbnail | ≤ 30 KB (AVIF/WebP, sized to the slot) |
 | Largest Contentful Paint | < 2.5 s on throttled "Slow 4G", mid-range Android |

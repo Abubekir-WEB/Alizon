@@ -1219,6 +1219,12 @@
       }
     }
   },
+  "Errors": {
+    "title": "ችግር ተፈጥሯል",
+    "text": "ይህ ገጽ መጫን አልቻለም። እባክዎ እንደገና ይሞክሩ። ችግሩ ከቀጠለ ይደውሉልን።",
+    "retry": "እንደገና ይሞክሩ",
+    "home": "ወደ መነሻ ገጽ ይሂዱ"
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -2439,6 +2445,12 @@
           "cash_on_delivery": "needs native review"
         }
       }
+    },
+    "Errors": {
+      "title": "needs native review",
+      "text": "needs native review",
+      "retry": "needs native review",
+      "home": "needs native review"
     }
   }
 }

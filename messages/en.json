@@ -1218,5 +1218,11 @@
         "cash_on_delivery": "Cash on delivery"
       }
     }
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "text": "This page could not load. Please try again. If it keeps happening, call us.",
+    "retry": "Try again",
+    "home": "Go to the home page"
   }
 }
