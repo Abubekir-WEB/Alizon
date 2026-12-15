@@ -4,10 +4,10 @@ import { expireOrders } from '@/db/order-release';
 
 // The expiry job (Milestone 3): unpaid orders past their `expires_at` become
 // `expired` and give their packs back to stock (src/db/order-release.ts).
-// Their slot places are free from `expires_at` on either way. Scheduled in
-// vercel.json (src/app/api/jobs/expire-orders): daily, which Vercel's Hobby
-// plan allows; on Pro, every 10 minutes ("*/10 * * * *") gives stock back
-// sooner. `npm run jobs -- expire-orders` runs it by hand.
+// Their slot places are free from `expires_at` on either way. Runs every 15
+// minutes in the frequent job (src/app/api/jobs/frequent, vercel.json
+// "schedules"); /api/jobs/expire-orders and `npm run jobs -- expire-orders`
+// run it alone.
 
 const BATCH_SIZE = 100;
 const MAX_BATCHES = 10;

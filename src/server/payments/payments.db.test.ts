@@ -9,7 +9,12 @@ import {
   adminSessions,
   adminUsers,
   auditLog,
+  deliverySlots,
+  messageTemplates,
+  notifications,
+  orderComments,
   orders,
+  orderTrackingLinks,
   paymentVerifications,
   paymentWebhookEvents,
   payments,
@@ -29,6 +34,11 @@ import {
   type ZoneName,
 } from '@/test/order-fixtures';
 import { createSession } from '../admin/auth';
+import { saveMessageTemplate } from '../admin/message-settings';
+import { addOrderComment, getOrderMessages, markMessageSent, resendTrackingLink, retryMessage, revokeOrderTrackingLinks } from '../admin/order-messages';
+import type { Channel } from '../notifications/channels';
+import { sendDueNotifications } from '../notifications/send';
+import { latestTrackingLinkId, openTrackingLink, trackingToken } from '../tracking-links';
 import { cancelOrder, changeOrderStatus, markBankTransferPaid } from '../admin/orders';
 import {
   confirmCashOrder,
@@ -149,10 +159,11 @@ type OrderRow = typeof orders.$inferSelect;
 
 async function place(
   method: 'chapa' | 'bank_transfer' | 'cash_on_delivery',
-  extra: { phone?: string; product?: keyof Omit<Fixtures, 'categoryId'>; quantity?: number } = {},
+  extra: { phone?: string; product?: keyof Omit<Fixtures, 'categoryId'>; quantity?: number; locale?: 'am' | 'om' | 'en' } = {},
 ): Promise<{ order: OrderRow; result: PlaceOrderResult }> {
   const cart = [{ productId: ids[extra.product ?? 'uncounted'], quantity: extra.quantity ?? 1 }];
-  const seen = cartSnapshot(await getCart({}, { cart, locale: 'en', zoneId: zones.a }));
+  const locale = extra.locale ?? 'en';
+  const seen = cartSnapshot(await getCart({}, { cart, locale, zoneId: zones.a }));
   const result = await placeOrder(
     {
       checkoutKey: randomUUID(),
@@ -166,7 +177,7 @@ async function place(
       paymentMethod: method,
       seen,
     },
-    { cart, locale: 'en', clientKey: randomUUID() },
+    { cart, locale, clientKey: randomUUID() },
   );
   if (result.status !== 'created') return { order: undefined as unknown as OrderRow, result };
   const [order] = await getDb().select().from(orders).where(eq(orders.number, result.orderNumber));
@@ -199,13 +210,29 @@ async function statusOf(order: OrderRow) {
   const [row] = await getDb().select({ status: orders.status }).from(orders).where(eq(orders.id, order.id));
   return row.status;
 }
-async function auditActions(entityType: 'order' | 'payment', entityIds: (string | number)[]) {
+async function auditActions(entityType: (typeof auditLog.$inferSelect)['entityType'], entityIds: (string | number)[]) {
   const rows = await getDb()
     .select({ action: auditLog.action })
     .from(auditLog)
     .where(and(eq(auditLog.entityType, entityType), inArray(auditLog.entityId, entityIds.map(String))))
     .orderBy(auditLog.id);
   return rows.map((row) => row.action);
+}
+
+const messagesOf = (order: { id: number }) =>
+  getDb().select().from(notifications).where(eq(notifications.orderId, order.id)).orderBy(notifications.id);
+
+/** A channel that answers as told and counts what it was asked to send. */
+function fakeChannel(id: string, answer: () => Awaited<ReturnType<Channel['send']>>) {
+  const sent: string[] = [];
+  const channel: Channel = {
+    id,
+    async send(message) {
+      sent.push(message.text);
+      return answer();
+    },
+  };
+  return { channel, sent };
 }
 
 const sign = (body: string, secret = WEBHOOK_SECRET) => createHmac('sha256', secret).update(body).digest('hex');
@@ -254,6 +281,7 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
     await removeDeliveryFixtures(db);
     // Settings first: the row may name the owner who saved it.
     await setTestPaymentSettings(db);
+    await db.delete(messageTemplates);
     await db.delete(adminSessions).where(inArray(adminSessions.adminId, adminIds));
     await db.delete(auditLog).where(inArray(auditLog.actorId, adminIds.map(String)));
     await db.delete(adminUsers).where(inArray(adminUsers.id, adminIds));
@@ -311,7 +339,8 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       });
       expect(attempt.merchantReference).toMatch(/^AZ[A-Z2-9]{14}$/);
       expect(attempt.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
-      expect(attempt.providerReference).toBe(`chapa-${attempt.merchantReference?.toLowerCase()}`);
+      // Chapa's own reference comes from its verify answer, not from the checkout address.
+      expect(attempt.providerReference).toBeNull();
       expect(chapa.started).toHaveLength(1);
       expect(chapa.started[0]).toMatchObject({
         amountSantim: order.totalSantim,
@@ -574,6 +603,26 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect(await statusOf(order)).toBe('paid');
     });
 
+    it('sends a payment that arrives after the delivery time started to review, even with places free', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      const [row] = await getDb().select({ slotId: orders.deliverySlotId }).from(orders).where(eq(orders.id, order.id));
+      const past = new Date(Date.now() - 60_000);
+      await getDb().update(orders).set({ expiresAt: past }).where(eq(orders.id, order.id));
+      const [{ startsAt }] = await getDb().select({ startsAt: deliverySlots.startsAt }).from(deliverySlots).where(eq(deliverySlots.id, row.slotId!));
+      await getDb().update(deliverySlots).set({ startsAt: past }).where(eq(deliverySlots.id, row.slotId!));
+      try {
+        chapa.answer(attempt.merchantReference as string, 'SUCCESS');
+        expect(
+          await verifyChapaPayment({ merchantReference: attempt.merchantReference }, { source: 'sweep', chapa, now: tick() }),
+        ).toMatchObject({ status: 'review', reason: 'slot_full' });
+        expect(await statusOf(order)).toBe('pending_payment');
+      } finally {
+        // The slot is shared by every test in this file.
+        await getDb().update(deliverySlots).set({ startsAt }).where(eq(deliverySlots.id, row.slotId!));
+      }
+    });
+
     it('sends a second payment for an order already paid another way to review', async () => {
       const order = await placeChapa();
       const attempt = await startPayment(order);
@@ -730,6 +779,24 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect((await auditActions('order', [order.number])).filter((action) => action === 'order.paid')).toHaveLength(1);
     });
 
+    it('checks again when the same delivery comes back after its check with Chapa failed', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      const reference = attempt.merchantReference as string;
+      const body = webhookBody(reference);
+      // A payment just made can be "not found" at Chapa for a moment.
+      chapa.answers.set(reference, { kind: 'not_found', httpStatus: 404 });
+      await (await webhook(body)).followUp?.();
+      expect(await statusOf(order)).toBe('pending_payment');
+      chapa.answer(reference, 'SUCCESS');
+      const again = await webhook(body);
+      expect(again).toMatchObject({ httpStatus: 200, outcome: 'accepted' });
+      await again.followUp?.();
+      expect(await statusOf(order)).toBe('paid');
+      // Once answered, the same delivery is a plain duplicate.
+      expect(await webhook(body)).toMatchObject({ outcome: 'duplicate' });
+    });
+
     it('ignores another mode, other events and references that are not ours', async () => {
       const order = await placeChapa();
       const attempt = await startPayment(order);
@@ -768,6 +835,23 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
     });
   });
 
+  describe('a webhook for an order that expired', () => {
+    it('sends the money to review, never to paid', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      await expireOrders(getDb(), { now: new Date(order.expiresAt!.getTime() + 1000) });
+      chapa.answer(attempt.merchantReference as string, 'SUCCESS');
+      const result = await webhook(webhookBody(attempt.merchantReference as string));
+      await result.followUp?.();
+      expect(await statusOf(order)).toBe('expired');
+      expect((await paymentsOf(order))[0]).toMatchObject({ status: 'needs_review', reviewReason: 'order_expired' });
+      // Staff hear about it once, however often Chapa repeats the webhook.
+      const again = await webhook(webhookBody(attempt.merchantReference as string, { chapa_reference: 'chapa-repeat' }));
+      await again.followUp?.();
+      expect((await messagesOf(order)).filter((row) => row.event === 'payment_needs_review')).toHaveLength(1);
+    });
+  });
+
   describe('the sweep', () => {
     it('finds a payment whose webhook and return visit were both lost', async () => {
       const order = await placeChapa();
@@ -779,6 +863,20 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       const result = await verifyWaitingPayments({}, { chapa, now: new Date(Date.now() + 5 * 60_000) });
       expect(result.paid).toBeGreaterThanOrEqual(1);
       expect(await statusOf(order)).toBe('paid');
+    });
+
+    it('still finds a payment whose order the expiry job closed first, and sends it to review', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      const later = new Date(order.expiresAt!.getTime() + 1000);
+      await expireOrders(getDb(), { now: later });
+      expect((await paymentsOf(order))[0].status).toBe('expired');
+      // The customer had paid; Chapa's webhook and the return visit were both lost.
+      chapa.answer(attempt.merchantReference as string, 'SUCCESS');
+      const result = await verifyWaitingPayments({}, { chapa, now: new Date(later.getTime() + 5 * 60_000) });
+      expect(result.review).toBeGreaterThanOrEqual(1);
+      expect((await paymentsOf(order))[0]).toMatchObject({ status: 'needs_review', reviewReason: 'order_expired' });
+      expect(await statusOf(order)).toBe('expired');
     });
   });
 
@@ -866,6 +964,14 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect((await paymentsOf(order))[0]).toMatchObject({ status: 'paid' });
       expect(await statusOf(order)).toBe('paid');
       expect(await auditActions('payment', [waiting.id])).toContain('payment.paid');
+    });
+
+    it('stops showing the bank account once the time to pay is over, before the expiry job runs', async () => {
+      const { order } = await place('bank_transfer');
+      const late = new Date(order.expiresAt!.getTime() + 1000);
+      const view = await getOrder({ number: order.number }, { orderAccess: access(order), now: late });
+      expect(view).toMatchObject({ status: 'pending_payment', canPay: false, minutesToPay: null });
+      expect(view?.payment).toMatchObject({ method: 'bank_transfer', bank: null });
     });
   });
 
@@ -1057,6 +1163,170 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect(await updatePaymentSettings(off, { session: owner.session })).toEqual({ status: 'done' });
       expect((await getPaymentOptions({ totalSantim: 100000 })).methods).toEqual(['chapa']);
       await setTestPaymentSettings(getDb());
+    });
+  });
+
+  describe('messages and tracking links', () => {
+    it('queues the customer message in the customer’s language and the staff alert in English', async () => {
+      const { order } = await place('bank_transfer', { locale: 'om' });
+      const rows = await messagesOf(order);
+      expect(rows.map((row) => [row.event, row.audience, row.locale, row.channel, row.status])).toEqual([
+        ['order_placed', 'customer', 'om', 'telegram-link', 'ready'],
+        ['order_placed', 'staff', 'en', 'telegram-bot', 'pending'],
+      ]);
+      // Saved values carry no name, phone or address.
+      expect(JSON.stringify(rows[0].payload)).not.toMatch(/Almaz|Kebele|\+251/);
+
+      const view = await getOrderMessages({ number: order.number }, { session: staff.session });
+      const ready = view!.messages.find((row) => row.audience === 'customer')!;
+      expect(ready.manual!.text).toContain('ajajni keessan');
+      expect(ready.manual!.text).toContain(`/om/t/${trackingToken((await latestTrackingLinkId(getDb(), order.id))!)}`);
+    });
+
+    it('queues one message per status change, never twice for the same change', async () => {
+      const { order } = await place('bank_transfer');
+      await markBankTransferPaid(
+        { number: order.number, amount: formatEtb(order.totalSantim), reference: 'FT-MSG-1', note: '' },
+        { session: staff.session },
+      );
+      await changeOrderStatus({ number: order.number, from: 'paid', to: 'packing' }, { session: staff.session });
+      await changeOrderStatus({ number: order.number, from: 'packing', to: 'out_for_delivery' }, { session: staff.session });
+      // A second click with the old status changes nothing and queues nothing.
+      await changeOrderStatus({ number: order.number, from: 'packing', to: 'out_for_delivery' }, { session: staff.session });
+      await changeOrderStatus({ number: order.number, from: 'out_for_delivery', to: 'delivered' }, { session: staff.session });
+      const customer = (await messagesOf(order)).filter((row) => row.audience === 'customer').map((row) => row.event);
+      expect(customer).toEqual(['order_placed', 'bank_transfer_confirmed', 'out_for_delivery', 'delivered']);
+
+      const view = await getOrder({ number: order.number }, { orderAccess: access(order) });
+      expect(view!.timeline.map((step) => step.status)).toEqual([
+        'pending_payment',
+        'paid',
+        'packing',
+        'out_for_delivery',
+        'delivered',
+      ]);
+    });
+
+    it('tells the customer about a cancelled order, and shows it in the timeline', async () => {
+      const { order } = await place('bank_transfer');
+      await cancelOrder({ number: order.number, from: 'pending_payment', reason: 'Customer asked' }, { session: staff.session });
+      expect((await messagesOf(order)).map((row) => row.event)).toContain('cancelled');
+      const view = await getOrder({ number: order.number }, { orderAccess: access(order) });
+      expect(view!.timeline.map((step) => step.status)).toEqual(['pending_payment', 'cancelled']);
+    });
+
+    it('retries a failing channel with waits, and never touches the order', async () => {
+      const { order } = await place('bank_transfer');
+      const failing = fakeChannel('telegram-bot', () => ({ ok: false, retry: true, code: 'http_502' }));
+      const start = new Date(Date.now() + 60_000);
+      let summary = await sendDueNotifications({ orderId: order.id }, { now: start, channels: { 'telegram-bot': failing.channel } });
+      expect(summary).toEqual({ sent: 0, retrying: 1, failed: 0 });
+      let [staffRow] = (await messagesOf(order)).filter((row) => row.audience === 'staff');
+      expect(staffRow).toMatchObject({ status: 'pending', attempts: 1, lastError: 'http_502' });
+      expect(staffRow.nextAttemptAt.getTime()).toBe(start.getTime() + 60_000);
+      expect(await statusOf(order)).toBe('pending_payment');
+
+      // Not due yet: nothing is sent.
+      summary = await sendDueNotifications({ orderId: order.id }, { now: new Date(start.getTime() + 30_000), channels: { 'telegram-bot': failing.channel } });
+      expect(summary).toEqual({ sent: 0, retrying: 0, failed: 0 });
+
+      // Five more failures, then it gives up.
+      let now = start;
+      for (let attempt = 2; attempt <= 6; attempt++) {
+        now = new Date(now.getTime() + 60 * 60_000);
+        await sendDueNotifications({ orderId: order.id }, { now, channels: { 'telegram-bot': failing.channel } });
+      }
+      [staffRow] = (await messagesOf(order)).filter((row) => row.audience === 'staff');
+      expect(staffRow).toMatchObject({ status: 'failed', attempts: 6 });
+      expect(failing.sent).toHaveLength(6);
+
+      // Staff try it again by hand: audited, and this time it goes.
+      expect(await retryMessage({ number: order.number, id: staffRow.id }, { session: staff.session })).toEqual({ status: 'done' });
+      expect(await auditActions('notification', [staffRow.id])).toEqual(['notification.retried']);
+      const working = fakeChannel('telegram-bot', () => ({ ok: true }));
+      summary = await sendDueNotifications({ orderId: order.id }, { now: new Date(now.getTime() + 60_000), channels: { 'telegram-bot': working.channel } });
+      expect(summary.sent).toBe(1);
+      // Sent once: running the job again sends nothing.
+      await sendDueNotifications({ orderId: order.id }, { now: new Date(now.getTime() + 120 * 60_000), channels: { 'telegram-bot': working.channel } });
+      expect(working.sent).toHaveLength(1);
+      expect(working.sent[0]).toContain(order.number.slice(0, 4));
+    });
+
+    it('takes back a message stuck in sending after ten minutes', async () => {
+      const { order } = await place('bank_transfer');
+      const [staffRow] = (await messagesOf(order)).filter((row) => row.audience === 'staff');
+      const claimedAt = new Date();
+      await getDb().update(notifications).set({ status: 'sending', claimedAt, attempts: 1 }).where(eq(notifications.id, staffRow.id));
+      const working = fakeChannel('telegram-bot', () => ({ ok: true }));
+      await sendDueNotifications({ orderId: order.id }, { now: new Date(claimedAt.getTime() + 5 * 60_000), channels: { 'telegram-bot': working.channel } });
+      expect(working.sent).toHaveLength(0);
+      await sendDueNotifications({ orderId: order.id }, { now: new Date(claimedAt.getTime() + 11 * 60_000), channels: { 'telegram-bot': working.channel } });
+      expect(working.sent).toHaveLength(1);
+    });
+
+    it('lets staff mark a hand-sent message, add comments, and replace or stop links', async () => {
+      const { order } = await place('bank_transfer');
+      const [customerRow] = (await messagesOf(order)).filter((row) => row.audience === 'customer');
+      expect(await markMessageSent({ number: order.number, id: customerRow.id }, { session: staff.session })).toEqual({ status: 'done' });
+      expect((await messagesOf(order)).find((row) => row.id === customerRow.id)).toMatchObject({ status: 'sent', sentBy: staff.id });
+
+      expect(await addOrderComment({ number: order.number, body: '  ' }, { session: staff.session })).toMatchObject({ status: 'invalid' });
+      expect(await addOrderComment({ number: order.number, body: 'Called, will pay tonight' }, { session: staff.session })).toEqual({ status: 'done' });
+      await expect(addOrderComment({ number: order.number, body: 'x' }, { session: undefined })).rejects.toMatchObject({ problem: 'unauthenticated' });
+      const comments = await getDb().select().from(orderComments).where(eq(orderComments.orderId, order.id));
+      expect(comments.map((row) => row.body)).toEqual(['Called, will pay tonight']);
+
+      const first = (await latestTrackingLinkId(getDb(), order.id))!;
+      const clientKey = randomUUID();
+      expect(await openTrackingLink({ token: trackingToken(first) }, { clientKey })).toEqual({ status: 'found', orderNumber: order.number });
+      expect(await resendTrackingLink({ number: order.number }, { session: staff.session })).toEqual({ status: 'done' });
+      const second = (await latestTrackingLinkId(getDb(), order.id))!;
+      expect(await openTrackingLink({ token: trackingToken(first) }, { clientKey })).toEqual({ status: 'not_found' });
+      expect(await openTrackingLink({ token: trackingToken(second) }, { clientKey })).toMatchObject({ status: 'found' });
+      expect((await messagesOf(order)).filter((row) => row.event === 'tracking_link')).toHaveLength(1);
+
+      expect(await revokeOrderTrackingLinks({ number: order.number }, { session: staff.session })).toEqual({ status: 'done' });
+      expect(await openTrackingLink({ token: trackingToken(second) }, { clientKey })).toEqual({ status: 'not_found' });
+      expect(await latestTrackingLinkId(getDb(), order.id)).toBeNull();
+      expect(await auditActions('notification', [customerRow.id])).toEqual(['notification.sent_by_hand']);
+      expect(await auditActions('order_comment', comments.map((row) => row.id))).toEqual(['order_comment.added']);
+      expect(await auditActions('tracking_link', [second, order.number])).toEqual(['tracking_link.resent', 'tracking_link.revoked']);
+      await getDb().delete(orderTrackingLinks).where(eq(orderTrackingLinks.orderId, order.id));
+    });
+
+    it('refuses made-up links, and too many tries from one address', async () => {
+      expect(await openTrackingLink({ token: 'not-a-token' }, { clientKey: randomUUID() })).toEqual({ status: 'not_found' });
+      vi.stubEnv('RATE_LIMIT_MULTIPLIER', '1');
+      try {
+        const clientKey = randomUUID();
+        for (let i = 0; i < 30; i++) await openTrackingLink({ token: `${i}.x` }, { clientKey });
+        expect(await openTrackingLink({ token: 'x' }, { clientKey })).toMatchObject({ status: 'rate_limited' });
+      } finally {
+        vi.stubEnv('RATE_LIMIT_MULTIPLIER', '1000');
+      }
+    });
+
+    it('lets only the owner change message wording', async () => {
+      const input = { event: 'delivered', locale: 'om', body: 'Galatoomaa {order_number}' };
+      await expect(saveMessageTemplate(input, { session: staff.session })).rejects.toMatchObject({ problem: 'forbidden' });
+      expect(await saveMessageTemplate({ ...input, body: 'Hi {name}' }, { session: owner.session })).toMatchObject({
+        status: 'invalid',
+        problem: 'unknown_placeholder',
+        name: 'name',
+      });
+      expect(await saveMessageTemplate(input, { session: owner.session })).toEqual({ status: 'done' });
+      const { order } = await place('bank_transfer', { locale: 'om' });
+      await markBankTransferPaid(
+        { number: order.number, amount: formatEtb(order.totalSantim), reference: 'FT-MSG-2', note: '' },
+        { session: staff.session },
+      );
+      await changeOrderStatus({ number: order.number, from: 'paid', to: 'packing' }, { session: staff.session });
+      await changeOrderStatus({ number: order.number, from: 'packing', to: 'out_for_delivery' }, { session: staff.session });
+      await changeOrderStatus({ number: order.number, from: 'out_for_delivery', to: 'delivered' }, { session: staff.session });
+      const view = await getOrderMessages({ number: order.number }, { session: staff.session });
+      const delivered = view!.messages.find((row) => row.event === 'delivered')!;
+      expect(delivered.manual!.text).toMatch(/^Galatoomaa [0-9A-Z]{4}-[0-9A-Z]{4}$/);
+      await getDb().delete(messageTemplates);
     });
   });
 });

@@ -144,7 +144,7 @@ predictability is the lesson.
 
 | Budget | Target |
 |---|---|
-| JS on first load per route | ≤ 150 KB gzipped |
+| JS on first load per route | ≤ 151 KB gzipped (150 until Milestone 6; +1 KB for the error pages, which load on every route) |
 | Total transfer, first view of home/category | ≤ 500 KB |
 | Product thumbnail | ≤ 30 KB (AVIF/WebP, sized to the slot) |
 | Largest Contentful Paint | < 2.5 s on throttled "Slow 4G", mid-range Android |
@@ -191,6 +191,9 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   | `delivery-slot` | Delivery-time picker on checkout |
   | `address` | Address form |
   | `payment-options` | Payment method choice |
+  | `track-order` | "Find your order" form (order number and phone) |
+  | `order-number` | The order number on the confirmation (just placed) and order pages |
+  | `order-status` | The order's status and what happened so far (order and tracking pages) |
 
   Tour text is translated like all other text. The tour never blocks ordering and stays light
   (no tour library without approval).

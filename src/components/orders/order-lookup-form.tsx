@@ -101,7 +101,14 @@ export function OrderLookupForm({
   };
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={onSubmit}
+      noValidate
+      className="flex flex-col gap-4"
+      data-tour="track-order"
+    >
       <input type="hidden" name="locale" value={locale} />
       {orderPage && <input type="hidden" name="orderPage" value={orderPage} />}
       {state.notice && (

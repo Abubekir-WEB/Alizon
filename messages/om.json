@@ -349,6 +349,19 @@
           "text": "Mee daqiiqaawwan muraasa eegaa irra deebi’aa yaalaa."
         }
       }
+    },
+    "timelineTitle": "Hanga ammaatti kan ta’e",
+    "timelinePlaced": "Ajajni kennameera",
+    "paymentMethod": "Kaffaltii",
+    "method": {
+      "chapa": "Chapa’n toora interneetiin",
+      "bank_transfer": "Dabarsa baankii",
+      "cash_on_delivery": "Yeroo ga’u maallaqa callaan"
+    },
+    "contact": {
+      "title": "Waa’ee ajaja keessanii gaaffii qabdu?",
+      "call": "Suuqii bilbilaa: {phone}",
+      "telegram": "Telegiraamiin nuuf barreessaa"
     }
   },
   "OrderLookup": {
@@ -400,7 +413,8 @@
       "slotTemplates": "Yeroowwan torbanii",
       "audit": "Galmee jijjiiramaa",
       "payments": "Kaffaltiiwwan ilaalamuu qaban",
-      "paymentSettings": "Qindaa’ina kaffaltii"
+      "paymentSettings": "Qindaa’ina kaffaltii",
+      "messageSettings": "Ergaawwanii fi qunnamtii"
     },
     "login": {
       "title": "Seensa bulchaa",
@@ -1085,7 +1099,131 @@
         "invalid": "Gatiin kun sirrii miti.",
         "partial_bank": "Baankii, maqaa herregaa fi lakkoofsa herregaa walumaan guutaa, yookaan hundaa duwwaa dhiisaa."
       }
+    },
+    "messages": {
+      "title": "Ergaawwan",
+      "none": "Ajaja kanaaf hanga ammaatti ergaan hin jiru.",
+      "sending": "Ergaa jira…",
+      "event": {
+        "order_placed": "Ajajni kennameera",
+        "payment_received": "Kaffaltiin ga’eera",
+        "bank_transfer_confirmed": "Dabarsi baankii mirkanaa’eera",
+        "out_for_delivery": "Karaa irra jira",
+        "delivered": "Ga’eera",
+        "cancelled": "Haqameera",
+        "payment_needs_review": "Kaffaltiin ilaalamuu qaba",
+        "tracking_link": "Liinkii hordoffii"
+      },
+      "audience": {
+        "customer": "maamilaaf",
+        "staff": "hojjettootaaf"
+      },
+      "status": {
+        "pending": "Erguuf eegaa jira",
+        "sending": "Ergaa jira",
+        "ready": "Qophaa’eera: harkaan ergaa",
+        "sent": "Ergameera",
+        "failed": "Hin milkoofne",
+        "skipped": "Hin ergamne (karaan hin jiru)"
+      },
+      "channel": "karaa {channel}",
+      "channels": {
+        "telegram-link": "Telegiraama (harkaan)",
+        "telegram-bot": "Boottii Telegiraamaa",
+        "log": "galmee qormaataa",
+        "other": "karaa biraa"
+      },
+      "queuedAt": "Tarreeffame {time}",
+      "sentAt": "Ergame {time}",
+      "sentBy": "{name}n ergame, {time}",
+      "attempts": "{count, plural, one {yaalii #} other {yaalii #}}",
+      "lastError": "dogoggora dhumaa: {code}",
+      "openTelegram": "Telegiraamaan banaa",
+      "markSent": "Akka ergameetti mallattoo godhaa",
+      "retry": "Irra deebi’aa yaalaa",
+      "done": {
+        "message_retried": "Ergaan irra deebi’ee ni ergama.",
+        "message_sent": "Akka ergameetti mallattoo godhameera.",
+        "link_resent": "Liinkiin hordoffii haaraan hojjetamee tarreeffameera. Liinkiiwwan duraanii kana booda hin hojjetan.",
+        "links_revoked": "Liinkiiwwan hordoffii ajaja kanaa hundi dhaabbataniiru.",
+        "comment_added": "Yaadni dabalameera."
+      },
+      "tracking": {
+        "title": "Liinkii hordoffii",
+        "live": "{count, plural, one {liinkiin # ni hojjeta} other {liinkiiwwan # ni hojjetu}}; inni haaraan {time} hojjetame.",
+        "none": "Ajaja kanaaf liinkiin hordoffii hojjetu hin jiru.",
+        "resend": "Liinkii hordoffii haaraa ergaa",
+        "revoke": "Liinkiiwwan hunda dhaabaa",
+        "hint": "Liinkiin hordoffii ajaja kana lakkoofsa ajajaa fi bilbila malee bana. Inni tokko nama dogoggoraatiif yoo ergame liinkiiwwan dhaabaa."
+      },
+      "comments": {
+        "title": "Yaada hojjettootaa",
+        "none": "Hanga ammaatti yaadni hin jiru.",
+        "by": "{name}, {time}",
+        "label": "Yaada dabalaa",
+        "hint": "Yaadota hojjettoota qofatu arga. Maamilli gonkumaa hin argu.",
+        "required": "Mee yaada barreessaa.",
+        "add": "Yaada dabalaa"
+      }
+    },
+    "messageSettings": {
+      "title": "Ergaawwanii fi qunnamtii",
+      "intro": "Bilbilaa fi Telegiraama suuqii maamiltootaaf, akkasumas jechoota ergaa maamiltoonni argatan hundaa afaan tokkoon tokkoon.",
+      "done": {
+        "contact": "Odeeffannoon qunnamtii olkaa’ameera.",
+        "template": "Ergaan olkaa’ameera."
+      },
+      "problem": {
+        "empty": "Ergaan duwwaa ta’uu hin danda’u.",
+        "too_long": "Ergaan yoo baay’ate qubee {max} qabaachuu danda’a.",
+        "unknown_placeholder": "{name} bakka-buusaa fayyadamuu dandeessan miti. Kan tarreeffaman qofa fayyadamaa.",
+        "phone_invalid": "Lakkoofsa bilbilaa akka 0911 234 567 ykn 0711 234 567 galchaa, ykn duwwaa dhiisaa.",
+        "telegram_invalid": "Maqaa fayyadamaa Telegiraamaa galchaa: qubee, lakkoofsa ykn _ 5 hanga 32, qubeedhaan kan jalqabu. Ykn duwwaa dhiisaa."
+      },
+      "contact": "Suuqii qunnamaa",
+      "contactHint": "Fuula ajajaa hunda irratti mul’ata. Dhoksuuf iddoo duwwaa dhiisaa.",
+      "phone": "Bilbila suuqii",
+      "phoneHint": "Maamiltoonni lakkoofsa kanaan bilbiluu danda’u.",
+      "telegram": "Maqaa fayyadamaa Telegiraamaa",
+      "telegramHint": "@ malee, fakkeenyaaf alizon_jimma.",
+      "saveContact": "Odeeffannoo qunnamtii olkaa’aa",
+      "templates": "Ergaawwan maamilaa",
+      "templatesHint": "Bakka-buustota kana fayyadamuu dandeessu: {placeholders}. Yeroo ergaan ergamu ni guutamu.",
+      "custom": "jechoota keessan",
+      "saveTemplate": "Ergaa olkaa’aa",
+      "resetHint": "Gara jechoota jalqabaatti deebi’uuf irra deebi’aa maxxansaa: ergaan kan jalqabaa wajjin walqixa ta’e akka kan keessaniitti hin kuufamu."
     }
+  },
+  "TrackLink": {
+    "invalid": "Liinkiin hordoffii kun kana booda hin hojjetu. Kan dulloomee ykn kan haaraan bakka bu’ame ta’uu danda’a. Ajaja keessan lakkoofsa isaatii fi lakkoofsa bilbila keessaniin armaan gaditti argadhaa.",
+    "limited": "Yeroo gabaabaa keessatti yaaliin baay’ateera. Mee daqiiqaa muraasa eegaa, ykn ajaja keessan lakkoofsa isaatii fi lakkoofsa bilbila keessaniin armaan gaditti argadhaa.",
+    "failed": "Gama keenyaan rakkoon uumameera. Mee yeroo muraasa booda liinkicha irra deebi’aa yaalaa, ykn ajaja keessan armaan gaditti argadhaa."
+  },
+  "Notifications": {
+    "customer": {
+      "order_placed": "Alizon: ajajni keessan {order_number} ({total}) nu ga’eera. Yeroo geessii: {delivery_time}. Ajaja keessan hordofaa: {tracking_link}",
+      "payment_received": "Alizon: kaffaltiin ajaja {order_number} mirkanaa’eera. Galatoomaa! Ajaja keessan hordofaa: {tracking_link}",
+      "bank_transfer_confirmed": "Alizon: dabarsi baankii ajaja {order_number}f ergitan nu ga’eera. Galatoomaa! Ajaja keessan hordofaa: {tracking_link}",
+      "out_for_delivery": "Alizon: ajajni keessan {order_number} karaa irra jira. Mee bilbila keessan banaa godhaa.",
+      "delivered": "Alizon: ajajni keessan {order_number} isin ga’eera. Nu biraa bitachuu keessaniif galatoomaa!",
+      "cancelled": "Alizon: ajajni keessan {order_number} haqameera. Bal’ina: {tracking_link}",
+      "tracking_link": "Alizon: ajaja keessan {order_number} asitti hordofaa: {tracking_link}"
+    },
+    "staff": {
+      "order_placed": "Ajaja haaraa {order_number}: {total}, {zone}, {delivery_time}, {payment_method}. {admin_link}",
+      "payment_needs_review": "Kaffaltiin ilaalamuu qaba: ajaja {order_number} ({total}). {admin_link}",
+      "paymentMethod": {
+        "chapa": "Chapa",
+        "bank_transfer": "Dabarsa baankii",
+        "cash_on_delivery": "Yeroo ga’u maallaqa callaan"
+      }
+    }
+  },
+  "Errors": {
+    "title": "Rakkoon uumameera",
+    "text": "Fuulli kun fe’amuu hin dandeenye. Mee irra deebi’aa yaalaa. Yoo itti fufe nu bilbilaa.",
+    "retry": "Irra deebi’aa yaalaa",
+    "home": "Gara fuula jalqabaatti deemi"
   },
   "_review": {
     "Metadata": {
@@ -1438,6 +1576,19 @@
             "text": "needs native review"
           }
         }
+      },
+      "timelineTitle": "needs native review",
+      "timelinePlaced": "needs native review",
+      "paymentMethod": "needs native review",
+      "method": {
+        "chapa": "needs native review",
+        "bank_transfer": "needs native review",
+        "cash_on_delivery": "needs native review"
+      },
+      "contact": {
+        "title": "needs native review",
+        "call": "needs native review",
+        "telegram": "needs native review"
       }
     },
     "OrderLookup": {
@@ -1489,7 +1640,8 @@
         "slotTemplates": "needs native review",
         "audit": "needs native review",
         "payments": "needs native review",
-        "paymentSettings": "needs native review"
+        "paymentSettings": "needs native review",
+        "messageSettings": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -2174,7 +2326,131 @@
           "invalid": "needs native review",
           "partial_bank": "needs native review"
         }
+      },
+      "messages": {
+        "title": "needs native review",
+        "none": "needs native review",
+        "sending": "needs native review",
+        "event": {
+          "order_placed": "needs native review",
+          "payment_received": "needs native review",
+          "bank_transfer_confirmed": "needs native review",
+          "out_for_delivery": "needs native review",
+          "delivered": "needs native review",
+          "cancelled": "needs native review",
+          "payment_needs_review": "needs native review",
+          "tracking_link": "needs native review"
+        },
+        "audience": {
+          "customer": "needs native review",
+          "staff": "needs native review"
+        },
+        "status": {
+          "pending": "needs native review",
+          "sending": "needs native review",
+          "ready": "needs native review",
+          "sent": "needs native review",
+          "failed": "needs native review",
+          "skipped": "needs native review"
+        },
+        "channel": "needs native review",
+        "channels": {
+          "telegram-link": "needs native review",
+          "telegram-bot": "needs native review",
+          "log": "needs native review",
+          "other": "needs native review"
+        },
+        "queuedAt": "needs native review",
+        "sentAt": "needs native review",
+        "sentBy": "needs native review",
+        "attempts": "needs native review",
+        "lastError": "needs native review",
+        "openTelegram": "needs native review",
+        "markSent": "needs native review",
+        "retry": "needs native review",
+        "done": {
+          "message_retried": "needs native review",
+          "message_sent": "needs native review",
+          "link_resent": "needs native review",
+          "links_revoked": "needs native review",
+          "comment_added": "needs native review"
+        },
+        "tracking": {
+          "title": "needs native review",
+          "live": "needs native review",
+          "none": "needs native review",
+          "resend": "needs native review",
+          "revoke": "needs native review",
+          "hint": "needs native review"
+        },
+        "comments": {
+          "title": "needs native review",
+          "none": "needs native review",
+          "by": "needs native review",
+          "label": "needs native review",
+          "hint": "needs native review",
+          "required": "needs native review",
+          "add": "needs native review"
+        }
+      },
+      "messageSettings": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "done": {
+          "contact": "needs native review",
+          "template": "needs native review"
+        },
+        "problem": {
+          "empty": "needs native review",
+          "too_long": "needs native review",
+          "unknown_placeholder": "needs native review",
+          "phone_invalid": "needs native review",
+          "telegram_invalid": "needs native review"
+        },
+        "contact": "needs native review",
+        "contactHint": "needs native review",
+        "phone": "needs native review",
+        "phoneHint": "needs native review",
+        "telegram": "needs native review",
+        "telegramHint": "needs native review",
+        "saveContact": "needs native review",
+        "templates": "needs native review",
+        "templatesHint": "needs native review",
+        "custom": "needs native review",
+        "saveTemplate": "needs native review",
+        "resetHint": "needs native review"
       }
+    },
+    "TrackLink": {
+      "invalid": "needs native review",
+      "limited": "needs native review",
+      "failed": "needs native review"
+    },
+    "Notifications": {
+      "customer": {
+        "order_placed": "needs native review",
+        "payment_received": "needs native review",
+        "bank_transfer_confirmed": "needs native review",
+        "out_for_delivery": "needs native review",
+        "delivered": "needs native review",
+        "cancelled": "needs native review",
+        "tracking_link": "needs native review"
+      },
+      "staff": {
+        "order_placed": "needs native review",
+        "payment_needs_review": "needs native review",
+        "paymentMethod": {
+          "chapa": "needs native review",
+          "bank_transfer": "needs native review",
+          "cash_on_delivery": "needs native review"
+        }
+      }
+    },
+    "Errors": {
+      "title": "needs native review",
+      "text": "needs native review",
+      "retry": "needs native review",
+      "home": "needs native review"
     }
   }
 }

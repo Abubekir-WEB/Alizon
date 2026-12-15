@@ -20,10 +20,12 @@ import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
 import { generateOrderNumber } from '@/lib/order-number';
 import { normalizeEthiopianMobile } from '@/lib/phone';
 import { type AuditEntry, type Tx, writeAudit } from './audit';
+import { queueOrderNotifications } from './notifications/outbox';
 import { loadCartProducts, type PricedCart, priceLines } from './cart';
 import { loadDeliveryZones, placesTakenSql, publicZone } from './delivery';
 import { logError } from './log-error';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
+import { createTrackingLink } from './tracking-links';
 import { paymentOptionsFor, type PaymentMethod } from './payments/options';
 import { loadPaymentSettings, paymentWindowMinutes } from './payments/settings';
 
@@ -452,7 +454,9 @@ async function saveOrder(
         codNeedsConfirmation = !delivered;
       }
       const paymentWindow = paymentWindowMinutes(method, settings, { needsConfirmation: codNeedsConfirmation });
-      const expiresAt = paymentWindow === null ? null : new Date(now.getTime() + paymentWindow * 60_000);
+      // Never past the delivery start: a payment after it is for a delivery that can't happen.
+      const expiresAt =
+        paymentWindow === null ? null : new Date(Math.min(now.getTime() + paymentWindow * 60_000, slot.startsAt.getTime()));
       const status = method === 'cash_on_delivery' ? 'awaiting_delivery_payment' : 'pending_payment';
       const lines = priced.lines.filter((line) => line.quantity > 0);
       const audit: AuditEntry[] = [];
@@ -577,6 +581,9 @@ async function saveOrder(
         },
       });
       await writeAudit(tx, audit);
+      // A tracking link for the customer's messages, and the "order placed" messages (Milestone 6).
+      await createTrackingLink(tx, created.id, null);
+      await queueOrderNotifications(tx, { orderId: created.id, from: null, to: status });
 
       return { status: 'created', orderNumber: created.number, paymentMethod: method } as const;
     }, { isolationLevel: 'read committed' });

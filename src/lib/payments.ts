@@ -34,21 +34,6 @@ export function isMerchantReference(value: unknown): value is string {
   return typeof value === 'string' && MERCHANT_REFERENCE_PATTERN.test(value);
 }
 
-/**
- * Chapa's own reference is the last part of the checkout address (its docs:
- * "the final path segment of the checkout URL"); null when there is none.
- */
-export function chapaReferenceFromCheckoutUrl(url: string): string | null {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return null;
-  }
-  const segment = parsed.pathname.split('/').filter(Boolean).pop() ?? '';
-  return /^[A-Za-z0-9_-]{4,80}$/.test(segment) ? segment : null;
-}
-
 export const PAYMENT_STATUSES = [
   'created',
   'pending',
@@ -95,7 +80,6 @@ export type VerifiedPayment = {
 export type PaymentFacts = {
   status: PaymentStatus;
   merchantReference: string | null;
-  providerReference: string | null;
   amountSantim: number;
 };
 
@@ -122,8 +106,9 @@ const FAILED_WORDS = new Set(['FAILED', 'INCOMPLETE', 'BLOCKED']);
 /**
  * Decides what a verify answer means for one payment attempt and its order
  * (CLAUDE.md "Payments and order status"). Only `SUCCESS` can pay, and only
- * when every one of these holds: the merchant reference is this attempt's;
- * Chapa's reference is the one we stored (if any); the currency is ETB; the
+ * when every one of these holds: the merchant reference is this attempt's
+ * (Chapa's own reference is only recorded: in test mode it differs from the
+ * end of the checkout address); the currency is ETB; the
  * amount equals what we asked for and the order's total; and the order can
  * still take a payment (waiting, with its delivery time not lost). A success
  * that fails any check is never applied on its own: it goes to review with
@@ -148,13 +133,6 @@ export function judgeVerification(input: {
   }
 
   if (verified.merchantReference !== payment.merchantReference) return { outcome: 'review', reason: 'reference_mismatch' };
-  if (
-    payment.providerReference !== null &&
-    verified.chapaReference !== null &&
-    verified.chapaReference !== payment.providerReference
-  ) {
-    return { outcome: 'review', reason: 'reference_mismatch' };
-  }
   if (verified.currency !== CURRENCY) return { outcome: 'review', reason: 'currency_mismatch' };
   if (
     verified.amountSantim === null ||

@@ -53,7 +53,7 @@ try {
     // and admins, so stock, rate limits and delivery places start fresh too (the
     // seed resets stock and makes the slots again).
     await db.execute(
-      sql`TRUNCATE ${schema.paymentVerifications}, ${schema.paymentWebhookEvents}, ${schema.payments}, ${schema.paymentSettings}, ${schema.bankTransferPayments}, ${schema.stockAdjustments}, ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}, ${schema.adminSessions}, ${schema.adminUsers}`,
+      sql`TRUNCATE ${schema.notifications}, ${schema.orderTrackingLinks}, ${schema.orderComments}, ${schema.messageTemplates}, ${schema.shopSettings}, ${schema.paymentVerifications}, ${schema.paymentWebhookEvents}, ${schema.payments}, ${schema.paymentSettings}, ${schema.bankTransferPayments}, ${schema.stockAdjustments}, ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}, ${schema.adminSessions}, ${schema.adminUsers}`,
     );
     // Products the admin end-to-end test made (slugs starting "e2e-"); their
     // orders and stock changes went just above.
@@ -65,7 +65,12 @@ try {
       .insert(schema.paymentSettings)
       .values({ id: 1, bankName: 'Test Bank', bankAccountName: 'Alizon Test Shop', bankAccountNumber: '1000123456789' })
       .onConflictDoNothing();
-    console.log('Test database: orders, payments, admins, audit log, rate limits and delivery slots cleared.');
+    // A test shop phone and Telegram, so "Contact the store" shows in the tests.
+    await db
+      .insert(schema.shopSettings)
+      .values({ id: 1, contactPhone: '+251911000111', contactTelegram: 'alizon_test' })
+      .onConflictDoNothing();
+    console.log('Test database: orders, payments, messages, admins, audit log, rate limits and delivery slots cleared.');
   }
   const name = testMode ? 'Test' : 'Dev';
   const counts = await seedCatalog(db);

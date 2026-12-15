@@ -38,7 +38,19 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
       <body className="min-h-dvh bg-background text-text antialiased">
         {children}
         <script dangerouslySetInnerHTML={{ __html: dismissMenusScript }} />
+        <ErrorText />
       </body>
     </html>
+  );
+}
+
+/**
+ * The error page's words in this page's language, for src/app/[locale]/error.tsx,
+ * which loads on every page: kept here so it carries no text (DESIGN.md §8).
+ */
+async function ErrorText() {
+  const t = await getTranslations('Errors');
+  return (
+    <div id="error-text" hidden data-title={t('title')} data-text={t('text')} data-retry={t('retry')} data-home={t('home')} />
   );
 }

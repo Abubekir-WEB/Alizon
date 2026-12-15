@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  chapaReferenceFromCheckoutUrl,
   isMerchantReference,
   judgeVerification,
   type OrderFacts,
@@ -16,7 +15,6 @@ const EARLIER = new Date('2026-12-12T09:00:00Z');
 const payment = (extra: Partial<PaymentFacts> = {}): PaymentFacts => ({
   status: 'pending',
   merchantReference: 'AZ4K7PLM3XQ9WC2D',
-  providerReference: 'chapa-ref-1',
   amountSantim: 125000,
   ...extra,
 });
@@ -63,22 +61,11 @@ describe('merchant references', () => {
     expect(isMerchantReference('AZ-1234567890123')).toBe(false);
     expect(isMerchantReference(42)).toBe(false);
   });
-
-  it('give Chapa its own reference from the end of the checkout address', () => {
-    expect(chapaReferenceFromCheckoutUrl('https://checkout.chapa.global/checkout/payment/abc123XYZ')).toBe('abc123XYZ');
-    expect(chapaReferenceFromCheckoutUrl('https://checkout.chapa.global/checkout/payment/abc123XYZ/?x=1')).toBe('abc123XYZ');
-    expect(chapaReferenceFromCheckoutUrl('not a url')).toBeNull();
-    expect(chapaReferenceFromCheckoutUrl('https://checkout.chapa.global/')).toBeNull();
-  });
 });
 
 describe('judging what Chapa answered', () => {
   it('pays only when status, references, currency and both amounts match and the order waits', () => {
     expect(judge()).toEqual({ outcome: 'paid' });
-  });
-
-  it('accepts the success of a payment whose Chapa reference we had not stored yet', () => {
-    expect(judge({ payment: payment({ providerReference: null }) })).toEqual({ outcome: 'paid' });
   });
 
   it('sends a different amount to review, never to paid', () => {
@@ -103,7 +90,7 @@ describe('judging what Chapa answered', () => {
     }
   });
 
-  it('sends another merchant reference or Chapa reference to review', () => {
+  it('sends another merchant reference to review', () => {
     expect(judge({ verified: verified({ merchantReference: 'AZOTHERREFERENCE' }) })).toEqual({
       outcome: 'review',
       reason: 'reference_mismatch',
@@ -112,10 +99,11 @@ describe('judging what Chapa answered', () => {
       outcome: 'review',
       reason: 'reference_mismatch',
     });
-    expect(judge({ verified: verified({ chapaReference: 'someone-elses' }) })).toEqual({
-      outcome: 'review',
-      reason: 'reference_mismatch',
-    });
+  });
+
+  it("pays on our merchant reference, whatever Chapa's own reference is (test mode differs from the checkout address)", () => {
+    expect(judge({ verified: verified({ chapaReference: 'HCMSwTURlqBr' }) })).toEqual({ outcome: 'paid' });
+    expect(judge({ verified: verified({ chapaReference: null }) })).toEqual({ outcome: 'paid' });
   });
 
   it('does not pay any status other than SUCCESS', () => {

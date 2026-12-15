@@ -20,6 +20,7 @@ const PAGES = [
   { href: '/admin/slots', label: 'slots', permission: 'delivery.manage' },
   { href: '/admin/slot-templates', label: 'slotTemplates', permission: 'delivery.manage' },
   { href: '/admin/payment-settings', label: 'paymentSettings', permission: 'payments.settings' },
+  { href: '/admin/messages', label: 'messageSettings', permission: 'messages.settings' },
   { href: '/admin/users', label: 'users', permission: 'users.manage' },
   { href: '/admin/audit', label: 'audit', permission: 'audit.view' },
   { href: '/admin/account', label: 'account', permission: 'account.self' },

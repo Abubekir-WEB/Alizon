@@ -13,6 +13,7 @@ import { type VerifyOutcome, verifyChapaPayment } from '../payments/apply';
 import { loadPaymentSettings, type PaymentSettings } from '../payments/settings';
 import { adminActor, type AdminContext, authorize } from './auth';
 import { lockOrder, type OrderChangeResult } from './orders';
+import { queueOrderNotifications } from '../notifications/outbox';
 
 // Payments in the admin (Milestone 5): "Re-verify with Chapa", the cash on
 // delivery steps (confirm by phone, "Delivered, cash collected"), the list of
@@ -171,6 +172,7 @@ export async function markCashCollected(
         after: { status: 'paid', method: 'cash_on_delivery', amountSantim },
       },
     ]);
+    await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to: 'delivered' });
     return { status: 'done', orderStatus: 'delivered' } as const;
   });
 }

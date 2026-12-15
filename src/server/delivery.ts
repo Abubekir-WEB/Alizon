@@ -149,6 +149,23 @@ export function placesTakenSql(slotId: AnyPgColumn | number, now: Date): SQL<num
   )`;
 }
 
+/**
+ * Whether the slot can take no more orders at `now`: it has started (a payment
+ * that arrives later can't be delivered then), or its places are taken. Locks
+ * the slot row first, as checkout does, so the count sees every order saved
+ * before. For an order that no longer holds its place (past its payment time).
+ */
+export async function slotHasNoRoom(tx: Tx, slotId: number, now: Date): Promise<boolean> {
+  const [slot] = await tx
+    .select({ capacity: deliverySlots.capacity, startsAt: deliverySlots.startsAt })
+    .from(deliverySlots)
+    .where(eq(deliverySlots.id, slotId))
+    .for('update');
+  if (!slot || slot.startsAt.getTime() <= now.getTime()) return true;
+  const taken = await tx.execute<{ places_taken: number }>(sql`SELECT ${placesTakenSql(slotId, now)} AS places_taken`);
+  return Number(taken.rows[0]?.places_taken ?? 0) >= slot.capacity;
+}
+
 export type DeliveryOptions = { zone: DeliveryZone; slots: DeliverySlotOption[] };
 
 /**

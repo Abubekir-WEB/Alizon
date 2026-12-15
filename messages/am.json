@@ -349,6 +349,19 @@
           "text": "እባክዎ ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።"
         }
       }
+    },
+    "timelineTitle": "እስካሁን የሆነው",
+    "timelinePlaced": "ትዕዛዝ ተሰጥቷል",
+    "paymentMethod": "ክፍያ",
+    "method": {
+      "chapa": "በቻፓ በመስመር ላይ",
+      "bank_transfer": "የባንክ ዝውውር",
+      "cash_on_delivery": "ሲደርስ በጥሬ ገንዘብ"
+    },
+    "contact": {
+      "title": "ስለ ትዕዛዝዎ ጥያቄ አለዎት?",
+      "call": "ለሱቁ ይደውሉ፦ {phone}",
+      "telegram": "በቴሌግራም ይጻፉልን"
     }
   },
   "OrderLookup": {
@@ -400,7 +413,8 @@
       "slotTemplates": "ሳምንታዊ ሰዓቶች",
       "audit": "የለውጥ መዝገብ",
       "payments": "የሚፈተሹ ክፍያዎች",
-      "paymentSettings": "የክፍያ ቅንብሮች"
+      "paymentSettings": "የክፍያ ቅንብሮች",
+      "messageSettings": "መልዕክቶችና አድራሻ"
     },
     "login": {
       "title": "የአስተዳዳሪ መግቢያ",
@@ -1085,7 +1099,131 @@
         "invalid": "ይህ እሴት ትክክል አይደለም።",
         "partial_bank": "ባንኩን፣ የአካውንት ስሙንና የአካውንት ቁጥሩን አንድ ላይ ይሙሉ፤ አለዚያ ሁሉንም ባዶ ይተዉ።"
       }
+    },
+    "messages": {
+      "title": "መልዕክቶች",
+      "none": "ለዚህ ትዕዛዝ እስካሁን መልዕክት የለም።",
+      "sending": "በመላክ ላይ…",
+      "event": {
+        "order_placed": "ትዕዛዝ ተሰጥቷል",
+        "payment_received": "ክፍያ ደርሷል",
+        "bank_transfer_confirmed": "የባንክ ዝውውር ተረጋግጧል",
+        "out_for_delivery": "በመንገድ ላይ",
+        "delivered": "ደርሷል",
+        "cancelled": "ተሰርዟል",
+        "payment_needs_review": "ክፍያ መታየት አለበት",
+        "tracking_link": "የመከታተያ ሊንክ"
+      },
+      "audience": {
+        "customer": "ለደንበኛው",
+        "staff": "ለሰራተኞች"
+      },
+      "status": {
+        "pending": "ለመላክ በመጠባበቅ ላይ",
+        "sending": "በመላክ ላይ",
+        "ready": "ዝግጁ፦ በእጅ ይላኩት",
+        "sent": "ተልኳል",
+        "failed": "አልተሳካም",
+        "skipped": "አልተላከም (መንገድ የለም)"
+      },
+      "channel": "በ{channel}",
+      "channels": {
+        "telegram-link": "ቴሌግራም (በእጅ)",
+        "telegram-bot": "የቴሌግራም ቦት",
+        "log": "የሙከራ መዝገብ",
+        "other": "ሌላ መንገድ"
+      },
+      "queuedAt": "ተሰልፏል {time}",
+      "sentAt": "ተልኳል {time}",
+      "sentBy": "በ{name} ተልኳል፣ {time}",
+      "attempts": "{count, plural, one {# ሙከራ} other {# ሙከራዎች}}",
+      "lastError": "የመጨረሻ ስህተት፦ {code}",
+      "openTelegram": "በቴሌግራም ይክፈቱ",
+      "markSent": "እንደተላከ ምልክት ያድርጉ",
+      "retry": "እንደገና ይሞክሩ",
+      "done": {
+        "message_retried": "መልዕክቱ እንደገና ይላካል።",
+        "message_sent": "እንደተላከ ምልክት ተደርጓል።",
+        "link_resent": "አዲስ የመከታተያ ሊንክ ተሰርቶ ተሰልፏል። የቆዩት ሊንኮች ከአሁን በኋላ አይሰሩም።",
+        "links_revoked": "የዚህ ትዕዛዝ ሁሉም የመከታተያ ሊንኮች ቆመዋል።",
+        "comment_added": "አስተያየት ተጨምሯል።"
+      },
+      "tracking": {
+        "title": "የመከታተያ ሊንክ",
+        "live": "{count, plural, one {# ሊንክ ይሰራል} other {# ሊንኮች ይሰራሉ}}፤ አዲሱ የተሰራው {time} ነው።",
+        "none": "ለዚህ ትዕዛዝ የሚሰራ የመከታተያ ሊንክ የለም።",
+        "resend": "አዲስ የመከታተያ ሊንክ ይላኩ",
+        "revoke": "ሁሉንም ሊንኮች ያቁሙ",
+        "hint": "የመከታተያ ሊንክ ይህን ትዕዛዝ ያለ ትዕዛዝ ቁጥርና ስልክ ይከፍታል። አንዱ ለተሳሳተ ሰው ከሄደ ሊንኮቹን ያቁሙ።"
+      },
+      "comments": {
+        "title": "የሰራተኞች አስተያየቶች",
+        "none": "እስካሁን አስተያየት የለም።",
+        "by": "{name}፣ {time}",
+        "label": "አስተያየት ይጨምሩ",
+        "hint": "አስተያየቶችን የሚያዩት ሰራተኞች ብቻ ናቸው። ደንበኛው አያያቸውም።",
+        "required": "እባክዎ አስተያየት ይጻፉ።",
+        "add": "አስተያየት ይጨምሩ"
+      }
+    },
+    "messageSettings": {
+      "title": "መልዕክቶችና አድራሻ",
+      "intro": "ለደንበኞች የሱቁ ስልክና ቴሌግራም፣ እንዲሁም ደንበኞች የሚያገኙት እያንዳንዱ መልዕክት ቃላት በየቋንቋው።",
+      "done": {
+        "contact": "የአድራሻ መረጃ ተቀምጧል።",
+        "template": "መልዕክቱ ተቀምጧል።"
+      },
+      "problem": {
+        "empty": "መልዕክት ባዶ ሊሆን አይችልም።",
+        "too_long": "መልዕክት ቢበዛ {max} ፊደላት ሊኖሩት ይችላል።",
+        "unknown_placeholder": "{name} ሊጠቀሙበት የሚችሉት ቦታ ያዥ አይደለም። የተዘረዘሩትን ብቻ ይጠቀሙ።",
+        "phone_invalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ፣ ወይም ባዶ ይተዉት።",
+        "telegram_invalid": "የቴሌግራም የተጠቃሚ ስም ያስገቡ፦ ከ5 እስከ 32 ፊደላት፣ ቁጥሮች ወይም _፣ በፊደል የሚጀምር። ወይም ባዶ ይተዉት።"
+      },
+      "contact": "ሱቁን ያግኙ",
+      "contactHint": "በእያንዳንዱ የትዕዛዝ ገጽ ላይ ይታያል። ለመደበቅ መስኩን ባዶ ይተዉት።",
+      "phone": "የሱቁ ስልክ",
+      "phoneHint": "ደንበኞች በዚህ ቁጥር መደወል ይችላሉ።",
+      "telegram": "የቴሌግራም የተጠቃሚ ስም",
+      "telegramHint": "ያለ @፣ ለምሳሌ alizon_jimma።",
+      "saveContact": "የአድራሻ መረጃ ያስቀምጡ",
+      "templates": "የደንበኛ መልዕክቶች",
+      "templatesHint": "እነዚህን ቦታ ያዦች መጠቀም ይችላሉ፦ {placeholders}። መልዕክቱ ሲላክ ይሞላሉ።",
+      "custom": "የራስዎ ቃላት",
+      "saveTemplate": "መልዕክቱን ያስቀምጡ",
+      "resetHint": "ወደ መጀመሪያው ቃላት ለመመለስ እንደገና ይለጥፉት፦ ከመጀመሪያው ጋር እኩል የሆነ መልዕክት እንደ ራስዎ አይቀመጥም።"
     }
+  },
+  "TrackLink": {
+    "invalid": "ይህ የመከታተያ ሊንክ ከአሁን በኋላ አይሰራም። የቆየ ወይም በአዲስ የተተካ ሊሆን ይችላል። ትዕዛዝዎን ከታች በቁጥሩና በስልክ ቁጥርዎ ያግኙ።",
+    "limited": "በአጭር ጊዜ ውስጥ ብዙ ሙከራዎች። እባክዎ ጥቂት ደቂቃዎች ይጠብቁ፣ ወይም ትዕዛዝዎን ከታች በቁጥሩና በስልክ ቁጥርዎ ያግኙ።",
+    "failed": "በእኛ በኩል ችግር ተፈጥሯል። እባክዎ ሊንኩን ትንሽ ቆይተው እንደገና ይሞክሩ፣ ወይም ትዕዛዝዎን ከታች ያግኙ።"
+  },
+  "Notifications": {
+    "customer": {
+      "order_placed": "Alizon፦ ትዕዛዝዎ {order_number} ({total}) ደርሶናል። የሚደርስበት ጊዜ፦ {delivery_time}። ትዕዛዝዎን ይከታተሉ፦ {tracking_link}",
+      "payment_received": "Alizon፦ ለትዕዛዝ {order_number} የከፈሉት ክፍያ ተረጋግጧል። እናመሰግናለን! ትዕዛዝዎን ይከታተሉ፦ {tracking_link}",
+      "bank_transfer_confirmed": "Alizon፦ ለትዕዛዝ {order_number} የላኩት የባንክ ዝውውር ደርሶናል። እናመሰግናለን! ትዕዛዝዎን ይከታተሉ፦ {tracking_link}",
+      "out_for_delivery": "Alizon፦ ትዕዛዝዎ {order_number} በመንገድ ላይ ነው። እባክዎ ስልክዎን ክፍት ያድርጉ።",
+      "delivered": "Alizon፦ ትዕዛዝዎ {order_number} ደርሷል። ከእኛ ስለገዙ እናመሰግናለን!",
+      "cancelled": "Alizon፦ ትዕዛዝዎ {order_number} ተሰርዟል። ዝርዝር፦ {tracking_link}",
+      "tracking_link": "Alizon፦ ትዕዛዝዎን {order_number} እዚህ ይከታተሉ፦ {tracking_link}"
+    },
+    "staff": {
+      "order_placed": "አዲስ ትዕዛዝ {order_number}፦ {total}፣ {zone}፣ {delivery_time}፣ {payment_method}። {admin_link}",
+      "payment_needs_review": "ክፍያ መታየት አለበት፦ ትዕዛዝ {order_number} ({total})። {admin_link}",
+      "paymentMethod": {
+        "chapa": "ቻፓ",
+        "bank_transfer": "የባንክ ዝውውር",
+        "cash_on_delivery": "ሲደርስ በጥሬ ገንዘብ"
+      }
+    }
+  },
+  "Errors": {
+    "title": "ችግር ተፈጥሯል",
+    "text": "ይህ ገጽ መጫን አልቻለም። እባክዎ እንደገና ይሞክሩ። ችግሩ ከቀጠለ ይደውሉልን።",
+    "retry": "እንደገና ይሞክሩ",
+    "home": "ወደ መነሻ ገጽ ይሂዱ"
   },
   "_review": {
     "Metadata": {
@@ -1438,6 +1576,19 @@
             "text": "needs native review"
           }
         }
+      },
+      "timelineTitle": "needs native review",
+      "timelinePlaced": "needs native review",
+      "paymentMethod": "needs native review",
+      "method": {
+        "chapa": "needs native review",
+        "bank_transfer": "needs native review",
+        "cash_on_delivery": "needs native review"
+      },
+      "contact": {
+        "title": "needs native review",
+        "call": "needs native review",
+        "telegram": "needs native review"
       }
     },
     "OrderLookup": {
@@ -1489,7 +1640,8 @@
         "slotTemplates": "needs native review",
         "audit": "needs native review",
         "payments": "needs native review",
-        "paymentSettings": "needs native review"
+        "paymentSettings": "needs native review",
+        "messageSettings": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -2174,7 +2326,131 @@
           "invalid": "needs native review",
           "partial_bank": "needs native review"
         }
+      },
+      "messages": {
+        "title": "needs native review",
+        "none": "needs native review",
+        "sending": "needs native review",
+        "event": {
+          "order_placed": "needs native review",
+          "payment_received": "needs native review",
+          "bank_transfer_confirmed": "needs native review",
+          "out_for_delivery": "needs native review",
+          "delivered": "needs native review",
+          "cancelled": "needs native review",
+          "payment_needs_review": "needs native review",
+          "tracking_link": "needs native review"
+        },
+        "audience": {
+          "customer": "needs native review",
+          "staff": "needs native review"
+        },
+        "status": {
+          "pending": "needs native review",
+          "sending": "needs native review",
+          "ready": "needs native review",
+          "sent": "needs native review",
+          "failed": "needs native review",
+          "skipped": "needs native review"
+        },
+        "channel": "needs native review",
+        "channels": {
+          "telegram-link": "needs native review",
+          "telegram-bot": "needs native review",
+          "log": "needs native review",
+          "other": "needs native review"
+        },
+        "queuedAt": "needs native review",
+        "sentAt": "needs native review",
+        "sentBy": "needs native review",
+        "attempts": "needs native review",
+        "lastError": "needs native review",
+        "openTelegram": "needs native review",
+        "markSent": "needs native review",
+        "retry": "needs native review",
+        "done": {
+          "message_retried": "needs native review",
+          "message_sent": "needs native review",
+          "link_resent": "needs native review",
+          "links_revoked": "needs native review",
+          "comment_added": "needs native review"
+        },
+        "tracking": {
+          "title": "needs native review",
+          "live": "needs native review",
+          "none": "needs native review",
+          "resend": "needs native review",
+          "revoke": "needs native review",
+          "hint": "needs native review"
+        },
+        "comments": {
+          "title": "needs native review",
+          "none": "needs native review",
+          "by": "needs native review",
+          "label": "needs native review",
+          "hint": "needs native review",
+          "required": "needs native review",
+          "add": "needs native review"
+        }
+      },
+      "messageSettings": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "done": {
+          "contact": "needs native review",
+          "template": "needs native review"
+        },
+        "problem": {
+          "empty": "needs native review",
+          "too_long": "needs native review",
+          "unknown_placeholder": "needs native review",
+          "phone_invalid": "needs native review",
+          "telegram_invalid": "needs native review"
+        },
+        "contact": "needs native review",
+        "contactHint": "needs native review",
+        "phone": "needs native review",
+        "phoneHint": "needs native review",
+        "telegram": "needs native review",
+        "telegramHint": "needs native review",
+        "saveContact": "needs native review",
+        "templates": "needs native review",
+        "templatesHint": "needs native review",
+        "custom": "needs native review",
+        "saveTemplate": "needs native review",
+        "resetHint": "needs native review"
       }
+    },
+    "TrackLink": {
+      "invalid": "needs native review",
+      "limited": "needs native review",
+      "failed": "needs native review"
+    },
+    "Notifications": {
+      "customer": {
+        "order_placed": "needs native review",
+        "payment_received": "needs native review",
+        "bank_transfer_confirmed": "needs native review",
+        "out_for_delivery": "needs native review",
+        "delivered": "needs native review",
+        "cancelled": "needs native review",
+        "tracking_link": "needs native review"
+      },
+      "staff": {
+        "order_placed": "needs native review",
+        "payment_needs_review": "needs native review",
+        "paymentMethod": {
+          "chapa": "needs native review",
+          "bank_transfer": "needs native review",
+          "cash_on_delivery": "needs native review"
+        }
+      }
+    },
+    "Errors": {
+      "title": "needs native review",
+      "text": "needs native review",
+      "retry": "needs native review",
+      "home": "needs native review"
     }
   }
 }

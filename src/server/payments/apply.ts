@@ -1,8 +1,8 @@
 import 'server-only';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { getDb } from '@/db/client';
 import { retryOnConnectionError } from '@/db/connection-error';
-import { deliverySlots, orders, paymentVerifications, payments } from '@/db/schema';
+import { orders, paymentVerifications, payments } from '@/db/schema';
 import {
   isMerchantReference,
   type Judgement,
@@ -12,9 +12,10 @@ import {
   type StoredVerification,
   type VerifiedPayment,
 } from '@/lib/payments';
-import { type AuditEntry, type Tx, writeAudit } from '../audit';
-import { placesTakenSql } from '../delivery';
+import { type AuditEntry, writeAudit } from '../audit';
+import { slotHasNoRoom } from '../delivery';
 import { logError } from '../log-error';
+import { queueOrderNotifications } from '../notifications/outbox';
 import { type ChapaApi, ChapaError, chapaApi } from './chapa';
 
 // Verifying a Chapa payment and, only when Chapa confirms it, applying it to
@@ -73,17 +74,6 @@ function pickStored(stored: StoredVerification): StoredVerification {
     createdAt: stored.createdAt,
     updatedAt: stored.updatedAt,
   };
-}
-
-async function slotIsFull(tx: Tx, slotId: number, now: Date): Promise<boolean> {
-  // The slot row is locked first (as checkout does), so the count sees every order saved before.
-  const [slot] = await tx
-    .select({ capacity: deliverySlots.capacity })
-    .from(deliverySlots)
-    .where(eq(deliverySlots.id, slotId))
-    .for('update');
-  const taken = await tx.execute<{ places_taken: number }>(sql`SELECT ${placesTakenSql(slotId, now)} AS places_taken`);
-  return !slot || Number(taken.rows[0]?.places_taken ?? 0) >= slot.capacity;
 }
 
 async function recordFailure(paymentId: number, source: VerifySource, error: unknown, now: Date): Promise<void> {
@@ -212,13 +202,12 @@ async function applyVerified(input: {
       order.deliverySlotId !== null &&
       order.expiresAt !== null &&
       order.expiresAt.getTime() <= now.getTime();
-    const slotFull = needsSlotCheck && order.deliverySlotId !== null ? await slotIsFull(tx, order.deliverySlotId, now) : false;
+    const slotFull = needsSlotCheck && order.deliverySlotId !== null ? await slotHasNoRoom(tx, order.deliverySlotId, now) : false;
 
     const judgement: Judgement = judgeVerification({
       payment: {
         status: payment.status,
         merchantReference: payment.merchantReference,
-        providerReference: payment.providerReference,
         amountSantim: payment.amountSantim,
       },
       order: { status: order.status, totalSantim: order.totalSantim, expiresAt: order.expiresAt, slotFull },
@@ -230,7 +219,7 @@ async function applyVerified(input: {
       providerStatus: verified.status,
       verification: stored,
       lastVerifiedAt: now,
-      providerReference: payment.providerReference ?? verified.chapaReference,
+      providerReference: verified.chapaReference ?? payment.providerReference,
     };
     const audit: AuditEntry[] = [];
     const paymentAudit = (action: string, before: unknown, after: unknown): AuditEntry => ({
@@ -272,6 +261,7 @@ async function applyVerified(input: {
         );
         await history('paid');
         await writeAudit(tx, audit);
+        await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to: 'paid' });
         return { status: 'paid', orderNumber: order.number } as const;
       }
 
@@ -296,6 +286,10 @@ async function applyVerified(input: {
 
       case 'review': {
         const changed = payment.status !== 'needs_review' || payment.reviewReason !== judgement.reason;
+        // Staff hear about it once, when the payment first goes to review.
+        if (payment.status !== 'needs_review') {
+          await queueOrderNotifications(tx, { orderId: order.id, event: 'payment_needs_review' });
+        }
         await tx
           .update(payments)
           .set({ ...common, status: 'needs_review', reviewReason: judgement.reason })

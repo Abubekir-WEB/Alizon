@@ -48,7 +48,7 @@ describe('reading the admin session', () => {
     });
     expect(answers).toHaveLength(0);
     expect(log).toHaveBeenCalledTimes(1);
-    expect(String(log.mock.calls[0][0])).toMatch(/^\[currentAdmin, trying once more\] failed: /);
+    expect(JSON.parse(String(log.mock.calls[0][0]))).toMatchObject({ level: 'error', where: 'currentAdmin, trying once more' });
     expect(String(log.mock.calls[0][0])).not.toContain('select');
   });
 

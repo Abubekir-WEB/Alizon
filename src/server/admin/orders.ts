@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, like, lt, or, type SQL,
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { releaseOrders } from '@/db/order-release';
-import { adminUsers, auditLog, bankTransferPayments, deliverySlots, orderItems, orders, payments, paymentVerifications } from '@/db/schema';
+import { adminUsers, auditLog, bankTransferPayments, orderItems, orders, payments, paymentVerifications } from '@/db/schema';
 import { addDays, type LocalDate, localDate, localEndMinute, localMinuteOfDay, localTimeToUtc } from '@/lib/addis-time';
 import { parseEtbInput } from '@/lib/money';
 import { normalizeOrderNumber } from '@/lib/order-number';
@@ -19,9 +19,10 @@ import {
 import type { PaymentStatus, ReviewReason } from '@/lib/payments';
 import type { SizeUnit } from '@/lib/units';
 import { writeAudit } from '../audit';
-import { placesTakenSql } from '../delivery';
+import { slotHasNoRoom } from '../delivery';
 import { type Admin, type AdminContext, adminActor, authorize } from './auth';
 import { can } from './permissions';
+import { queueOrderNotifications, sendSoon } from '../notifications/outbox';
 
 // Orders in the admin (Milestone 4): the list with filters and search, one
 // order with its history, status changes, "Mark bank transfer as paid" and
@@ -519,6 +520,7 @@ export async function changeOrderStatus(
         after: { status: to },
       },
     ]);
+    await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to });
     return { status: 'done', orderStatus: to } as const;
   });
 }
@@ -583,16 +585,13 @@ export async function markBankTransferPaid(
 
     // Past its payment time, the order no longer holds its delivery place
     // (holdsSlotPlace): take one again, if there is room, the way checkout does.
-    if (order.deliverySlotId !== null && order.expiresAt !== null && order.expiresAt.getTime() <= now.getTime()) {
-      const [slot] = await tx
-        .select({ capacity: deliverySlots.capacity })
-        .from(deliverySlots)
-        .where(eq(deliverySlots.id, order.deliverySlotId))
-        .for('update');
-      const taken = await tx.execute<{ places_taken: number }>(
-        sql`SELECT ${placesTakenSql(order.deliverySlotId, now)} AS places_taken`,
-      );
-      if (!slot || Number(taken.rows[0]?.places_taken ?? 0) >= slot.capacity) return { status: 'slot_full' } as const;
+    if (
+      order.deliverySlotId !== null &&
+      order.expiresAt !== null &&
+      order.expiresAt.getTime() <= now.getTime() &&
+      (await slotHasNoRoom(tx, order.deliverySlotId, now))
+    ) {
+      return { status: 'slot_full' } as const;
     }
 
     await tx.insert(bankTransferPayments).values({
@@ -604,6 +603,7 @@ export async function markBankTransferPaid(
       confirmedAt: now,
     });
     await tx.update(orders).set({ status: 'paid', updatedAt: now }).where(eq(orders.id, order.id));
+    await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to: 'paid' });
     // The order's payment row (Milestone 5) ends here too.
     const [bankPayment] = await tx
       .update(payments)
@@ -672,6 +672,7 @@ export async function cancelOrder(
       ],
       { to: 'cancelled', actor: adminActor(admin), reason },
     );
+    sendSoon(order.id);
     return { status: 'done', orderStatus: 'cancelled' } as const;
   });
 }

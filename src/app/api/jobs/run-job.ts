@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { connection } from 'next/server';
+import { log, requestIdOf } from '@/server/log';
 import { logError } from '@/server/log-error';
 import { cronSecret } from '@/server/settings';
 
@@ -27,17 +28,20 @@ export async function runJob(request: Request, name: string, work: () => Promise
   // Only for a real request: the build prerenders GET handlers (Cache
   // Components) and stops here, so no job runs and nothing below is caught.
   await connection();
+  const requestId = requestIdOf(request.headers);
   try {
     if (!hasJobSecret(request.headers.get('authorization'))) return answer({ error: 'unauthorized' }, 401);
   } catch (error) {
     // CRON_SECRET is missing or too short (the message never contains it).
-    logError(`job ${name}`, error);
+    logError(`job ${name}`, error, requestId);
     return answer({ error: 'not_configured' }, 500);
   }
   try {
-    return answer({ ok: true, ...(await work()) }, 200);
+    const counts = await work();
+    log('info', `job ${name}`, counts as Record<string, number>, requestId);
+    return answer({ ok: true, ...counts }, 200);
   } catch (error) {
-    logError(`job ${name}`, error);
+    logError(`job ${name}`, error, requestId);
     return answer({ error: 'failed' }, 500);
   }
 }
