@@ -7,6 +7,8 @@ import { describeLookupOutcome, lookupOutcomeFromQuery } from '@/actions/order-l
 import { readOrderAccess } from '@/actions/request';
 import { OrderDetails } from '@/components/orders/order-details';
 import { OrderLookup } from '@/components/orders/order-lookup';
+import { queryCode } from '@/components/admin/query';
+import { PAY_CODES } from '@/components/orders/payment-panel';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
@@ -55,7 +57,9 @@ async function OrderContent({ params, searchParams }: Props) {
     logError('order page', error);
     return <LoadError />;
   }
-  if (order) return <OrderDetails order={order} placed={query.placed === '1'} />;
+  if (order) {
+    return <OrderDetails order={order} placed={query.placed === '1'} pay={queryCode(query, 'pay', PAY_CODES)} />;
+  }
 
   const t = await getTranslations('OrderPage');
   const known = normalizeOrderNumber(number);

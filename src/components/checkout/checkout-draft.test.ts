@@ -16,6 +16,19 @@ describe('the checkout draft', () => {
     expect(readDraft(0)).toEqual({ name: 'Abebe', address: 'Hermata' });
   });
 
+  it('keeps how to pay, and the delivery time only with the area it was chosen in', () => {
+    keepDraft({ name: '', paymentMethod: 'bank_transfer', slotId: '12', zoneId: '3' }, 0);
+    expect(readDraft(0)).toEqual({ paymentMethod: 'bank_transfer', slot: { slotId: '12', zoneId: '3' } });
+    keepDraft({ paymentMethod: 'chapa', slotId: '', zoneId: '3' }, 1);
+    expect(readDraft(1)).toEqual({ paymentMethod: 'chapa' });
+  });
+
+  it('is cleared with everything else, choices included', () => {
+    keepDraft({ paymentMethod: 'cash_on_delivery', slotId: '12', zoneId: '3' }, 0);
+    discardDraft();
+    expect(readDraft(0)).toEqual({});
+  });
+
   it('keeps nothing when every field is empty', () => {
     keepDraft({ name: 'Abebe' }, 0);
     keepDraft({ name: '' }, 1);
@@ -51,5 +64,8 @@ describe('the checkout draft', () => {
     keepDraft({ name: 'Abebe' }, 0);
     readDraft(0).name = 'Someone else';
     expect(readDraft(0)).toEqual({ name: 'Abebe' });
+    keepDraft({ slotId: '12', zoneId: '3' }, 0);
+    readDraft(0).slot!.slotId = '99';
+    expect(readDraft(0)).toEqual({ slot: { slotId: '12', zoneId: '3' } });
   });
 });

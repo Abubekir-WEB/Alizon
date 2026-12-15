@@ -86,6 +86,7 @@ function checkoutInput(seen: string, overrides: Partial<PlaceOrderInput> = {}): 
     notes: '',
     zoneId: zones.a,
     slotId: openSlot,
+    paymentMethod: 'bank_transfer',
     seen,
     ...overrides,
   };
@@ -591,6 +592,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
           notes: 'n'.repeat(301),
           zoneId: zones.a,
           slotId: openSlot,
+          paymentMethod: 'bank_transfer',
           seen: '',
         },
         context(cartOf([ids.uncounted, 1])),
@@ -735,7 +737,8 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
         deliveryEndsAt: slotRow.endsAt,
         deliveryFeeSantim: FEE,
         totalSantim: 9000 + FEE,
-        expiresAt: null,
+        // A bank transfer holds its place for the bank window of the payment settings.
+        expiresAt: expect.any(Date),
       });
       const [audit] = await db
         .select()
@@ -899,7 +902,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       } finally {
         await pending.catch(() => undefined);
       }
-      expect(await pending).toEqual({ status: 'created', orderNumber: number });
+      expect(await pending).toEqual({ status: 'created', orderNumber: number, paymentMethod: 'bank_transfer' });
       expect(await db.$count(orders, eq(orders.checkoutKey, checkoutKey))).toBe(1);
     }, 120_000);
   });
@@ -984,8 +987,9 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       expect(await orderByNumber(number)).toMatchObject({ status: 'cancelled' });
       expect(await stockOf('lastOne')).toBe(1);
       // A cancelled order never expires, so its stock can't come back twice.
+      // (Other tests' bank-transfer orders may expire a day later and give their own
+      // stock back, so this order's one stock entry is what is checked.)
       expect(await expireOrders(db, { now: later({ days: 1 }) })).not.toContain(number);
-      expect(await stockOf('lastOne')).toBe(1);
       expect(await restoredFor(number)).toEqual([expect.objectContaining({ actorType: 'admin', actorId: 'test-admin' })]);
     });
 

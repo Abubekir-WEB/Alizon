@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CartTotals } from '@/components/cart/cart-totals';
+import type { PayCode } from '@/actions/payments';
 import { CheckIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { outlineButton } from '@/components/ui/styles';
@@ -9,9 +10,10 @@ import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
 import { formatOrderNumber } from '@/lib/order-number';
 import type { OrderView } from '@/server/orders';
+import { PaymentPanel } from './payment-panel';
 
 /** An order, as its customer sees it: status, products, totals and delivery details. */
-export function OrderDetails({ order, placed }: { order: OrderView; placed: boolean }) {
+export function OrderDetails({ order, placed, pay }: { order: OrderView; placed: boolean; pay?: PayCode }) {
   const t = useTranslations('OrderPage');
   const delivery = useTranslations('Delivery');
   const locale = useLocale();
@@ -23,7 +25,7 @@ export function OrderDetails({ order, placed }: { order: OrderView; placed: bool
           <CheckIcon className="mt-0.5 size-6 shrink-0 text-success" />
           <div>
             <p className="text-lg font-semibold text-text">{t('placedTitle')}</p>
-            <p>{t('placedText')}</p>
+            <p>{t(`placedByMethod.${order.payment.method}`)}</p>
             <p className="mt-1">{t('keepNumber', { number })}</p>
           </div>
         </div>
@@ -38,6 +40,8 @@ export function OrderDetails({ order, placed }: { order: OrderView; placed: bool
       <p className="mb-4">
         {t('statusLabel')} <strong>{t(`status.${order.status}`)}</strong>
       </p>
+
+      <PaymentPanel order={order} locale={locale} pay={pay} />
 
       <section className="mb-4 rounded-card border border-border bg-surface p-3">
         <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('itemsTitle')}</h2>

@@ -21,6 +21,11 @@ export const RATE_LIMITS = {
   orderPerPhone: { bucket: 'order-phone', limit: 5, windowSeconds: 60 * 60 },
   lookupPerAddress: { bucket: 'lookup-ip', limit: 10, windowSeconds: 10 * 60 },
   lookupPerOrder: { bucket: 'lookup-order', limit: 5, windowSeconds: 60 * 60 },
+  // Starting or retrying an online payment: each start can call Chapa.
+  paymentStartPerOrder: { bucket: 'pay-start-order', limit: 10, windowSeconds: 10 * 60 },
+  // "Check again" on an order page: each check can call Chapa.
+  paymentCheckPerOrder: { bucket: 'pay-check-order', limit: 30, windowSeconds: 10 * 60 },
+  paymentStartPerAddress: { bucket: 'pay-start-ip', limit: 60, windowSeconds: 10 * 60 },
   // Admin sign-in: the account itself also locks after 5 wrong passwords (src/server/admin/login.ts).
   adminLoginPerAddress: { bucket: 'admin-login-ip', limit: 20, windowSeconds: 15 * 60 },
   adminLoginPerEmail: { bucket: 'admin-login-email', limit: 10, windowSeconds: 15 * 60 },

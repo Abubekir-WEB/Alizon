@@ -70,6 +70,7 @@ async function placeTestOrder(product: keyof Omit<Fixtures, 'categoryId'>, quant
       notes: '',
       zoneId: zones.a,
       slotId,
+      paymentMethod: 'bank_transfer',
       seen,
     },
     { cart, locale: 'en', clientKey: randomUUID() },
@@ -274,7 +275,7 @@ describe.skipIf(!testDatabaseUrl)('orders in the admin (test database)', { timeo
         'delivered',
       ]);
       expect(view?.history.slice(1).every((entry) => entry.actorName === 'Orders staff')).toBe(true);
-      expect(view?.actions).toEqual({ nextStatuses: [], markPaid: false, cancel: false });
+      expect(view?.actions).toEqual({ nextStatuses: [], collectCash: false, confirmCod: false, reverify: false, markPaid: false, cancel: false });
     });
   });
 

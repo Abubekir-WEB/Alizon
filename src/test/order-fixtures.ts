@@ -14,6 +14,9 @@ import {
   deliveryZoneTranslations,
   orderItems,
   orders,
+  paymentSettings,
+  paymentVerifications,
+  payments,
   products,
   productTranslations,
   stockAdjustments,
@@ -55,6 +58,13 @@ export async function removeOrderFixtures(db: Db): Promise<void> {
       const orderRows = await db.select({ number: orders.number }).from(orders).where(inArray(orders.id, orderIds));
       const numbers = orderRows.map((row) => row.number);
       await db.delete(auditLog).where(and(eq(auditLog.entityType, 'order'), inArray(auditLog.entityId, numbers)));
+      const paymentRows = await db.select({ id: payments.id }).from(payments).where(inArray(payments.orderId, orderIds));
+      const paymentIds = paymentRows.map((row) => row.id);
+      if (paymentIds.length > 0) {
+        await db.delete(auditLog).where(and(eq(auditLog.entityType, 'payment'), inArray(auditLog.entityId, paymentIds.map(String))));
+        await db.delete(paymentVerifications).where(inArray(paymentVerifications.paymentId, paymentIds));
+      }
+      await db.delete(payments).where(inArray(payments.orderId, orderIds));
       await db.delete(bankTransferPayments).where(inArray(bankTransferPayments.orderId, orderIds));
       await db.delete(orders).where(inArray(orders.id, orderIds)); // items cascade
     }
@@ -67,9 +77,38 @@ export async function removeOrderFixtures(db: Db): Promise<void> {
   await db.delete(categories).where(like(categories.slug, `${FIXTURE_PREFIX}%`));
 }
 
+/** The bank account the order tests use (a test account, nothing real). */
+export const TEST_BANK = {
+  bankName: 'Test Bank',
+  bankAccountName: 'Alizon Test Shop',
+  bankAccountNumber: '1000123456789',
+  bankNote: '',
+} as const;
+
+/**
+ * Puts the payment settings (one row) into a known state for a test: the test
+ * bank account on, cash on delivery off, default payment windows; `patch`
+ * changes some of it. Tests that change settings call this again in afterAll.
+ */
+export async function setTestPaymentSettings(db: Db, patch: Partial<typeof paymentSettings.$inferInsert> = {}): Promise<void> {
+  const values = {
+    ...TEST_BANK,
+    codEnabled: false,
+    codMaxSantim: 500000,
+    codNewCustomerConfirmation: true,
+    chapaWindowMinutes: 60,
+    bankWindowMinutes: 1440,
+    codConfirmWindowMinutes: 1440,
+    updatedBy: null,
+    ...patch,
+  };
+  await db.insert(paymentSettings).values({ id: 1, ...values }).onConflictDoUpdate({ target: paymentSettings.id, set: values });
+}
+
 /** Creates the fixture category and products; returns their ids. */
 export async function createOrderFixtures(db: Db): Promise<Fixtures> {
   await removeOrderFixtures(db);
+  await setTestPaymentSettings(db);
   const [category] = await db
     .insert(categories)
     .values({ slug: `${FIXTURE_PREFIX}category`, sortOrder: 9999 })

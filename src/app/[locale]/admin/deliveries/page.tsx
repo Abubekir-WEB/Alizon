@@ -6,13 +6,13 @@ import { Notice } from '@/components/admin/notice';
 import { StatusBadge, StatusButtons } from '@/components/admin/order-parts';
 import { queryCode } from '@/components/admin/query';
 import { PageMain } from '@/components/shop/page-main';
-import { inputField, outlineButton, textLink } from '@/components/ui/styles';
+import { inputField, outlineButton, primaryButton, textLink } from '@/components/ui/styles';
 import { deliveryDayText, deliveryTimeText } from '@/i18n/delivery-text';
 import { Link } from '@/i18n/navigation';
 import { addDays, localDate } from '@/lib/addis-time';
 import { formatEtb } from '@/lib/money';
 import { formatOrderNumber } from '@/lib/order-number';
-import { nextStatuses } from '@/lib/order-status';
+import { nextStatusesFor } from '@/lib/order-status';
 import { formatEthiopianMobile } from '@/lib/phone';
 import { can } from '@/server/admin/permissions';
 import { listDeliveries } from '@/server/admin/orders';
@@ -116,13 +116,23 @@ export default async function DeliveriesPage({ searchParams }: PageProps<'/[loca
                       {t('deliveries.packs', { count: order.itemCount })} ·{' '}
                       <span className="whitespace-nowrap tabular-nums">{formatEtb(order.totalSantim)}</span>
                     </p>
+                    {order.paymentMethod === 'cash_on_delivery' && order.status !== 'delivered' && (
+                      <p className="rounded-card border-2 border-accent bg-surface p-2 font-semibold">
+                        {t('deliveries.collect', { amount: formatEtb(order.totalSantim) })}
+                      </p>
+                    )}
                     {mayUpdate && (
                       <StatusButtons
                         number={order.number}
                         status={order.status}
-                        next={nextStatuses(order.status)}
+                        next={nextStatusesFor(order.status, order.paymentMethod)}
                         back={{ day: run.day }}
                       />
+                    )}
+                    {order.paymentMethod === 'cash_on_delivery' && order.status === 'out_for_delivery' && (
+                      <Link href={`/admin/orders/${order.number}`} className={primaryButton}>
+                        {t('pay.collectCash')}
+                      </Link>
                     )}
                   </li>
                 ))}

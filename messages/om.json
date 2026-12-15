@@ -143,8 +143,6 @@
       }
     },
     "optional": "(dirqama miti)",
-    "paymentTitle": "Kaffaltii",
-    "paymentText": "Amma homaa hin kaffaltan. Ajajaa fi kaffaltii keessan mirkaneessuuf isin bilbilla.",
     "total": "Waliigala",
     "placeOrder": "Ajaja ergi",
     "placing": "Ajajni ergamaa jira…",
@@ -179,7 +177,27 @@
     "zoneUnavailable": "Naannoo keessanitti kana booda hin geessinu. Maaloo naannoo biraa filadhaa.",
     "slotFull": "Dhiifama, yeroon geejjibaa sun amma guutameera. Maaloo yeroo biraa filadhaa.",
     "slotClosed": "Yeroo geejjibaa sana kana booda filachuu hin danda'amu. Maaloo yeroo biraa filadhaa.",
-    "belowMinimum": "Ajajni keessan ajaja xiqqaa naannoo keessanii gadi. Maaloo oomishaalee dabalataa galchaa ykn naannoo biraa filadhaa."
+    "belowMinimum": "Ajajni keessan ajaja xiqqaa naannoo keessanii gadi. Maaloo oomishaalee dabalataa galchaa ykn naannoo biraa filadhaa.",
+    "payment": {
+      "title": "Akkamitti kaffaluu barbaaddu?",
+      "none": "Amma mala kaffaltii tokkollee hin jiru. Mee booda irra deebi’aa yaalaa yookaan nu bilbilaa.",
+      "methods": {
+        "chapa": {
+          "title": "Chapa’n toora interneetiin kaffalaa",
+          "text": "Fuula Chapa amansiisaa irratti maallaqa bilbilaa ykn kaardii baankiitiin kaffalaa. Kaffaltiin yeroo milkaa’u ajajni keessan ni mirkanaa’a."
+        },
+        "bank_transfer": {
+          "title": "Dabarsa baankii",
+          "text": "Erga ajajtanii booda herrega baankii keenya isinii agarsiifna. Baankii keessan ykn baankii bilbilaatiin kaffalaa; maallaqni yeroo nu ga’u ajaja keessan ni mirkaneessina."
+        },
+        "cash_on_delivery": {
+          "title": "Yeroo ga’u maallaqa harkaatiin kaffaluu",
+          "text": "Ajajni keessan yeroo ga’u geejjibaaf maallaqa harkaatiin kaffalaa. Ajajawwan hanga {max} tti.",
+          "newCustomer": "Yoo kanaan dura nu biraa hin ajajne taatan, osoo hin qopheessin ajaja mirkaneessuuf isin bilbilla."
+        }
+      }
+    },
+    "paymentUnavailable": "Mala kaffaltii filattan amma hin argamu. Mee kan biraa filadhaa."
   },
   "Delivery": {
     "areaTitle": "Naannoo geejjibaa",
@@ -232,7 +250,6 @@
     "title": "Ajaja keessan",
     "heading": "Ajaja <nowrap>{number}</nowrap>",
     "placedTitle": "Galatoomaa! Ajajni keessan galmaa'eera.",
-    "placedText": "Ajajaa fi kaffaltii keessan mirkaneessuuf isin bilbilla.",
     "keepNumber": "Lakkoofsa ajajaa keessan {number} qabadhaa: isaa fi lakkoofsa bilbila keessaniin ajaja kana irra deebi'uun argachuu dandeessu.",
     "statusLabel": "Haala:",
     "status": {
@@ -242,7 +259,8 @@
       "expired": "Yeroon isaa darbeera (yeroodhaan hin kaffalamne)",
       "packing": "Qophaa'aa jira",
       "out_for_delivery": "Gara keessan dhufaa jira",
-      "delivered": "Ga'eera"
+      "delivered": "Ga'eera",
+      "awaiting_delivery_payment": "Mirkanaa’eera, yeroo ga’u kaffalama"
     },
     "itemsTitle": "Oomishaalee",
     "lineQuantity": "{count} × {name}",
@@ -257,7 +275,81 @@
     "noAccessTitle": "Ajaja keessan argadhaa",
     "noAccessText": "Ajaja kana ilaaluuf lakkoofsa isaa fi lakkoofsa bilbilaa ittiin ajajattan galchaa.",
     "area": "Naannoo geejjibaa",
-    "deliveryTime": "Yeroo geejjibaa"
+    "deliveryTime": "Yeroo geejjibaa",
+    "placedByMethod": {
+      "chapa": "Mirkaneessuuf amma toora interneetiin kaffalaa.",
+      "bank_transfer": "Mirkaneessuuf dabarsa baankii gadi jiru ergaa.",
+      "cash_on_delivery": "Yeroo ga’u maallaqa harkaatiin kaffaltu. Duraan dursinee mirkaneessuuf isin bilbilla ta’a."
+    },
+    "payment": {
+      "title": "Kaffaltii",
+      "sending": "Mee eegaa…",
+      "payNow": "Amma Chapa’n kaffalaa",
+      "tryAgain": "Irra deebi’aa kaffaluuf yaalaa",
+      "checkAgain": "Kaffaltii koo ilaali",
+      "checkHint": "Kaffalteettanii? Ilaaluuf as tuqaa. Daqiiqaa tokko fudhachuu danda’a.",
+      "payWithin": "Mee {duration} keessatti kaffalaa. Ergasii ajajni ni haqama.",
+      "minutes": "{count, plural, one {daqiiqaa #} other {daqiiqaa #}}",
+      "hours": "{count, plural, one {sa’aatii #} other {sa’aatii #}}",
+      "chapa": {
+        "start": "Waliigalli keessan {total} dha. Fuula Chapa amansiisaa irratti kaffaluuf button tuqaa.",
+        "open": "Fuulli kaffaltii keessan qophaa’eera. {total} kaffaluuf itti fufuuf button tuqaa.",
+        "retry": "Kaffaltiin darbe hin milkoofne. Irra deebi’uun yaaluu dandeessu.",
+        "paid": "Kaffaltiin keessan mirkanaa’eera. Galatoomaa!",
+        "review": "Kaffaltii keessan arganneerra; garee keenyaan ilaalamaa jira. Yoo wanti nu barbaachise isin bilbilla.",
+        "notPaid": "Ajajni kun hin kaffalamne; amma booda kaffaluun hin danda’amu."
+      },
+      "bank": {
+        "title": "Dabarsa baankiitiin kaffalaa",
+        "paid": "Dabarsa baankii keessan arganneerra. Galatoomaa!",
+        "intro": "Mee {total} herrega kanatti ergaa:",
+        "bank": "Baankii",
+        "accountName": "Maqaa herregaa",
+        "accountNumber": "Lakkoofsa herregaa",
+        "reference": "Wabii kaffaltii",
+        "referenceHelp": "Kaffaltii keessan argachuuf, wabii ykn yaadannoo dabarsa keessan irratti {number} barreessaa.",
+        "next": "Maallaqni yeroo nu ga’u ajaja ni mirkaneessina. Kan biraa gochuun isin hin barbaachisu.",
+        "missing": "Odeeffannoon baankii keenyaa amma hin argamu. Kaffaluuf nu bilbilaa."
+      },
+      "cod": {
+        "title": "Yeroo ga’u maallaqa harkaatiin kaffaluu",
+        "paid": "Maallaqa arganneerra. Galatoomaa!",
+        "text": "Ajajni keessan yeroo ga’u {total} maallaqa harkaatiin qopheessaa.",
+        "confirm": "Osoo hin qopheessin ajaja kana mirkaneessuuf isin bilbilla. Mee bilbila keessan banaa qabaa.",
+        "next": "Ajajni keessan mirkanaa’eera. Mee geejjibaaf maallaqa harkaatiin kaffalaa.",
+        "within": "Ajaja {duration} keessatti mirkaneessuu yoo dadhabne, ni haqama."
+      },
+      "pay": {
+        "paid": {
+          "title": "Kaffaltiin ga’eera",
+          "text": "Galatoomaa! Ajajni keessan kaffalameera."
+        },
+        "pending": {
+          "title": "Kaffaltii keessan ammallee ilaalaa jirra",
+          "text": "Daqiiqaawwan muraasa fudhachuu danda’a. Yoo kaffalteettan, yeroo gabaabaa booda “Kaffaltii koo ilaali” tuqaa."
+        },
+        "failed": {
+          "title": "Kaffaltiin hin milkoofne",
+          "text": "Kaffaltiin hin xumuramne. Irra deebi’uun yaaluu dandeessu."
+        },
+        "review": {
+          "title": "Kaffaltii keessan ilaalaa jirra",
+          "text": "Kaffaltii garee keenyaan ilaalamuu qabu arganneerra. Isin bilbilla."
+        },
+        "start_failed": {
+          "title": "Fuula kaffaltii banuu hin dandeenye",
+          "text": "Ajajni keessan galmaa’eera. Irra deebi’uun yaaluuf “Amma Chapa’n kaffalaa” tuqaa."
+        },
+        "too_late": {
+          "title": "Toora interneetiin kaffaluuf yeroon darbeera",
+          "text": "Yeroon ajaja kana itti kaffaltan dhiyoo xumurama. Mee nu bilbilaa yookaan ajaja haaraa kennaa."
+        },
+        "rate_limited": {
+          "title": "Yaaliin baay’ee dha",
+          "text": "Mee daqiiqaawwan muraasa eegaa irra deebi’aa yaalaa."
+        }
+      }
+    }
   },
   "OrderLookup": {
     "title": "Ajaja keessan argadhaa",
@@ -306,7 +398,9 @@
       "zones": "Naannoowwan geejjibaa",
       "slots": "Yeroowwan geejjibaa",
       "slotTemplates": "Yeroowwan torbanii",
-      "audit": "Galmee jijjiiramaa"
+      "audit": "Galmee jijjiiramaa",
+      "payments": "Kaffaltiiwwan ilaalamuu qaban",
+      "paymentSettings": "Qindaa’ina kaffaltii"
     },
     "login": {
       "title": "Seensa bulchaa",
@@ -397,7 +491,9 @@
       "seeWaiting": "Isaan ilaali",
       "seeLowStock": "Oomishaalee ilaali",
       "busy": "Yeroowwan geejjibaa guutamaa jiran (sa'aatii 48 itti aanan)",
-      "busyNone": "Sa'aatii 48 itti aanan keessatti yeroon geejjibaa %80 ykn isaa ol guutame hin jiru."
+      "busyNone": "Sa'aatii 48 itti aanan keessatti yeroon geejjibaa %80 ykn isaa ol guutame hin jiru.",
+      "paymentsToReview": "Kaffaltiiwwan ilaalamuu qaban",
+      "seePayments": "Tarree bani"
     },
     "status": {
       "pending_payment": "Kaffaltii eegaa jira",
@@ -406,7 +502,8 @@
       "out_for_delivery": "Geejjibaaf ba'eera",
       "delivered": "Ga'eera",
       "cancelled": "Haqameera",
-      "expired": "Yeroon darbeera, yeroon hin kaffalamne"
+      "expired": "Yeroon darbeera, yeroon hin kaffalamne",
+      "awaiting_delivery_payment": "Yeroo ga’u kaffalama"
     },
     "orders": {
       "title": "Ajajawwan",
@@ -445,7 +542,8 @@
       "payment": "Kaffaltii",
       "method": {
         "bank_transfer": "Dabarsa baankii",
-        "chapa": "Chapa (toora interneetii)"
+        "chapa": "Chapa (toora interneetii)",
+        "cash_on_delivery": "Yeroo ga’u maallaqa harkaatiin"
       },
       "notPaid": "Ammallee hin kaffalamne.",
       "payBy": "Hanga {time}tti yoo hin kaffalamne, ajajni bakka geejjibaa fi kuusaa isaa ni deebisa.",
@@ -488,13 +586,24 @@
       "done": {
         "status": "Haalli jijjiirameera.",
         "paid": "Kaffaltiin mirkanaa'eera. Ajajni kaffalameera.",
-        "cancelled": "Ajajni haqameera. Kuusaa fi bakki geejjibaa isaa deebi'aniiru."
+        "cancelled": "Ajajni haqameera. Kuusaa fi bakki geejjibaa isaa deebi'aniiru.",
+        "reverified": "Chapa irra deebi’ee gaafatameera.",
+        "cod_confirmed": "Mirkanaa’eera. Ajajni amma qophaa’uu danda’a.",
+        "cash_collected": "Maallaqni galmaa’eera. Ajajni ga’eera; kaffalameeras."
       },
       "problem": {
         "not_allowed": "Ajajni gidduutti jijjiirameera, kanaaf homtuu hin hojjetamne. Haala isaa ilaalaatii irra deebi'aa yaalaa.",
         "amount_mismatch": "Hangi waliigala ajajaa, {total}, ta'uu qaba. Maamilli hanga biraa yoo kaffale, hin mirkaneessinaa: isaan bilbilaa.",
         "reference_used": "Wabiin baankii kun ajaja biraa kaffaleera.",
-        "slot_full": "Yeroon kaffaltii darbeera, yeroon geejjibaas amma guuteera, kanaaf ajajni akka kaffalametti galmaa'uu hin danda'u. Maamila bilbilaa."
+        "slot_full": "Yeroon kaffaltii darbeera, yeroon geejjibaas amma guuteera, kanaaf ajajni akka kaffalametti galmaa'uu hin danda'u. Maamila bilbilaa.",
+        "cod_not_confirmed": "Osoo hin qopheessin maamilaaf bilbilaatii ajaja mirkaneessaa."
+      },
+      "checked": {
+        "paid": "Kaffaltiin mirkanaa’eera; ajajni kaffalameera.",
+        "pending": "Chapa kaffaltiin ammallee hin xumuramne jedha.",
+        "failed": "Chapa kaffaltiin hin milkoofne ykn haqameera jedha.",
+        "review": "Kaffaltiin ilaalamuu qaba: gadi ilaalaa.",
+        "error": "Chapa argachuun hin danda’amne. Daqiiqaa booda irra deebi’aa yaalaa."
       }
     },
     "slip": {
@@ -514,7 +623,8 @@
       "today": "Har'a",
       "count": "{count, plural, one {Ajaja # geessamu} other {Ajajawwan # geessaman}}",
       "none": "Guyyaa kana ajajni kaffalamee geessamu hin jiru.",
-      "packs": "{count, plural, one {Paakeejii #} other {Paakeejii #}}"
+      "packs": "{count, plural, one {Paakeejii #} other {Paakeejii #}}",
+      "collect": "{amount} maallaqa harkaatiin fudhadhaa"
     },
     "products": {
       "title": "Oomishaalee",
@@ -857,7 +967,123 @@
         "admin_user": "Bulchaa",
         "delivery_zone": "Naannoo geejjibaa",
         "delivery_slot": "Yeroo geejjibaa",
-        "delivery_template": "Yeroo torbanii"
+        "delivery_template": "Yeroo torbanii",
+        "payment": "Kaffaltii",
+        "payment_settings": "Qindaa’ina kaffaltii"
+      }
+    },
+    "testMode": "Haala yaalii: kaffaltiin toora interneetii furtuu yaalii Chapa fayyadama. Maallaqni dhugaa hin ssochoomu.",
+    "pay": {
+      "title": "Yaalii kaffaltii",
+      "attempt": "Yaalii {number}: {method}",
+      "amount": "Kan eegamu: {amount}",
+      "reported": "Chapa kan gabaasse: {amount}",
+      "reference": "Wabii keenya: {reference}",
+      "chapaReference": "Wabii Chapa: {reference}",
+      "providerStatus": "Haala Chapa: {status}",
+      "checked": "Yeroo dhumaa kan ilaalame {time}",
+      "neverChecked": "Hin ilaalamne",
+      "paidAt": "Kan kaffalame {time}",
+      "paidWith": "{amount} kaffalameera",
+      "codConfirmedAt": "Bilbilamee kan mirkanaa’e {time}",
+      "codWaitsConfirm": "Mirkaneessa bilbilaa eegaa jira",
+      "history": "Ilaalcha Chapa waliin",
+      "checkLine": "{time}: {source}, {result} (Chapa: {status})",
+      "reverify": "Chapa’n irra deebi’ii mirkaneessi",
+      "reverifyHint": "Chapa kaffaltii kanaan maal akka ta’e gaafata. Deebiin Chapa qofti akka kaffalametti mallatteessuu danda’a.",
+      "needsReviewNotice": "Kaffaltiin ajaja kanaa ilaalamuu qaba.",
+      "openReview": "Tarree bani",
+      "confirmCodTitle": "Mirkaneessi bilbilaa barbaachisa",
+      "confirmCodHint": "Maamilli kun kanaan dura ajaja hin fudhanne. {phone} bilbilaatii achiin booda mirkaneessaa.",
+      "confirmCod": "Maamilaaf bilbileen mirkaneesseera",
+      "collectCash": "Ga’eera, maallaqa fudhadheera",
+      "cashAmount": "Maallaqa fudhatame (ETB)",
+      "cashAmountHint": "Waliigalli ajajaa {total} dha. Waliigala sirrii qofatu fudhatama.",
+      "collectCashConfirm": "Maallaqa fudhatame mirkaneessi",
+      "status": {
+        "created": "Hin jalqabamne",
+        "pending": "Maamila eegaa jira",
+        "paid": "Kaffalameera",
+        "failed": "Hin milkoofne",
+        "cancelled": "Haqameera",
+        "expired": "Yeroon darbeera",
+        "needs_review": "Ilaalamuu qaba",
+        "resolved": "Erga ilaalamee booda cufameera",
+        "initiation_failed": "Jalqabuun hin danda’amne"
+      },
+      "reason": {
+        "amount_mismatch": "Chapa hanga waliigala ajajaa irraa adda ta’e gabaasa",
+        "currency_mismatch": "Chapa maallaqa ETB hin taane gabaasa",
+        "reference_mismatch": "Deebiin Chapa wabii kaffaltii keenya waliin hin walgitu",
+        "order_cancelled": "Kaffaltiin kun osoo hin ga’in ajajni haqameera ture",
+        "order_expired": "Kaffaltiin kun osoo hin ga’in yeroon ajajaa darbeera ture",
+        "slot_full": "Kaffaltiin kun osoo hin ga’in yeroon geejjibaa guutameera ture",
+        "duplicate_payment": "Ajajni duraanuu karaa biraatiin kaffalameera ture",
+        "unexpected_status": "Chapa haala nuti hin beekne gabaaseera"
+      },
+      "source": {
+        "return": "maamilli Chapa irraa deebi’eera",
+        "callback": "waamicha Chapa",
+        "webhook": "webhook Chapa",
+        "admin": "ilaalcha bulchaa",
+        "sweep": "ilaalcha ofumaa",
+        "start": "yeroo jalqabu"
+      },
+      "outcome": {
+        "paid": "kaffalameera",
+        "pending": "ammallee eegaa jira",
+        "failed": "hin milkoofne",
+        "review": "ilaalamuu qaba",
+        "error": "deebiin hin jiru",
+        "already_paid": "duraanuu kaffalameera"
+      }
+    },
+    "review": {
+      "title": "Kaffaltiiwwan ilaalamuu qaban",
+      "intro": "Chapa kaffaltiiwwan kana mirkaneesseera, garuu wanti ajaja waliin hin walgitne waan jiruuf ofumaan hin raawwatamne. Tokkoon tokkoon isaanii ilaalaa, yoo barbaachise maamilaaf bilbilaa, maallaqa deebisaa ykn ajaja sirreessaa. Tarree kana cufuu kan danda’u abbaan qabeenyaa qofa.",
+      "none": "Wanti ilaalamu hin jiru.",
+      "done": "Cufameera. Yaadannoon keessan galmee jijjiiramaa keessa jira.",
+      "notFound": "Kaffaltiin sun amma ilaalamuuf hin eegu.",
+      "flagged": "Kan mallattoo’e {time}",
+      "resolve": "Tarree kana cufi",
+      "note": "Maal godhame?",
+      "noteHint": "Fakkeenyaaf: dashboard Chapa keessatti deebi’eera, maamilaaf bilbilameera. Yoo xiqqaate arfii 3.",
+      "confirmResolve": "Tarree kana cufi",
+      "ownerOnly": "Tarree kana cufuu kan danda’u abbaan qabeenyaa qofa."
+    },
+    "paySettings": {
+      "title": "Qindaa’ina kaffaltii",
+      "intro": "Maamiltoonni akkamitti kaffaluu akka danda’an. Jijjiiramni ajajawwan haaraaf hojii irra oola; galmee jijjiiramaa keessattis barreeffama.",
+      "chapa": {
+        "off": "Kaffaltii toora interneetii Chapa: cufameera (furtuun hin qabamne).",
+        "test": "Kaffaltii toora interneetii Chapa: banameera, haala yaalii.",
+        "live": "Kaffaltii toora interneetii Chapa: banameera, haala dhugaa."
+      },
+      "bank": "Dabarsa baankii",
+      "bankHint": "Maamiltoonni erga ajajanii booda herrega kana ni argu. Dabarsa baankii cufuuf dirree sadan hundaa duwwaa dhiisaa.",
+      "bankName": "Baankii",
+      "bankAccountName": "Maqaa herregaa",
+      "bankAccountNumber": "Lakkoofsa herregaa",
+      "bankNote": "Yaadannoo maamiltootaaf (filannoo)",
+      "cod": "Yeroo ga’u maallaqa harkaatiin kaffaluu",
+      "codEnabled": "Yeroo ga’u maallaqa harkaatiin kaffaluu dhiyeessi",
+      "codMax": "Ajaja guddaa maallaqa harkaatiin kaffalamu (ETB)",
+      "codMaxHint": "Ajajawwan kana caalan maallaqa harkaatiin kaffalamuu hin danda’an.",
+      "codNewCustomer": "Maamila yeroo jalqabaaf osoo hin qopheessin bilbili",
+      "windows": "Yeroo kaffaltii (daqiiqaa)",
+      "windowsHint": "Yeroo kanaan booda ajajni hin kaffalamne ni haqama; kuusaa fi iddoo geejjibaas deebisa. Daqiiqaa 10 hanga 10080.",
+      "chapaWindow": "Kaffaltii toora interneetii (Chapa)",
+      "bankWindow": "Dabarsa baankii",
+      "codConfirmWindow": "Mirkaneessa bilbilaa ajaja yeroo ga’u kaffalamuuf",
+      "save": "Qindaa’ina olkaa’i",
+      "done": "Qindaa’inni olkaa’ameera.",
+      "fixFields": "Mee dirreewwan gadi mallatteeffaman ilaalaa.",
+      "problem": {
+        "required": "Kana guutaa.",
+        "too_long": "Arfii hanga {max} qofa fayyadamaa.",
+        "too_short": "Baay’ee gabaabaa dha.",
+        "invalid": "Gatiin kun sirrii miti.",
+        "partial_bank": "Baankii, maqaa herregaa fi lakkoofsa herregaa walumaan guutaa, yookaan hundaa duwwaa dhiisaa."
       }
     }
   },
@@ -1006,8 +1232,6 @@
         }
       },
       "optional": "needs native review",
-      "paymentTitle": "needs native review",
-      "paymentText": "needs native review",
       "total": "needs native review",
       "placeOrder": "needs native review",
       "placing": "needs native review",
@@ -1042,7 +1266,27 @@
       "zoneUnavailable": "needs native review",
       "slotFull": "needs native review",
       "slotClosed": "needs native review",
-      "belowMinimum": "needs native review"
+      "belowMinimum": "needs native review",
+      "payment": {
+        "title": "needs native review",
+        "none": "needs native review",
+        "methods": {
+          "chapa": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "bank_transfer": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "cash_on_delivery": {
+            "title": "needs native review",
+            "text": "needs native review",
+            "newCustomer": "needs native review"
+          }
+        }
+      },
+      "paymentUnavailable": "needs native review"
     },
     "Delivery": {
       "areaTitle": "needs native review",
@@ -1095,7 +1339,6 @@
       "title": "needs native review",
       "heading": "needs native review",
       "placedTitle": "needs native review",
-      "placedText": "needs native review",
       "keepNumber": "needs native review",
       "statusLabel": "needs native review",
       "status": {
@@ -1105,7 +1348,8 @@
         "expired": "needs native review",
         "packing": "needs native review",
         "out_for_delivery": "needs native review",
-        "delivered": "needs native review"
+        "delivered": "needs native review",
+        "awaiting_delivery_payment": "needs native review"
       },
       "itemsTitle": "needs native review",
       "lineQuantity": "needs native review",
@@ -1120,7 +1364,81 @@
       "noAccessTitle": "needs native review",
       "noAccessText": "needs native review",
       "area": "needs native review",
-      "deliveryTime": "needs native review"
+      "deliveryTime": "needs native review",
+      "placedByMethod": {
+        "chapa": "needs native review",
+        "bank_transfer": "needs native review",
+        "cash_on_delivery": "needs native review"
+      },
+      "payment": {
+        "title": "needs native review",
+        "sending": "needs native review",
+        "payNow": "needs native review",
+        "tryAgain": "needs native review",
+        "checkAgain": "needs native review",
+        "checkHint": "needs native review",
+        "payWithin": "needs native review",
+        "minutes": "needs native review",
+        "hours": "needs native review",
+        "chapa": {
+          "start": "needs native review",
+          "open": "needs native review",
+          "retry": "needs native review",
+          "paid": "needs native review",
+          "review": "needs native review",
+          "notPaid": "needs native review"
+        },
+        "bank": {
+          "title": "needs native review",
+          "paid": "needs native review",
+          "intro": "needs native review",
+          "bank": "needs native review",
+          "accountName": "needs native review",
+          "accountNumber": "needs native review",
+          "reference": "needs native review",
+          "referenceHelp": "needs native review",
+          "next": "needs native review",
+          "missing": "needs native review"
+        },
+        "cod": {
+          "title": "needs native review",
+          "paid": "needs native review",
+          "text": "needs native review",
+          "confirm": "needs native review",
+          "next": "needs native review",
+          "within": "needs native review"
+        },
+        "pay": {
+          "paid": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "pending": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "failed": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "review": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "start_failed": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "too_late": {
+            "title": "needs native review",
+            "text": "needs native review"
+          },
+          "rate_limited": {
+            "title": "needs native review",
+            "text": "needs native review"
+          }
+        }
+      }
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1169,7 +1487,9 @@
         "zones": "needs native review",
         "slots": "needs native review",
         "slotTemplates": "needs native review",
-        "audit": "needs native review"
+        "audit": "needs native review",
+        "payments": "needs native review",
+        "paymentSettings": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -1260,7 +1580,9 @@
         "seeWaiting": "needs native review",
         "seeLowStock": "needs native review",
         "busy": "needs native review",
-        "busyNone": "needs native review"
+        "busyNone": "needs native review",
+        "paymentsToReview": "needs native review",
+        "seePayments": "needs native review"
       },
       "status": {
         "pending_payment": "needs native review",
@@ -1269,7 +1591,8 @@
         "out_for_delivery": "needs native review",
         "delivered": "needs native review",
         "cancelled": "needs native review",
-        "expired": "needs native review"
+        "expired": "needs native review",
+        "awaiting_delivery_payment": "needs native review"
       },
       "orders": {
         "title": "needs native review",
@@ -1308,7 +1631,8 @@
         "payment": "needs native review",
         "method": {
           "bank_transfer": "needs native review",
-          "chapa": "needs native review"
+          "chapa": "needs native review",
+          "cash_on_delivery": "needs native review"
         },
         "notPaid": "needs native review",
         "payBy": "needs native review",
@@ -1351,13 +1675,24 @@
         "done": {
           "status": "needs native review",
           "paid": "needs native review",
-          "cancelled": "needs native review"
+          "cancelled": "needs native review",
+          "reverified": "needs native review",
+          "cod_confirmed": "needs native review",
+          "cash_collected": "needs native review"
         },
         "problem": {
           "not_allowed": "needs native review",
           "amount_mismatch": "needs native review",
           "reference_used": "needs native review",
-          "slot_full": "needs native review"
+          "slot_full": "needs native review",
+          "cod_not_confirmed": "needs native review"
+        },
+        "checked": {
+          "paid": "needs native review",
+          "pending": "needs native review",
+          "failed": "needs native review",
+          "review": "needs native review",
+          "error": "needs native review"
         }
       },
       "slip": {
@@ -1377,7 +1712,8 @@
         "today": "needs native review",
         "count": "needs native review",
         "none": "needs native review",
-        "packs": "needs native review"
+        "packs": "needs native review",
+        "collect": "needs native review"
       },
       "products": {
         "title": "needs native review",
@@ -1720,7 +2056,123 @@
           "admin_user": "needs native review",
           "delivery_zone": "needs native review",
           "delivery_slot": "needs native review",
-          "delivery_template": "needs native review"
+          "delivery_template": "needs native review",
+          "payment": "needs native review",
+          "payment_settings": "needs native review"
+        }
+      },
+      "testMode": "needs native review",
+      "pay": {
+        "title": "needs native review",
+        "attempt": "needs native review",
+        "amount": "needs native review",
+        "reported": "needs native review",
+        "reference": "needs native review",
+        "chapaReference": "needs native review",
+        "providerStatus": "needs native review",
+        "checked": "needs native review",
+        "neverChecked": "needs native review",
+        "paidAt": "needs native review",
+        "paidWith": "needs native review",
+        "codConfirmedAt": "needs native review",
+        "codWaitsConfirm": "needs native review",
+        "history": "needs native review",
+        "checkLine": "needs native review",
+        "reverify": "needs native review",
+        "reverifyHint": "needs native review",
+        "needsReviewNotice": "needs native review",
+        "openReview": "needs native review",
+        "confirmCodTitle": "needs native review",
+        "confirmCodHint": "needs native review",
+        "confirmCod": "needs native review",
+        "collectCash": "needs native review",
+        "cashAmount": "needs native review",
+        "cashAmountHint": "needs native review",
+        "collectCashConfirm": "needs native review",
+        "status": {
+          "created": "needs native review",
+          "pending": "needs native review",
+          "paid": "needs native review",
+          "failed": "needs native review",
+          "cancelled": "needs native review",
+          "expired": "needs native review",
+          "needs_review": "needs native review",
+          "resolved": "needs native review",
+          "initiation_failed": "needs native review"
+        },
+        "reason": {
+          "amount_mismatch": "needs native review",
+          "currency_mismatch": "needs native review",
+          "reference_mismatch": "needs native review",
+          "order_cancelled": "needs native review",
+          "order_expired": "needs native review",
+          "slot_full": "needs native review",
+          "duplicate_payment": "needs native review",
+          "unexpected_status": "needs native review"
+        },
+        "source": {
+          "return": "needs native review",
+          "callback": "needs native review",
+          "webhook": "needs native review",
+          "admin": "needs native review",
+          "sweep": "needs native review",
+          "start": "needs native review"
+        },
+        "outcome": {
+          "paid": "needs native review",
+          "pending": "needs native review",
+          "failed": "needs native review",
+          "review": "needs native review",
+          "error": "needs native review",
+          "already_paid": "needs native review"
+        }
+      },
+      "review": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "none": "needs native review",
+        "done": "needs native review",
+        "notFound": "needs native review",
+        "flagged": "needs native review",
+        "resolve": "needs native review",
+        "note": "needs native review",
+        "noteHint": "needs native review",
+        "confirmResolve": "needs native review",
+        "ownerOnly": "needs native review"
+      },
+      "paySettings": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "chapa": {
+          "off": "needs native review",
+          "test": "needs native review",
+          "live": "needs native review"
+        },
+        "bank": "needs native review",
+        "bankHint": "needs native review",
+        "bankName": "needs native review",
+        "bankAccountName": "needs native review",
+        "bankAccountNumber": "needs native review",
+        "bankNote": "needs native review",
+        "cod": "needs native review",
+        "codEnabled": "needs native review",
+        "codMax": "needs native review",
+        "codMaxHint": "needs native review",
+        "codNewCustomer": "needs native review",
+        "windows": "needs native review",
+        "windowsHint": "needs native review",
+        "chapaWindow": "needs native review",
+        "bankWindow": "needs native review",
+        "codConfirmWindow": "needs native review",
+        "save": "needs native review",
+        "done": "needs native review",
+        "fixFields": "needs native review",
+        "problem": {
+          "required": "needs native review",
+          "too_long": "needs native review",
+          "too_short": "needs native review",
+          "invalid": "needs native review",
+          "partial_bank": "needs native review"
         }
       }
     }

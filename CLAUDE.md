@@ -28,7 +28,11 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   `NextIntlClientProvider` and no imports from `next-intl/navigation` (either ships ~10 KB gzipped
   of message code to every page, DESIGN.md §8); Client Components get translated text as props.
 - Tests: Vitest (`src/**/*.test.ts`) and Playwright end-to-end (`e2e/*.spec.ts`, installed Chrome).
-- Payments: Chapa (online) and manual bank transfer (confirmed by admin).
+- Payments: Chapa (online, hosted checkout), manual bank transfer (confirmed by admin) and cash on delivery
+  (confirmed by phone for a new customer, cash recorded by admin). Code in `src/server/payments/`
+  (Chapa client, verify/apply, webhook, start) and `src/server/admin/payments.ts`; Chapa is faked in tests
+  (`FakeChapa` in `src/server/payments/payments.db.test.ts`, `e2e/mock-chapa.mts`). `CHAPA_MODE=test` shows a
+  TEST MODE banner in the admin; `CHAPA_API_BASE` (the stand-in) is honoured in test mode only.
 
 ## Commands (update this table if a command changes)
 | Task | Command |
@@ -57,11 +61,22 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 
 ### Payments and order status
 - An order becomes `PAID` **only** after one of:
-  1. a Chapa webhook whose signature is verified **and** a server-side call to Chapa's verify
-     endpoint that confirms status, amount, currency and `tx_ref` match our order; or
-  2. an authenticated admin marking a bank transfer as paid (record who, when, and the bank reference).
+  1. Chapa's verify endpoint, called by our server, confirms status `SUCCESS`, amount, currency `ETB`
+     and our merchant reference (`tx_ref`) for that order. A webhook (signature verified, constant-time)
+     or the return/callback visit only *triggers* that call; nothing in them is believed. Anything that
+     doesn't match goes to `needs_review` for the owner and never marks the order paid; or
+  2. an authenticated admin marking a bank transfer as paid (record who, when, and the bank reference); or
+  3. cash on delivery: an authenticated admin enters "Delivered, cash collected" with the exact total. The
+     order then becomes `delivered` (a cash order is never `paid` before: it waits as
+     `awaiting_delivery_payment`) and its payment row is `paid` (who, when), in one transaction.
 - **Never trust the browser redirect / return URL.** The return page only shows "checking payment"
   and reads status from our database.
+- One `payments` row per attempt (Chapa: a new merchant reference and Idempotency-Key each time; a
+  partial unique index allows one `paid` payment per order). How long an unpaid order holds its stock and
+  delivery place depends on the method (owner-editable payment settings: Chapa 60 min, bank 24 h,
+  an unconfirmed cash order 24 h); `ORDER_PAYMENT_WINDOW_MINUTES`, if set, overrides all of them (dev/e2e).
+- Payment settings (bank account, cash on delivery switch/maximum/new-customer rule, windows) are owner-only
+  (`payments.settings`), as is closing a payment in review (`payments.review`), both audited.
 - Webhook handling is **idempotent**: a repeated or out-of-order webhook must not double-apply.
   Use a unique key (e.g. `tx_ref`) and allowed state transitions inside a DB transaction.
   Duplicates return 200 without side effects.

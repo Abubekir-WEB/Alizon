@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { Locale } from 'next-intl';
 import { normalizeOrderNumber } from '@/lib/order-number';
 import { cancelOrder, changeOrderStatus, markBankTransferPaid, type OrderChangeResult } from '@/server/admin/orders';
+import { confirmCashOrder, markCashCollected, reverifyOrderPayment } from '@/server/admin/payments';
 import { formLocale, formText } from '../request';
 import { adminRedirect, attemptAdminWork, fieldErrorQuery } from './session';
 
@@ -63,4 +64,39 @@ export async function cancelOrderAction(formData: FormData): Promise<void> {
     cancelOrder({ number, from: formText(formData, 'from'), reason: formText(formData, 'reason') }, context),
   );
   answer(locale, formData, number, result, 'cancel', 'cancelled');
+}
+
+/** "Re-verify with Chapa": asks Chapa again and shows what it said (`check`). */
+export async function reverifyPaymentAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const number = formText(formData, 'number');
+  const result = await attemptAdminWork(locale, 'reverifyPaymentAction', (context) =>
+    reverifyOrderPayment({ number }, context),
+  );
+  const clean = normalizeOrderNumber(number);
+  if (result.status === 'not_found' || !clean) notFound();
+  const back = `/admin/orders/${clean}`;
+  if (result.status === 'failed') return adminRedirect(locale, back, { form: 'reverify', order: clean, problem: 'failed' });
+  if (result.status === 'not_allowed') return adminRedirect(locale, back, { form: 'reverify', order: clean, problem: 'not_allowed' });
+  const has = (status: string) => result.outcomes.includes(status as (typeof result.outcomes)[number]);
+  const check = has('paid') ? 'paid' : has('review') ? 'review' : has('pending') || has('not_found') ? 'pending' : has('failed') ? 'failed' : 'error';
+  return adminRedirect(locale, back, { done: 'reverified', order: clean, check });
+}
+
+/** "I phoned the customer": a new customer's cash order may be packed. */
+export async function confirmCashAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const number = formText(formData, 'number');
+  const result = await attemptAdminWork(locale, 'confirmCashAction', (context) => confirmCashOrder({ number }, context));
+  answer(locale, formData, number, result, 'cod', 'cod_confirmed');
+}
+
+/** "Delivered, cash collected". */
+export async function collectCashAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const number = formText(formData, 'number');
+  const result = await attemptAdminWork(locale, 'collectCashAction', (context) =>
+    markCashCollected({ number, amount: formText(formData, 'amount') }, context),
+  );
+  answer(locale, formData, number, result, 'cash', 'cash_collected');
 }

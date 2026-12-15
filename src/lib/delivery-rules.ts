@@ -31,14 +31,17 @@ export function isSlotOpen(slot: { startsAt: Date; cutoffMinutes: number; isActi
 
 /**
  * An order holds a place in its slot once paid (also while packed, on its way
- * and delivered), or while waiting for payment and not past `expiresAt`
- * (none: it doesn't expire). Cancelled and expired orders don't, so their
+ * and delivered), or while waiting for payment (a cash order: for its
+ * confirming call) and not past `expiresAt` (none: it doesn't expire). Cancelled and expired orders don't, so their
  * place is free again at once, before the expiry job runs. The SQL in
  * src/server/delivery.ts (placesTakenSql) is the same rule.
  */
 export function holdsSlotPlace(order: { status: string; expiresAt: Date | null }, now: Date): boolean {
   if (PLACE_HOLDING_STATUSES.includes(order.status as OrderStatus)) return true;
-  return order.status === 'pending_payment' && (order.expiresAt === null || order.expiresAt.getTime() > now.getTime());
+  return (
+    (order.status === 'pending_payment' || order.status === 'awaiting_delivery_payment') &&
+    (order.expiresAt === null || order.expiresAt.getTime() > now.getTime())
+  );
 }
 
 export type SlotRules = {

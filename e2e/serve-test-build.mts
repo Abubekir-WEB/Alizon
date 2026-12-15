@@ -7,7 +7,16 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { getTestDatabaseUrl } from '../src/db/test-database-url.mts';
-import { E2E_PAYMENT_WINDOW_MINUTES, E2E_RATE_LIMIT_MULTIPLIER } from './test-settings.mts';
+import { startMockChapa } from './mock-chapa.mts';
+import {
+  E2E_CHAPA_PORT,
+  E2E_CHAPA_SECRET_KEY,
+  E2E_CHAPA_URL,
+  E2E_CHAPA_WEBHOOK_SECRET,
+  E2E_PAYMENT_WINDOW_MINUTES,
+  E2E_RATE_LIMIT_MULTIPLIER,
+  E2E_SITE_URL,
+} from './test-settings.mts';
 
 const port = process.argv[2] ?? '3100';
 const fileEnv = existsSync('.env.local') ? parseEnv(readFileSync('.env.local', 'utf8')) : {};
@@ -31,6 +40,8 @@ function run(command: string, env: NodeJS.ProcessEnv = process.env): Promise<voi
 // ORDER_PAYMENT_WINDOW_MINUTES: fixed, so unpaid test orders hold their places
 // as they will once online payment is live.
 // IMAGE_STORAGE: product photos go to a git-ignored folder of their own, not R2.
+// CHAPA_*: test mode with fake keys, and Chapa's API address pointed at the
+// stand-in below (honoured in test mode only), so no test ever calls Chapa.
 const appEnv = {
   ...process.env,
   DATABASE_URL: testDatabaseUrl,
@@ -38,7 +49,18 @@ const appEnv = {
   IMAGE_LOCAL_DIR: '.data/e2e-images',
   RATE_LIMIT_MULTIPLIER: String(E2E_RATE_LIMIT_MULTIPLIER),
   ORDER_PAYMENT_WINDOW_MINUTES: String(E2E_PAYMENT_WINDOW_MINUTES),
+  CHAPA_MODE: 'test',
+  CHAPA_SECRET_KEY: E2E_CHAPA_SECRET_KEY,
+  CHAPA_WEBHOOK_SECRET: E2E_CHAPA_WEBHOOK_SECRET,
+  CHAPA_API_BASE: E2E_CHAPA_URL,
+  NEXT_PUBLIC_SITE_URL: E2E_SITE_URL,
 };
+await startMockChapa({
+  port: E2E_CHAPA_PORT,
+  secretKey: E2E_CHAPA_SECRET_KEY,
+  webhookSecret: E2E_CHAPA_WEBHOOK_SECRET,
+  appUrl: E2E_SITE_URL,
+});
 await run('npm run db:test:setup');
 await run('npm run build', appEnv);
 await run(`npm run start -- --port ${port}`, appEnv);

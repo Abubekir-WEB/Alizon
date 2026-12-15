@@ -15,6 +15,7 @@ type MoveTo = 'packing' | 'out_for_delivery' | 'delivered';
 
 const BADGE: Record<OrderStatus, string> = {
   pending_payment: 'border-accent bg-surface text-text',
+  awaiting_delivery_payment: 'border-accent bg-surface text-text',
   paid: 'border-primary bg-surface text-primary-dark',
   packing: 'border-primary bg-primary text-white',
   out_for_delivery: 'border-primary-dark bg-primary-dark text-white',

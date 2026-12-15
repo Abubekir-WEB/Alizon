@@ -24,6 +24,8 @@ const KNOWN_TYPES = [
   'delivery_zone',
   'delivery_slot',
   'delivery_template',
+  'payment',
+  'payment_settings',
 ] as const;
 type KnownType = (typeof KNOWN_TYPES)[number];
 const isKnownType = (type: string): type is KnownType => (KNOWN_TYPES as readonly string[]).includes(type);
@@ -45,6 +47,8 @@ function entityHref(entry: AuditEntryView): string | null {
       return '/admin/slots';
     case 'delivery_template':
       return '/admin/slot-templates';
+    case 'payment_settings':
+      return '/admin/payment-settings';
     default:
       return null;
   }

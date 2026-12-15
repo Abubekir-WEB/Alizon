@@ -6,6 +6,7 @@ import { adminContext, requireAdmin } from '@/actions/admin/session';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { Field } from '@/components/admin/field';
 import { Notice } from '@/components/admin/notice';
+import { PaymentActions, PaymentAttempts } from '@/components/admin/payment-parts';
 import { deliveryText, StatusBadge, StatusButtons } from '@/components/admin/order-parts';
 import { fieldProblem, queryCode } from '@/components/admin/query';
 import { SubmitButton } from '@/components/admin/submit-button';
@@ -27,8 +28,16 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/admin/or
   return { title: t('orders.number', { number: formatOrderNumber(number.toUpperCase().slice(0, 8)) }) };
 }
 
-const PROBLEMS = ['not_allowed', 'amount_mismatch', 'reference_used', 'slot_full', 'failed'] as const;
-const DONE = ['status', 'paid', 'cancelled'] as const;
+const PROBLEMS = [
+  'not_allowed',
+  'amount_mismatch',
+  'reference_used',
+  'slot_full',
+  'cod_not_confirmed',
+  'failed',
+] as const;
+const DONE = ['status', 'paid', 'cancelled', 'reverified', 'cod_confirmed', 'cash_collected'] as const;
+const CHECKED = ['paid', 'pending', 'failed', 'review', 'error'] as const;
 
 const sectionClass = 'flex flex-col gap-2 rounded-card border border-border bg-surface p-4';
 const disclosure =
@@ -51,22 +60,33 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
   const query = await searchParams;
   const done = queryCode(query, 'done', DONE);
   const problem = queryCode(query, 'problem', PROBLEMS);
-  const form = queryCode(query, 'form', ['status', 'paid', 'cancel']);
+  const form = queryCode(query, 'form', ['status', 'paid', 'cancel', 'cash', 'cod', 'reverify']);
+  const checked = queryCode(query, 'check', CHECKED);
   const today = localDate(new Date());
   const moment = (iso: string) => momentText(delivery, locale, new Date(iso), today);
-  const doneText = { status: t('order.done.status'), paid: t('order.done.paid'), cancelled: t('order.done.cancelled') };
+  const doneText = {
+    status: t('order.done.status'),
+    paid: t('order.done.paid'),
+    cancelled: t('order.done.cancelled'),
+    reverified: t('order.done.reverified'),
+    cod_confirmed: t('order.done.cod_confirmed'),
+    cash_collected: t('order.done.cash_collected'),
+  };
   const problemText = {
     not_allowed: t('order.problem.not_allowed'),
     amount_mismatch: t('order.problem.amount_mismatch', { total: formatEtb(order.totalSantim) }),
     reference_used: t('order.problem.reference_used'),
     slot_full: t('order.problem.slot_full'),
+    cod_not_confirmed: t('order.problem.cod_not_confirmed'),
     failed: t('problems.failed'),
   };
   const amountError = form === 'paid' ? fieldProblem(query, 'amount') : undefined;
+  const cashAmountError = form === 'cash' ? fieldProblem(query, 'amount') : undefined;
   const referenceError = form === 'paid' ? fieldProblem(query, 'reference') : undefined;
   const noteError = form === 'paid' ? fieldProblem(query, 'note') : undefined;
   const reasonError = form === 'cancel' ? fieldProblem(query, 'reason') : undefined;
   const historyLines = await Promise.all(order.history.map(historyText));
+  const paidAttempt = order.payments.find((payment) => payment.status === 'paid');
   const deliveryLine = order.delivery
     ? t('orders.deliveryAt', { time: await deliveryText(order.delivery), zone: order.delivery.zoneName })
     : t('orders.noDelivery');
@@ -92,13 +112,25 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
         </div>
         <p className="text-text-muted">{t('orders.placed', { time: moment(order.placedAt) })}</p>
 
-        {done && <Notice tone="done">{doneText[done]}</Notice>}
+        {done && (
+          <Notice tone="done">
+            {doneText[done]}
+            {done === 'reverified' && checked ? ` ${t(`order.checked.${checked}`)}` : ''}
+          </Notice>
+        )}
         {problem && <Notice tone="problem">{problemText[problem]}</Notice>}
-        {order.refundDue && order.payment && (
-          <Notice tone="problem">{t('order.refundDue', { amount: formatEtb(order.payment.amountSantim) })}</Notice>
+        {order.refundDue && (
+          <Notice tone="problem">{t('order.refundDue', { amount: formatEtb(order.payment?.amountSantim ?? order.totalSantim) })}</Notice>
+        )}
+        {order.payments.some((payment) => payment.status === 'needs_review') && (
+          <Notice tone="problem">
+            {t('pay.needsReviewNotice')} <Link href="/admin/payments" className={textLink}>{t('pay.openReview')}</Link>
+          </Notice>
         )}
 
         <StatusButtons number={order.number} status={order.status} next={order.actions.nextStatuses} />
+
+        <PaymentActions order={order} formOpen={form} amountError={cashAmountError && t(`problems.${cashAmountError}`, { min: 1, max: 20 })} />
 
         {order.actions.markPaid && (
           <details open={form === 'paid' || undefined} className={`group ${sectionClass}`}>
@@ -193,10 +225,12 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
               </p>
               {order.payment.note && <p className="whitespace-pre-line text-sm">{order.payment.note}</p>}
             </>
+          ) : paidAttempt ? (
+            <p>{t('pay.paidWith', { amount: formatEtb(paidAttempt.amountSantim) })}</p>
           ) : (
             <>
               <p>{t('order.notPaid')}</p>
-              {order.status === 'pending_payment' && order.expiresAt && (
+              {(order.status === 'pending_payment' || order.status === 'awaiting_delivery_payment') && order.expiresAt && (
                 <p className="text-sm text-text-muted">{t('order.payBy', { time: moment(order.expiresAt) })}</p>
               )}
             </>
@@ -205,6 +239,8 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
             {t('order.slip')}
           </Link>
         </section>
+
+        <PaymentAttempts order={order} />
 
         <section aria-labelledby="history" className={sectionClass}>
           <h2 id="history" className="text-lg font-semibold">

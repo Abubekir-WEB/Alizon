@@ -8,7 +8,7 @@
 // extension, and nothing here may import `server-only`.
 import { existsSync } from 'node:fs';
 import { Pool } from '@neondatabase/serverless';
-import { sql } from 'drizzle-orm';
+import { like, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 import { applyMigrations } from '../apply-migrations.ts';
 import * as schema from '../schema/index.ts';
@@ -53,9 +53,19 @@ try {
     // and admins, so stock, rate limits and delivery places start fresh too (the
     // seed resets stock and makes the slots again).
     await db.execute(
-      sql`TRUNCATE ${schema.bankTransferPayments}, ${schema.stockAdjustments}, ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}, ${schema.adminSessions}, ${schema.adminUsers}`,
+      sql`TRUNCATE ${schema.paymentVerifications}, ${schema.paymentWebhookEvents}, ${schema.payments}, ${schema.paymentSettings}, ${schema.bankTransferPayments}, ${schema.stockAdjustments}, ${schema.orderItems}, ${schema.orders}, ${schema.auditLog}, ${schema.rateLimits}, ${schema.deliverySlotZones}, ${schema.deliverySlots}, ${schema.adminSessions}, ${schema.adminUsers}`,
     );
-    console.log('Test database: orders, admins, audit log, rate limits and delivery slots cleared.');
+    // Products the admin end-to-end test made (slugs starting "e2e-"); their
+    // orders and stock changes went just above.
+    await db.delete(schema.products).where(like(schema.products.slug, 'e2e-%'));
+    // The settings table always has its one row (cash off).
+    // The test branch only: a test bank account, so the order tests and the end-to-end
+    // tests can place bank-transfer orders. Production keeps its empty default row.
+    await db
+      .insert(schema.paymentSettings)
+      .values({ id: 1, bankName: 'Test Bank', bankAccountName: 'Alizon Test Shop', bankAccountNumber: '1000123456789' })
+      .onConflictDoNothing();
+    console.log('Test database: orders, payments, admins, audit log, rate limits and delivery slots cleared.');
   }
   const name = testMode ? 'Test' : 'Dev';
   const counts = await seedCatalog(db);

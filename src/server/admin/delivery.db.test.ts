@@ -87,6 +87,7 @@ async function placeTestOrder(slotId: number) {
       notes: '',
       zoneId: zones.a,
       slotId,
+      paymentMethod: 'bank_transfer',
       seen,
     },
     { cart, locale: 'en', clientKey: randomUUID() },

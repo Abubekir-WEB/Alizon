@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   canCancel,
+  canCancelOrder,
+  canChangeStatusFor,
   canChangeStatus,
   canMarkPaid,
   isAllowedTransition,
   isOrderStatus,
   nextStatuses,
+  nextStatusesFor,
   ORDER_STATUSES,
 } from './order-status';
 
@@ -31,7 +34,7 @@ describe('order status changes', () => {
   });
 
   it('cancel an order until it is out for delivery', () => {
-    expect(ORDER_STATUSES.filter(canCancel)).toEqual(['pending_payment', 'paid', 'packing']);
+    expect(ORDER_STATUSES.filter(canCancel)).toEqual(['pending_payment', 'paid', 'packing', 'awaiting_delivery_payment']);
   });
 
   it('change nothing once an order is delivered, cancelled or expired', () => {
@@ -50,5 +53,31 @@ describe('order status changes', () => {
     expect(isOrderStatus('packing')).toBe(true);
     expect(isOrderStatus('shipped')).toBe(false);
     expect(isOrderStatus(undefined)).toBe(false);
+  });
+});
+
+describe('cash on delivery orders', () => {
+  it('wait for delivery, never for an online payment', () => {
+    expect(isAllowedTransition('awaiting_delivery_payment', 'packing')).toBe(true);
+    expect(isAllowedTransition('awaiting_delivery_payment', 'cancelled')).toBe(true);
+    expect(isAllowedTransition('awaiting_delivery_payment', 'paid')).toBe(false);
+    expect(isAllowedTransition('awaiting_delivery_payment', 'delivered')).toBe(false);
+    for (const from of ORDER_STATUSES) expect(isAllowedTransition(from, 'awaiting_delivery_payment'), from).toBe(false);
+  });
+
+  it('are delivered only with the cash collected, not by a plain status change', () => {
+    expect(nextStatusesFor('out_for_delivery', 'cash_on_delivery')).toEqual(['packing']);
+    expect(canChangeStatusFor('out_for_delivery', 'delivered', 'cash_on_delivery')).toBe(false);
+    expect(nextStatusesFor('out_for_delivery', 'bank_transfer')).toEqual(['delivered', 'packing']);
+    expect(nextStatusesFor('out_for_delivery', 'chapa')).toEqual(['delivered', 'packing']);
+    expect(nextStatusesFor('awaiting_delivery_payment', 'cash_on_delivery')).toEqual(['packing']);
+  });
+
+  it('may still be cancelled when the rider is on the way, unlike a paid order', () => {
+    expect(canCancelOrder('out_for_delivery', 'cash_on_delivery')).toBe(true);
+    expect(canCancelOrder('out_for_delivery', 'chapa')).toBe(false);
+    expect(canCancelOrder('out_for_delivery', 'bank_transfer')).toBe(false);
+    expect(canCancelOrder('delivered', 'cash_on_delivery')).toBe(false);
+    expect(canCancelOrder('packing', 'chapa')).toBe(true);
   });
 });

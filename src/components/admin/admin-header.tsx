@@ -5,6 +5,7 @@ import { ChevronDownIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import type { Admin } from '@/server/admin/auth';
 import { can, type Permission } from '@/server/admin/permissions';
+import { chapaTestModeActive } from '@/server/payments/config';
 import { SubmitButton } from './submit-button';
 
 /** The admin pages, in menu order, each with the permission it needs. */
@@ -12,11 +13,13 @@ const PAGES = [
   { href: '/admin', label: 'dashboard', permission: 'orders.view' },
   { href: '/admin/orders', label: 'orders', permission: 'orders.view' },
   { href: '/admin/deliveries', label: 'deliveries', permission: 'orders.view' },
+  { href: '/admin/payments', label: 'payments', permission: 'orders.view' },
   { href: '/admin/products', label: 'products', permission: 'stock.adjust' },
   { href: '/admin/categories', label: 'categories', permission: 'catalog.manage' },
   { href: '/admin/zones', label: 'zones', permission: 'delivery.manage' },
   { href: '/admin/slots', label: 'slots', permission: 'delivery.manage' },
   { href: '/admin/slot-templates', label: 'slotTemplates', permission: 'delivery.manage' },
+  { href: '/admin/payment-settings', label: 'paymentSettings', permission: 'payments.settings' },
   { href: '/admin/users', label: 'users', permission: 'users.manage' },
   { href: '/admin/audit', label: 'audit', permission: 'audit.view' },
   { href: '/admin/account', label: 'account', permission: 'account.self' },
@@ -40,8 +43,16 @@ export async function AdminHeader({ admin, path }: { admin: Admin; path: string 
     (page) => can(admin.role, page.permission) && (!admin.mustChangePassword || page.permission === 'account.self'),
   );
 
+  // Test keys are in use: nothing paid online is real money. Said on every admin page.
+  const testMode = chapaTestModeActive();
+
   return (
     <header className="border-b border-border bg-surface">
+      {testMode && (
+        <p role="note" className="border-b-2 border-accent bg-background px-4 py-2 text-center text-sm font-semibold text-text">
+          {t('testMode')}
+        </p>
+      )}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-card focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary"
