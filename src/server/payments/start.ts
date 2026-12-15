@@ -6,7 +6,7 @@ import { getDb } from '@/db/client';
 import { isUniqueViolation, retryOnConnectionError } from '@/db/connection-error';
 import { orders, payments } from '@/db/schema';
 import { normalizeOrderNumber } from '@/lib/order-number';
-import { chapaReferenceFromCheckoutUrl, LIVE_STATUSES, newMerchantReference } from '@/lib/payments';
+import { LIVE_STATUSES, newMerchantReference } from '@/lib/payments';
 import { writeAudit } from '../audit';
 import { logError } from '../log-error';
 import { grantedOrderNumbers } from '../order-access';
@@ -187,7 +187,6 @@ async function initialize(attempt: Attempt, orderNumber: string, chapa: ChapaApi
         status: 'pending',
         checkoutUrl: started.checkoutUrl,
         checkoutExpiresAt: started.expiresAt,
-        providerReference: chapaReferenceFromCheckoutUrl(started.checkoutUrl),
         providerStatus: 'PENDING',
       })
       .where(eq(payments.id, attempt.id));

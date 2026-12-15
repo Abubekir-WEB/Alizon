@@ -452,7 +452,9 @@ async function saveOrder(
         codNeedsConfirmation = !delivered;
       }
       const paymentWindow = paymentWindowMinutes(method, settings, { needsConfirmation: codNeedsConfirmation });
-      const expiresAt = paymentWindow === null ? null : new Date(now.getTime() + paymentWindow * 60_000);
+      // Never past the delivery start: a payment after it is for a delivery that can't happen.
+      const expiresAt =
+        paymentWindow === null ? null : new Date(Math.min(now.getTime() + paymentWindow * 60_000, slot.startsAt.getTime()));
       const status = method === 'cash_on_delivery' ? 'awaiting_delivery_payment' : 'pending_payment';
       const lines = priced.lines.filter((line) => line.quantity > 0);
       const audit: AuditEntry[] = [];

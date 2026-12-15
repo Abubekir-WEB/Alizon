@@ -116,7 +116,8 @@ export function startMockChapa(options: MockChapaOptions): Promise<Server> {
             status: 'success',
             data: {
               status: payment.status.toLowerCase(),
-              chapa_reference: payment.chapaReference,
+              // Like Chapa's test mode: not the checkout address's last part.
+              chapa_reference: `HC${payment.chapaReference.slice(4, 14)}`,
               merchant_reference: payment.merchantReference,
               amount: payment.amount,
               currency: payment.currency,

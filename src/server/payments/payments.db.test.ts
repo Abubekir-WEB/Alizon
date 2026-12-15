@@ -9,6 +9,7 @@ import {
   adminSessions,
   adminUsers,
   auditLog,
+  deliverySlots,
   orders,
   paymentVerifications,
   paymentWebhookEvents,
@@ -311,7 +312,8 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       });
       expect(attempt.merchantReference).toMatch(/^AZ[A-Z2-9]{14}$/);
       expect(attempt.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
-      expect(attempt.providerReference).toBe(`chapa-${attempt.merchantReference?.toLowerCase()}`);
+      // Chapa's own reference comes from its verify answer, not from the checkout address.
+      expect(attempt.providerReference).toBeNull();
       expect(chapa.started).toHaveLength(1);
       expect(chapa.started[0]).toMatchObject({
         amountSantim: order.totalSantim,
@@ -574,6 +576,26 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect(await statusOf(order)).toBe('paid');
     });
 
+    it('sends a payment that arrives after the delivery time started to review, even with places free', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      const [row] = await getDb().select({ slotId: orders.deliverySlotId }).from(orders).where(eq(orders.id, order.id));
+      const past = new Date(Date.now() - 60_000);
+      await getDb().update(orders).set({ expiresAt: past }).where(eq(orders.id, order.id));
+      const [{ startsAt }] = await getDb().select({ startsAt: deliverySlots.startsAt }).from(deliverySlots).where(eq(deliverySlots.id, row.slotId!));
+      await getDb().update(deliverySlots).set({ startsAt: past }).where(eq(deliverySlots.id, row.slotId!));
+      try {
+        chapa.answer(attempt.merchantReference as string, 'SUCCESS');
+        expect(
+          await verifyChapaPayment({ merchantReference: attempt.merchantReference }, { source: 'sweep', chapa, now: tick() }),
+        ).toMatchObject({ status: 'review', reason: 'slot_full' });
+        expect(await statusOf(order)).toBe('pending_payment');
+      } finally {
+        // The slot is shared by every test in this file.
+        await getDb().update(deliverySlots).set({ startsAt }).where(eq(deliverySlots.id, row.slotId!));
+      }
+    });
+
     it('sends a second payment for an order already paid another way to review', async () => {
       const order = await placeChapa();
       const attempt = await startPayment(order);
@@ -730,6 +752,24 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect((await auditActions('order', [order.number])).filter((action) => action === 'order.paid')).toHaveLength(1);
     });
 
+    it('checks again when the same delivery comes back after its check with Chapa failed', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      const reference = attempt.merchantReference as string;
+      const body = webhookBody(reference);
+      // A payment just made can be "not found" at Chapa for a moment.
+      chapa.answers.set(reference, { kind: 'not_found', httpStatus: 404 });
+      await (await webhook(body)).followUp?.();
+      expect(await statusOf(order)).toBe('pending_payment');
+      chapa.answer(reference, 'SUCCESS');
+      const again = await webhook(body);
+      expect(again).toMatchObject({ httpStatus: 200, outcome: 'accepted' });
+      await again.followUp?.();
+      expect(await statusOf(order)).toBe('paid');
+      // Once answered, the same delivery is a plain duplicate.
+      expect(await webhook(body)).toMatchObject({ outcome: 'duplicate' });
+    });
+
     it('ignores another mode, other events and references that are not ours', async () => {
       const order = await placeChapa();
       const attempt = await startPayment(order);
@@ -779,6 +819,20 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       const result = await verifyWaitingPayments({}, { chapa, now: new Date(Date.now() + 5 * 60_000) });
       expect(result.paid).toBeGreaterThanOrEqual(1);
       expect(await statusOf(order)).toBe('paid');
+    });
+
+    it('still finds a payment whose order the expiry job closed first, and sends it to review', async () => {
+      const order = await placeChapa();
+      const attempt = await startPayment(order);
+      const later = new Date(order.expiresAt!.getTime() + 1000);
+      await expireOrders(getDb(), { now: later });
+      expect((await paymentsOf(order))[0].status).toBe('expired');
+      // The customer had paid; Chapa's webhook and the return visit were both lost.
+      chapa.answer(attempt.merchantReference as string, 'SUCCESS');
+      const result = await verifyWaitingPayments({}, { chapa, now: new Date(later.getTime() + 5 * 60_000) });
+      expect(result.review).toBeGreaterThanOrEqual(1);
+      expect((await paymentsOf(order))[0]).toMatchObject({ status: 'needs_review', reviewReason: 'order_expired' });
+      expect(await statusOf(order)).toBe('expired');
     });
   });
 
@@ -866,6 +920,14 @@ describe.skipIf(!testDatabaseUrl)('payments (test database)', { timeout: 120_000
       expect((await paymentsOf(order))[0]).toMatchObject({ status: 'paid' });
       expect(await statusOf(order)).toBe('paid');
       expect(await auditActions('payment', [waiting.id])).toContain('payment.paid');
+    });
+
+    it('stops showing the bank account once the time to pay is over, before the expiry job runs', async () => {
+      const { order } = await place('bank_transfer');
+      const late = new Date(order.expiresAt!.getTime() + 1000);
+      const view = await getOrder({ number: order.number }, { orderAccess: access(order), now: late });
+      expect(view).toMatchObject({ status: 'pending_payment', canPay: false, minutesToPay: null });
+      expect(view?.payment).toMatchObject({ method: 'bank_transfer', bank: null });
     });
   });
 

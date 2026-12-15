@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, like, lt, or, type SQL,
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { releaseOrders } from '@/db/order-release';
-import { adminUsers, auditLog, bankTransferPayments, deliverySlots, orderItems, orders, payments, paymentVerifications } from '@/db/schema';
+import { adminUsers, auditLog, bankTransferPayments, orderItems, orders, payments, paymentVerifications } from '@/db/schema';
 import { addDays, type LocalDate, localDate, localEndMinute, localMinuteOfDay, localTimeToUtc } from '@/lib/addis-time';
 import { parseEtbInput } from '@/lib/money';
 import { normalizeOrderNumber } from '@/lib/order-number';
@@ -19,7 +19,7 @@ import {
 import type { PaymentStatus, ReviewReason } from '@/lib/payments';
 import type { SizeUnit } from '@/lib/units';
 import { writeAudit } from '../audit';
-import { placesTakenSql } from '../delivery';
+import { slotHasNoRoom } from '../delivery';
 import { type Admin, type AdminContext, adminActor, authorize } from './auth';
 import { can } from './permissions';
 
@@ -583,16 +583,13 @@ export async function markBankTransferPaid(
 
     // Past its payment time, the order no longer holds its delivery place
     // (holdsSlotPlace): take one again, if there is room, the way checkout does.
-    if (order.deliverySlotId !== null && order.expiresAt !== null && order.expiresAt.getTime() <= now.getTime()) {
-      const [slot] = await tx
-        .select({ capacity: deliverySlots.capacity })
-        .from(deliverySlots)
-        .where(eq(deliverySlots.id, order.deliverySlotId))
-        .for('update');
-      const taken = await tx.execute<{ places_taken: number }>(
-        sql`SELECT ${placesTakenSql(order.deliverySlotId, now)} AS places_taken`,
-      );
-      if (!slot || Number(taken.rows[0]?.places_taken ?? 0) >= slot.capacity) return { status: 'slot_full' } as const;
+    if (
+      order.deliverySlotId !== null &&
+      order.expiresAt !== null &&
+      order.expiresAt.getTime() <= now.getTime() &&
+      (await slotHasNoRoom(tx, order.deliverySlotId, now))
+    ) {
+      return { status: 'slot_full' } as const;
     }
 
     await tx.insert(bankTransferPayments).values({

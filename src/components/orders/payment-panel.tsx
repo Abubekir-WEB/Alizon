@@ -27,7 +27,7 @@ export function PaymentPanel({ order, locale, pay }: { order: OrderView; locale:
       <input type="hidden" name="number" value={order.number} />
     </>
   );
-  const waiting = order.status === 'pending_payment';
+  const waiting = order.canPay;
   const payment = order.payment;
 
   const left =

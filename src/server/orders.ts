@@ -53,6 +53,12 @@ export type OrderView = {
   payment: OrderPaymentView;
   /** Whole minutes left to pay (a waiting order), or null when there is no deadline or it is not waiting. */
   minutesToPay: number | null;
+  /**
+   * Still waiting for an online or bank payment and within its time to pay. The
+   * status alone is not enough: an order past its time stays `pending_payment`
+   * until the expiry job runs, up to a day later.
+   */
+  canPay: boolean;
   customerName: string;
   /** "09•• ••• 567": the full number is never shown again. */
   phoneMasked: string;
@@ -115,11 +121,11 @@ export async function getOrder(
     .where(eq(payments.orderId, order.id))
     .orderBy(desc(payments.id));
   const now = context.now ?? new Date();
-  const waiting = order.status === 'pending_payment' || order.status === 'awaiting_delivery_payment';
+  const inTime = order.expiresAt === null || order.expiresAt.getTime() > now.getTime();
+  const waiting = (order.status === 'pending_payment' || order.status === 'awaiting_delivery_payment') && inTime;
+  const canPay = order.status === 'pending_payment' && inTime;
   const minutesToPay =
-    waiting && order.expiresAt && order.expiresAt.getTime() > now.getTime()
-      ? Math.max(1, Math.ceil((order.expiresAt.getTime() - now.getTime()) / 60_000))
-      : null;
+    waiting && order.expiresAt ? Math.max(1, Math.ceil((order.expiresAt.getTime() - now.getTime()) / 60_000)) : null;
   let payment: OrderPaymentView;
   if (order.paymentMethod === 'chapa') {
     const latest = attempts[0];
@@ -135,7 +141,7 @@ export async function getOrder(
     } else if (latest) state = 'retry';
     payment = { method: 'chapa', state };
   } else if (order.paymentMethod === 'bank_transfer') {
-    const bank = order.status === 'pending_payment' ? await loadPaymentSettings(db) : null;
+    const bank = canPay ? await loadPaymentSettings(db) : null;
     payment = {
       method: 'bank_transfer',
       bank: bank && bank.bankName
@@ -157,6 +163,7 @@ export async function getOrder(
     status: order.status,
     payment,
     minutesToPay,
+    canPay,
     customerName: order.customerName,
     phoneMasked: maskEthiopianMobile(order.customerPhone),
     deliveryAddress: order.deliveryAddress,

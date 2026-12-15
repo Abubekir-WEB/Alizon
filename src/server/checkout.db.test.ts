@@ -923,6 +923,17 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
           and(eq(auditLog.action, 'stock.restored'), sql`${auditLog.after} @> ${JSON.stringify({ orders: [number] })}::jsonb`),
         );
 
+    it('must be paid by the start of their delivery time, even when the payment window is longer', async () => {
+      const db = getDb();
+      const placedAt = new Date();
+      const slot = await createSlot(db, { startsAt: later({ minutes: 30 }, placedAt), cutoffMinutes: 0, zoneIds: [zones.a] });
+      const cart = cartOf([ids.counted, 2], [ids.uncounted, 1]);
+      const number = created(await placeOrder(checkoutInput(await seenFor(cart), { slotId: slot }), { ...context(cart), now: placedAt }));
+      expect((await orderByNumber(number)).expiresAt).toEqual(later({ minutes: 30 }, placedAt));
+      // Expire it now, so its packs don't come back during the next test's expiry run.
+      expect(await expireOrders(db, { now: later({ minutes: 30 }, placedAt) })).toContain(number);
+    });
+
     it('hold their slot place until they expire, then give back the place and the counted stock', async () => {
       const db = getDb();
       const placedAt = new Date();

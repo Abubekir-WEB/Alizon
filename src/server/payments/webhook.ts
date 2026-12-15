@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { paymentWebhookEvents } from '@/db/schema';
@@ -25,6 +25,9 @@ import { type ChapaMode, chapaMode, chapaWebhookSecret } from './config';
 
 /** Webhook bodies are small; anything bigger is not Chapa's. */
 export const WEBHOOK_MAX_BYTES = 64 * 1024;
+
+/** Outcomes of a delivery whose check with Chapa didn't reach an answer (null: still running or stopped). */
+const RETRY_OUTCOMES: readonly (string | null)[] = [null, 'pending', 'not_found', 'error', 'verify_failed'];
 
 export type WebhookResult = {
   httpStatus: 200 | 401 | 413 | 503;
@@ -89,11 +92,22 @@ export async function handleChapaWebhook(
     })
     .onConflictDoNothing({ target: [paymentWebhookEvents.mode, paymentWebhookEvents.bodyHash] })
     .returning({ id: paymentWebhookEvents.id });
-  // The same delivery again: already handled, nothing to do.
-  if (!saved) return { httpStatus: 200, outcome: 'duplicate' };
+  let eventId = saved?.id;
+  if (eventId === undefined) {
+    // The same delivery again: done if the first one reached an answer; if its check with
+    // Chapa failed (timeout, "not found" for a moment, a stopped follow-up), check again.
+    const [first] = await db
+      .select({ id: paymentWebhookEvents.id, outcome: paymentWebhookEvents.outcome })
+      .from(paymentWebhookEvents)
+      .where(and(eq(paymentWebhookEvents.mode, mode), eq(paymentWebhookEvents.bodyHash, bodyHash)))
+      .limit(1);
+    if (!first || !RETRY_OUTCOMES.includes(first.outcome)) return { httpStatus: 200, outcome: 'duplicate' };
+    eventId = first.id;
+  }
+  const savedId = eventId;
 
   const finish = async (outcome: string) => {
-    await db.update(paymentWebhookEvents).set({ outcome, processedAt: new Date() }).where(eq(paymentWebhookEvents.id, saved.id));
+    await db.update(paymentWebhookEvents).set({ outcome, processedAt: new Date() }).where(eq(paymentWebhookEvents.id, savedId));
   };
 
   if (!parsed) {
