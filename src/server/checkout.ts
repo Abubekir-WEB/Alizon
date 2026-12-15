@@ -20,10 +20,12 @@ import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
 import { generateOrderNumber } from '@/lib/order-number';
 import { normalizeEthiopianMobile } from '@/lib/phone';
 import { type AuditEntry, type Tx, writeAudit } from './audit';
+import { queueOrderNotifications } from './notifications/outbox';
 import { loadCartProducts, type PricedCart, priceLines } from './cart';
 import { loadDeliveryZones, placesTakenSql, publicZone } from './delivery';
 import { logError } from './log-error';
 import { consumeRateLimits, RATE_LIMITS } from './rate-limit';
+import { createTrackingLink } from './tracking-links';
 import { paymentOptionsFor, type PaymentMethod } from './payments/options';
 import { loadPaymentSettings, paymentWindowMinutes } from './payments/settings';
 
@@ -579,6 +581,9 @@ async function saveOrder(
         },
       });
       await writeAudit(tx, audit);
+      // A tracking link for the customer's messages, and the "order placed" messages (Milestone 6).
+      await createTrackingLink(tx, created.id, null);
+      await queueOrderNotifications(tx, { orderId: created.id, from: null, to: status });
 
       return { status: 'created', orderNumber: created.number, paymentMethod: method } as const;
     }, { isolationLevel: 'read committed' });

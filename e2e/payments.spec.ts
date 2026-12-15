@@ -124,7 +124,7 @@ for (const locale of routing.locales) {
     await page.locator('#pay').click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/orders/[0-9A-Z]{8}\\?pay=paid$`), { timeout: 30_000 });
     await expect(main(page).getByText(t('OrderPage.payment.pay.paid.title'))).toBeVisible();
-    await expect(main(page).getByText(t('OrderPage.status.paid'), { exact: true })).toBeVisible();
+    await expect(page.locator('#order-status').getByText(t('OrderPage.status.paid'), { exact: true })).toBeVisible();
     await expect(main(page).getByText(t('OrderPage.payment.chapa.paid'))).toBeVisible();
     // Nothing more to pay: no payment button.
     await expect(main(page).getByRole('button', { name: t('OrderPage.payment.payNow') })).toHaveCount(0);
@@ -139,11 +139,11 @@ test('coming back from Chapa without paying leaves the order unpaid until Chapa 
   await page.locator('#back').click();
   await expect(page).toHaveURL(/\/en\/orders\/[0-9A-Z]{8}\?pay=pending$/, { timeout: 30_000 });
   await expect(main(page).getByText(en('OrderPage.payment.pay.pending.title'))).toBeVisible();
-  await expect(main(page).getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
 
   // Typing "?pay=paid" into the address proves nothing: the page shows our database.
   await page.goto(`/en/orders/${attempt.orderNumber}?pay=paid`);
-  await expect(main(page).getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
   await expect(main(page).getByRole('button', { name: en('OrderPage.payment.payNow') })).toBeVisible();
 
   // The payment is made later (say, from the Chapa app): "Check my payment" finds it.
@@ -151,7 +151,7 @@ test('coming back from Chapa without paying leaves the order unpaid until Chapa 
   await change(attempt.merchantReference, { status: 'SUCCESS' });
   await main(page).getByRole('button', { name: en('OrderPage.payment.checkAgain') }).click();
   await expect(page).toHaveURL(/pay=paid/);
-  await expect(main(page).getByText(en('OrderPage.status.paid'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.paid'), { exact: true })).toBeVisible();
 });
 
 test('a failed online payment can be tried again, with a new reference', async ({ page, context, baseURL }) => {
@@ -160,7 +160,7 @@ test('a failed online payment can be tried again, with a new reference', async (
   await page.locator('#fail').click();
   await expect(page).toHaveURL(/\/en\/orders\/[0-9A-Z]{8}\?pay=failed$/, { timeout: 30_000 });
   await expect(main(page).getByText(en('OrderPage.payment.pay.failed.title'))).toBeVisible();
-  await expect(main(page).getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
 
   await main(page).getByRole('button', { name: en('OrderPage.payment.tryAgain') }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:4010\/checkout\/payment\//, { timeout: 30_000 });
@@ -168,14 +168,14 @@ test('a failed online payment can be tried again, with a new reference', async (
   expect(second.merchantReference).not.toBe(first.merchantReference);
   await page.locator('#pay').click();
   await expect(page).toHaveURL(/pay=paid/, { timeout: 30_000 });
-  await expect(main(page).getByText(en('OrderPage.status.paid'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.paid'), { exact: true })).toBeVisible();
 });
 
 test('the webhook pays an order only with a valid signature, and only after Chapa confirms', async ({ page, context, baseURL, request }) => {
   await startOnlinePayment(page, 'en', context, baseURL!);
   const attempt = await lastPayment(page);
   const orderPage = `/en/orders/${attempt.orderNumber}`;
-  const status = (label: string) => main(page).getByText(en(`OrderPage.status.${label}` as 'OrderPage.status.paid'), { exact: true });
+  const status = (label: string) => page.locator('#order-status').getByText(en(`OrderPage.status.${label}` as 'OrderPage.status.paid'), { exact: true });
 
   // Unsigned, or signed wrongly: refused, nothing changes.
   const unsigned = await request.post('/api/webhooks/chapa', {
@@ -197,7 +197,7 @@ test('the webhook pays an order only with a valid signature, and only after Chap
   await expect
     .poll(async () => {
       await page.goto(orderPage);
-      return main(page).getByText(en('OrderPage.status.paid'), { exact: true }).count();
+      return page.locator('#order-status').getByText(en('OrderPage.status.paid'), { exact: true }).count();
     }, { timeout: 30_000 })
     .toBe(1);
   expect(await sendWebhook(attempt.merchantReference)).toBe(200);
@@ -214,7 +214,7 @@ test('money that does not match the order goes to review, and the owner sees it'
   await expect(page).toHaveURL(/\/en\/orders\/[0-9A-Z]{8}\?pay=review$/, { timeout: 30_000 });
   await expect(main(page).getByText(en('OrderPage.payment.pay.review.title'))).toBeVisible();
   // The order is not paid; staff are asked to look.
-  await expect(main(page).getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
   await expect(main(page).getByText(en('OrderPage.payment.chapa.review'))).toBeVisible();
 
   const owner = await createAdmin('owner');
@@ -248,7 +248,7 @@ for (const locale of routing.locales) {
     await expect(main(page).getByText('Test Bank', { exact: true })).toBeVisible();
     await expect(main(page).getByText('1000123456789', { exact: true })).toBeVisible();
     await expect(main(page).getByText(reference, { exact: true }).first()).toBeVisible();
-    await expect(main(page).getByText(t('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
+    await expect(page.locator('#order-status').getByText(t('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
     await expectNoSidewaysScroll(page);
     expect(await smallTapTargets(page), 'order page').toEqual([]);
   });
@@ -258,7 +258,7 @@ test('only an admin marks a bank transfer as paid, and the payment panel shows i
   const number = await orderWith(page, context, baseURL!, 'en', 'bank_transfer');
   await page.goto(`/en/orders/${number}?pay=paid`);
   // The customer's page never turns "paid" by itself.
-  await expect(main(page).getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.pending_payment'), { exact: true })).toBeVisible();
 
   const owner = await createAdmin('owner');
   await signIn(page, owner);
@@ -285,7 +285,7 @@ for (const locale of routing.locales) {
 
     const number = await placeOrder(page, locale, details(locale), 'cash_on_delivery');
     await expect(main(page).getByText(t('OrderPage.placedByMethod.cash_on_delivery'))).toBeVisible();
-    await expect(main(page).getByText(t('OrderPage.status.awaiting_delivery_payment'), { exact: true })).toBeVisible();
+    await expect(page.locator('#order-status').getByText(t('OrderPage.status.awaiting_delivery_payment'), { exact: true })).toBeVisible();
     await expect(main(page).getByText(t('OrderPage.payment.cod.confirm'))).toBeVisible();
     await expect(main(page).getByText(formatOrderNumber(number)).first()).toBeVisible();
     await expectNoSidewaysScroll(page);
@@ -326,7 +326,7 @@ test('a cash order is confirmed by phone, packed, sent and delivered with the ca
 
   // The customer's page shows the order delivered and the cash received.
   await page.goto(`/en/orders/${number}`);
-  await expect(main(page).getByText(en('OrderPage.status.delivered'), { exact: true })).toBeVisible();
+  await expect(page.locator('#order-status').getByText(en('OrderPage.status.delivered'), { exact: true })).toBeVisible();
   await expect(main(page).getByText(en('OrderPage.payment.cod.paid'))).toBeVisible();
 });
 

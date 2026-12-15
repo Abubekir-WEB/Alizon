@@ -12,8 +12,11 @@ import {
   deliverySlotZones,
   deliveryZones,
   deliveryZoneTranslations,
+  notifications,
+  orderComments,
   orderItems,
   orders,
+  orderTrackingLinks,
   paymentSettings,
   paymentVerifications,
   payments,
@@ -66,6 +69,7 @@ export async function removeOrderFixtures(db: Db): Promise<void> {
       }
       await db.delete(payments).where(inArray(payments.orderId, orderIds));
       await db.delete(bankTransferPayments).where(inArray(bankTransferPayments.orderId, orderIds));
+      await deleteOrderMessages(db, orderIds);
       await db.delete(orders).where(inArray(orders.id, orderIds)); // items cascade
     }
     await db.delete(stockAdjustments).where(inArray(stockAdjustments.productId, productIds));
@@ -211,6 +215,7 @@ export async function removeDeliveryFixtures(db: Db): Promise<void> {
     );
     const orderIds = orderRows.map((row) => row.id);
     await db.delete(bankTransferPayments).where(inArray(bankTransferPayments.orderId, orderIds));
+    await deleteOrderMessages(db, orderIds);
     await db.delete(orders).where(inArray(orders.id, orderIds));
   }
   if (slotIds.length > 0) await db.delete(deliverySlots).where(inArray(deliverySlots.id, slotIds));
@@ -278,4 +283,12 @@ export async function createSlot(
 /** `days` days and `minutes` minutes from `from` (now). */
 export function later({ days = 0, minutes = 0 }: { days?: number; minutes?: number }, from = new Date()): Date {
   return new Date(from.getTime() + (days * 24 * 60 + minutes) * MINUTE);
+}
+
+/** An order's messages, tracking links and comments (Milestone 6), which keep it from being deleted. */
+async function deleteOrderMessages(db: Db, orderIds: number[]): Promise<void> {
+  if (orderIds.length === 0) return;
+  await db.delete(notifications).where(inArray(notifications.orderId, orderIds));
+  await db.delete(orderTrackingLinks).where(inArray(orderTrackingLinks.orderId, orderIds));
+  await db.delete(orderComments).where(inArray(orderComments.orderId, orderIds));
 }

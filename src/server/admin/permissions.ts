@@ -29,6 +29,8 @@ export const PERMISSIONS = [
   'payments.review',
   /** The bank account, cash on delivery rules and payment windows (Milestone 5). */
   'payments.settings',
+  /** Customer message templates and the shop's contact phone and Telegram (Milestone 6). */
+  'messages.settings',
   /** Change one's own password (allowed even while a new one is required). */
   'account.self',
 ] as const;

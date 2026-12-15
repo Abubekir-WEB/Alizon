@@ -349,6 +349,19 @@
           "text": "Please wait a few minutes and try again."
         }
       }
+    },
+    "timelineTitle": "What happened so far",
+    "timelinePlaced": "Order placed",
+    "paymentMethod": "Payment",
+    "method": {
+      "chapa": "Online with Chapa",
+      "bank_transfer": "Bank transfer",
+      "cash_on_delivery": "Cash on delivery"
+    },
+    "contact": {
+      "title": "Questions about your order?",
+      "call": "Call the shop: {phone}",
+      "telegram": "Message us on Telegram"
     }
   },
   "OrderLookup": {
@@ -400,7 +413,8 @@
       "slotTemplates": "Weekly times",
       "audit": "Audit log",
       "payments": "Payments to review",
-      "paymentSettings": "Payment settings"
+      "paymentSettings": "Payment settings",
+      "messageSettings": "Messages and contact"
     },
     "login": {
       "title": "Admin sign-in",
@@ -1084,6 +1098,124 @@
         "too_short": "Too short.",
         "invalid": "That value is not valid.",
         "partial_bank": "Fill in the bank, account name and account number together, or leave all empty."
+      }
+    },
+    "messages": {
+      "title": "Messages",
+      "none": "No messages for this order yet.",
+      "sending": "Sending…",
+      "event": {
+        "order_placed": "Order placed",
+        "payment_received": "Payment received",
+        "bank_transfer_confirmed": "Bank transfer confirmed",
+        "out_for_delivery": "Out for delivery",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "payment_needs_review": "Payment needs review",
+        "tracking_link": "Tracking link"
+      },
+      "audience": {
+        "customer": "to the customer",
+        "staff": "to staff"
+      },
+      "status": {
+        "pending": "Waiting to send",
+        "sending": "Sending",
+        "ready": "Ready: send it by hand",
+        "sent": "Sent",
+        "failed": "Failed",
+        "skipped": "Not sent (no channel)"
+      },
+      "channel": "by {channel}",
+      "channels": {
+        "telegram-link": "Telegram (by hand)",
+        "telegram-bot": "Telegram bot",
+        "log": "test log",
+        "other": "another channel"
+      },
+      "queuedAt": "Queued {time}",
+      "sentAt": "Sent {time}",
+      "sentBy": "Sent by {name}, {time}",
+      "attempts": "{count, plural, one {# try} other {# tries}}",
+      "lastError": "last error: {code}",
+      "openTelegram": "Open in Telegram",
+      "markSent": "Mark as sent",
+      "retry": "Try again",
+      "done": {
+        "message_retried": "The message will be sent again.",
+        "message_sent": "Marked as sent.",
+        "link_resent": "A new tracking link was made and queued. The old links no longer work.",
+        "links_revoked": "All tracking links of this order were stopped.",
+        "comment_added": "Comment added."
+      },
+      "tracking": {
+        "title": "Tracking link",
+        "live": "{count, plural, one {# link works} other {# links work}}; the newest was made {time}.",
+        "none": "No tracking link works for this order.",
+        "resend": "Send a new tracking link",
+        "revoke": "Stop all links",
+        "hint": "A tracking link opens this order without the order number and phone. Stop the links if one went to the wrong person."
+      },
+      "comments": {
+        "title": "Staff comments",
+        "none": "No comments yet.",
+        "by": "{name}, {time}",
+        "label": "Add a comment",
+        "hint": "Only staff see comments. The customer never does.",
+        "required": "Please write a comment.",
+        "add": "Add comment"
+      }
+    },
+    "messageSettings": {
+      "title": "Messages and contact",
+      "intro": "The shop's phone and Telegram for customers, and the words of each message customers get, in each language.",
+      "done": {
+        "contact": "Contact details saved.",
+        "template": "Message saved."
+      },
+      "problem": {
+        "empty": "A message can't be empty.",
+        "too_long": "A message can have at most {max} characters.",
+        "unknown_placeholder": "{name} is not a placeholder you can use. Use only the ones listed.",
+        "phone_invalid": "Enter a mobile number like 0911 234 567 or 0711 234 567, or leave it empty.",
+        "telegram_invalid": "Enter a Telegram username: 5 to 32 letters, numbers or _, starting with a letter. Or leave it empty."
+      },
+      "contact": "Contact the store",
+      "contactHint": "Shown on every order page. Leave a field empty to hide it.",
+      "phone": "Shop phone",
+      "phoneHint": "Customers can call this number.",
+      "telegram": "Telegram username",
+      "telegramHint": "Without the @, for example alizon_jimma.",
+      "saveContact": "Save contact details",
+      "templates": "Customer messages",
+      "templatesHint": "You can use these placeholders: {placeholders}. They are filled in when the message is sent.",
+      "custom": "your own wording",
+      "saveTemplate": "Save message",
+      "resetHint": "To go back to the original wording, paste it in again: a message equal to the original is not kept as your own."
+    }
+  },
+  "TrackLink": {
+    "invalid": "This tracking link no longer works. It may be old or replaced by a new one. Find your order with its number and your phone number below.",
+    "limited": "Too many tries in a short time. Please wait a few minutes, or find your order with its number and your phone number below.",
+    "failed": "Something went wrong on our side. Please try the link again in a moment, or find your order below."
+  },
+  "Notifications": {
+    "customer": {
+      "order_placed": "Alizon: we received your order {order_number} ({total}). Delivery: {delivery_time}. Follow your order: {tracking_link}",
+      "payment_received": "Alizon: your payment for order {order_number} is confirmed. Thank you! Follow your order: {tracking_link}",
+      "bank_transfer_confirmed": "Alizon: we received your bank transfer for order {order_number}. Thank you! Follow your order: {tracking_link}",
+      "out_for_delivery": "Alizon: your order {order_number} is on the way. Please keep your phone on.",
+      "delivered": "Alizon: your order {order_number} was delivered. Thank you for shopping with us!",
+      "cancelled": "Alizon: your order {order_number} was cancelled. Details: {tracking_link}",
+      "tracking_link": "Alizon: follow your order {order_number} here: {tracking_link}"
+    },
+    "staff": {
+      "order_placed": "New order {order_number}: {total}, {zone}, {delivery_time}, {payment_method}. {admin_link}",
+      "payment_needs_review": "Payment needs review: order {order_number} ({total}). {admin_link}",
+      "paymentMethod": {
+        "chapa": "Chapa",
+        "bank_transfer": "Bank transfer",
+        "cash_on_delivery": "Cash on delivery"
       }
     }
   }

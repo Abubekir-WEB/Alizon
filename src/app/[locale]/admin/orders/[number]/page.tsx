@@ -6,6 +6,7 @@ import { adminContext, requireAdmin } from '@/actions/admin/session';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { Field } from '@/components/admin/field';
 import { Notice } from '@/components/admin/notice';
+import { OrderMessagesSection } from '@/components/admin/order-messages';
 import { PaymentActions, PaymentAttempts } from '@/components/admin/payment-parts';
 import { deliveryText, StatusBadge, StatusButtons } from '@/components/admin/order-parts';
 import { fieldProblem, queryCode } from '@/components/admin/query';
@@ -20,6 +21,7 @@ import { localDate } from '@/lib/addis-time';
 import { formatEtb } from '@/lib/money';
 import { formatOrderNumber } from '@/lib/order-number';
 import { formatEthiopianMobile } from '@/lib/phone';
+import { getOrderMessages } from '@/server/admin/order-messages';
 import { type AdminOrder, getAdminOrder, type OrderHistoryEntry } from '@/server/admin/orders';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/admin/orders/[number]'>): Promise<Metadata> {
@@ -36,7 +38,19 @@ const PROBLEMS = [
   'cod_not_confirmed',
   'failed',
 ] as const;
-const DONE = ['status', 'paid', 'cancelled', 'reverified', 'cod_confirmed', 'cash_collected'] as const;
+const DONE = [
+  'status',
+  'paid',
+  'cancelled',
+  'reverified',
+  'cod_confirmed',
+  'cash_collected',
+  'message_retried',
+  'message_sent',
+  'link_resent',
+  'links_revoked',
+  'comment_added',
+] as const;
 const CHECKED = ['paid', 'pending', 'failed', 'review', 'error'] as const;
 
 const sectionClass = 'flex flex-col gap-2 rounded-card border border-border bg-surface p-4';
@@ -60,7 +74,8 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
   const query = await searchParams;
   const done = queryCode(query, 'done', DONE);
   const problem = queryCode(query, 'problem', PROBLEMS);
-  const form = queryCode(query, 'form', ['status', 'paid', 'cancel', 'cash', 'cod', 'reverify']);
+  const form = queryCode(query, 'form', ['status', 'paid', 'cancel', 'cash', 'cod', 'reverify', 'comment']);
+  const messages = await getOrderMessages({ number: order.number }, await adminContext());
   const checked = queryCode(query, 'check', CHECKED);
   const today = localDate(new Date());
   const moment = (iso: string) => momentText(delivery, locale, new Date(iso), today);
@@ -71,6 +86,11 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
     reverified: t('order.done.reverified'),
     cod_confirmed: t('order.done.cod_confirmed'),
     cash_collected: t('order.done.cash_collected'),
+    message_retried: t('messages.done.message_retried'),
+    message_sent: t('messages.done.message_sent'),
+    link_resent: t('messages.done.link_resent'),
+    links_revoked: t('messages.done.links_revoked'),
+    comment_added: t('messages.done.comment_added'),
   };
   const problemText = {
     not_allowed: t('order.problem.not_allowed'),
@@ -255,6 +275,14 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
             ))}
           </ol>
         </section>
+
+        {messages && (
+          <OrderMessagesSection
+            number={order.number}
+            data={messages}
+            commentError={form === 'comment' ? fieldProblem(query, 'body') : undefined}
+          />
+        )}
 
         {order.actions.cancel && (
           <details open={form === 'cancel' || undefined} className={`group ${sectionClass}`}>

@@ -35,8 +35,8 @@ describe('admin roles', () => {
     for (const permission of PERMISSIONS) expect(can('owner', permission), permission).toBe(true);
   });
 
-  it('keep closing a payment review and the payment settings to the owner', () => {
-    for (const permission of ['payments.review', 'payments.settings'] as const) {
+  it('keep closing a payment review, the payment settings and the message settings to the owner', () => {
+    for (const permission of ['payments.review', 'payments.settings', 'messages.settings'] as const) {
       expect(PERMISSIONS).toContain(permission);
       expect(can('owner', permission), permission).toBe(true);
       expect(can('staff', permission), permission).toBe(false);

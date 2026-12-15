@@ -191,7 +191,7 @@ for (const locale of routing.locales) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         t.markup('OrderPage.heading', { number, nowrap: (chunks) => chunks }),
       );
-      await expect(main(page).getByText(t('OrderPage.status.pending_payment'))).toBeVisible();
+      await expect(page.locator('#order-status').getByText(t('OrderPage.status.pending_payment'))).toBeVisible();
       await expect(
         main(page).getByText(t('OrderPage.lineQuantity', { count: 3, name: onions.names[locale] })),
       ).toBeVisible();

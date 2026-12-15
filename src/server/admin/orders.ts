@@ -22,6 +22,7 @@ import { writeAudit } from '../audit';
 import { slotHasNoRoom } from '../delivery';
 import { type Admin, type AdminContext, adminActor, authorize } from './auth';
 import { can } from './permissions';
+import { queueOrderNotifications, sendSoon } from '../notifications/outbox';
 
 // Orders in the admin (Milestone 4): the list with filters and search, one
 // order with its history, status changes, "Mark bank transfer as paid" and
@@ -519,6 +520,7 @@ export async function changeOrderStatus(
         after: { status: to },
       },
     ]);
+    await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to });
     return { status: 'done', orderStatus: to } as const;
   });
 }
@@ -601,6 +603,7 @@ export async function markBankTransferPaid(
       confirmedAt: now,
     });
     await tx.update(orders).set({ status: 'paid', updatedAt: now }).where(eq(orders.id, order.id));
+    await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to: 'paid' });
     // The order's payment row (Milestone 5) ends here too.
     const [bankPayment] = await tx
       .update(payments)
@@ -669,6 +672,7 @@ export async function cancelOrder(
       ],
       { to: 'cancelled', actor: adminActor(admin), reason },
     );
+    sendSoon(order.id);
     return { status: 'done', orderStatus: 'cancelled' } as const;
   });
 }

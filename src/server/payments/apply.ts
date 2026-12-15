@@ -15,6 +15,7 @@ import {
 import { type AuditEntry, writeAudit } from '../audit';
 import { slotHasNoRoom } from '../delivery';
 import { logError } from '../log-error';
+import { queueOrderNotifications } from '../notifications/outbox';
 import { type ChapaApi, ChapaError, chapaApi } from './chapa';
 
 // Verifying a Chapa payment and, only when Chapa confirms it, applying it to
@@ -260,6 +261,7 @@ async function applyVerified(input: {
         );
         await history('paid');
         await writeAudit(tx, audit);
+        await queueOrderNotifications(tx, { orderId: order.id, from: order.status, to: 'paid' });
         return { status: 'paid', orderNumber: order.number } as const;
       }
 
@@ -284,6 +286,10 @@ async function applyVerified(input: {
 
       case 'review': {
         const changed = payment.status !== 'needs_review' || payment.reviewReason !== judgement.reason;
+        // Staff hear about it once, when the payment first goes to review.
+        if (payment.status !== 'needs_review') {
+          await queueOrderNotifications(tx, { orderId: order.id, event: 'payment_needs_review' });
+        }
         await tx
           .update(payments)
           .set({ ...common, status: 'needs_review', reviewReason: judgement.reason })

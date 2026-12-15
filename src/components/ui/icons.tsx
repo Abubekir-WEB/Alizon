@@ -122,3 +122,22 @@ export function BasketIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** "Call the store". */
+export function PhoneIcon({ className }: IconProps) {
+  return (
+    <svg {...svgProps} className={className}>
+      <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2" />
+    </svg>
+  );
+}
+
+/** A message (Telegram and other chats): a paper plane. */
+export function SendIcon({ className }: IconProps) {
+  return (
+    <svg {...svgProps} className={className}>
+      <path d="M21 3 3 10.5l7 2.5 2.5 7z" />
+      <path d="m10 13 4.5-4.5" />
+    </svg>
+  );
+}

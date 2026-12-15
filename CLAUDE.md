@@ -33,6 +33,14 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   (Chapa client, verify/apply, webhook, start) and `src/server/admin/payments.ts`; Chapa is faked in tests
   (`FakeChapa` in `src/server/payments/payments.db.test.ts`, `e2e/mock-chapa.mts`). `CHAPA_MODE=test` shows a
   TEST MODE banner in the admin; `CHAPA_API_BASE` (the stand-in) is honoured in test mode only.
+- Notifications (Milestone 6): an outbox table (`notifications`) written in the same transaction as the
+  order change (`src/db/notification-queue.ts`), sent after the commit (`src/server/notifications/`: Next
+  `after()`, then the frequent job with retries 1, 2, 4… 32 min). A failed send never touches an order.
+  Customer messages go by hand through Telegram (`telegram-link`, admin order page); staff alerts through a
+  Telegram bot. Messages carry no name, phone, address or payment details. Tracking links (`/t/<token>`)
+  are an HMAC of a row id (`src/server/tracking-links.ts`), never stored, revocable.
+- Scheduled jobs: Vercel Schedules in `vercel.json` (`/api/jobs/frequent` every 15 min: expiry and
+  messages; slots and the payment check daily). Health check: `GET /api/health`.
 
 ## Commands (update this table if a command changes)
 | Task | Command |
@@ -110,7 +118,8 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 
 ## Planned language gate, guided ordering tour and voice assistant (DESIGN.md §10)
 - Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `cart-page`,
-  `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `address`, `payment-options`.
+  `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `address`, `payment-options`,
+  `track-order`, `order-number`, `order-status`.
   Never rename or remove them.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
   validated input object plus explicit context (user, locale), a plain serializable result, no

@@ -191,6 +191,9 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   | `delivery-slot` | Delivery-time picker on checkout |
   | `address` | Address form |
   | `payment-options` | Payment method choice |
+  | `track-order` | "Find your order" form (order number and phone) |
+  | `order-number` | The order number on the confirmation (just placed) and order pages |
+  | `order-status` | The order's status and what happened so far (order and tracking pages) |
 
   Tour text is translated like all other text. The tour never blocks ordering and stays light
   (no tour library without approval).

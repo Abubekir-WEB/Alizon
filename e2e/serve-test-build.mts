@@ -42,6 +42,7 @@ function run(command: string, env: NodeJS.ProcessEnv = process.env): Promise<voi
 // IMAGE_STORAGE: product photos go to a git-ignored folder of their own, not R2.
 // CHAPA_*: test mode with fake keys, and Chapa's API address pointed at the
 // stand-in below (honoured in test mode only), so no test ever calls Chapa.
+// NOTIFY_*: no message ever leaves the test server.
 const appEnv = {
   ...process.env,
   DATABASE_URL: testDatabaseUrl,
@@ -54,6 +55,9 @@ const appEnv = {
   CHAPA_WEBHOOK_SECRET: E2E_CHAPA_WEBHOOK_SECRET,
   CHAPA_API_BASE: E2E_CHAPA_URL,
   NEXT_PUBLIC_SITE_URL: E2E_SITE_URL,
+  // Customer messages wait for staff to send them by hand; staff alerts only go to the log.
+  NOTIFY_CUSTOMER_CHANNEL: 'telegram-link',
+  NOTIFY_STAFF_CHANNEL: 'log',
 };
 await startMockChapa({
   port: E2E_CHAPA_PORT,

@@ -9,6 +9,7 @@
 // relative with an extension, and nothing here may import `server-only`.
 import { and, asc, eq, inArray, lte, sql } from 'drizzle-orm';
 import type { NeonDatabase } from 'drizzle-orm/neon-serverless';
+import { queueNotificationRows } from './notification-queue.ts';
 import * as schema from './schema/index.ts';
 
 type Db = NeonDatabase<typeof schema>;
@@ -136,6 +137,10 @@ export async function releaseOrders(
     });
   }
   await tx.insert(schema.auditLog).values(audit);
+  // The customer's "cancelled" message (an expired order is told it was cancelled too).
+  for (const order of lockedOrders) {
+    await queueNotificationRows(tx, { orderId: order.id, from: order.status ?? 'pending_payment', to });
+  }
 }
 
 /**

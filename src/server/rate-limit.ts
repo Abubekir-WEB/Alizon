@@ -21,6 +21,8 @@ export const RATE_LIMITS = {
   orderPerPhone: { bucket: 'order-phone', limit: 5, windowSeconds: 60 * 60 },
   lookupPerAddress: { bucket: 'lookup-ip', limit: 10, windowSeconds: 10 * 60 },
   lookupPerOrder: { bucket: 'lookup-order', limit: 5, windowSeconds: 60 * 60 },
+  // Opening a tracking link (/t/…): tokens can't be guessed; this only slows down trying.
+  trackingLinkPerAddress: { bucket: 'track-link-ip', limit: 30, windowSeconds: 10 * 60 },
   // Starting or retrying an online payment: each start can call Chapa.
   paymentStartPerOrder: { bucket: 'pay-start-order', limit: 10, windowSeconds: 10 * 60 },
   // "Check again" on an order page: each check can call Chapa.

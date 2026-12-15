@@ -2,13 +2,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CartTotals } from '@/components/cart/cart-totals';
 import type { PayCode } from '@/actions/payments';
-import { CheckIcon } from '@/components/ui/icons';
+import { CheckIcon, PhoneIcon, SendIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { outlineButton } from '@/components/ui/styles';
-import { deliveryDayText, deliveryTimeText } from '@/i18n/delivery-text';
+import { deliveryDayText, deliveryTimeText, momentText } from '@/i18n/delivery-text';
 import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
 import { formatOrderNumber } from '@/lib/order-number';
+import { formatEthiopianMobile } from '@/lib/phone';
 import type { OrderView } from '@/server/orders';
 import { PaymentPanel } from './payment-panel';
 
@@ -26,7 +27,9 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           <div>
             <p className="text-lg font-semibold text-text">{t('placedTitle')}</p>
             <p>{t(`placedByMethod.${order.payment.method}`)}</p>
-            <p className="mt-1">{t('keepNumber', { number })}</p>
+            <p className="mt-1" data-tour="order-number">
+              {t('keepNumber', { number })}
+            </p>
           </div>
         </div>
       )}
@@ -34,12 +37,31 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
         {/* One message, so each language can place the number where its grammar wants it. */}
         {t.rich('heading', {
           number,
-          nowrap: (chunks) => <span className="whitespace-nowrap tabular-nums">{chunks}</span>,
+          nowrap: (chunks) => (
+            <span className="whitespace-nowrap tabular-nums" data-tour={placed ? undefined : 'order-number'}>
+              {chunks}
+            </span>
+          ),
         })}
       </h1>
-      <p className="mb-4">
-        {t('statusLabel')} <strong>{t(`status.${order.status}`)}</strong>
-      </p>
+      <section data-tour="order-status" aria-labelledby="order-status" className="mb-4">
+        <p id="order-status" className="text-lg">
+          {t('statusLabel')} <strong>{t(`status.${order.status}`)}</strong>
+        </p>
+        {order.timeline.length > 0 && (
+          <>
+            <h2 className="mt-2 font-semibold text-primary-dark">{t('timelineTitle')}</h2>
+            <ol className="mt-1 flex flex-col gap-2">
+              {order.timeline.map((entry, index) => (
+                <li key={`${entry.at}-${index}`} className="border-l-2 border-primary pl-3">
+                  <p className="font-semibold">{entry.placed ? t('timelinePlaced') : t(`status.${entry.status}`)}</p>
+                  <p className="text-sm text-text-muted">{momentText(delivery, locale, new Date(entry.at))}</p>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
 
       <PaymentPanel order={order} locale={locale} pay={pay} />
 
@@ -84,6 +106,7 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
               <Detail term={t('area')}>{order.delivery.zoneName}</Detail>
             </>
           )}
+          <Detail term={t('paymentMethod')}>{t(`method.${order.paymentMethod}`)}</Detail>
           <Detail term={t('name')}>{order.customerName}</Detail>
           <Detail term={t('phone')}>
             <span className="tabular-nums">{order.phoneMasked}</span>
@@ -99,6 +122,28 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           )}
         </dl>
       </section>
+
+      {(order.contact.phone || order.contact.telegram) && (
+        <section aria-labelledby="contact-store" className="mb-6 rounded-card border border-border bg-surface p-3">
+          <h2 id="contact-store" className="mb-2 text-xl font-semibold text-primary-dark">
+            {t('contact.title')}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {order.contact.phone && (
+              <a href={`tel:${order.contact.phone}`} className={outlineButton}>
+                <PhoneIcon className="size-5 shrink-0" />
+                {t('contact.call', { phone: formatEthiopianMobile(order.contact.phone) })}
+              </a>
+            )}
+            {order.contact.telegram && (
+              <a href={`https://t.me/${order.contact.telegram}`} rel="noopener noreferrer" className={outlineButton}>
+                <SendIcon className="size-5 shrink-0" />
+                {t('contact.telegram')}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
 
       <Link href="/" className={`${outlineButton} mb-8`}>
         {t('continueShopping')}
