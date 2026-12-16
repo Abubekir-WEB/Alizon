@@ -146,7 +146,7 @@ predictability is the lesson.
 
 | Budget | Target |
 |---|---|
-| JS on first load per route | ≤ 152 KB gzipped (150 until Milestone 6; +1 KB for the error pages and +1 KB for the tour loader in Milestone 7, both on every route) |
+| JS on first load per route | ≤ 153 KB gzipped (150 until Milestone 6; +1 KB for the error pages and +1 KB for the tour loader in Milestone 7, +1 KB for the shopping helper's Talk hook in Milestone 8, all on every route) |
 | Total transfer, first view of home/category | ≤ 500 KB |
 | Product thumbnail | ≤ 30 KB (AVIF/WebP, sized to the slot) |
 | Largest Contentful Paint | < 2.5 s on throttled "Slow 4G", mid-range Android |
@@ -207,8 +207,12 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
 
   Tour text is translated like all other text. The tour never blocks ordering and stays light
   (no tour library without approval).
-- **Voice assistant**: lets shoppers who prefer speaking ask in `am`, `om` or `en` ("add 2 kg of
-  onions"). It calls the same server functions as the UI (search, cart, delivery slot, checkout)
-  as tools, shows every action on screen, and never completes a payment without the shopper tapping
-  to confirm. Its code loads only when the microphone is tapped. Speech support for Amharic and
-  Afaan Oromoo needs research before we commit to a provider.
+- **Shopping helper (voice and text, built in Milestone 8)**: shoppers ask in `am`, `om` or `en`
+  ("add 2 kg of onions"). It calls the same server functions as the UI (search, cart, delivery slot,
+  checkout) as tools, shows every action on screen, and asks "Add 2 × Rice for ETB 300.00?" with
+  Yes/No before any cart change or checkout; it never takes personal or payment details (those stay
+  in the checkout form). The header's Talk button (mic icon, label under it like Cart, next to the
+  search field; a link to search without JavaScript) opens a bottom sheet like the tour's card: captions first,
+  then the spoken reply; Stop, Mute, Type instead, Contact the store. Its code loads only on that
+  tap. Speech uses Gemini, which lists Amharic and English but not Afaan Oromoo: Oromoo is typed,
+  with Oromoo text replies.

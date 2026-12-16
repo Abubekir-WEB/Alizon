@@ -41,30 +41,30 @@ export async function addToCartForShopper(input: {
     return { status: 'failed', message: t('failed'), answeredAt: Date.now() };
   }
 
-  let message = t('failed');
+  return { status: result.status, message: cartChangeMessage(t, result), answeredAt: Date.now() };
+}
+
+/** The shopper's feedback after a cart change (also said by the voice assistant). */
+export function cartChangeMessage(
+  t: Awaited<ReturnType<typeof getTranslations<'CartFeedback'>>>,
+  result: CartChangeResult,
+): string {
   switch (result.status) {
     case 'added':
     case 'updated':
-      message = t('inCart', { count: result.quantity });
-      break;
+    case 'removed':
+      return t('inCart', { count: result.quantity });
     case 'limited':
-      message =
-        result.limit?.reason === 'stock'
-          ? t('onlyLeft', { count: result.quantity })
-          : t('maxPerProduct', { count: result.quantity });
-      break;
+      return result.limit?.reason === 'stock'
+        ? t('onlyLeft', { count: result.quantity })
+        : t('maxPerProduct', { count: result.quantity });
     case 'out_of_stock':
-      message = t('outOfStock');
-      break;
+      return t('outOfStock');
     case 'unavailable':
-      message = t('unavailable');
-      break;
+      return t('unavailable');
     case 'cart_full':
-      message = t('cartFull', { count: MAX_CART_LINES });
-      break;
+      return t('cartFull', { count: MAX_CART_LINES });
     case 'invalid':
-      message = t('invalid', { max: MAX_LINE_QUANTITY });
-      break;
+      return t('invalid', { max: MAX_LINE_QUANTITY });
   }
-  return { status: result.status, message, answeredAt: Date.now() };
 }

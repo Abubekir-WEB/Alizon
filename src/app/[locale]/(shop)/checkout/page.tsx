@@ -128,7 +128,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
         zoneId={zone.id}
         total={formatEtb(priced.totalSantim)}
         summary={<OrderSummary cart={priced} />}
-        delivery={<DeliveryTimes zoneId={zone.id} locale={locale} />}
+        // ?slot=: the time chosen with the shopping helper, ticked if it can still be chosen.
+        delivery={<DeliveryTimes zoneId={zone.id} locale={locale} chosen={Number(typeof query.slot === 'string' ? query.slot : NaN) || undefined} />}
         answer={answer}
         labels={await checkoutLabels(locale)}
       >

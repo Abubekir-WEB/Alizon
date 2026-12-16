@@ -391,7 +391,8 @@
   "Footer": {
     "label": "Gargaarsa",
     "findOrder": "Ajaja keessan argadhaa",
-    "tour": "Akkaataa itti ajajan na agarsiisaa"
+    "tour": "Akkaataa itti ajajan na agarsiisaa",
+    "privacy": "Iccitii"
   },
   "Admin": {
     "title": "Bulchiinsa Alizon",
@@ -1254,6 +1255,84 @@
     "tour": "Akkaataa itti ajajan na agarsiisaa",
     "findOrder": "Ajaja keessan argadhaa"
   },
+  "Voice": {
+    "talk": "Dubbadhaa",
+    "title": "Gargaaraa bittaa",
+    "intro": "Oomishaalee, gaarii keessan ykn yeroo geejjibaa gaafadhaa. Ajaja ykn kaffaltii fudhachuu hin danda'u.",
+    "micExplain": "Jalqabi tuqaa, achii maaykiroofoonii hayyamaa. Yeroo dubbattan qofa hojjeta.",
+    "notice": "Wanti dubbattan ykn barreessitan akka hubatamuuf gara Google ergama. Lakkoofsa bilbilaa, teessoo ykn maqaa hin dubbatinaa.",
+    "privacy": "Iccitii",
+    "loading": "Fe'aa jira…",
+    "start": "Jalqabi",
+    "stop": "Dhaabi",
+    "tapToTalk": "Dubbachuuf tuqaa",
+    "listening": "Dhaggeeffachaa jira… sekondii {seconds} hafe",
+    "thinking": "Yaadaa jira…",
+    "speaking": "Dubbachaa jira…",
+    "mute": "Sagalee dhaamsi",
+    "unmute": "Sagalee banii",
+    "typeInstead": "Barreessaa",
+    "typeLabel": "Gaaffii keessan",
+    "typePlaceholder": "Fakkeenyaaf: ruuzii kiiloo 2",
+    "send": "Ergi",
+    "contact": "Suuqii qunnamaa",
+    "call": "{phone} bilbilaa",
+    "telegram": "Telegram",
+    "close": "Cufi",
+    "yes": "Eeyyee",
+    "no": "Lakki",
+    "you": "Isin",
+    "helper": "Gargaaraa",
+    "outOfStock": "Dhumateera",
+    "chooseArea": "Naannoo keessan filadhaa",
+    "chooseTime": "Yeroo filadhaa",
+    "goToCheckout": "Gara kaffaltiitti deemaa",
+    "searchInstead": "Barbaacha fayyadamaa",
+    "findOrder": "Ajaja keessan argadhaa",
+    "typeOnly": "Afaan Oromootiin dubbachuun ammaaf hin danda'amu. Gaaffii keessan barreessaa.",
+    "errors": {
+      "noMic": "Maaykiroofooniin hin argamne. Barreessaa.",
+      "denied": "Maaykiroofooniin cufameera. Qindaa'ina marsariitii brawuzara keessanii keessatti hayyamaa, ykn barreessaa.",
+      "unsupported": "Brawuzariin kun sagalee waraabuu hin danda'u. Barreessaa.",
+      "network": "Walqunnamtiin hin jiru. Interneetii keessan mirkaneessaatii irra deebi'aa yaalaa.",
+      "busy": "Gargaaraan amma hojiin itti baay'ateera. Barreessaa, ykn daqiiqaa muraasa booda yaalaa.",
+      "budget": "Gargaaraan har'aaf dhaamameera. Barbaacha fayyadamaa.",
+      "disabled": "Gargaaraan dhaamameera. Barbaacha fayyadamaa.",
+      "failed": "Rakkoon uumameera. Maaloo barreessaa.",
+      "tooMany": "Gaaffiin baay'ateera. Maaloo daqiiqaa muraasa eegaa."
+    },
+    "reply": {
+      "sayAgain": "Dhiifama, hin dhaga'amne. Maaloo irra deebi'aa dubbadhaa ykn barreessaa.",
+      "personalData": "Nageenya keessaniif lakkoofsa bilbilaa, lakkoofsa ajajaa ykn imeelii asitti hin qoodinaa. Unka kaffaltii ykn \"Ajaja keessan argadhaa\" fayyadamaa.",
+      "done": "Xumurameera.",
+      "pickTime": "Yeroo geejjibaa armaan gadii filadhaa.",
+      "noTimes": "Naannoo kana keessatti yeroon geejjibaa hafe hin jiru. Naannoo biraa filadhaa.",
+      "timeChosen": "Yeroo geejjibaa filatame: {time}. Fuula kaffaltii irratti ni filatama.",
+      "pickArea": "Dura naannoo geejjibaa keessan filadhaa.",
+      "cartEmpty": "Gaariin keessan duwwaa dha. Dura waan tokko dabalaa.",
+      "expired": "Gaaffiin sun yeroon isaa darbeera. Maaloo irra deebi'aa gaafadhaa.",
+      "cancelled": "Tole, homtuu hin jijjiiramne.",
+      "toCheckout": "Fuula kaffaltii banaa jira. Odeeffannoo keessan achitti barreessaa.",
+      "removed": "Gaarii keessan keessaa baafameera.",
+      "contact": "Suuqii akkanaan qunnamuu dandeessu."
+    },
+    "confirm": {
+      "add": "{quantity} × {name} {price}n haa dabalamu?",
+      "set": "{name} gara {quantity}tti {price}n haa jijjiiramu?",
+      "remove": "{name} gaarii keessan keessaa haa baafamu?",
+      "checkout": "Gara kaffaltiitti deemtuu? Waliigala: {total}."
+    }
+  },
+  "Privacy": {
+    "title": "Iccitii",
+    "intro": "Alizon odeeffannoo keessan akkamitti akka qabatu. Kan hafe imaammata iccitii keenyaa asitti ni dabalama.",
+    "voiceTitle": "Gargaaraa bittaa (sagalee fi barreeffama)",
+    "voiceGoogle": "Yeroo gargaaraa fayyadamtan, wanti dubbattan ykn barreessitan dubbii gara barreeffamaatti jijjiiruuf, gaaffii keessan hubachuu fi deebii dubbachuuf gara Google (Gemini API) ergama.",
+    "voiceFreeTier": "Gargaaraan tajaajila bilisaa Google fayyadama. Google qabiyyee kana oomishaalee isaa fooyyessuuf fayyadamuu danda'a, namoonni Google keessaas dubbisuu danda'u.",
+    "voiceNoPersonal": "Kanaaf maqaa, lakkoofsa bilbilaa, teessoo, lakkoofsa ajajaa ykn odeeffannoo kaffaltii keessanii gonkumaa gargaaraaf hin himinaa. Isaan kana unka kaffaltii irratti qofa barreessaa.",
+    "voiceStorage": "Alizon sagalee waraabame ykn wanta dubbattan hin kuusu. Galmeen keenya gargaaraan fayyadamuu isaa qofa galmeessa.",
+    "voiceOptional": "Suuqiin gargaaraa malee guutummaatti hojjeta."
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -1647,7 +1726,8 @@
     "Footer": {
       "label": "needs native review",
       "findOrder": "needs native review",
-      "tour": "needs native review"
+      "tour": "needs native review",
+      "privacy": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -2509,6 +2589,84 @@
       "menu": "needs native review",
       "tour": "needs native review",
       "findOrder": "needs native review"
+    },
+    "Voice": {
+      "talk": "needs native review",
+      "title": "needs native review",
+      "intro": "needs native review",
+      "micExplain": "needs native review",
+      "notice": "needs native review",
+      "privacy": "needs native review",
+      "loading": "needs native review",
+      "start": "needs native review",
+      "stop": "needs native review",
+      "tapToTalk": "needs native review",
+      "listening": "needs native review",
+      "thinking": "needs native review",
+      "speaking": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "typeInstead": "needs native review",
+      "typeLabel": "needs native review",
+      "typePlaceholder": "needs native review",
+      "send": "needs native review",
+      "contact": "needs native review",
+      "call": "needs native review",
+      "telegram": "needs native review",
+      "close": "needs native review",
+      "yes": "needs native review",
+      "no": "needs native review",
+      "you": "needs native review",
+      "helper": "needs native review",
+      "outOfStock": "needs native review",
+      "chooseArea": "needs native review",
+      "chooseTime": "needs native review",
+      "goToCheckout": "needs native review",
+      "searchInstead": "needs native review",
+      "findOrder": "needs native review",
+      "typeOnly": "needs native review",
+      "errors": {
+        "noMic": "needs native review",
+        "denied": "needs native review",
+        "unsupported": "needs native review",
+        "network": "needs native review",
+        "busy": "needs native review",
+        "budget": "needs native review",
+        "disabled": "needs native review",
+        "failed": "needs native review",
+        "tooMany": "needs native review"
+      },
+      "reply": {
+        "sayAgain": "needs native review",
+        "personalData": "needs native review",
+        "done": "needs native review",
+        "pickTime": "needs native review",
+        "noTimes": "needs native review",
+        "timeChosen": "needs native review",
+        "pickArea": "needs native review",
+        "cartEmpty": "needs native review",
+        "expired": "needs native review",
+        "cancelled": "needs native review",
+        "toCheckout": "needs native review",
+        "removed": "needs native review",
+        "contact": "needs native review"
+      },
+      "confirm": {
+        "add": "needs native review",
+        "set": "needs native review",
+        "remove": "needs native review",
+        "checkout": "needs native review"
+      }
+    },
+    "Privacy": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "voiceTitle": "needs native review",
+      "voiceGoogle": "needs native review",
+      "voiceFreeTier": "needs native review",
+      "voiceNoPersonal": "needs native review",
+      "voiceStorage": "needs native review",
+      "voiceOptional": "needs native review"
     }
   }
 }

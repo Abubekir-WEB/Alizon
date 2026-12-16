@@ -7,6 +7,7 @@ import {
   listCategories,
   listCategorySlugs,
   listProductSlugs,
+  listProductVocabulary,
   searchProducts,
 } from './catalog';
 
@@ -60,4 +61,11 @@ export async function getCachedProductSlugs() {
   cacheLife('hours');
   cacheTag(CATALOG_TAG);
   return listProductSlugs();
+}
+
+export async function getCachedProductVocabulary(locale: Locale) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CATALOG_TAG);
+  return listProductVocabulary({}, { locale });
 }

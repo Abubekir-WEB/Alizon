@@ -8,11 +8,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { getTestDatabaseUrl } from '../src/db/test-database-url.mts';
 import { startMockChapa } from './mock-chapa.mts';
+import { startMockGemini } from './mock-gemini.mts';
 import {
   E2E_CHAPA_PORT,
   E2E_CHAPA_SECRET_KEY,
   E2E_CHAPA_URL,
   E2E_CHAPA_WEBHOOK_SECRET,
+  E2E_GEMINI_KEY,
+  E2E_GEMINI_PORT,
+  E2E_GEMINI_URL,
   E2E_PAYMENT_WINDOW_MINUTES,
   E2E_RATE_LIMIT_MULTIPLIER,
   E2E_SITE_URL,
@@ -43,6 +47,8 @@ function run(command: string, env: NodeJS.ProcessEnv = process.env): Promise<voi
 // CHAPA_*: test mode with fake keys, and Chapa's API address pointed at the
 // stand-in below (honoured in test mode only), so no test ever calls Chapa.
 // NOTIFY_*: no message ever leaves the test server.
+// GEMINI_* and VOICE_*: the shopping helper talks to the stand-in below (honoured in test mode only),
+// with a fake key and a budget no test run reaches.
 const appEnv = {
   ...process.env,
   DATABASE_URL: testDatabaseUrl,
@@ -58,6 +64,11 @@ const appEnv = {
   // Customer messages wait for staff to send them by hand; staff alerts only go to the log.
   NOTIFY_CUSTOMER_CHANNEL: 'telegram-link',
   NOTIFY_STAFF_CHANNEL: 'log',
+  VOICE_MODE: 'test',
+  VOICE_ENABLED: 'true',
+  GEMINI_API_KEY: E2E_GEMINI_KEY,
+  GEMINI_API_BASE: E2E_GEMINI_URL,
+  VOICE_DAILY_REQUEST_BUDGET: '100000',
 };
 await startMockChapa({
   port: E2E_CHAPA_PORT,
@@ -65,6 +76,7 @@ await startMockChapa({
   webhookSecret: E2E_CHAPA_WEBHOOK_SECRET,
   appUrl: E2E_SITE_URL,
 });
+await startMockGemini({ port: E2E_GEMINI_PORT, apiKey: E2E_GEMINI_KEY });
 await run('npm run db:test:setup');
 await run('npm run build', appEnv);
 await run(`npm run start -- --port ${port}`, appEnv);

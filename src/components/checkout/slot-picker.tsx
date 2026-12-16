@@ -25,7 +25,18 @@ const DAYS_SHOWN = 3;
  * The times arrive after the form is made: the time chosen before the page was
  * made again is chosen again here (checkout-draft.ts).
  */
-export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; labelledBy: string; moreDays: string }) {
+export function SlotPicker({
+  days,
+  labelledBy,
+  moreDays,
+  chosen,
+}: {
+  days: SlotDay[];
+  labelledBy: string;
+  moreDays: string;
+  /** Ticked from the start (the shopping helper's choice); only times on offer exist. */
+  chosen?: number;
+}) {
   const error = use(SlotErrorContext);
   const ids = useId();
   const errorId = `${ids}-error`;
@@ -54,6 +65,7 @@ export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; la
                 name="slotId"
                 value={slot.id}
                 required
+                defaultChecked={slot.id === chosen}
                 onChange={error.clear}
                 aria-labelledby={`${ids}-day-${date} ${ids}-time-${slot.id}`}
                 aria-describedby={slot.note ? `${ids}-note-${slot.id}` : undefined}
@@ -92,7 +104,7 @@ export function SlotPicker({ days, labelledBy, moreDays }: { days: SlotDay[]; la
       )}
       {days.slice(0, DAYS_SHOWN).map(day)}
       {days.length > DAYS_SHOWN && (
-        <details className="group">
+        <details className="group" open={days.slice(DAYS_SHOWN).some((day) => day.slots.some((slot) => slot.id === chosen)) || undefined}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-semibold text-primary underline underline-offset-4 hover:text-primary-dark [&::-webkit-details-marker]:hidden">
             <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" />
             {moreDays}

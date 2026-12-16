@@ -224,3 +224,30 @@ export async function listProductSlugs(): Promise<string[]> {
     .orderBy(asc(categories.sortOrder), asc(products.sortOrder), asc(products.id));
   return rows.map((row) => row.slug);
 }
+
+const MAX_VOCABULARY = 1000;
+
+/**
+ * Words for speech recognition (the voice assistant's product dictionary):
+ * the names of products on sale in this language and in English, and their
+ * other spellings ("Other names" in the admin product form). At most 1,000,
+ * Gemini Transcribe's limit.
+ */
+export async function listProductVocabulary(_input: Record<string, never>, context: CatalogContext): Promise<string[]> {
+  const { locale } = contextSchema.parse(context);
+  const rows = await getDb()
+    .select({ name: productTranslations.name, aliases: products.searchAliases })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .innerJoin(productTranslations, eq(productTranslations.productId, products.id))
+    .where(
+      and(
+        eq(products.isActive, true),
+        eq(categories.isActive, true),
+        sql`${productTranslations.locale} in (${locale}, ${FALLBACK_LOCALE})`,
+      ),
+    )
+    .orderBy(asc(products.sortOrder), asc(products.id));
+  const words = rows.flatMap((row) => [row.name, ...row.aliases.split(',')]).map((word) => word.trim());
+  return [...new Set(words.filter((word) => word.length > 1))].slice(0, MAX_VOCABULARY);
+}

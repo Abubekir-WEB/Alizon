@@ -5,6 +5,7 @@ import { CartLink } from './cart-link';
 import { HelpMenu } from './help-menu';
 import { LanguageMenu } from './language-menu';
 import { SearchForm } from './search-form';
+import { VoiceButton } from './voice-button';
 
 type ShopHeaderProps = {
   /**
@@ -20,7 +21,7 @@ type ShopHeaderProps = {
 
 /**
  * The one header on every shop page (DESIGN.md §4): wordmark, language menu,
- * help menu, cart button and search.
+ * help menu, cart button, then search and the shopping helper's Talk button.
  */
 export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
   const t = useTranslations('Header');
@@ -55,14 +56,18 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
           <CartLink />
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 pb-3">
-        {searchQuery ? (
-          <Suspense fallback={<SearchForm />}>
-            <ResolvedSearchForm query={searchQuery} />
-          </Suspense>
-        ) : (
-          <SearchForm />
-        )}
+      {/* Talk sits by search, not in the row above: four items there overflow a 360px phone in Oromoo. */}
+      <div className="mx-auto flex max-w-5xl gap-2 px-4 pb-3">
+        <div className="min-w-0 flex-1">
+          {searchQuery ? (
+            <Suspense fallback={<SearchForm />}>
+              <ResolvedSearchForm query={searchQuery} />
+            </Suspense>
+          ) : (
+            <SearchForm />
+          )}
+        </div>
+        <VoiceButton />
       </div>
     </header>
   );

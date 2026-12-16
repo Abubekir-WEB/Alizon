@@ -20,7 +20,8 @@
     "db:test:setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/seed/cli.ts --test",
     "jobs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/jobs-cli.ts",
     "admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/db/admin-cli.ts",
-    "tour:sheet": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tour-review-sheet.ts"
+    "tour:sheet": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tour-review-sheet.ts",
+    "voice:eval": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/voice-eval.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

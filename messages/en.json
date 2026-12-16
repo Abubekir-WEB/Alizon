@@ -391,7 +391,8 @@
   "Footer": {
     "label": "Help",
     "findOrder": "Find your order",
-    "tour": "Show me how to order"
+    "tour": "Show me how to order",
+    "privacy": "Privacy"
   },
   "Admin": {
     "title": "Alizon admin",
@@ -1253,5 +1254,83 @@
     "menu": "Help",
     "tour": "Show me how to order",
     "findOrder": "Find your order"
+  },
+  "Voice": {
+    "talk": "Talk",
+    "title": "Shopping helper",
+    "intro": "Ask for products, your cart or delivery times. I can't take orders or payments.",
+    "micExplain": "Tap Start, then allow the microphone. It is used only while you speak.",
+    "notice": "What you say or type goes to Google to be understood. Don't say phone numbers, addresses or names.",
+    "privacy": "Privacy",
+    "loading": "Loading…",
+    "start": "Start",
+    "stop": "Stop",
+    "tapToTalk": "Tap to talk",
+    "listening": "Listening… {seconds} s left",
+    "thinking": "Thinking…",
+    "speaking": "Speaking…",
+    "mute": "Mute",
+    "unmute": "Sound on",
+    "typeInstead": "Type instead",
+    "typeLabel": "Your question",
+    "typePlaceholder": "For example: 2 kg rice",
+    "send": "Send",
+    "contact": "Contact the store",
+    "call": "Call {phone}",
+    "telegram": "Telegram",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "you": "You",
+    "helper": "Helper",
+    "outOfStock": "Out of stock",
+    "chooseArea": "Choose your area",
+    "chooseTime": "Choose a time",
+    "goToCheckout": "Go to checkout",
+    "searchInstead": "Search instead",
+    "findOrder": "Find your order",
+    "typeOnly": "Speaking in Afaan Oromoo isn't available yet. Type your question.",
+    "errors": {
+      "noMic": "No microphone found. Type instead.",
+      "denied": "The microphone is blocked. Allow it in your browser's site settings, or type instead.",
+      "unsupported": "This browser can't record sound. Type instead.",
+      "network": "No connection. Check your internet and try again.",
+      "busy": "The helper is busy right now. Type instead, or try again in a few minutes.",
+      "budget": "The helper is off for today. Use search instead.",
+      "disabled": "The helper is off. Use search instead.",
+      "failed": "Something went wrong. Please type instead.",
+      "tooMany": "Too many questions. Please wait a few minutes."
+    },
+    "reply": {
+      "sayAgain": "Sorry, I didn't catch that. Please say it again, or type it.",
+      "personalData": "For your safety, don't share phone numbers, order numbers or emails here. Use the checkout form or Find your order.",
+      "done": "Done.",
+      "pickTime": "Choose a delivery time below.",
+      "noTimes": "No delivery times are left in this area. Choose another area.",
+      "timeChosen": "Delivery time chosen: {time}. It will be ticked at checkout.",
+      "pickArea": "Choose your delivery area first.",
+      "cartEmpty": "Your cart is empty. Add something first.",
+      "expired": "That question has expired. Please ask again.",
+      "cancelled": "OK, nothing was changed.",
+      "toCheckout": "Opening checkout. Type your details there.",
+      "removed": "Removed from your cart.",
+      "contact": "Here is how to reach the store."
+    },
+    "confirm": {
+      "add": "Add {quantity} × {name} for {price}?",
+      "set": "Change {name} to {quantity} for {price}?",
+      "remove": "Remove {name} from your cart?",
+      "checkout": "Go to checkout? Total: {total}."
+    }
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "intro": "How Alizon handles your information. The rest of our privacy policy will be added here.",
+    "voiceTitle": "The shopping helper (voice and text)",
+    "voiceGoogle": "When you use the helper, what you say or type is sent to Google (the Gemini API) to turn speech into text, understand your question and speak the answer.",
+    "voiceFreeTier": "The helper uses Google's free service. Google may use this content to improve its products, and people at Google may read it.",
+    "voiceNoPersonal": "So never tell the helper your name, phone number, address, order number or payment details. Type those only in the checkout form.",
+    "voiceStorage": "Alizon does not keep your voice recordings or what you said. Our logs only note that the helper was used.",
+    "voiceOptional": "The shop works fully without the helper."
   }
 }

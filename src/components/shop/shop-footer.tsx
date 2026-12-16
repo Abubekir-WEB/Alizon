@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 /**
  * The footer on every shop page: the way back to an order placed as a guest,
  * and the ordering tour again (data-tour-start: src/components/tour/tour-loader.tsx;
- * before the JavaScript loads, ?tour=1 starts it on arrival).
+ * before the JavaScript loads, ?tour=1 starts it on arrival), and the privacy page.
  */
 export function ShopFooter() {
   const t = useTranslations('Footer');
@@ -17,6 +17,9 @@ export function ShopFooter() {
         </Link>
         <Link href={{ pathname: '/', query: { tour: '1' } }} data-tour-start className={textLink}>
           {t('tour')}
+        </Link>
+        <Link href="/privacy" className={textLink}>
+          {t('privacy')}
         </Link>
       </nav>
     </footer>

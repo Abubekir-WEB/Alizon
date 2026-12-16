@@ -1,5 +1,5 @@
 import 'server-only';
-import { lt, sql } from 'drizzle-orm';
+import { and, eq, lt, sql } from 'drizzle-orm';
 import { getDb } from '@/db/client';
 import { rateLimits } from '@/db/schema';
 import { keyedHash } from './keyed-hash';
@@ -31,11 +31,23 @@ export const RATE_LIMITS = {
   // Admin sign-in: the account itself also locks after 5 wrong passwords (src/server/admin/login.ts).
   adminLoginPerAddress: { bucket: 'admin-login-ip', limit: 20, windowSeconds: 15 * 60 },
   adminLoginPerEmail: { bucket: 'admin-login-email', limit: 10, windowSeconds: 15 * 60 },
+  // Voice assistant (Milestone 8): each turn can call Gemini; the shop-wide daily budget is src/server/voice/budget.ts.
+  voicePerAddress: { bucket: 'voice-ip', limit: 60, windowSeconds: 10 * 60 },
+  voicePerSession: { bucket: 'voice-session', limit: 20, windowSeconds: 10 * 60 },
+  voicePerSessionDay: { bucket: 'voice-session-day', limit: 60, windowSeconds: 24 * 60 * 60 },
+  // Recordings and spoken replies (speech in and out): up to two per turn.
+  speechPerSession: { bucket: 'voice-speech-session', limit: 40, windowSeconds: 10 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+function windowRow(rule: RateLimitRule, identifier: string, now: Date) {
+  const windowMs = rule.windowSeconds * 1000;
+  const windowStart = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
+  return { bucket: rule.bucket, keyHash: keyedHash('rate-limit', `${rule.bucket}\n${identifier}`), windowStart, count: 1 };
+}
 
 /**
  * Counts one attempt against every rule (one database round trip) and says
@@ -46,11 +58,7 @@ export async function consumeRateLimits(
   now: Date = new Date(),
 ): Promise<RateLimitResult> {
   const multiplier = rateLimitMultiplier();
-  const rows = checks.map(({ rule, identifier }) => {
-    const windowMs = rule.windowSeconds * 1000;
-    const windowStart = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
-    return { bucket: rule.bucket, keyHash: keyedHash('rate-limit', `${rule.bucket}\n${identifier}`), windowStart, count: 1 };
-  });
+  const rows = checks.map(({ rule, identifier }) => windowRow(rule, identifier, now));
 
   const db = getDb();
   const counts = await db
@@ -62,7 +70,7 @@ export async function consumeRateLimits(
     })
     .returning({ bucket: rateLimits.bucket, count: rateLimits.count, windowStart: rateLimits.windowStart });
 
-  // Now and then, drop windows that ended long ago (the longest lasts an hour).
+  // Now and then, drop windows that ended long ago (the longest lasts a day).
   if (Math.random() < 0.02) {
     await db.delete(rateLimits).where(lt(rateLimits.windowStart, new Date(now.getTime() - DAY_MS)));
   }
@@ -76,4 +84,14 @@ export async function consumeRateLimits(
     }
   }
   return retryAfterSeconds > 0 ? { allowed: false, retryAfterSeconds } : { allowed: true };
+}
+
+/** Whether one more attempt would still be allowed, without counting one. */
+export async function rateLimitLeft(rule: RateLimitRule, identifier: string, now: Date = new Date()): Promise<boolean> {
+  const { bucket, keyHash, windowStart } = windowRow(rule, identifier, now);
+  const [row] = await getDb()
+    .select({ count: rateLimits.count })
+    .from(rateLimits)
+    .where(and(eq(rateLimits.bucket, bucket), eq(rateLimits.keyHash, keyHash), eq(rateLimits.windowStart, windowStart)));
+  return (row?.count ?? 0) < rule.limit * rateLimitMultiplier();
 }

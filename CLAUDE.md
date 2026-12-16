@@ -57,6 +57,7 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders` (against `DATABASE_URL`) |
 | Admin accounts | `npm run admin -- create-owner` (first owner from `ADMIN_OWNER_*`), `npm run admin -- unlock <email>`, `npm run admin -- reset-password <email>` (from `ADMIN_NEW_PASSWORD`) |
 | Tour review sheet | `npm run tour:sheet` (writes `docs/tour-review.md` from `content/tour.*.json`) |
+| Shopping helper evaluation | `npm run voice:eval -- --locale am\|om\|en [--model <name>]` (real Gemini, `GEMINI_API_KEY`; writes `docs/voice-eval-<locale>.md`) |
 | Neon env vars | `neon env pull` (linked branch's `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_*` into `.env.local`) |
 
 ## Non-negotiable rules
@@ -117,7 +118,7 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   changes; remove a mark only after a native speaker approves. `npm test` checks the marks.
 - Use the `i18n-check` skill before finishing UI work.
 
-## Language gate, guided ordering tour and planned voice assistant (DESIGN.md §10)
+## Language gate, guided ordering tour and shopping helper (DESIGN.md §10)
 - Key elements carry stable `data-tour` attributes: `search`, `categories`, `add-to-cart`, `cart`,
   `cart-page`, `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `contact`, `address`,
   `payment-options`, `track-order`, `order-number`, `order-status` (`TOUR_TARGETS`, `src/lib/tour.ts`).
@@ -130,8 +131,19 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   while the tour runs. The tour never adds to the cart or sends a form. Sound plays only after a tap.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
   validated input object plus explicit context (user, locale), a plain serializable result, no
-  `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, so the voice
-  assistant can later call the same functions as tools; the functions enforce auth and every rule above.
+  `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, and the
+  shopping helper calls the same functions as tools; the functions enforce auth and every rule above.
+- The shopping helper (Milestone 8, `docs/milestone-8-plan.md`): Gemini API **free tier**, so nothing
+  personal may reach it. Code in `src/server/voice/` (provider interfaces `provider.ts`, `gemini.ts` with
+  plain fetch and `store: false`, the 11 tools in `definitions.ts`/`tools.ts`, `assistant.ts`,
+  `redact.ts` removes phones, order numbers and emails before any model call, `confirm.ts` signed Yes/No
+  tokens, `budget.ts` the shop-wide `VOICE_DAILY_REQUEST_BUDGET` in `rate_limits`), routes
+  `/api/assistant`, `/api/voice/{stt,tts,status}`, widget `src/components/voice/voice-widget.tsx`
+  (loaded by the tour loader on a tap on the header's Talk button, `data-voice-start`). No tool may
+  take personal data, place orders, pay, read orders, set prices or reach the admin; cart changes and
+  checkout wait for the shopper's Yes. Speech in and out: `am` and `en` only (Gemini lists no Oromoo
+  speech); `om` is typed. Logs never hold what was said or typed. `GEMINI_API_KEY` is server-only.
+  The privacy page (`/[locale]/privacy#voice`) says voice goes to Google and may improve its products.
 
 ## Workflow (every task)
 1. **Plan first**: state the approach, files to touch, schema changes, and risks. Wait for approval on

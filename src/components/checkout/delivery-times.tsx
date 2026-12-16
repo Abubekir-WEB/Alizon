@@ -23,7 +23,7 @@ const FEW_PLACES = 3;
  * the order form: the times the shopper's area can still get, streamed in on
  * their own, with loading, empty and error states.
  */
-export function DeliveryTimes({ zoneId, locale }: { zoneId: number; locale: Locale }) {
+export function DeliveryTimes({ zoneId, locale, chosen }: { zoneId: number; locale: Locale; chosen?: number }) {
   const t = useTranslations('Delivery');
   return (
     <section data-tour="delivery-slot" aria-labelledby={TITLE_ID}>
@@ -31,13 +31,13 @@ export function DeliveryTimes({ zoneId, locale }: { zoneId: number; locale: Loca
         {t('timeTitle')}
       </h2>
       <Suspense fallback={<DeliveryTimesSkeleton />}>
-        <DeliveryTimeChoices zoneId={zoneId} locale={locale} />
+        <DeliveryTimeChoices zoneId={zoneId} locale={locale} chosen={chosen} />
       </Suspense>
     </section>
   );
 }
 
-async function DeliveryTimeChoices({ zoneId, locale }: { zoneId: number; locale: Locale }) {
+async function DeliveryTimeChoices({ zoneId, locale, chosen }: { zoneId: number; locale: Locale; chosen?: number }) {
   // Per request: places fill up and times close all the time.
   await connection();
   const t = await getTranslations({ locale, namespace: 'Delivery' });
@@ -79,7 +79,7 @@ async function DeliveryTimeChoices({ zoneId, locale }: { zoneId: number; locale:
       note: slot.placesLeft <= FEW_PLACES ? t('placesLeft', { count: slot.placesLeft }) : undefined,
     });
   }
-  return <SlotPicker days={days} labelledBy={TITLE_ID} moreDays={t('moreDays')} />;
+  return <SlotPicker days={days} labelledBy={TITLE_ID} moreDays={t('moreDays')} chosen={chosen} />;
 }
 
 function Problem({ children }: { children: string }) {
