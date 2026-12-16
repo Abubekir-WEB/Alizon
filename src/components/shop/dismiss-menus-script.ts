@@ -1,3 +1,5 @@
+import { LOCALE_STORAGE_KEY, localeCookieHeader } from '@/lib/locale-choice';
+
 /**
  * Closes an open menu (`<details data-dismiss>`, e.g. the language menu) on
  * Escape or on a tap or click outside it, as a native popover would.
@@ -6,6 +8,8 @@
  * extra download, works before the page's JavaScript arrives, and its
  * listeners on `document` also cover pages shown later by client navigation.
  * The empty touchstart listener makes iOS Safari show :active (pressed) styles.
+ * A tap on a language in the language menu (`data-choose-locale`) also
+ * remembers it, as the gate does (src/lib/locale-choice.ts).
  */
 export const dismissMenusScript = `(() => {
   const openMenus = () => document.querySelectorAll('details[data-dismiss][open]');
@@ -21,4 +25,10 @@ export const dismissMenusScript = `(() => {
     }
   });
   document.addEventListener('touchstart', () => {}, { passive: true });
+  document.addEventListener('click', (event) => {
+    const locale = event.target.closest?.('[data-choose-locale]')?.dataset.chooseLocale;
+    if (!locale) return;
+    document.cookie = ${JSON.stringify(localeCookieHeader('en'))}.replace('=en;', '=' + locale + ';');
+    try { localStorage.setItem(${JSON.stringify(LOCALE_STORAGE_KEY)}, locale); } catch {}
+  });
 })();`;

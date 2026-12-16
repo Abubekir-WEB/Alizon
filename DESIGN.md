@@ -100,8 +100,10 @@ predictability is the lesson.
 
 ## 6. Languages and scripts
 
-- **Default language: English** (client decision). Until the language gate exists (§10), the bare
-  home address always opens in English; the phone's language setting is not used. Links inside the
+- **Default language: English** (client decision), for search engines and anything without a
+  choice. The bare home address is the language gate (§10): a first visitor chooses, a returning
+  one goes straight to their language; the phone's language setting is not used. Addresses with a
+  language (/am/…, /om/…, /en/…) open in that language and never show the gate. Links inside the
   site keep the language the shopper chose.
 - **Layouts must tolerate text length changes.** Afaan Oromoo labels are often 30–50% longer than
   English; Amharic is often shorter but taller. No fixed-width buttons, no single-line truncation of
@@ -144,7 +146,7 @@ predictability is the lesson.
 
 | Budget | Target |
 |---|---|
-| JS on first load per route | ≤ 151 KB gzipped (150 until Milestone 6; +1 KB for the error pages, which load on every route) |
+| JS on first load per route | ≤ 152 KB gzipped (150 until Milestone 6; +1 KB for the error pages and +1 KB for the tour loader in Milestone 7, both on every route) |
 | Total transfer, first view of home/category | ≤ 500 KB |
 | Product thumbnail | ≤ 30 KB (AVIF/WebP, sized to the slot) |
 | Largest Contentful Paint | < 2.5 s on throttled "Slow 4G", mid-range Android |
@@ -172,16 +174,23 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
 
 ## 10. Planned features (build today's pages so these can be added later)
 
-- **Language gate**: on a first visit, a full-screen choice of three large buttons, each language
-  written in its own script (አማርኛ, Afaan Oromoo, English). The choice is remembered and can be
-  changed from the header. It replaces the "bare address opens in English" rule (§6).
-- **Guided ordering tour**: offered after the language gate; optional and skippable at every step.
+- **Language gate** (built, Milestone 7): on a first visit to the bare address, a full-screen
+  choice of three large buttons, each language written in its own script (አማርኛ, Afaan Oromoo,
+  English), with the prompt in all three. The choice is remembered (cookie and local storage,
+  `src/lib/locale-choice.ts`) and can be changed from the header.
+- **Guided ordering tour** (built, Milestone 7): offered after the language gate, again on the
+  first visit to the cart, and from Help and the footer; optional and skippable at every step.
+  Steps, captions and sound files are in `content/tour.{am,om,en}.json` (review sheet:
+  `npm run tour:sheet`), sounds in `public/audio/{locale}/{step id}.mp3`. Its checkout steps use an
+  example checkout (`/checkout/tour`) where nothing can be sent. Its code loads only while it runs.
   It highlights the real UI in ordering order, using stable `data-tour` attributes that every page
-  must keep on these elements (never rename or remove them):
+  must keep on these elements (never rename or remove them; the list is `TOUR_TARGETS` in
+  `src/lib/tour.ts`):
 
   | `data-tour` | Element |
   |---|---|
   | `search` | Search field |
+  | `categories` | Category tiles on the home page |
   | `add-to-cart` | "Add" button on product cards and the product page |
   | `cart` | Cart button in the header |
   | `cart-page` | Cart page content: lines, totals and the way to checkout (or the empty cart) |
@@ -189,6 +198,7 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   | `delivery-zone` | Delivery-area choice on checkout (once chosen: the area, its fee and minimum order) |
   | `delivery-fee` | Delivery fee line in the totals (cart, checkout and order pages) |
   | `delivery-slot` | Delivery-time picker on checkout |
+  | `contact` | Name and phone fields on checkout |
   | `address` | Address form |
   | `payment-options` | Payment method choice |
   | `track-order` | "Find your order" form (order number and phone) |

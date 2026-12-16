@@ -78,7 +78,7 @@ for (const locale of routing.locales) {
 
 test('the language menu closes on Escape and on a tap outside it', async ({ page }) => {
   await page.goto('/en');
-  const toggle = page.locator('summary');
+  const toggle = page.locator('summary[aria-label]');
   const oromo = page.getByRole('link', { name: 'Afaan Oromoo' });
 
   // Keyboard: open with Enter, close with Escape; focus stays on the menu button.
@@ -122,7 +122,7 @@ test('the skip link leads to the visible page after moving between pages', async
 test('the language menu opens the same page in another language', async ({ page }) => {
   const teff = SEED_PRODUCTS.find((p) => p.slug === 'white-teff-1kg')!;
   await page.goto(`/en/products/${teff.slug}`);
-  await page.locator('summary').click();
+  await page.locator('summary[aria-label]').click();
   await page.getByRole('link', { name: 'Afaan Oromoo' }).click();
 
   await expect(page).toHaveURL(`/om/products/${teff.slug}`);

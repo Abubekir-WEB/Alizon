@@ -32,6 +32,7 @@ export function LanguageMenu({ href }: { href: LocalizedHref }) {
               locale={option}
               lang={option}
               hrefLang={option}
+              data-choose-locale={option}
               aria-current={option === locale ? 'true' : undefined}
               className="flex min-h-12 items-center justify-between gap-3 px-4 text-text hover:bg-background active:bg-background"
             >

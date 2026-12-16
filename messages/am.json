@@ -390,7 +390,8 @@
   },
   "Footer": {
     "label": "እገዛ",
-    "findOrder": "ትዕዛዝዎን ያግኙ"
+    "findOrder": "ትዕዛዝዎን ያግኙ",
+    "tour": "እንዴት እንደሚታዘዝ አሳዩኝ"
   },
   "Admin": {
     "title": "የአሊዞን አስተዳደር",
@@ -1225,6 +1226,34 @@
     "retry": "እንደገና ይሞክሩ",
     "home": "ወደ መነሻ ገጽ ይሂዱ"
   },
+  "Gate": {
+    "prompt": "ቋንቋዎን ይምረጡ",
+    "hint": "ለመጀመር ቋንቋዎን ይንኩ።"
+  },
+  "Tour": {
+    "label": "እንዴት እንደሚታዘዝ",
+    "offer": "እንዴት እንደሚታዘዝ ላሳይዎት?",
+    "yes": "አዎ፣ አሳዩኝ",
+    "skip": "ዝለል",
+    "next": "ቀጣይ",
+    "back": "ተመለስ",
+    "finish": "ጨርስ",
+    "close": "ጉብኝቱን ዝጋ",
+    "mute": "ድምፅ አጥፋ",
+    "unmute": "ድምፅ አብራ",
+    "play": "እንደገና አጫውት",
+    "resume": "ጉብኝቱን ቀጥል",
+    "progress": "ደረጃ {step} ከ{total}",
+    "missing": "ይህ ክፍል አሁን በዚህ ገጽ ላይ የለም።",
+    "loading": "በመጫን ላይ…",
+    "demoTitle": "ትዕዛዝ መስጫ (ምሳሌ)",
+    "demoNotice": "ይህ ለጉብኝቱ የቀረበ ምሳሌ ነው። እዚህ ምንም ነገር መላክ አይቻልም።"
+  },
+  "Help": {
+    "menu": "እገዛ",
+    "tour": "እንዴት እንደሚታዘዝ አሳዩኝ",
+    "findOrder": "ትዕዛዝዎን ያግኙ"
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -1617,7 +1646,8 @@
     },
     "Footer": {
       "label": "needs native review",
-      "findOrder": "needs native review"
+      "findOrder": "needs native review",
+      "tour": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -2451,6 +2481,34 @@
       "text": "needs native review",
       "retry": "needs native review",
       "home": "needs native review"
+    },
+    "Gate": {
+      "prompt": "needs native review",
+      "hint": "needs native review"
+    },
+    "Tour": {
+      "label": "needs native review",
+      "offer": "needs native review",
+      "yes": "needs native review",
+      "skip": "needs native review",
+      "next": "needs native review",
+      "back": "needs native review",
+      "finish": "needs native review",
+      "close": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "play": "needs native review",
+      "resume": "needs native review",
+      "progress": "needs native review",
+      "missing": "needs native review",
+      "loading": "needs native review",
+      "demoTitle": "needs native review",
+      "demoNotice": "needs native review"
+    },
+    "Help": {
+      "menu": "needs native review",
+      "tour": "needs native review",
+      "findOrder": "needs native review"
     }
   }
 }

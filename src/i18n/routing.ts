@@ -1,16 +1,19 @@
 import { defineRouting } from 'next-intl/routing';
+import { LOCALES } from '../lib/locale-choice';
 
 /**
  * Supported languages. English is the default (client decision, DESIGN.md §6).
  * URLs are always prefixed: /am/..., /om/..., /en/...
  *
- * `localeDetection: false`: the bare home address (/) always opens in the
- * default language. The phone's language setting and earlier choices are not
- * used there; links inside the site keep the chosen language. The planned
- * language gate (DESIGN.md §10) will replace this first-visit behavior.
+ * The bare home address (/) is the language gate (DESIGN.md §10, src/proxy.ts):
+ * a visitor who chose goes to their language, anyone else picks one. So
+ * next-intl neither guesses from the phone's settings (`localeDetection`) nor
+ * keeps its own cookie, which it would write on every visit, deep links too
+ * (the choice lives in src/lib/locale-choice.ts).
  */
 export const routing = defineRouting({
-  locales: ['am', 'om', 'en'],
+  locales: LOCALES,
   defaultLocale: 'en',
   localeDetection: false,
+  localeCookie: false,
 });

@@ -4,6 +4,8 @@ import { locale as rootLocale } from 'next/root-params';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { dismissMenusScript } from '@/components/shop/dismiss-menus-script';
+import { type TourLabels } from '@/components/tour/tour-engine';
+import { TourLoader } from '@/components/tour/tour-loader';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
 
@@ -39,6 +41,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
         {children}
         <script dangerouslySetInnerHTML={{ __html: dismissMenusScript }} />
         <ErrorText />
+        <TourLoader locale={locale} labels={await tourLabels()} />
       </body>
     </html>
   );
@@ -53,4 +56,11 @@ async function ErrorText() {
   return (
     <div id="error-text" hidden data-title={t('title')} data-text={t('text')} data-retry={t('retry')} data-home={t('home')} />
   );
+}
+
+/** The tour's buttons and status lines in this page's language (the tour itself loads only when it opens). */
+async function tourLabels(): Promise<TourLabels> {
+  const t = await getTranslations('Tour');
+  const keys = ['label', 'offer', 'yes', 'skip', 'next', 'back', 'finish', 'close', 'mute', 'unmute', 'play', 'resume', 'missing', 'loading'] as const;
+  return { ...(Object.fromEntries(keys.map((key) => [key, t(key)])) as Omit<TourLabels, 'progress'>), progress: t.raw('progress') as string };
 }

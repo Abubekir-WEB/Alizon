@@ -33,6 +33,20 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     baseURL,
+    // Most specs test the shop, not the ordering tour: start each as someone who
+    // was already offered it, so its card doesn't cover the cart page.
+    // e2e/tour.spec.ts starts from a first visit instead.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL,
+          localStorage: [
+            { name: 'alizon.tour.v1', value: JSON.stringify({ status: 'off', step: 0, muted: false, cartOffered: true, pages: {} }) },
+          ],
+        },
+      ],
+    },
     // Locally there are no retries, so a failure keeps its trace instead.
     trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
   },

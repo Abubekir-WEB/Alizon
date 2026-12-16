@@ -390,7 +390,8 @@
   },
   "Footer": {
     "label": "Gargaarsa",
-    "findOrder": "Ajaja keessan argadhaa"
+    "findOrder": "Ajaja keessan argadhaa",
+    "tour": "Akkaataa itti ajajan na agarsiisaa"
   },
   "Admin": {
     "title": "Bulchiinsa Alizon",
@@ -1225,6 +1226,34 @@
     "retry": "Irra deebi’aa yaalaa",
     "home": "Gara fuula jalqabaatti deemi"
   },
+  "Gate": {
+    "prompt": "Afaan keessan filadhaa",
+    "hint": "Jalqabuuf afaan keessan tuqaa."
+  },
+  "Tour": {
+    "label": "Akkaataa itti ajajan",
+    "offer": "Akkaataa itti ajajan isin agarsiisnu?",
+    "yes": "Eeyyee, na agarsiisaa",
+    "skip": "Irra darbi",
+    "next": "Itti aanu",
+    "back": "Duubatti",
+    "finish": "Xumuri",
+    "close": "Daawwannaa cufi",
+    "mute": "Sagalee dhaamsi",
+    "unmute": "Sagalee banaa",
+    "play": "Irra deebi’ii taphachiisi",
+    "resume": "Daawwannaa itti fufi",
+    "progress": "Tarkaanfii {step} keessaa {total}",
+    "missing": "Kutaan kun amma fuula kana irra hin jiru.",
+    "loading": "Fe’amaa jira…",
+    "demoTitle": "Ajaja xumuruu (fakkeenya)",
+    "demoNotice": "Kun fakkeenya daawwannaaf qophaa’edha. Asii wanti ergamu hin jiru."
+  },
+  "Help": {
+    "menu": "Gargaarsa",
+    "tour": "Akkaataa itti ajajan na agarsiisaa",
+    "findOrder": "Ajaja keessan argadhaa"
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -1617,7 +1646,8 @@
     },
     "Footer": {
       "label": "needs native review",
-      "findOrder": "needs native review"
+      "findOrder": "needs native review",
+      "tour": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -2451,6 +2481,34 @@
       "text": "needs native review",
       "retry": "needs native review",
       "home": "needs native review"
+    },
+    "Gate": {
+      "prompt": "needs native review",
+      "hint": "needs native review"
+    },
+    "Tour": {
+      "label": "needs native review",
+      "offer": "needs native review",
+      "yes": "needs native review",
+      "skip": "needs native review",
+      "next": "needs native review",
+      "back": "needs native review",
+      "finish": "needs native review",
+      "close": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "play": "needs native review",
+      "resume": "needs native review",
+      "progress": "needs native review",
+      "missing": "needs native review",
+      "loading": "needs native review",
+      "demoTitle": "needs native review",
+      "demoNotice": "needs native review"
+    },
+    "Help": {
+      "menu": "needs native review",
+      "tour": "needs native review",
+      "findOrder": "needs native review"
     }
   }
 }

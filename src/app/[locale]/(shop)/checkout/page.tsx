@@ -4,11 +4,12 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { checkoutFieldMessages, checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
+import { checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
 import { type AreaAnswer, areaAnswerFromQuery } from '@/actions/delivery-answer';
 import { readCart, readDeliveryZone } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
 import { CheckoutForm } from '@/components/checkout/checkout-form';
+import { checkoutLabels } from '@/components/checkout/checkout-labels';
 import { DeliveryArea } from '@/components/checkout/delivery-area';
 import { DeliveryTimes } from '@/components/checkout/delivery-times';
 import { OrderSummary } from '@/components/checkout/order-summary';
@@ -129,25 +130,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
         summary={<OrderSummary cart={priced} />}
         delivery={<DeliveryTimes zoneId={zone.id} locale={locale} />}
         answer={answer}
-        labels={{
-          detailsTitle: t('detailsTitle'),
-          addressTitle: t('addressTitle'),
-          name: { label: t('fields.name.label') },
-          phone: { label: t('fields.phone.label'), hint: t('fields.phone.hint') },
-          address: { label: t('fields.address.label'), hint: t('fields.address.hint') },
-          landmark: { label: t('fields.landmark.label'), hint: t('fields.landmark.hint') },
-          notes: { label: t('fields.notes.label') },
-          optional: t('optional'),
-          total: t('total'),
-          placeOrder: t('placeOrder'),
-          placing: t('placing'),
-          networkError: t('networkError'),
-          fixFields: t('fixFields'),
-          slotRequired: t('errors.slotRequired'),
-          clearDetails: t('clearDetails'),
-          detailsCleared: t('detailsCleared'),
-          errors: await checkoutFieldMessages(locale),
-        }}
+        labels={await checkoutLabels(locale)}
       >
         {payment && <PaymentOptions options={payment} />}
       </CheckoutForm>

@@ -3,11 +3,11 @@ import { ChevronRightIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import type { CategoryTile } from '@/server/catalog';
 
-/** Category tiles on the home page: two columns on phones. */
+/** Category tiles on the home page: two columns on phones (data-tour="categories"). */
 export function CategoryGrid({ categories }: { categories: CategoryTile[] }) {
   const t = useTranslations('Catalog');
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <ul data-tour="categories" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {categories.map((category) => (
         <li key={category.slug} className="flex">
           <Link

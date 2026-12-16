@@ -390,7 +390,8 @@
   },
   "Footer": {
     "label": "Help",
-    "findOrder": "Find your order"
+    "findOrder": "Find your order",
+    "tour": "Show me how to order"
   },
   "Admin": {
     "title": "Alizon admin",
@@ -1224,5 +1225,33 @@
     "text": "This page could not load. Please try again. If it keeps happening, call us.",
     "retry": "Try again",
     "home": "Go to the home page"
+  },
+  "Gate": {
+    "prompt": "Choose your language",
+    "hint": "Tap your language to start."
+  },
+  "Tour": {
+    "label": "How to order",
+    "offer": "Show me how to order?",
+    "yes": "Yes, show me",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "close": "Close the tour",
+    "mute": "Turn sound off",
+    "unmute": "Turn sound on",
+    "play": "Play again",
+    "resume": "Resume the tour",
+    "progress": "Step {step} of {total}",
+    "missing": "This part isn't on this page right now.",
+    "loading": "Loading…",
+    "demoTitle": "Checkout (example)",
+    "demoNotice": "This is an example for the tour. Nothing here can be sent."
+  },
+  "Help": {
+    "menu": "Help",
+    "tour": "Show me how to order",
+    "findOrder": "Find your order"
   }
 }

@@ -314,7 +314,7 @@ export function CheckoutForm({
 
       <SlotErrorContext value={slotError}>{delivery}</SlotErrorContext>
 
-      <fieldset className="flex flex-col gap-4">
+      <fieldset data-tour="contact" className="flex flex-col gap-4">
         <legend className="mb-3 text-xl font-semibold text-primary-dark">{labels.detailsTitle}</legend>
         {field('name', (props) => (
           <input {...props} type="text" autoComplete="name" maxLength={ORDER_FIELD_LIMITS.name.max} className={inputField} />

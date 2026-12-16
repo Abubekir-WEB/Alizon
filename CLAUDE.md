@@ -56,6 +56,7 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, admins, audit log, rate limits and delivery slots) |
 | Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders` (against `DATABASE_URL`) |
 | Admin accounts | `npm run admin -- create-owner` (first owner from `ADMIN_OWNER_*`), `npm run admin -- unlock <email>`, `npm run admin -- reset-password <email>` (from `ADMIN_NEW_PASSWORD`) |
+| Tour review sheet | `npm run tour:sheet` (writes `docs/tour-review.md` from `content/tour.*.json`) |
 | Neon env vars | `neon env pull` (linked branch's `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_*` into `.env.local`) |
 
 ## Non-negotiable rules
@@ -116,11 +117,17 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   changes; remove a mark only after a native speaker approves. `npm test` checks the marks.
 - Use the `i18n-check` skill before finishing UI work.
 
-## Planned language gate, guided ordering tour and voice assistant (DESIGN.md §10)
-- Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `cart-page`,
-  `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `address`, `payment-options`,
-  `track-order`, `order-number`, `order-status`.
+## Language gate, guided ordering tour and planned voice assistant (DESIGN.md §10)
+- Key elements carry stable `data-tour` attributes: `search`, `categories`, `add-to-cart`, `cart`,
+  `cart-page`, `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `contact`, `address`,
+  `payment-options`, `track-order`, `order-number`, `order-status` (`TOUR_TARGETS`, `src/lib/tour.ts`).
   Never rename or remove them.
+- The bare address `/` is the language gate (`src/app/(gate)`, `src/proxy.ts`); the choice lives in
+  `src/lib/locale-choice.ts` (cookie `alizon_locale` + local storage). next-intl's own cookie is off.
+- The tour: steps in `content/tour.{am,om,en}.json` (am/om marked `"review": "needs native review"`
+  per step; `npm run tour:sheet` writes `docs/tour-review.md`), sounds in `public/audio/{locale}/`.
+  `src/components/tour/tour-loader.tsx` is on every page and must stay tiny; the engine loads only
+  while the tour runs. The tour never adds to the cart or sends a form. Sound plays only after a tap.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
   validated input object plus explicit context (user, locale), a plain serializable result, no
   `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, so the voice

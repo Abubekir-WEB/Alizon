@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 import { Link, type LocalizedHref } from '@/i18n/navigation';
 import { CartLink } from './cart-link';
+import { HelpMenu } from './help-menu';
 import { LanguageMenu } from './language-menu';
 import { SearchForm } from './search-form';
 
@@ -19,7 +20,7 @@ type ShopHeaderProps = {
 
 /**
  * The one header on every shop page (DESIGN.md §4): wordmark, language menu,
- * cart button and search.
+ * help menu, cart button and search.
  */
 export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
   const t = useTranslations('Header');
@@ -42,7 +43,7 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
         >
           Alizon
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
           {path instanceof Promise ? (
             <Suspense fallback={<LanguageMenu href="/" />}>
               <ResolvedLanguageMenu path={path} />
@@ -50,6 +51,7 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
           ) : (
             <LanguageMenu href={path} />
           )}
+          <HelpMenu />
           <CartLink />
         </div>
       </div>

@@ -1,0 +1,94 @@
+{
+  "locale": "am",
+  "welcome": {
+    "caption": "እንኳን ወደ Alizon በደህና መጡ። ትኩስ የምግብ ሸቀጦች በጅማ፣ እስከ ቤትዎ ድረስ።",
+    "audio": "/audio/am/welcome.mp3",
+    "review": "needs native review"
+  },
+  "steps": [
+    {
+      "id": "search",
+      "order": 1,
+      "route": "/",
+      "target": "[data-tour=\"search\"]",
+      "caption": "ማንኛውንም ዕቃ እዚህ ይፈልጉ፣ ወይም ከታች አንድ ምድብ ይንኩ።",
+      "audio": "/audio/am/search.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "add-to-cart",
+      "order": 2,
+      "route": {
+        "follow": "[data-tour=\"categories\"] a"
+      },
+      "target": "[data-tour=\"add-to-cart\"]",
+      "caption": "ዕቃውን ወደ ጋሪዎ ለማስገባት «ጨምር»ን ይንኩ።",
+      "audio": "/audio/am/add-to-cart.mp3",
+      "actionHint": "በጉብኝቱ ጊዜ ምንም አይጨመርም። «ቀጣይ»ን ይንኩ።",
+      "review": "needs native review"
+    },
+    {
+      "id": "cart",
+      "order": 3,
+      "target": "[data-tour=\"cart\"]",
+      "caption": "ጋሪዎ እዚህ ነው። ዕቃዎችዎን እና ጠቅላላ ዋጋውን ለማየት ይክፈቱት።",
+      "audio": "/audio/am/cart.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "delivery-zone",
+      "order": 4,
+      "route": "/checkout/tour",
+      "target": "[data-tour=\"delivery-zone\"]",
+      "caption": "አካባቢዎን ይምረጡ። የማድረሻ ክፍያውን እና ዝቅተኛውን የትዕዛዝ መጠን ይወስናል።",
+      "audio": "/audio/am/delivery-zone.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "delivery-slot",
+      "order": 5,
+      "target": "[data-tour=\"delivery-slot\"]",
+      "caption": "እንዲደርስልዎ የሚፈልጉትን ቀን እና ሰዓት ይምረጡ።",
+      "audio": "/audio/am/delivery-slot.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "contact",
+      "order": 6,
+      "target": "[data-tour=\"contact\"]",
+      "caption": "ስምዎን እና የምንደውልበትን ስልክ ቁጥር ይጻፉ።",
+      "audio": "/audio/am/contact.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "address",
+      "order": 7,
+      "target": "[data-tour=\"address\"]",
+      "caption": "ከዚያም አድራሻዎን፣ አድራሹ የሚያገኘው የታወቀ ቦታ ጋር ይጻፉ።",
+      "audio": "/audio/am/address.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "payment-options",
+      "order": 8,
+      "target": "[data-tour=\"payment-options\"]",
+      "caption": "በቻፓ በመስመር ላይ፣ በባንክ ዝውውር፣ ወይም ዕቃው ሲደርስ በጥሬ ገንዘብ ይክፈሉ።",
+      "audio": "/audio/am/payment-options.mp3",
+      "review": "needs native review"
+    },
+    {
+      "id": "track-order",
+      "order": 9,
+      "route": "/orders",
+      "target": "[data-tour=\"track-order\"]",
+      "caption": "ካዘዙ በኋላ የትዕዛዝ ቁጥር ያገኛሉ። በዚያ ቁጥር እና በስልክዎ ትዕዛዝዎን እዚህ ያግኙ።",
+      "audio": "/audio/am/track-order.mp3",
+      "review": "needs native review"
+    }
+  ],
+  "finish": {
+    "caption": "አሁን ለማዘዝ ዝግጁ ነዎት። መልካም ግብይት!",
+    "audio": "/audio/am/finish.mp3",
+    "review": "needs native review"
+  }
+}
