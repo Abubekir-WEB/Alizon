@@ -4,7 +4,15 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
-import { categories, categoryTranslations, orderItems, orders, products, productTranslations } from '@/db/schema';
+import {
+  categories,
+  categoryTranslations,
+  orderItems,
+  orders,
+  productImages,
+  products,
+  productTranslations,
+} from '@/db/schema';
 import { routing } from '@/i18n/routing';
 import { type ProductFacts, unitKind } from '@/lib/product-filters';
 import { buildSearchText, searchTokens } from '@/lib/search-normalize';
@@ -40,6 +48,8 @@ export type CategoryWithProducts = { slug: string; name: string; products: Produ
 export type ProductDetails = ProductCard & {
   description: string | null;
   category: { slug: string; name: string };
+  /** Gallery photo keys after the main one (`imageKey`), oldest first; empty without a main photo. */
+  extraImageKeys: string[];
 };
 
 /** `closeMatches`: nothing had every word, so these are products with a similar spelling (a typo). */
@@ -191,7 +201,19 @@ export async function getProduct(input: { slug: string }, context: CatalogContex
   if (!row) return null;
 
   const { categorySlug, categoryName, description, ...card } = row;
-  return { ...toProductCard(card), description, category: { slug: categorySlug, name: categoryName } };
+  const extras = card.imageKey
+    ? await getDb()
+        .select({ imageKey: productImages.imageKey })
+        .from(productImages)
+        .where(eq(productImages.productId, card.id))
+        .orderBy(asc(productImages.id))
+    : [];
+  return {
+    ...toProductCard(card),
+    description,
+    category: { slug: categorySlug, name: categoryName },
+    extraImageKeys: extras.map((extra) => extra.imageKey),
+  };
 }
 
 /**

@@ -33,7 +33,11 @@
     "emptyCategory": "በዚህ ምድብ ውስጥ እስካሁን ምርት የለም።",
     "oldPrice": "የቀድሞ ዋጋ {price}",
     "save": "{amount} ይቆጥቡ",
-    "outOfStock": "ለጊዜው አልቋል"
+    "outOfStock": "ለጊዜው አልቋል",
+    "photos": "ፎቶዎች",
+    "photoNumber": "{name}፣ ፎቶ {number} ከ{total}",
+    "showPhoto": "ፎቶ {number}ን አሳይ",
+    "moreFrom": "ተጨማሪ ከ{category}"
   },
   "Size": {
     "g": "{amount} ግራም",
@@ -730,7 +734,9 @@
         "image_missing": "መጀመሪያ ፎቶ ይምረጡ።",
         "image_storage": "በዚህ ሰርቨር ላይ የፎቶ ማከማቻ አልተዘጋጀም። ምንም አልተቀመጠም።",
         "failed": "ችግር ተፈጥሯል፤ ምንም አልተቀመጠም። እባክዎ እንደገና ይሞክሩ።",
-        "not_found": "ይህ ምርት አሁን ፎቶ ሊቀበል አይችልም (ተሰርዞ ሊሆን ይችላል)።"
+        "not_found": "ይህ ምርት አሁን ፎቶ ሊቀበል አይችልም (ተሰርዞ ሊሆን ይችላል)።",
+        "too_many_photos": "ይህ ምርት 5 ፎቶዎች አሉት። መጀመሪያ አንዱን ያስወግዱ።",
+        "main_photo_first": "መጀመሪያ ዋናውን ፎቶ ያክሉ።"
       },
       "state": "በሱቁ",
       "hideHint": "የተደበቀ ምርት በቀድሞ ትዕዛዞች ውስጥ ይቆያል፤ ግን መግዛት አይቻልም።",
@@ -747,7 +753,11 @@
       "brand": "የንግድ ምልክት (አማራጭ)",
       "brandHint": "በፓኬቱ ላይ እንደተጻፈው። ለልቅ ምርት ባዶ ይተዉት። ደንበኞች በንግድ ምልክት ማጣራት ይችላሉ።",
       "organic": "ኦርጋኒክ",
-      "local": "በኢትዮጵያ የበቀለ ወይም የተመረተ"
+      "local": "በኢትዮጵያ የበቀለ ወይም የተመረተ",
+      "morePhotos": "ተጨማሪ ፎቶዎች (እስከ {max})",
+      "morePhotoAdd": "ሌላ ፎቶ ያክሉ",
+      "morePhotoAlt": "ፎቶ {number}",
+      "morePhotoRemove": "ፎቶ {number}ን ያስወግዱ"
     },
     "stock": {
       "title": "ክምችት",
@@ -1388,7 +1398,11 @@
       "emptyCategory": "needs native review",
       "oldPrice": "needs native review",
       "save": "needs native review",
-      "outOfStock": "needs native review"
+      "outOfStock": "needs native review",
+      "photos": "needs native review",
+      "photoNumber": "needs native review",
+      "showPhoto": "needs native review",
+      "moreFrom": "needs native review"
     },
     "Size": {
       "g": "needs native review",
@@ -2085,7 +2099,9 @@
           "image_missing": "needs native review",
           "image_storage": "needs native review",
           "failed": "needs native review",
-          "not_found": "needs native review"
+          "not_found": "needs native review",
+          "too_many_photos": "needs native review",
+          "main_photo_first": "needs native review"
         },
         "state": "needs native review",
         "hideHint": "needs native review",
@@ -2102,7 +2118,11 @@
         "brand": "needs native review",
         "brandHint": "needs native review",
         "organic": "needs native review",
-        "local": "needs native review"
+        "local": "needs native review",
+        "morePhotos": "needs native review",
+        "morePhotoAdd": "needs native review",
+        "morePhotoAlt": "needs native review",
+        "morePhotoRemove": "needs native review"
       },
       "stock": {
         "title": "needs native review",
@@ -2759,6 +2779,13 @@
     },
     "ProductsPage": {
       "title": "needs native review"
+    },
+    "DeliveryLine": {
+      "next": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "none": "needs native review",
+      "chooseAreaLater": "needs native review"
     }
   },
   "Suggest": {
@@ -2812,5 +2839,12 @@
   },
   "ProductsPage": {
     "title": "ሁሉም ምርቶች"
+  },
+  "DeliveryLine": {
+    "next": "ቀጣይ ማድረሻ፦ {day}፣ {time}",
+    "today": "ዛሬ",
+    "tomorrow": "ነገ",
+    "none": "በሚቀጥሉት 7 ቀናት ለ{area} ነጻ የማድረሻ ሰዓት የለም",
+    "chooseAreaLater": "በመላው ጅማ እናደርሳለን። አካባቢዎን ሲያዝዙ ይመርጣሉ።"
   }
 }

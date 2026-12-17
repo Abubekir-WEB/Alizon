@@ -37,7 +37,7 @@ import {
 import type { Tx } from './audit';
 import { addToCart, getCart, removeFromCart, restoreCartLine, setCartQuantity } from './cart';
 import { cartSnapshot, type PlaceOrderInput, type PlaceOrderResult, placeOrder } from './checkout';
-import { chooseDeliveryZone, getDeliveryOptions, listDeliveryZones } from './delivery';
+import { chooseDeliveryZone, getDeliveryOptions, listDeliveryZones, nextDelivery } from './delivery';
 import { withOrderGrant } from './order-access';
 import { findOrder, getOrder } from './orders';
 import { consumeRateLimits } from './rate-limit';
@@ -712,6 +712,15 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       for (const id of [closed, stopped, onlyB, nextWeek]) expect(offered).not.toContain(id);
       const first = options?.slots.find((slot) => slot.id === soon);
       expect(first).toMatchObject({ placesLeft: 3, date: localDate(new Date(first?.startsAt ?? 0)) });
+      // Orders close at its 2-hour cutoff.
+      expect(Date.parse(first!.closesAt)).toBe(Date.parse(first!.startsAt) - 2 * 60 * 60 * 1000);
+
+      // The delivery promise is the earliest of these, with the date it was worked out.
+      const now = new Date();
+      const promise = await nextDelivery({ zoneId: zones.a }, { locale: 'am', now });
+      const sameMoment = await getDeliveryOptions({ zoneId: zones.a }, { locale: 'am', now });
+      expect(promise).toEqual({ zoneName: 'የሙከራ አካባቢ አንድ', slot: sameMoment!.slots[0], today: localDate(now) });
+      expect(await nextDelivery({ zoneId: zones.closed }, { locale: 'en' })).toBeNull();
 
       const forB = (await getDeliveryOptions({ zoneId: zones.b }, { locale: 'en' }))?.slots.map((slot) => slot.id);
       expect(forB).toEqual(expect.arrayContaining([onlyB, openSlot]));

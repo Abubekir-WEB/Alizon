@@ -35,7 +35,7 @@ export default function CategoryPage({ params }: Props) {
   const path = params.then(({ slug }) => `/categories/${slug}`);
   return (
     <>
-      <ShopHeader path={path} />
+      <ShopHeader path={path} deliveryLine={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pb-12">
         <Suspense fallback={<ProductGridSkeleton />}>
           <CategoryContent params={params} />

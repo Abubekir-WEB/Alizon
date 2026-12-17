@@ -15,7 +15,7 @@ export default function NotFound() {
   const t = useTranslations('NotFound');
   return (
     <>
-      <ShopHeader path="/" />
+      <ShopHeader path="/" deliveryLine={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pb-12 pt-6">
         <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
         <p className="mt-2">{t('description')}</p>

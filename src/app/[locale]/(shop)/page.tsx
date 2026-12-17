@@ -4,9 +4,9 @@ import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { getCachedCategories } from '@/server/catalog-cache';
 
-// The whole page must be prerendered (static HTML): the build fails if
-// anything here starts to need request-time rendering.
-export const ensureStatic = 'navigation';
+// Static HTML and static link prefetches; only the header's delivery line (the
+// area cookie, inside <Suspense>) renders on request.
+export const ensureStatic = 'prefetch';
 
 export default async function HomePage() {
   const locale = await getLocale();

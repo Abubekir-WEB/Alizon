@@ -74,10 +74,19 @@ test('an owner adds a product with a photo; its order goes from bank transfer to
   await page.locator('[name=photo]').setInputFiles({ name: 'coffee.jpg', mimeType: 'image/jpeg', buffer: photo });
   await page.getByRole('button', { name: t('Admin.product.photoUpload') }).click();
   await expect(page).toHaveURL(/done=photo/);
+  // A second photo for the gallery.
+  const extraForm = page.locator('form:has(#extra-photo-file)');
+  await extraForm.locator('#extra-photo-file').setInputFiles({ name: 'coffee-2.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await extraForm.getByRole('button', { name: t('Admin.product.photoUpload') }).click();
+  await expect(page).toHaveURL(/done=photo/);
+  await expect(page.getByRole('button', { name: t('Admin.product.morePhotoRemove', { number: 2 }) })).toBeVisible();
   slug = await page.locator('[name=slug]').inputValue();
   await page.goto(`/en/products/${slug}`);
   await expect(main(page).getByRole('heading', { name })).toBeVisible();
   await expect(main(page).locator('img').first()).toHaveAttribute('srcset', /\d+w/);
+  await main(page).getByRole('link', { name: t('Catalog.showPhoto', { number: 2 }) }).click();
+  await expect(page).toHaveURL(/#photo-2$/);
+  await expect(main(page).getByRole('img', { name: t('Catalog.photoNumber', { name, number: 2, total: 2 }) })).toBeInViewport();
 
   // A shopper orders 2 packs: they come off the counted stock.
   const number = await shopperOrders(browser, baseURL!, 2);

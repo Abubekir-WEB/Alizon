@@ -9,7 +9,7 @@ import { deliverySlots, deliverySlotZones, deliveryZones, deliveryZoneTranslatio
 import { routing } from '@/i18n/routing';
 import { type LocalDate, localDate, localEndMinute, localMinuteOfDay } from '@/lib/addis-time';
 import { PLACE_HOLDING_STATUSES } from '@/lib/order-status';
-import { availableSlots, SLOT_DAYS_AHEAD, shownDaysEnd } from '@/lib/delivery-rules';
+import { availableSlots, orderingClosesAt, SLOT_DAYS_AHEAD, shownDaysEnd } from '@/lib/delivery-rules';
 import { searchTokens } from '@/lib/search-normalize';
 import type { Tx } from './audit';
 
@@ -43,6 +43,8 @@ export type DeliverySlotOption = {
   endMinute: number;
   /** Orders the slot can still take. */
   placesLeft: number;
+  /** When it stops taking orders (its cutoff), ISO 8601. */
+  closesAt: string;
 };
 
 const localeContext = z.object({ locale: z.enum(routing.locales) });
@@ -219,8 +221,26 @@ export async function getDeliveryOptions(
       startMinute: localMinuteOfDay(slot.startsAt),
       endMinute: localEndMinute(slot.startsAt, slot.endsAt),
       placesLeft: slot.capacity - slot.placesTaken,
+      closesAt: orderingClosesAt(slot).toISOString(),
     })),
   };
+}
+
+/** `today`: the Addis Ababa date when this was worked out (for "Today" and "Tomorrow"). */
+export type NextDelivery = { zoneName: string; slot: DeliverySlotOption | null; today: LocalDate };
+
+/**
+ * The delivery promise (Milestone 8.6): the first delivery time a shopper in
+ * the area `zoneId` can still choose, or no slot when none is open in the
+ * days shown. Null when the area isn't served. Pages use the cached wrapper.
+ */
+export async function nextDelivery(
+  input: { zoneId: unknown },
+  context: { locale: Locale; now?: Date },
+): Promise<NextDelivery | null> {
+  const now = context.now ?? new Date();
+  const options = await getDeliveryOptions(input, { ...context, now });
+  return options && { zoneName: options.zone.name, slot: options.slots[0] ?? null, today: localDate(now) };
 }
 
 /**

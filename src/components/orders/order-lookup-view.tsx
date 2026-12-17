@@ -17,7 +17,8 @@ export async function OrderLookupView({ link }: { link?: LinkProblem }) {
   const tLink = await getTranslations('TrackLink');
   return (
     <>
-      <ShopHeader path="/orders" />
+      {/* No delivery line: it streams, and a plain form post to a streaming page shows a blank screen. */}
+      <ShopHeader path="/orders" deliveryLine={false} />
       <PageMain className="mx-auto max-w-xl px-4 pb-12 pt-4">
         <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
         {link && (

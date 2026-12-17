@@ -35,6 +35,19 @@ Step 2 (filters, sort, best sellers), 2026-12-17:
   so the home page doesn't load the Add button's script before then.
 - Options that would change nothing are hidden (brand, organic and local until products have them).
 
+Step 3 (product page, delivery promise), 2026-12-17:
+- **Extra photos** are in `product_images` (migration `0009_product_images.sql`), in the order they
+  were added (no position column); the main photo stays `products.image_key`. Up to 4 extra.
+- **The delivery line is in the shop header** (home, products, search, cart, checkout, order pages),
+  not in the buy box. The home page changed from `ensureStatic = 'navigation'` to `'prefetch'` (its
+  HTML and link prefetches stay static; only the line renders per request). Category, product and
+  not-found pages stay fully static and leave the line out, and so does "Find your order": a form
+  posted there without JavaScript would get a blank screen from a streaming page.
+- **Without an area** the line says delivery is across Jimma and the area is chosen at checkout; it
+  links to the checkout's area choice only when the cart has something (checkout needs a cart).
+- **The cart's countdown** ("Order within …") comes with step 4 (cart).
+- The buy box layout is unchanged (the Add bar is already sticky at the bottom on phones).
+
 ## 0. Things to know before reading
 
 1. **There is no Milestone 8.5 commit.** `git log` ends at `0565a3f` (Milestone 8). If 8.5 was

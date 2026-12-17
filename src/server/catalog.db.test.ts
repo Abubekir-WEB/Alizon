@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { applyMigrations } from '@/db/apply-migrations';
 import { closeDb, getDb } from '@/db/client';
@@ -30,6 +30,9 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
   beforeAll(async () => {
     await applyMigrations(testDatabaseUrl);
     await seedCatalog(getDb());
+    // Products the admin end-to-end test made ("e2e-…") stay until its next run; hidden
+    // here so the counts below are the sample catalog's. (They may have orders: not deleted.)
+    await getDb().update(products).set({ isActive: false }).where(like(products.slug, 'e2e-%'));
   }, 120_000);
 
   afterAll(async () => {

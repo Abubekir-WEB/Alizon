@@ -33,7 +33,11 @@
     "emptyCategory": "No products in this category yet.",
     "oldPrice": "Was {price}",
     "save": "Save {amount}",
-    "outOfStock": "Out of stock"
+    "outOfStock": "Out of stock",
+    "photos": "Photos",
+    "photoNumber": "{name}, photo {number} of {total}",
+    "showPhoto": "Show photo {number}",
+    "moreFrom": "More from {category}"
   },
   "Size": {
     "g": "{amount} g",
@@ -730,7 +734,9 @@
         "image_missing": "Choose a photo first.",
         "image_storage": "Photo storage isn't set up on this server. Nothing was saved.",
         "failed": "Something went wrong and nothing was saved. Please try again.",
-        "not_found": "This product can't get a photo now (it may be deleted)."
+        "not_found": "This product can't get a photo now (it may be deleted).",
+        "too_many_photos": "This product has 5 photos already. Remove one first.",
+        "main_photo_first": "Add the main photo first."
       },
       "state": "In the shop",
       "hideHint": "A hidden product stays in old orders but can't be bought.",
@@ -747,7 +753,11 @@
       "brand": "Brand (optional)",
       "brandHint": "As printed on the pack. Leave it empty for loose produce. Shoppers can filter by brand.",
       "organic": "Organic",
-      "local": "Grown or made in Ethiopia"
+      "local": "Grown or made in Ethiopia",
+      "morePhotos": "More photos (up to {max})",
+      "morePhotoAdd": "Add another photo",
+      "morePhotoAlt": "Photo {number}",
+      "morePhotoRemove": "Remove photo {number}"
     },
     "stock": {
       "title": "Stock",
@@ -1404,5 +1414,12 @@
   },
   "ProductsPage": {
     "title": "All products"
+  },
+  "DeliveryLine": {
+    "next": "Next delivery: {day}, {time}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "none": "No free delivery times for {area} in the next 7 days",
+    "chooseAreaLater": "We deliver across Jimma. Choose your area at checkout."
   }
 }

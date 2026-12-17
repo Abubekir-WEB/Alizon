@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 import { Link, type LocalizedHref } from '@/i18n/navigation';
 import { CartLink } from './cart-link';
+import { DeliveryLine, DeliveryLineSkeleton } from './delivery-line';
 import { HelpMenu } from './help-menu';
 import { LanguageMenu } from './language-menu';
 import { SearchForm } from './search-form';
@@ -17,13 +18,19 @@ type ShopHeaderProps = {
   path: LocalizedHref | Promise<LocalizedHref>;
   /** The search page passes the current query to fill in the search field. */
   searchQuery?: Promise<string>;
+  /**
+   * The next-delivery line reads the area cookie, so it renders per request.
+   * Fully static pages (category, product, and the not-found page they share) leave it out.
+   */
+  deliveryLine?: boolean;
 };
 
 /**
  * The one header on every shop page (DESIGN.md §4): wordmark, language menu,
- * help menu, cart button, then search and the shopping helper's Talk button.
+ * help menu, cart button, then search and the shopping helper's Talk button,
+ * and the next delivery time for the shopper's area.
  */
-export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
+export function ShopHeader({ path, searchQuery, deliveryLine = true }: ShopHeaderProps) {
   const t = useTranslations('Header');
 
   return (
@@ -57,7 +64,7 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
         </div>
       </div>
       {/* Talk sits by search, not in the row above: four items there overflow a 360px phone in Oromoo. */}
-      <div className="mx-auto flex max-w-5xl gap-2 px-4 pb-3">
+      <div className="mx-auto flex max-w-5xl gap-2 px-4 pb-1">
         <div className="min-w-0 flex-1">
           {searchQuery ? (
             <Suspense fallback={<SearchForm />}>
@@ -68,6 +75,14 @@ export function ShopHeader({ path, searchQuery }: ShopHeaderProps) {
           )}
         </div>
         <VoiceButton />
+      </div>
+      {/* The delivery promise depends on the area cookie: rendered on request, after the static header. */}
+      <div className="mx-auto max-w-5xl px-4 pb-2">
+        {deliveryLine && (
+          <Suspense fallback={<DeliveryLineSkeleton />}>
+            <DeliveryLine />
+          </Suspense>
+        )}
       </div>
     </header>
   );

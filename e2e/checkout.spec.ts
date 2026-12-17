@@ -290,7 +290,8 @@ test('a product that is out of stock cannot be added or ordered', async ({ page,
   const t = translator('en');
   await page.goto(`/en/products/${greenCoffee.slug}`);
   await expect(main(page).getByText(t('Catalog.outOfStock'))).toBeVisible();
-  await expect(visibleTour(page, 'add-to-cart')).toHaveCount(0);
+  // No Add bar for it (the related products below have their own Add buttons).
+  await expect(page.getByRole('button', { name: t('AddToCart.addToCart') })).toHaveCount(0);
 
   // A cart from before it sold out: the cart says so, and checkout leaves it out.
   const ids = await productIds([greenCoffee.slug, onions.slug]);

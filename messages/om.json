@@ -33,7 +33,11 @@
     "emptyCategory": "Gosa kana keessa ammaaf oomishni hin jiru.",
     "oldPrice": "Gatii duraanii {price}",
     "save": "{amount} qusadhu",
-    "outOfStock": "Ammaaf dhumeera"
+    "outOfStock": "Ammaaf dhumeera",
+    "photos": "Suuraalee",
+    "photoNumber": "{name}, suuraa {total} keessaa {number}ffaa",
+    "showPhoto": "Suuraa {number} agarsiisi",
+    "moreFrom": "Dabalata {category} keessaa"
   },
   "Size": {
     "g": "{amount} g",
@@ -730,7 +734,9 @@
         "image_missing": "Jalqaba suuraa filadhaa.",
         "image_storage": "Kuusaan suuraa sarvarii kana irratti hin qophoofne. Homtuu hin olkaa'amne.",
         "failed": "Rakkoon uumameera, homtuu hin olkaa'amne. Maaloo irra deebi'aa yaalaa.",
-        "not_found": "Oomishni kun amma suuraa fudhachuu hin danda'u (haqamee ta'uu danda'a)."
+        "not_found": "Oomishni kun amma suuraa fudhachuu hin danda'u (haqamee ta'uu danda'a).",
+        "too_many_photos": "Oomishni kun suuraa 5 qaba. Dura tokko haqi.",
+        "main_photo_first": "Dura suuraa ijoo dabali."
       },
       "state": "Suuqii keessa",
       "hideHint": "Oomishni dhokate ajajawwan duraanii keessa tura, garuu bitamuu hin danda'u.",
@@ -747,7 +753,11 @@
       "brand": "Mallattoo daldalaa (filannoo)",
       "brandHint": "Akka paakeejii irratti barreeffametti. Oomisha hin maramneef duwwaa dhiisi. Maamiltoonni mallattoo daldalaatiin calaluu danda'u.",
       "organic": "Orgaanikii",
-      "local": "Itoophiyaatti kan biqile ykn oomishame"
+      "local": "Itoophiyaatti kan biqile ykn oomishame",
+      "morePhotos": "Suuraalee dabalataa (hanga {max})",
+      "morePhotoAdd": "Suuraa biraa dabali",
+      "morePhotoAlt": "Suuraa {number}",
+      "morePhotoRemove": "Suuraa {number} haqi"
     },
     "stock": {
       "title": "Kuusaa",
@@ -1388,7 +1398,11 @@
       "emptyCategory": "needs native review",
       "oldPrice": "needs native review",
       "save": "needs native review",
-      "outOfStock": "needs native review"
+      "outOfStock": "needs native review",
+      "photos": "needs native review",
+      "photoNumber": "needs native review",
+      "showPhoto": "needs native review",
+      "moreFrom": "needs native review"
     },
     "Size": {
       "g": "needs native review",
@@ -2085,7 +2099,9 @@
           "image_missing": "needs native review",
           "image_storage": "needs native review",
           "failed": "needs native review",
-          "not_found": "needs native review"
+          "not_found": "needs native review",
+          "too_many_photos": "needs native review",
+          "main_photo_first": "needs native review"
         },
         "state": "needs native review",
         "hideHint": "needs native review",
@@ -2102,7 +2118,11 @@
         "brand": "needs native review",
         "brandHint": "needs native review",
         "organic": "needs native review",
-        "local": "needs native review"
+        "local": "needs native review",
+        "morePhotos": "needs native review",
+        "morePhotoAdd": "needs native review",
+        "morePhotoAlt": "needs native review",
+        "morePhotoRemove": "needs native review"
       },
       "stock": {
         "title": "needs native review",
@@ -2759,6 +2779,13 @@
     },
     "ProductsPage": {
       "title": "needs native review"
+    },
+    "DeliveryLine": {
+      "next": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "none": "needs native review",
+      "chooseAreaLater": "needs native review"
     }
   },
   "Suggest": {
@@ -2812,5 +2839,12 @@
   },
   "ProductsPage": {
     "title": "Oomishaalee hunda"
+  },
+  "DeliveryLine": {
+    "next": "Geessuu itti aanu: {day}, {time}",
+    "today": "Har'a",
+    "tomorrow": "Boru",
+    "none": "Guyyoota 7 itti aanan keessatti {area}f yeroon geessuu duwwaa hin jiru",
+    "chooseAreaLater": "Jimmaa guutuutti ni geessina. Naannoo kee yeroo ajajattu filadhu."
   }
 }

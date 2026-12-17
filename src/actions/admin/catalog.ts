@@ -17,7 +17,7 @@ import {
   MAX_CSV_LENGTH,
   previewProductImport,
 } from '@/server/admin/product-import';
-import { removeProductPhoto } from '@/server/admin/product-photos';
+import { removeExtraPhoto, removeProductPhoto } from '@/server/admin/product-photos';
 import { adjustStock, type BulkRowInput, bulkUpdateProducts } from '@/server/admin/stock';
 import { CATALOG_TAG } from '@/server/catalog-cache';
 import { formLocale, formText } from '../request';
@@ -157,6 +157,19 @@ export async function removePhotoAction(formData: FormData): Promise<void> {
   const id = formText(formData, 'productId');
   const result = await attemptAdminWork(locale, 'removePhotoAction', (context) =>
     removeProductPhoto({ productId: id }, context),
+  );
+  if (result.status === 'done') {
+    updateTag(CATALOG_TAG);
+    adminRedirect(locale, `/admin/products/${id}`, { done: 'photo_removed' });
+  }
+  adminRedirect(locale, `/admin/products/${id}`, { form: 'photo', problem: result.status === 'failed' ? 'failed' : 'not_found' });
+}
+
+export async function removeExtraPhotoAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const id = formText(formData, 'productId');
+  const result = await attemptAdminWork(locale, 'removeExtraPhotoAction', (context) =>
+    removeExtraPhoto({ productId: id, photoId: formText(formData, 'photoId') }, context),
   );
   if (result.status === 'done') {
     updateTag(CATALOG_TAG);

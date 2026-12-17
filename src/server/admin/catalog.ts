@@ -5,7 +5,15 @@ import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { isUniqueViolation } from '@/db/connection-error';
-import { adminUsers, categories, categoryTranslations, products, productTranslations, stockAdjustments } from '@/db/schema';
+import {
+  adminUsers,
+  categories,
+  categoryTranslations,
+  productImages,
+  products,
+  productTranslations,
+  stockAdjustments,
+} from '@/db/schema';
 import {
   checkCategoryText,
   checkProductText,
@@ -217,6 +225,8 @@ export type AdminProduct = {
   stockQuantity: number | null;
   searchAliases: string;
   imageKey: string | null;
+  /** Gallery photos after the main one, oldest first. */
+  extraPhotos: { id: number; imageKey: string }[];
   brand: string | null;
   isOrganic: boolean;
   isLocal: boolean;
@@ -238,7 +248,7 @@ export async function getAdminProduct(input: unknown, context: AdminCatalogConte
   const db = getDb();
   const [product] = await db.select().from(products).where(eq(products.id, parsed.data.id));
   if (!product) return null;
-  const [translations, history] = await Promise.all([
+  const [translations, history, extraPhotos] = await Promise.all([
     db
       .select({
         locale: productTranslations.locale,
@@ -262,6 +272,11 @@ export async function getAdminProduct(input: unknown, context: AdminCatalogConte
       .where(eq(stockAdjustments.productId, product.id))
       .orderBy(desc(stockAdjustments.createdAt), desc(stockAdjustments.id))
       .limit(20),
+    db
+      .select({ id: productImages.id, imageKey: productImages.imageKey })
+      .from(productImages)
+      .where(eq(productImages.productId, product.id))
+      .orderBy(asc(productImages.id)),
   ]);
   return {
     id: product.id,
@@ -274,6 +289,7 @@ export async function getAdminProduct(input: unknown, context: AdminCatalogConte
     stockQuantity: product.stockQuantity,
     searchAliases: product.searchAliases,
     imageKey: product.imageKey,
+    extraPhotos,
     brand: product.brand,
     isOrganic: product.isOrganic,
     isLocal: product.isLocal,

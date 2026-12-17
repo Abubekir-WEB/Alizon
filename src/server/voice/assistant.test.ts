@@ -72,7 +72,7 @@ vi.mock('@/server/delivery', () => ({
   chooseDeliveryZone: vi.fn(async ({ zoneId }: { zoneId: number }) => (zoneId === 4 ? { status: 'chosen', zone: ZONE } : { status: 'unavailable' })),
   getDeliveryOptions: vi.fn(async () => ({
     zone: ZONE,
-    slots: [{ id: 11, startsAt: '', endsAt: '', date: '2026-12-17', startMinute: 540, endMinute: 660, placesLeft: 4 }],
+    slots: [{ id: 11, startsAt: '', endsAt: '', date: '2026-12-17', startMinute: 540, endMinute: 660, placesLeft: 4, closesAt: '' }],
   })),
 }));
 

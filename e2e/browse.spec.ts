@@ -1,11 +1,14 @@
 import { expect, type Page, test } from '@playwright/test';
-import { SEED_CATEGORIES, SEED_PRODUCTS } from '../src/db/seed/data';
+import { SEED_CATEGORIES, SEED_PRODUCTS, SEED_ZONES } from '../src/db/seed/data';
 import { routing } from '../src/i18n/routing';
 import { formatEtb } from '../src/lib/money';
 import { expectNoSidewaysScroll, translator } from './helpers';
+import { closeTestDatabase, zoneIds } from './test-database';
 
 // Browse (Milestone 8.6): sort, filters, the filters in use as chips, and
 // "Show more", all plain links and a GET form (no client JavaScript).
+
+test.afterAll(closeTestDatabase);
 
 const main = (page: Page) => page.getByRole('main');
 const cardNames = (page: Page) => main(page).getByRole('list').last().getByRole('heading', { level: 2 });
@@ -60,4 +63,22 @@ test('"Show more" adds the next products, with the count in the address', async 
   // The sample catalog, plus any product another test is adding at the same time.
   expect(await cardNames(page).count()).toBeGreaterThanOrEqual(SEED_PRODUCTS.length);
   await expect(main(page).getByRole('link', { name: t('Browse.showMore') })).toHaveCount(0);
+});
+
+test('the header promises the next delivery for the chosen area, in every language', async ({ page, baseURL }) => {
+  const header = page.getByRole('banner');
+  await page.goto('/en');
+  await expect(header).toContainText(translator('en')('DeliveryLine.chooseAreaLater'));
+
+  const zone = SEED_ZONES[0].slug;
+  const ids = await zoneIds([zone]);
+  await page.context().addCookies([{ name: 'alizon_zone', value: String(ids[zone]), url: baseURL! }]);
+  for (const locale of routing.locales) {
+    const t = translator(locale);
+    await page.goto(`/${locale}`);
+    // "Next delivery: Tomorrow, Morning 3:00–5:00": the day and time depend on the clock.
+    const before = t('DeliveryLine.next', { day: '§', time: '' }).split('§')[0];
+    await expect(header.getByText(before)).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  }
 });

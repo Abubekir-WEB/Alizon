@@ -38,7 +38,8 @@ export async function POST(request: Request): Promise<Response> {
   const bytes = file instanceof File && file.size > 0 ? new Uint8Array(await file.arrayBuffer()) : null;
 
   try {
-    const result = await uploadProductPhoto({ productId, bytes }, await adminContext());
+    const extra = form.get('extra') === '1';
+    const result = await uploadProductPhoto({ productId, bytes, extra }, await adminContext());
     switch (result.status) {
       case 'done':
         revalidateTag(CATALOG_TAG, { expire: 0 });

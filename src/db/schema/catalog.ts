@@ -173,3 +173,21 @@ export const stockAdjustments = pgTable(
     index('stock_adjustments_product_idx').on(t.productId, t.createdAt),
   ],
 );
+
+/**
+ * A product's extra photos (Milestone 8.6), shown after the main one
+ * (`products.image_key`) in the product page's gallery. Removing one deletes
+ * the row; the stored files are kept, as for the main photo.
+ */
+export const productImages = pgTable(
+  'product_images',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    imageKey: text('image_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('product_images_product_idx').on(t.productId, t.id)],
+);

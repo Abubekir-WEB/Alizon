@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { Locale } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { adjustStockAction, productStateAction, removePhotoAction } from '@/actions/admin/catalog';
+import { adjustStockAction, productStateAction, removeExtraPhotoAction, removePhotoAction } from '@/actions/admin/catalog';
 import { adminContext, requireAdmin } from '@/actions/admin/session';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { Field } from '@/components/admin/field';
@@ -22,6 +22,7 @@ import { productImage } from '@/lib/image-url';
 import { formatEtb } from '@/lib/money';
 import { can } from '@/server/admin/permissions';
 import { type AdminProduct, getAdminProduct, listCategoryOptions } from '@/server/admin/catalog';
+import { MAX_EXTRA_PHOTOS } from '@/server/admin/product-photos';
 import { MAX_UPLOAD_BYTES } from '@/server/images/process';
 import { STOCK_REASONS } from '@/server/admin/stock';
 
@@ -31,7 +32,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const DONE = ['created', 'saved', 'stock', 'photo', 'photo_removed', 'hide', 'show', 'delete', 'restore'] as const;
-const PHOTO_PROBLEMS = ['image_type', 'image_too_large', 'image_missing', 'image_storage', 'failed', 'not_found'] as const;
+const PHOTO_PROBLEMS = [
+  'image_type',
+  'image_too_large',
+  'image_missing',
+  'image_storage',
+  'failed',
+  'not_found',
+  'too_many_photos',
+  'main_photo_first',
+] as const;
 const sectionClass = 'flex flex-col gap-3 rounded-card border border-border bg-surface p-4';
 const disclosure =
   'flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-primary [&::-webkit-details-marker]:hidden';
@@ -286,6 +296,53 @@ async function PhotoSection({ product, query, locale }: SectionProps) {
             {t('product.photoRemove')}
           </SubmitButton>
         </form>
+      )}
+      {photo && (
+        <>
+          <h3 className="mt-2 font-semibold">{t('product.morePhotos', { max: MAX_EXTRA_PHOTOS })}</h3>
+          {product.extraPhotos.length > 0 && (
+            <ul className="flex flex-wrap gap-3">
+              {product.extraPhotos.map((extra, index) => (
+                <li key={extra.id} className="flex flex-col items-center">
+                  <div className="flex size-24 items-center justify-center overflow-hidden rounded-card bg-background">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- already a sized WebP file */}
+                    <img
+                      src={productImage(extra.imageKey).src}
+                      width={96}
+                      height={96}
+                      alt={t('product.morePhotoAlt', { number: index + 2 })}
+                      className="size-full object-contain"
+                    />
+                  </div>
+                  <form action={removeExtraPhotoAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="productId" value={product.id} />
+                    <input type="hidden" name="photoId" value={extra.id} />
+                    <SubmitButton className={textLink} sending={t('sending')}>
+                      {t('product.morePhotoRemove', { number: index + 2 })}
+                    </SubmitButton>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          {product.extraPhotos.length < MAX_EXTRA_PHOTOS && (
+            <form action="/api/admin/images" method="post" encType="multipart/form-data" className="flex flex-col gap-3">
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="productId" value={product.id} />
+              <input type="hidden" name="extra" value="1" />
+              <PhotoInput
+                id="extra-photo-file"
+                label={t('product.morePhotoAdd')}
+                hint={t('product.photoHint', { max: maxMegabytes })}
+                shrinking={t('product.photoShrinking')}
+              />
+              <button type="submit" className={outlineButton}>
+                {t('product.photoUpload')}
+              </button>
+            </form>
+          )}
+        </>
       )}
     </section>
   );
