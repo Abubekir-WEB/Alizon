@@ -77,8 +77,26 @@ describe('Gemini provider', () => {
     expect(result.mimeType).toBe('audio/wav');
     expect(Buffer.from(result.audio).toString()).toBe('RIFF');
     expect(body()).toMatchObject({ model: 'tts', response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: 'Kore' }] } });
+    expect(JSON.stringify(body())).not.toContain('sample_rate'); // Google answers 400 to it on the 3.x speech models
     expect(speech.voiceLocales).toEqual(['am', 'en']);
     expect(speech.listenLocales).toEqual(['am', 'en']);
     await expect(speech.synthesize({ text: 'Akkam', locale: 'om' })).rejects.toBeInstanceOf(ProviderFailed);
+  });
+
+  it('puts a WAV header on the raw 24 kHz audio older speech models return', async () => {
+    const pcm = Buffer.from([1, 0, 2, 0]).toString('base64');
+    const { speech } = setup(steps([{ type: 'model_output', content: [{ type: 'audio', data: pcm, mime_type: 'audio/L16;codec=pcm;rate=24000' }] }]));
+    const { audio } = await speech.synthesize({ text: 'Hello', locale: 'en' });
+    const wav = Buffer.from(audio);
+    expect(wav.subarray(0, 4).toString()).toBe('RIFF');
+    expect(wav.readUInt32LE(24)).toBe(24_000);
+    expect(wav.subarray(44)).toEqual(Buffer.from([1, 0, 2, 0]));
+  });
+
+  it('leaves audio that is already WAV alone, whatever its label says', async () => {
+    const riff = Buffer.from('RIFF....WAVE').toString('base64');
+    const { speech } = setup(steps([{ type: 'model_output', content: [{ type: 'audio', data: riff, mime_type: 'audio/wav;codec=pcm' }] }]));
+    const { audio } = await speech.synthesize({ text: 'Hello', locale: 'en' });
+    expect(Buffer.from(audio).toString()).toBe('RIFF....WAVE');
   });
 });

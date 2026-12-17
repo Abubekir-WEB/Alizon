@@ -32,7 +32,8 @@ vi.mock('@/server/rate-limit', () => ({
   consumeRateLimits: async () => ({ allowed: true }),
 }));
 vi.mock('@/server/catalog-cache', () => ({ getCachedProductVocabulary: async () => ['Rice'] }));
-vi.mock('@/server/voice/budget', () => ({ BudgetReached: class extends Error {}, chargeVoiceRequest: async () => {}, pauseVoice: () => {} }));
+const fake = vi.hoisted(() => ({ charges: 0, synthesize: undefined as undefined | (() => Promise<never>) }));
+vi.mock('@/server/voice/budget', () => ({ BudgetReached: class extends Error {}, chargeVoiceRequest: async () => void fake.charges++, pauseVoice: () => {} }));
 vi.mock('@/server/voice/config', () => ({
   voiceConfigured: () => true,
   voiceProviders: () => ({
@@ -40,7 +41,7 @@ vi.mock('@/server/voice/config', () => ({
       listenLocales: ['am', 'en'],
       voiceLocales: ['am', 'en'],
       transcribe: async () => ({ text: `my phone is ${PHONE}, order ${ORDER}, I live at ${ADDRESS}` }),
-      synthesize: async () => ({ audio: new TextEncoder().encode('RIFF-secret-audio'), mimeType: 'audio/wav' }),
+      synthesize: async () => (fake.synthesize ? fake.synthesize() : { audio: new TextEncoder().encode('RIFF-secret-audio'), mimeType: 'audio/wav' }),
     },
     llm: {
       generate: async () => ({ text: `Delivered to ${ADDRESS}.`, calls: [], steps: [] }),
@@ -116,5 +117,23 @@ describe('voice routes keep personal data out of the logs', () => {
     expect((await send(form('en', 10), 'cross-site')).status).toBe(403);
     expect((await send(form('om', 10))).status).toBe(400);
     expect((await send(form('en', 1024 * 1024 + 1))).status).toBe(413);
+  });
+});
+
+describe('/api/voice/tts after Google refuses speech (429)', () => {
+  it('stays silent for a while without calling Google or charging the budget', async () => {
+    const { POST } = await import('./tts/route');
+    const { ProviderBusy } = await import('@/server/voice/provider');
+    let calls = 0;
+    fake.synthesize = async () => {
+      calls++;
+      throw new ProviderBusy();
+    };
+    fake.charges = 0;
+    expect((await POST(json('/api/voice/tts', { locale: 'en', text: 'Rice added.' }))).status).toBe(503);
+    expect((await POST(json('/api/voice/tts', { locale: 'en', text: 'Your cart has 2 items.' }))).status).toBe(503);
+    expect(calls).toBe(1);
+    expect(fake.charges).toBe(1);
+    fake.synthesize = undefined;
   });
 });

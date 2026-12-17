@@ -36,6 +36,27 @@ const MAX_VOCABULARY = 1000;
 type Step = { type?: string; id?: string; name?: string; arguments?: unknown; content?: unknown };
 type Content = { type?: string; text?: unknown; data?: unknown; mime_type?: unknown };
 
+/** Raw 16-bit mono PCM ("audio/L16;rate=24000") gets a WAV header; a WAV stays as it is. */
+function asWav(bytes: Uint8Array, mime: unknown): Uint8Array {
+  const isWav = Buffer.from(bytes.subarray(0, 4)).toString('latin1') === 'RIFF';
+  if (isWav || typeof mime !== 'string' || !/l16|pcm/i.test(mime)) return bytes;
+  const rate = Number(/rate=(\d+)/i.exec(mime)?.[1] ?? 24_000);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + bytes.length, 4);
+  header.write('WAVEfmt ', 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(bytes.length, 40);
+  return Buffer.concat([header, bytes]);
+}
+
 export function geminiProviders(options: GeminiOptions): { speech: SpeechProvider; llm: VoiceLLMProvider } {
   const doFetch = options.fetch ?? fetch;
   const timeoutMs = options.timeoutMs ?? 10_000;
@@ -97,13 +118,13 @@ export function geminiProviders(options: GeminiOptions): { speech: SpeechProvide
       const steps = await interact({
         model: options.ttsModel,
         input: [{ type: 'user_input', content: [{ type: 'text', text }] }],
-        // WAV by default (no MP3 or Opus is offered); 16 kHz is two thirds of the default 24 kHz's size.
-        response_format: { type: 'audio', sample_rate: 16_000 },
+        // No sample_rate: the 3.x speech models reject it (400). They answer with WAV; older ones with raw 24 kHz PCM.
+        response_format: { type: 'audio' },
         generation_config: { speech_config: [{ voice: options.ttsVoice }] },
       });
       const audio = outputs(steps, 'audio').at(-1);
       if (typeof audio?.data !== 'string') throw new ProviderFailed('bad_response');
-      return { audio: new Uint8Array(Buffer.from(audio.data, 'base64')), mimeType: 'audio/wav' };
+      return { audio: asWav(new Uint8Array(Buffer.from(audio.data, 'base64')), audio.mime_type), mimeType: 'audio/wav' };
     },
   };
 

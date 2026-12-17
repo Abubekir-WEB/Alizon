@@ -22,6 +22,11 @@ appendix for what carries over).
 - **Rate limits**: recordings and spoken replies share `voice-speech-session` (40 per 10 minutes)
   instead of `tts-session`.
 - **Evaluation reports** go to `docs/voice-eval-<locale>.md`, one per language.
+- **Spoken replies (2026-12-17):** model `gemini-3.8-flash-tts` at Google's default 24 kHz, not
+  `gemini-3.8-flash-lite-tts` at 16 kHz: the 3.x speech models answer 400 to a sample rate, and the
+  lite one allows only 10 replies a day on the free tier. About 240 KB per 5 s instead of 160 KB.
+  Raw PCM from older models gets a WAV header. Google's 429 on speech silences replies for 10
+  minutes (no calls, nothing charged) and leaves the rest of the helper on.
 
 ## 1. What the Gemini docs say (read 2026-12-16)
 

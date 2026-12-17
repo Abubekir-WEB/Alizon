@@ -35,7 +35,7 @@ export function voiceProviders(): { speech: SpeechProvider; llm: VoiceLLMProvide
     base: (voiceTestMode() && text('GEMINI_API_BASE').replace(/\/+$/, '')) || GEMINI_BASE,
     sttModel: text('GEMINI_STT_MODEL') || 'gemini-transcribe-1',
     llmModel: text('GEMINI_LLM_MODEL') || 'gemini-3.5-flash-lite',
-    ttsModel: text('GEMINI_TTS_MODEL') || 'gemini-3.8-flash-lite-tts',
+    ttsModel: text('GEMINI_TTS_MODEL') || 'gemini-3.8-flash-tts',
     ttsVoice: text('GEMINI_TTS_VOICE') || 'Kore',
   });
   return providers;

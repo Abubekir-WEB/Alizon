@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { logError } from '@/server/log-error';
 import { RATE_LIMITS } from '@/server/rate-limit';
-import { BudgetReached, chargeVoiceRequest, pauseVoice } from '@/server/voice/budget';
+import { BudgetReached, chargeVoiceRequest } from '@/server/voice/budget';
 import { voiceConfigured, voiceProviders } from '@/server/voice/config';
 import { ProviderBusy, ProviderFailed } from '@/server/voice/provider';
 import { redactPersonalData } from '@/server/voice/redact';
@@ -17,6 +17,9 @@ const MAX_TEXT = 300;
 const CACHE_SIZE = 100;
 // shortcut: per server instance, not shared; fine at this traffic, a shared store if replies repeat across many instances.
 const spoken = new Map<string, Uint8Array>();
+/** After Google's 429 on speech, replies stay silent this long, without calling or charging the budget (per instance). */
+const SPEECH_PAUSE_MS = 10 * 60 * 1000;
+let speechPausedUntil = 0;
 
 export async function POST(request: Request): Promise<Response> {
   if (!fromThisSite(request)) return answer({ error: 'forbidden' }, 403);
@@ -45,6 +48,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!(await voiceAllowed(sessionKey, [RATE_LIMITS.speechPerSession]))) return answer({ error: 'too_many' }, 429);
     let audio = spoken.get(key);
     if (!audio) {
+      if (Date.now() < speechPausedUntil) throw new ProviderBusy();
       await chargeVoiceRequest();
       audio = (await speech.synthesize({ text, locale })).audio;
       if (spoken.size >= CACHE_SIZE) spoken.delete(spoken.keys().next().value as string);
@@ -54,8 +58,9 @@ export async function POST(request: Request): Promise<Response> {
     return new Response(audio as BodyInit, { headers: { 'content-type': 'audio/wav', 'cache-control': 'private, max-age=3600' } });
   } catch (error) {
     const t = await getTranslations({ locale, namespace: 'Voice' });
+    // Pause speech only, not the helper: the speech model's free daily limit is far lower, and a reply without sound still reads fine.
     if (error instanceof ProviderBusy) {
-      pauseVoice();
+      if (Date.now() >= speechPausedUntil) speechPausedUntil = Date.now() + SPEECH_PAUSE_MS; // a refusal during the pause doesn't extend it
       return answer({ error: 'busy', reply: t('errors.busy') }, 503);
     }
     if (error instanceof BudgetReached) return answer({ error: 'budget', reply: t('errors.budget') }, 503);
