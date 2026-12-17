@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addisDateTimeToUtc,
+  type BannerTiming,
+  chooseBanner,
+  displayStatus,
+  isShowing,
+  nextChangeAt,
+  overlaps,
+  pickText,
+} from './banners';
+
+// Addis Ababa is UTC+3 all year: 00:00 there is 21:00 UTC the day before.
+const addis = (text: string) => {
+  const instant = addisDateTimeToUtc(text);
+  if (!instant) throw new Error(text);
+  return instant;
+};
+
+let nextId = 1;
+function banner(overrides: Partial<BannerTiming> = {}): BannerTiming {
+  return {
+    id: nextId++,
+    placement: 'home_hero',
+    status: 'scheduled',
+    override: 'none',
+    priority: 0,
+    startsAt: addis('2026-09-11T00:00'),
+    endsAt: addis('2026-09-12T00:00'),
+    ...overrides,
+  };
+}
+
+describe('Addis Ababa times typed by staff', () => {
+  it('reads the shop clock, not UTC', () => {
+    expect(addis('2026-09-11T00:00').toISOString()).toBe('2026-09-10T21:00:00.000Z');
+    expect(addis('2026-09-11T06:30').toISOString()).toBe('2026-09-11T03:30:00.000Z');
+    expect(addis('2026-12-31T23:59').toISOString()).toBe('2026-12-31T20:59:00.000Z');
+  });
+
+  it('refuses times that are not on the calendar', () => {
+    for (const text of ['2026-02-30T10:00', '2026-09-11T24:00', '2026-09-11T10:60', '2026-09-11', '11/09/2026 10:00', '']) {
+      expect(addisDateTimeToUtc(text), text).toBeNull();
+    }
+  });
+});
+
+describe('when a banner shows', () => {
+  const live = banner();
+
+  it('starts exactly at its start time, Addis Ababa clock', () => {
+    expect(isShowing(live, new Date(addis('2026-09-11T00:00').getTime() - 1))).toBe(false);
+    expect(isShowing(live, addis('2026-09-11T00:00'))).toBe(true);
+    // 22:00 UTC on 10 Sept is already 01:00 on 11 Sept in Addis Ababa.
+    expect(isShowing(live, new Date('2026-09-10T22:00:00Z'))).toBe(true);
+  });
+
+  it('hides exactly at its end time', () => {
+    expect(isShowing(live, new Date(addis('2026-09-12T00:00').getTime() - 1))).toBe(true);
+    expect(isShowing(live, addis('2026-09-12T00:00'))).toBe(false);
+    // 23:00 UTC on 11 Sept is 02:00 on 12 Sept in Addis Ababa: over.
+    expect(isShowing(live, new Date('2026-09-11T23:00:00Z'))).toBe(false);
+  });
+
+  it('never shows a draft or an archived banner, even forced on', () => {
+    const now = addis('2026-09-11T12:00');
+    expect(isShowing(banner({ status: 'draft' }), now)).toBe(false);
+    expect(isShowing(banner({ status: 'archived', override: 'force_on' }), now)).toBe(false);
+    expect(isShowing(banner({ status: 'draft', override: 'force_on' }), now)).toBe(false);
+  });
+
+  it('follows the owner: forced on outside its dates, forced off inside them', () => {
+    const before = addis('2026-09-01T12:00');
+    const during = addis('2026-09-11T12:00');
+    expect(isShowing(banner({ override: 'force_on' }), before)).toBe(true);
+    expect(isShowing(banner({ override: 'force_off' }), during)).toBe(false);
+  });
+});
+
+describe('the five statuses staff see', () => {
+  it('works out live and ended from the clock', () => {
+    const b = banner();
+    expect(displayStatus(b, addis('2026-09-10T23:59'))).toBe('scheduled');
+    expect(displayStatus(b, addis('2026-09-11T00:00'))).toBe('live');
+    expect(displayStatus(b, addis('2026-09-12T00:00'))).toBe('ended');
+    expect(displayStatus(banner({ status: 'draft' }), addis('2026-09-11T10:00'))).toBe('draft');
+    expect(displayStatus(banner({ status: 'archived' }), addis('2026-09-11T10:00'))).toBe('archived');
+    expect(displayStatus(banner({ override: 'force_on' }), addis('2026-09-20T10:00'))).toBe('live');
+  });
+});
+
+describe('one banner per place', () => {
+  const now = addis('2026-09-11T12:00');
+
+  it('shows the highest priority, then the latest start, then the newest', () => {
+    const low = banner({ priority: 10 });
+    const high = banner({ priority: 50 });
+    const later = banner({ priority: 50, startsAt: addis('2026-09-11T06:00') });
+    expect(chooseBanner([low, high], 'home_hero', now)).toBe(high);
+    expect(chooseBanner([low, high, later], 'home_hero', now)).toBe(later);
+    const twin = { ...later, id: later.id + 100 };
+    expect(chooseBanner([later, twin], 'home_hero', now)).toBe(twin);
+  });
+
+  it('puts a banner forced on first, whatever its priority', () => {
+    const forced = banner({ priority: 0, override: 'force_on', startsAt: addis('2026-10-01T00:00'), endsAt: addis('2026-10-02T00:00') });
+    expect(chooseBanner([banner({ priority: 100 }), forced], 'home_hero', now)).toBe(forced);
+  });
+
+  it('keeps places apart and skips banners not showing', () => {
+    const cart = banner({ placement: 'cart', priority: 100 });
+    const hidden = banner({ priority: 100, override: 'force_off' });
+    const draft = banner({ priority: 100, status: 'draft' });
+    const shown = banner({ priority: 1 });
+    expect(chooseBanner([cart, hidden, draft, shown], 'home_hero', now)).toBe(shown);
+    expect(chooseBanner([cart, hidden, draft, shown], 'checkout_side', now)).toBeNull();
+  });
+
+  it('finds approved banners of one place whose times overlap', () => {
+    const a = banner();
+    expect(overlaps(a, banner({ startsAt: addis('2026-09-11T23:00'), endsAt: addis('2026-09-13T00:00') }))).toBe(true);
+    // Touching ends don't overlap: one ends at the instant the other starts.
+    expect(overlaps(a, banner({ startsAt: addis('2026-09-12T00:00'), endsAt: addis('2026-09-13T00:00') }))).toBe(false);
+    expect(overlaps(a, banner({ placement: 'cart' }))).toBe(false);
+    expect(overlaps(a, a)).toBe(false);
+  });
+});
+
+describe('when the shown banner can next change', () => {
+  it('is the nearest future start or end of a banner the clock decides', () => {
+    const a = banner();
+    const b = banner({ startsAt: addis('2026-09-11T08:00'), endsAt: addis('2026-09-20T00:00') });
+    expect(nextChangeAt([a, b], addis('2026-09-10T12:00'))).toEqual(addis('2026-09-11T00:00'));
+    expect(nextChangeAt([a, b], addis('2026-09-11T00:00'))).toEqual(addis('2026-09-11T08:00'));
+    expect(nextChangeAt([a, b], addis('2026-09-11T09:00'))).toEqual(addis('2026-09-12T00:00'));
+    expect(nextChangeAt([a, b], addis('2026-09-25T00:00'))).toBeNull();
+  });
+
+  it('ignores drafts and banners the owner forced on or off', () => {
+    const now = addis('2026-09-10T12:00');
+    expect(nextChangeAt([banner({ status: 'draft' }), banner({ override: 'force_on' }), banner({ override: 'force_off' })], now)).toBeNull();
+  });
+});
+
+describe('a missing translation', () => {
+  const en = { title: 'Fresh for the new year', subtitle: null, buttonText: 'See groceries', imageAlt: null };
+  const am = { title: 'ለአዲስ ዓመት ትኩስ', subtitle: null, buttonText: 'ግሮሰሪ ይመልከቱ', imageAlt: null };
+
+  it('shows the language when it has text', () => {
+    expect(pickText({ en, am }, 'am')).toEqual({ ...am, lang: 'am' });
+  });
+
+  it('falls back to English, marked as English', () => {
+    expect(pickText({ en, am }, 'om')).toEqual({ ...en, lang: 'en' });
+  });
+
+  it('shows nothing without English', () => {
+    expect(pickText({ am }, 'om')).toBeNull();
+  });
+});

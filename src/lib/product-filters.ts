@@ -128,6 +128,28 @@ export function filtersQuery(filters: Filters, fixed: Record<string, string> = {
   return query.toString();
 }
 
+/**
+ * A banner's collection link (seasonal banners): "/products?organic=1&sort=best",
+ * "?organic=1" or "organic=1" → the query the all-products page understands, as
+ * filtersQuery() writes it ('' = all products). Paging is dropped. Null: not
+ * an address of that page.
+ */
+export function collectionQuery(text: string): string | null {
+  let query = text.trim();
+  if (query.length > 500 || query.includes('://')) return null;
+  if (query.startsWith('/')) {
+    const match = /^\/products\/?(?:\?(.*))?$/.exec(query);
+    if (!match) return null;
+    query = match[1] ?? '';
+  } else if (query.startsWith('?')) query = query.slice(1);
+  const params: Params = {};
+  for (const [key, value] of new URLSearchParams(query)) {
+    const seen = params[key];
+    params[key] = seen === undefined ? value : [...(Array.isArray(seen) ? seen : [seen]), value];
+  }
+  return filtersQuery({ ...parseFilters(params), show: PAGE_SIZE });
+}
+
 type Group = 'cat' | 'brand' | 'unit' | 'stock' | 'organic' | 'local';
 
 function matches(facts: ProductFacts, filters: Filters, skip?: Group): boolean {

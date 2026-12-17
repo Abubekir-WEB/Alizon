@@ -53,7 +53,7 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Unit and integration tests | `npm test` (Vitest, single run; DB tests use `DATABASE_URL_TEST` only) |
 | End-to-end tests | `npm run test:e2e` (sets up test DB, builds, serves on port 3100, phone 390x844) |
 | Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev) |
-| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, admins, audit log, rate limits and delivery slots) |
+| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, banners, admins, audit log, rate limits and delivery slots) |
 | Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders`, `npm run jobs -- rebuild-search-text` (after a change to `buildSearchText`; against `DATABASE_URL`) |
 | Admin accounts | `npm run admin -- create-owner` (first owner from `ADMIN_OWNER_*`), `npm run admin -- unlock <email>`, `npm run admin -- reset-password <email>` (from `ADMIN_NEW_PASSWORD`) |
 | Tour review sheet | `npm run tour:sheet` (writes `docs/tour-review.md` from `content/tour.*.json`) |

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   browseProducts,
+  collectionQuery,
   filtersQuery,
   NO_FILTERS,
   PAGE_SIZE,
@@ -177,5 +178,26 @@ describe('browseProducts', () => {
 describe('unitKind', () => {
   it('groups pack sizes for the "Sold by" filter', () => {
     expect([unitKind('g'), unitKind('ml'), unitKind('piece'), unitKind('pack')]).toEqual(['weight', 'volume', 'piece', 'piece']);
+  });
+});
+
+describe('collectionQuery', () => {
+  it('keeps what the all-products page understands, in its own order', () => {
+    expect(collectionQuery('/products?sort=best&organic=1')).toBe('sort=best&organic=1');
+    expect(collectionQuery('?local=1&cat=vegetables&cat=spices')).toBe('cat=vegetables&cat=spices&local=1');
+    expect(collectionQuery('organic=1&min=50')).toBe('min=50&organic=1');
+  });
+
+  it('drops unknown keys and paging, and reads an empty query as all products', () => {
+    expect(collectionQuery('/products?evil=<script>&show=96&stock=1')).toBe('stock=1');
+    expect(collectionQuery('/products')).toBe('');
+    expect(collectionQuery('')).toBe('');
+  });
+
+  it('refuses addresses of other pages and other sites', () => {
+    expect(collectionQuery('/cart')).toBeNull();
+    expect(collectionQuery('/products/teff-flour')).toBeNull();
+    expect(collectionQuery('//evil.example/products')).toBeNull();
+    expect(collectionQuery('https://evil.example/products?x=1')).toBeNull();
   });
 });

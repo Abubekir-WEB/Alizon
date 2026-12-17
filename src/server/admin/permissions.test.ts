@@ -8,6 +8,7 @@ const STAFF_MAY: Permission[] = [
   'orders.markPaid',
   'orders.cancel',
   'stock.adjust',
+  'banners.edit',
   'account.self',
 ];
 
@@ -43,7 +44,13 @@ describe('admin roles', () => {
     }
   });
 
-  it('let staff handle orders and stock only', () => {
+  it('let staff draft banners and only the owner approve them', () => {
+    expect(can('staff', 'banners.edit')).toBe(true);
+    expect(can('staff', 'banners.approve')).toBe(false);
+    expect(can('owner', 'banners.approve')).toBe(true);
+  });
+
+  it('let staff handle orders, stock and banner drafts only', () => {
     for (const permission of PERMISSIONS) {
       expect(can('staff', permission), permission).toBe(STAFF_MAY.includes(permission));
     }

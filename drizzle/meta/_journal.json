@@ -85,6 +85,13 @@
       "when": 1797525034260,
       "tag": "0011_saved_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797536248827,
+      "tag": "0012_seasonal_banners",
+      "breakpoints": true
     }
   ]
 }
