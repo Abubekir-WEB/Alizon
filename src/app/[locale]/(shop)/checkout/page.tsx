@@ -13,6 +13,7 @@ import { checkoutLabels } from '@/components/checkout/checkout-labels';
 import { DeliveryArea } from '@/components/checkout/delivery-area';
 import { DeliveryTimes } from '@/components/checkout/delivery-times';
 import { OrderSummary } from '@/components/checkout/order-summary';
+import { getOrderCountdown } from '@/server/delivery-cache';
 import { PaymentOptions } from '@/components/checkout/payment-options';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
@@ -63,6 +64,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   await connection();
   const locale = await getLocale();
   const [cart, zoneCookie] = await Promise.all([readCart(), readDeliveryZone()]);
+  // Needs only the area cookie: looked up while the cart is priced (it never throws).
+  const countdownPromise = getOrderCountdown(zoneCookie, locale);
   let priced: CartView;
   let payment: Options | null = null;
   try {
@@ -91,6 +94,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   }
 
   const zone = priced.zone;
+  const countdown = await countdownPromise;
   // The area chosen before (its cookie) is no longer served: say so, unless
   // the address has the answer to a newer choice.
   const areaAnswer: AreaAnswer | null = areaAnswerFromQuery(query) ?? (zoneCookie && !zone ? { status: 'gone' } : null);
@@ -102,7 +106,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
       <div className="mb-8 flex flex-col gap-6">
         {sync}
         {area}
-        <OrderSummary cart={priced} />
+        <OrderSummary cart={priced} countdown={countdown} />
         {zone && (
           <Link href="/cart" className={`${outlineButton} self-start`}>
             {t('backToCart')}
@@ -127,7 +131,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
         seen={cartSnapshot(priced)}
         zoneId={zone.id}
         total={formatEtb(priced.totalSantim)}
-        summary={<OrderSummary cart={priced} />}
+        summary={<OrderSummary cart={priced} countdown={countdown} />}
         // ?slot=: the time chosen with the shopping helper, ticked if it can still be chosen.
         delivery={<DeliveryTimes zoneId={zone.id} locale={locale} chosen={Number(typeof query.slot === 'string' ? query.slot : NaN) || undefined} />}
         answer={answer}

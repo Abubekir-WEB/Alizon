@@ -59,7 +59,8 @@ test('"Show more" adds the next products, with the count in the address', async 
   await page.goto('/en/products');
   await expect(cardNames(page)).toHaveCount(24);
   await main(page).getByRole('link', { name: t('Browse.showMore') }).click();
-  await expect(page).toHaveURL('/en/products?show=48');
+  // A dynamic page: slow from a PC far from the database.
+  await expect(page).toHaveURL('/en/products?show=48', { timeout: 30_000 });
   // The sample catalog, plus any product another test is adding at the same time.
   expect(await cardNames(page).count()).toBeGreaterThanOrEqual(SEED_PRODUCTS.length);
   await expect(main(page).getByRole('link', { name: t('Browse.showMore') })).toHaveCount(0);

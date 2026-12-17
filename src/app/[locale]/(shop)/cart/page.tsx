@@ -3,7 +3,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { readCart, readDeliveryZone, readRemovedLine } from '@/actions/request';
+import { readCart, readDeliveryZone, readRemovedLine, readSaved } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
 import { CartView, type RemovedRow } from '@/components/cart/cart-view';
 import { LoadError } from '@/components/shop/load-error';
@@ -12,6 +12,7 @@ import { ShopHeader } from '@/components/shop/shop-header';
 import { CartSkeleton } from '@/components/shop/skeletons';
 import { serializeCart } from '@/lib/cart-cookie';
 import { getCart } from '@/server/cart';
+import { getOrderCountdown } from '@/server/delivery-cache';
 import { logError } from '@/server/log-error';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,11 +45,18 @@ async function CartContent() {
   // random bytes, which Next.js refuses while prerendering.
   await connection();
   const locale = await getLocale();
-  const [cart, removedLine, zoneId] = await Promise.all([readCart(), readRemovedLine(), readDeliveryZone()]);
+  const [cart, saved, removedLine, zoneId] = await Promise.all([
+    readCart(),
+    readSaved(),
+    readRemovedLine(),
+    readDeliveryZone(),
+  ]);
+  // Needs only the area cookie: looked up while the cart is priced (it never throws).
+  const countdown = getOrderCountdown(zoneId, locale);
   let priced: Awaited<ReturnType<typeof getCart>>;
   try {
     // Priced for the delivery area chosen at checkout before, if any.
-    priced = await getCart({ removedProductId: removedLine?.productId }, { cart, locale, zoneId });
+    priced = await getCart({ removedProductId: removedLine?.productId }, { cart, saved, locale, zoneId });
   } catch (error) {
     unstable_rethrow(error);
     logError('cart page', error);
@@ -60,7 +68,7 @@ async function CartContent() {
   return (
     <>
       <CartSync cart={serializeCart(cart)} />
-      <CartView cart={priced} removed={removed} />
+      <CartView cart={priced} removed={removed} countdown={await countdown} />
     </>
   );
 }

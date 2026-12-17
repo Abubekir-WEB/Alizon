@@ -8,6 +8,9 @@ import { MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
 import { imageUrl } from '@/lib/image-url';
 import { formatEtb } from '@/lib/money';
 import type { CartView as Cart, PricedLine, RemovedProduct } from '@/server/cart';
+import type { OrderCountdown } from '@/server/delivery-cache';
+import { MAX_SAVED_LINES } from '@/lib/cart-cookie';
+import { FreeDeliveryProgress, LineOptions, OrderCountdownText, SavedSection } from './cart-options';
 import { CartLineControls } from './cart-line-controls';
 import { CartTotals, MinimumOrderNotice } from './cart-totals';
 import { CartUndo } from './cart-undo';
@@ -23,14 +26,26 @@ const dimWhilePending = 'transition-opacity duration-150 group-has-[form[data-pe
 const dimLineWhilePending = 'transition-opacity duration-150 has-[form[data-pending]]:opacity-60';
 
 /** The cart page's content (data-tour="cart-page"): lines, totals and the way to checkout. */
-export function CartView({ cart, removed }: { cart: Cart; removed: RemovedRow | null }) {
+export function CartView({
+  cart,
+  removed,
+  countdown,
+}: {
+  cart: Cart;
+  removed: RemovedRow | null;
+  countdown: OrderCountdown | null;
+}) {
   const t = useTranslations('Cart');
   const locale = useLocale();
   const undo = removed && (
     <CartUndo
       productId={removed.productId}
       locale={locale}
-      labels={{ removed: t('removed', { name: removed.name }), undo: t('undo'), networkError: t('networkError') }}
+      labels={{
+        removed: t('removed', { name: removed.name }),
+        undo: t('undo'),
+        networkError: t('networkError'),
+      }}
     />
   );
 
@@ -43,11 +58,17 @@ export function CartView({ cart, removed }: { cart: Cart; removed: RemovedRow | 
         <Link href="/" className={outlineButton}>
           {t('browse')}
         </Link>
+        <div className="w-full">
+          <SavedSection saved={cart.saved} />
+        </div>
       </div>
     );
   }
 
-  const rows: ReactNode[] = cart.lines.map((line) => <CartLineItem key={line.productId} line={line} />);
+  const canSave = cart.saved.length < MAX_SAVED_LINES;
+  const rows: ReactNode[] = cart.lines.map((line) => (
+    <CartLineItem key={line.productId} line={line} canSave={canSave} />
+  ));
   if (removed && undo) {
     rows.splice(
       Math.min(removed.index, rows.length),
@@ -70,10 +91,14 @@ export function CartView({ cart, removed }: { cart: Cart; removed: RemovedRow | 
             deliveryFeeSantim={cart.deliveryFeeSantim}
             totalSantim={cart.totalSantim}
             delivery={cart.zone ? { areaName: cart.zone.name } : { fromSantim: cart.lowestFeeSantim, showNote: true }}
+            freeDelivery={cart.freeDeliveryShortfallSantim === 0}
           />
           <MinimumOrderNotice cart={cart} />
+          <FreeDeliveryProgress cart={cart} />
         </div>
+        <OrderCountdownText countdown={countdown} />
       </section>
+      <SavedSection saved={cart.saved} />
       {cart.canCheckout ? (
         <div className={`${stickyBar} flex items-center justify-between gap-3`}>
           <p className="flex flex-col">
@@ -102,7 +127,7 @@ export function CartView({ cart, removed }: { cart: Cart; removed: RemovedRow | 
   );
 }
 
-function CartLineItem({ line }: { line: PricedLine }) {
+function CartLineItem({ line, canSave }: { line: PricedLine; canSave: boolean }) {
   const t = useTranslations('Cart');
   const locale = useLocale();
   const max = Math.min(line.stockQuantity ?? MAX_LINE_QUANTITY, MAX_LINE_QUANTITY);
@@ -111,7 +136,8 @@ function CartLineItem({ line }: { line: PricedLine }) {
   if (line.issue === 'unavailable') notice = t('issue.unavailable');
   else if (line.issue === 'out_of_stock') notice = t('issue.outOfStock');
   else if (line.issue === 'limited') notice = t('issue.limited', { count: line.quantity });
-  else if (line.stockQuantity !== null && line.quantity >= line.stockQuantity) {
+  // Few left (under 5), or the cart already has every pack left.
+  else if (line.stockQuantity !== null && (line.stockQuantity < 5 || line.quantity >= line.stockQuantity)) {
     notice = t('issue.lastOnes', { count: line.stockQuantity });
   }
 
@@ -185,6 +211,7 @@ function CartLineItem({ line }: { line: PricedLine }) {
           networkError: t('networkError'),
         }}
       />
+      <LineOptions line={line} canSave={canSave} />
     </li>
   );
 }

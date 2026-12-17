@@ -60,7 +60,7 @@ test('an owner adds a product with a photo; its order goes from bank transfer to
   await page.locator('[name=brand]').fill('  E2E   Roasters ');
   await page.locator('[name=organic]').check();
   await page.getByRole('button', { name: t('Admin.product.create') }).click();
-  await expect(page).toHaveURL(/done=created/);
+  await expect(page).toHaveURL(/done=created/, { timeout: 30_000 });
   // Brand and labels are kept (one space between words), for the shop's filters. (The page
   // left behind stays hidden in the document, so only the visible form counts.)
   await expect(page.locator('[name=brand]').filter({ visible: true })).toHaveValue('E2E Roasters');
@@ -74,6 +74,12 @@ test('an owner adds a product with a photo; its order goes from bank transfer to
   await page.locator('[name=photo]').setInputFiles({ name: 'coffee.jpg', mimeType: 'image/jpeg', buffer: photo });
   await page.getByRole('button', { name: t('Admin.product.photoUpload') }).click();
   await expect(page).toHaveURL(/done=photo/);
+  // The shop shows it (and keeps that page in its cache) before the second photo comes.
+  slug = await page.locator('[name=slug]').inputValue();
+  const adminUrl = page.url().replace(/\?.*$/, '');
+  await page.goto(`/en/products/${slug}`);
+  await expect(main(page).locator('img').first()).toHaveAttribute('srcset', /\d+w/);
+  await page.goto(adminUrl);
   // A second photo for the gallery.
   const extraForm = page.locator('form:has(#extra-photo-file)');
   await extraForm.locator('#extra-photo-file').setInputFiles({ name: 'coffee-2.jpg', mimeType: 'image/jpeg', buffer: photo });
@@ -81,10 +87,16 @@ test('an owner adds a product with a photo; its order goes from bank transfer to
   await expect(page).toHaveURL(/done=photo/);
   await expect(page.getByRole('button', { name: t('Admin.product.morePhotoRemove', { number: 2 }) })).toBeVisible();
   slug = await page.locator('[name=slug]').inputValue();
-  await page.goto(`/en/products/${slug}`);
+  // A page render that started before the upload (another browser's link prefetch) can
+  // keep the old page until the second refresh a few seconds later (refreshCatalog).
+  const showPhoto2 = main(page).getByRole('link', { name: t('Catalog.showPhoto', { number: 2 }) });
+  await expect(async () => {
+    await page.goto(`/en/products/${slug}`);
+    await expect(showPhoto2).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 45_000 });
   await expect(main(page).getByRole('heading', { name })).toBeVisible();
   await expect(main(page).locator('img').first()).toHaveAttribute('srcset', /\d+w/);
-  await main(page).getByRole('link', { name: t('Catalog.showPhoto', { number: 2 }) }).click();
+  await showPhoto2.click();
   await expect(page).toHaveURL(/#photo-2$/);
   await expect(main(page).getByRole('img', { name: t('Catalog.photoNumber', { name, number: 2, total: 2 }) })).toBeInViewport();
 

@@ -123,6 +123,11 @@ export async function addDeliveryZoneWithoutTimes(name: string): Promise<string>
   return slug;
 }
 
+/** Sets an area's free-delivery amount (null: none), as an admin would. */
+export async function setFreeDelivery(slug: string, santim: number | null): Promise<void> {
+  await testPool().query('UPDATE delivery_zones SET free_delivery_over_santim = $1 WHERE slug = $2', [santim, slug]);
+}
+
 /** Deletes an area made by addDeliveryZoneWithoutTimes() (it has no orders). */
 export async function removeDeliveryZone(slug: string): Promise<void> {
   await testPool().query('DELETE FROM delivery_zones WHERE slug = $1', [slug]);

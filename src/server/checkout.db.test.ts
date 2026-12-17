@@ -10,6 +10,7 @@ import {
   auditLog,
   deliverySlots,
   deliverySlotTemplates,
+  deliveryZones,
   deliverySlotTemplateZones,
   deliverySlotZones,
   orderItems,
@@ -35,7 +36,17 @@ import {
   type ZoneName,
 } from '@/test/order-fixtures';
 import type { Tx } from './audit';
-import { addToCart, getCart, removeFromCart, restoreCartLine, setCartQuantity } from './cart';
+import {
+  addToCart,
+  getCart,
+  moveToCart,
+  removeFromCart,
+  removeSaved,
+  restoreCartLine,
+  saveForLater,
+  setCartQuantity,
+  setSubstitution,
+} from './cart';
 import { cartSnapshot, type PlaceOrderInput, type PlaceOrderResult, placeOrder } from './checkout';
 import { chooseDeliveryZone, getDeliveryOptions, listDeliveryZones, nextDelivery } from './delivery';
 import { withOrderGrant } from './order-access';
@@ -347,6 +358,58 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       expect(await removedName('not a product')).toBeNull();
       expect(await removedName(undefined)).toBeNull();
     });
+
+    it('keeps each line\'s "if it runs out" choice, only for lines in the cart', async () => {
+      const cart = cartOf([ids.uncounted, 2], [ids.counted, 1]);
+      const on = await setSubstitution({ productId: String(ids.counted), replace: '1' }, { cart, locale: 'en' });
+      expect(on).toEqual({ status: 'updated', cart: [cart[0], { productId: ids.counted, quantity: 1, replace: true }] });
+      // A quantity change keeps it; the cart page shows it.
+      const more = await setCartQuantity({ productId: ids.counted, quantity: 2 }, { cart: on.cart, locale: 'en' });
+      expect(more.cart[1]).toEqual({ productId: ids.counted, quantity: 2, replace: true });
+      const priced = await getCart({}, { cart: more.cart, locale: 'en' });
+      expect(priced.lines.map((line) => line.replace)).toEqual([false, true]);
+      const off = await setSubstitution({ productId: ids.counted, replace: '0' }, { cart: more.cart, locale: 'en' });
+      expect(off.cart[1]).toEqual({ productId: ids.counted, quantity: 2 });
+      for (const input of [{ productId: ids.soldOut, replace: '1' }, { productId: ids.counted, replace: 'yes' }]) {
+        expect(await setSubstitution(input, { cart, locale: 'en' })).toEqual({ status: 'invalid', cart });
+      }
+    });
+
+    it('saves a line for later and moves it back, checked like any add', async () => {
+      const context = { cart: cartOf([ids.uncounted, 2], [ids.counted, 3]), saved: [], locale: 'en' as const };
+      const saved = await saveForLater({ productId: ids.counted }, context);
+      expect(saved).toEqual({
+        status: 'saved',
+        cart: cartOf([ids.uncounted, 2]),
+        saved: [{ productId: ids.counted, quantity: 3 }],
+      });
+      // Shown with today's price; nothing reserved.
+      const view = await getCart({}, { ...context, cart: saved.cart, saved: saved.saved });
+      expect(view.lines).toHaveLength(1);
+      expect(view.saved).toEqual([expect.objectContaining({ productId: ids.counted, quantity: 3, issue: null })]);
+
+      // Back in the cart, added to what is there and lowered to the stock (5).
+      const moved = await moveToCart(
+        { productId: ids.counted },
+        { ...context, cart: cartOf([ids.uncounted, 2], [ids.counted, 4]), saved: saved.saved },
+      );
+      expect(moved).toEqual({ status: 'moved', cart: cartOf([ids.uncounted, 2], [ids.counted, 5]), saved: [] });
+
+      // Sold out or no longer sold: it stays saved and says why.
+      const stuck = { ...context, cart: [], saved: cartOf([ids.soldOut, 1], [ids.retired, 1]) };
+      expect(await moveToCart({ productId: ids.soldOut }, stuck)).toMatchObject({ status: 'out_of_stock', saved: stuck.saved });
+      expect(await moveToCart({ productId: ids.retired }, stuck)).toMatchObject({ status: 'unavailable', saved: stuck.saved });
+      expect((await getCart({}, stuck)).saved.map((line) => line.issue)).toEqual(['out_of_stock', 'unavailable']);
+      expect(await removeSaved({ productId: ids.soldOut }, stuck)).toMatchObject({ status: 'removed', saved: cartOf([ids.retired, 1]) });
+
+      // Not in the cart, or 20 saved already: nothing changes.
+      expect(await saveForLater({ productId: ids.soldOut }, context)).toMatchObject({ status: 'invalid' });
+      const full = Array.from({ length: 20 }, (_, i) => ({ productId: 1_000_000 + i, quantity: 1 }));
+      expect(await saveForLater({ productId: ids.counted }, { ...context, saved: full })).toMatchObject({
+        status: 'saved_full',
+        cart: context.cart,
+      });
+    });
   });
 
   describe('placing an order', () => {
@@ -634,6 +697,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
           neighborhoods: 'Test Kebele One, Shared Kebele',
           feeSantim: 5000,
           minimumOrderSantim: 0,
+          freeDeliveryOverSantim: null,
         },
         {
           id: zones.b,
@@ -642,6 +706,7 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
           neighborhoods: 'Test Kebele Two, Shared Kebele',
           feeSantim: 8000,
           minimumOrderSantim: 50000,
+          freeDeliveryOverSantim: null,
         },
       ]);
       const om = (await listDeliveryZones({}, { locale: 'om' })).find((zone) => zone.id === zones.a);
@@ -772,6 +837,38 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
         deliveryFeeSantim: 8000,
         totalSantim: 68000,
       });
+    });
+
+    it('delivers free from the area’s free-delivery amount, and saves each line’s replace choice', async () => {
+      const db = getDb();
+      await db.update(deliveryZones).set({ freeDeliveryOverSantim: 60000 }).where(eq(deliveryZones.id, zones.b));
+      try {
+        // ETB 480: ETB 120 short of free delivery, so the fee is charged.
+        const short = await getCart({}, { cart: cartOf([ids.counted, 4]), locale: 'en', zoneId: zones.b });
+        expect(short).toMatchObject({ deliveryFeeSantim: 8000, totalSantim: 56000, freeDeliveryShortfallSantim: 12000 });
+
+        // ETB 600: exactly the amount.
+        const cart: CartLine[] = [{ productId: ids.counted, quantity: 5, replace: true }];
+        const seen = await seenFor(cart, 'en', zones.b);
+        const number = created(await placeOrder(checkoutInput(seen, { zoneId: zones.b }), context(cart)));
+        const order = await orderByNumber(number);
+        expect(order).toMatchObject({ subtotalSantim: 60000, deliveryFeeSantim: 0, totalSantim: 60000 });
+        const items = await db
+          .select({ replaceIfOut: orderItems.replaceIfOut })
+          .from(orderItems)
+          .where(eq(orderItems.orderId, order.id));
+        expect(items).toEqual([{ replaceIfOut: true }]);
+
+        // A page priced before the area got free delivery shows the change first.
+        await db.update(deliveryZones).set({ freeDeliveryOverSantim: null }).where(eq(deliveryZones.id, zones.b));
+        await update('counted', { stockQuantity: 5 });
+        expect(await placeOrder(checkoutInput(seen, { zoneId: zones.b }), context(cart))).toMatchObject({
+          status: 'changed',
+          changes: [{ type: 'fee', beforeSantim: 0, afterSantim: 8000 }],
+        });
+      } finally {
+        await db.update(deliveryZones).set({ freeDeliveryOverSantim: null }).where(eq(deliveryZones.id, zones.b));
+      }
     });
 
     it('keeps the area’s minimum order, without counting the fee toward it', async () => {

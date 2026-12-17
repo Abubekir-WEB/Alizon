@@ -78,6 +78,7 @@ export type AdminZone = {
   slug: string;
   feeSantim: number;
   minimumOrderSantim: number;
+  freeDeliveryOverSantim: number | null;
   aliases: string;
   notes: string | null;
   sortOrder: number;
@@ -101,6 +102,7 @@ export async function listAdminZones(
     slug: zone.slug,
     feeSantim: zone.feeSantim,
     minimumOrderSantim: zone.minimumOrderSantim,
+    freeDeliveryOverSantim: zone.freeDeliveryOverSantim,
     aliases: zone.searchAliases,
     notes: zone.notes,
     sortOrder: zone.sortOrder,
@@ -140,6 +142,7 @@ export type ZoneInput = {
   neighborhoodsOm: string;
   fee: string;
   minimumOrder: string;
+  freeDelivery: string;
   aliases: string;
   notes: string;
   sortOrder: string;
@@ -166,6 +169,7 @@ const zoneInputSchema = z.object({
   neighborhoodsOm: text,
   fee: text,
   minimumOrder: text,
+  freeDelivery: text,
   aliases: text,
   notes: text,
   sortOrder: text,
@@ -196,6 +200,7 @@ export async function saveZone(input: unknown, context: AdminContext): Promise<S
     slug: values.slug,
     feeSantim: values.feeSantim,
     minimumOrderSantim: values.minimumOrderSantim,
+    freeDeliveryOverSantim: values.freeDeliveryOverSantim,
     searchAliases: values.aliases,
     searchText: buildSearchText([
       ...LOCALES.flatMap((locale) => [values.names[locale], values.neighborhoods[locale]]),
@@ -209,6 +214,7 @@ export async function saveZone(input: unknown, context: AdminContext): Promise<S
     slug: zone.slug,
     feeSantim: zone.feeSantim,
     minimumOrderSantim: zone.minimumOrderSantim,
+    freeDeliveryOverSantim: zone.freeDeliveryOverSantim,
     isActive: zone.isActive,
     sortOrder: zone.sortOrder,
     names,

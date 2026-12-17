@@ -66,6 +66,9 @@ export default async function ZonesPage({ searchParams }: PageProps<'/[locale]/a
                 <p className="text-sm">
                   {delivery('feeAndMinimum', { fee: formatEtb(zone.feeSantim), minimum: formatEtb(zone.minimumOrderSantim) })}
                 </p>
+                {zone.freeDeliveryOverSantim !== null && (
+                  <p className="text-sm">{t('zones.freeDeliveryOver', { amount: formatEtb(zone.freeDeliveryOverSantim) })}</p>
+                )}
                 {text?.neighborhoods && <p className="text-sm text-text-muted wrap-anywhere">{text.neighborhoods}</p>}
                 <details open={form === `edit-${zone.id}`} className="group mt-2 border-t border-border">
                   <summary className={disclosure}>
@@ -108,6 +111,7 @@ async function ZoneForm({
     neighborhoodsOm: zone?.translations.om?.neighborhoods ?? '',
     fee: zone ? etbInputText(zone.feeSantim) : '',
     minimumOrder: zone ? etbInputText(zone.minimumOrderSantim) : '',
+    freeDelivery: zone?.freeDeliveryOverSantim == null ? '' : etbInputText(zone.freeDeliveryOverSantim),
     aliases: zone?.aliases ?? '',
     notes: zone?.notes ?? '',
     sortOrder: String(zone?.sortOrder ?? 0),
@@ -200,6 +204,17 @@ async function ZoneForm({
           error={error('minimumOrder')}
         />
       </div>
+      <Field
+        id={`${prefix}-free-delivery`}
+        name="freeDelivery"
+        label={t('zones.freeDelivery')}
+        hint={t('zones.freeDeliveryHint')}
+        defaultValue={value('freeDelivery')}
+        inputMode="decimal"
+        maxLength={20}
+        autoComplete="off"
+        error={error('freeDelivery')}
+      />
       <label className="flex min-h-12 items-center gap-3">
         <input
           type="checkbox"

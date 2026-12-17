@@ -43,10 +43,24 @@ Step 3 (product page, delivery promise), 2026-12-17:
   HTML and link prefetches stay static; only the line renders per request). Category, product and
   not-found pages stay fully static and leave the line out, and so does "Find your order": a form
   posted there without JavaScript would get a blank screen from a streaming page.
-- **Without an area** the line says delivery is across Jimma and the area is chosen at checkout; it
-  links to the checkout's area choice only when the cart has something (checkout needs a cart).
+- **Without an area** the line says delivery is across Jimma and the area is chosen at checkout
+  (plain text, no link: a one-line link is too small a target).
 - **The cart's countdown** ("Order within …") comes with step 4 (cart).
 - The buy box layout is unchanged (the Add bar is already sticky at the bottom on phones).
+
+Step 4 (cart), 2026-12-17:
+- **Saved-for-later lines have a cookie of their own** (`alizon_saved`, HttpOnly, at most 20), not
+  a second list inside the cart cookie: the header's item count reads the cart cookie in the
+  browser and never sees them. The cart cookie is `v2` only for the replace flag (`v2.12x2r.7x1`);
+  `v1` is still read.
+- **The choice is one toggle**, "If it runs out, bring something similar" (off = refund, the
+  default), saved as `order_items.replace_if_out` (a boolean, migration `0010_cart_options.sql`),
+  and shown on the admin order page and the packing slip.
+- **Free delivery** is `delivery_zones.free_delivery_over_santim` (empty = none), set on the
+  admin areas page and audited; the fee rule is the one `deliveryTotals()` used by cart and checkout.
+- **The countdown** shows on the cart and checkout summaries; its slot comes from the cached
+  next delivery (up to a minute old), the minutes from the clock when the page loads.
+- The minimum-order notice also gets a bar. "Only N left" now shows whenever fewer than 5 are left.
 
 ## 0. Things to know before reading
 

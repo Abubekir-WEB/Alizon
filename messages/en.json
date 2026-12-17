@@ -117,7 +117,20 @@
     "deliveryFrom": "from {fee}",
     "deliveryNote": "Depends on your area. You choose it at checkout.",
     "totalBeforeDelivery": "Total before delivery",
-    "belowMinimum": "The minimum order for {area} is {minimum}. Add {shortfall} more to order."
+    "belowMinimum": "The minimum order for {area} is {minimum}. Add {shortfall} more to order.",
+    "free": "Free",
+    "freeDeliveryShortfall": "Add {shortfall} more for free delivery.",
+    "freeDeliveryReached": "Your delivery is free.",
+    "orderWithinMinutes": "Order within {minutes} min for today's {time} delivery.",
+    "orderWithinHours": "Order within {hours} h {minutes} min for today's {time} delivery.",
+    "replaceIfOut": "If it runs out, bring something similar",
+    "replaceIfOutName": "If {name} runs out, bring something similar (otherwise you get a refund)",
+    "saveForLater": "Save for later",
+    "saveForLaterName": "Save {name} for later",
+    "savedTitle": "Saved for later",
+    "savedHint": "Not in your order and not kept for you. Price and stock are checked again when you move them to your cart.",
+    "moveToCart": "Move to cart",
+    "moveToCartName": "Move {name} to cart"
   },
   "Checkout": {
     "title": "Checkout",
@@ -628,7 +641,9 @@
         "failed": "Chapa says the payment failed or was cancelled.",
         "review": "The payment needs review: see below.",
         "error": "Chapa could not be reached. Try again in a minute."
-      }
+      },
+      "replaceIfOut": "If out of stock: bring something similar",
+      "refundIfOut": "If out of stock: refund"
     },
     "slip": {
       "title": "Packing slip {number}",
@@ -914,7 +929,10 @@
       "done": {
         "created": "Area added.",
         "saved": "Area saved."
-      }
+      },
+      "freeDelivery": "Free delivery from (ETB)",
+      "freeDeliveryHint": "Items subtotal for free delivery. Empty: no free delivery.",
+      "freeDeliveryOver": "Free delivery from {amount}"
     },
     "slots": {
       "title": "Delivery times",

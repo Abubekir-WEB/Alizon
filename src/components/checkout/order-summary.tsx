@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { FreeDeliveryProgress, OrderCountdownText } from '@/components/cart/cart-options';
 import { CartTotals, MinimumOrderNotice } from '@/components/cart/cart-totals';
 import { AlertIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
@@ -6,13 +7,14 @@ import { textLink } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
 import type { CartView } from '@/server/cart';
+import type { OrderCountdown } from '@/server/delivery-cache';
 
 /**
  * What the order will contain, with prices, the delivery fee for the
  * shopper's area (or "from …" before one is chosen) and the total, on the
  * checkout page.
  */
-export function OrderSummary({ cart }: { cart: CartView }) {
+export function OrderSummary({ cart, countdown = null }: { cart: CartView; countdown?: OrderCountdown | null }) {
   const t = useTranslations('Checkout');
   const lines = cart.lines.filter((line) => line.quantity > 0);
   const leftOut = cart.lines.length - lines.length;
@@ -60,8 +62,11 @@ export function OrderSummary({ cart }: { cart: CartView }) {
         deliveryFeeSantim={cart.deliveryFeeSantim}
         totalSantim={cart.totalSantim}
         delivery={cart.zone ? { areaName: cart.zone.name } : { fromSantim: cart.lowestFeeSantim, showNote: false }}
+        freeDelivery={cart.freeDeliveryShortfallSantim === 0}
       />
       <MinimumOrderNotice cart={cart} />
+      <FreeDeliveryProgress cart={cart} />
+      <OrderCountdownText countdown={countdown} />
     </section>
   );
 }

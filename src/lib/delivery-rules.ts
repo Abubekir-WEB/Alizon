@@ -85,26 +85,47 @@ export function shownDaysEnd(now: Date): Date {
   return localTimeToUtc(addDays(localDate(now), DELIVERY_DAYS_SHOWN), 0);
 }
 
+/**
+ * "Order within 1 h 20 min": the minutes left before a slot stops taking
+ * orders, rounded down to 5, only when that is under 3 hours away (and at
+ * least 5 minutes). Null otherwise: no countdown is shown. The caller shows it
+ * only for a slot that starts today.
+ */
+export function orderWithinMinutes(closesAt: Date, now: Date): number | null {
+  const left = closesAt.getTime() - now.getTime();
+  if (left >= 3 * 60 * MINUTE) return null;
+  const minutes = Math.floor(left / (5 * MINUTE)) * 5;
+  return minutes >= 5 ? minutes : null;
+}
+
 export type DeliveryTotals = {
   feeSantim: number;
   totalSantim: number;
   /** How much more the items must cost for the area's minimum order (0: reached). */
   shortfallSantim: number;
+  /** How much more for free delivery (0: free now); null when the area has no free delivery. */
+  freeDeliveryShortfallSantim: number | null;
 };
 
 /**
- * Delivery fee, total and the amount missing for the minimum order, in
- * santim. The minimum applies to the items (the subtotal), not the fee.
+ * Delivery fee, total and the amounts missing for the minimum order and for
+ * free delivery, in santim. Both apply to the items (the subtotal), not the
+ * fee. At or over the area's free-delivery amount the fee is 0. The cart and
+ * checkout both price through this one function (src/server/cart.ts).
  */
 export function deliveryTotals(
   subtotalSantim: number,
-  zone: { feeSantim: number; minimumOrderSantim: number },
+  zone: { feeSantim: number; minimumOrderSantim: number; freeDeliveryOverSantim: number | null },
 ): DeliveryTotals {
   const shortfallSantim = Math.max(0, sumSantim([zone.minimumOrderSantim, -subtotalSantim]));
+  const freeDeliveryShortfallSantim =
+    zone.freeDeliveryOverSantim === null ? null : Math.max(0, sumSantim([zone.freeDeliveryOverSantim, -subtotalSantim]));
+  const feeSantim = freeDeliveryShortfallSantim === 0 ? 0 : zone.feeSantim;
   return {
-    feeSantim: zone.feeSantim,
-    totalSantim: sumSantim([subtotalSantim, zone.feeSantim]),
+    feeSantim,
+    totalSantim: sumSantim([subtotalSantim, feeSantim]),
     shortfallSantim,
+    freeDeliveryShortfallSantim,
   };
 }
 

@@ -85,6 +85,8 @@ export default async function PackingSlipPage({ params }: PageProps<'/[locale]/a
               <td className="py-2">
                 <span className="text-lg font-semibold tabular-nums">{t('order.quantity', { quantity: item.quantity })}</span>{' '}
                 {item.name} (<SizeText value={item.sizeValue} unit={item.sizeUnit} />)
+                <br />
+                <span className="text-sm">{item.replaceIfOut ? t('order.replaceIfOut') : t('order.refundIfOut')}</span>
               </td>
               <td className="whitespace-nowrap py-2 text-right tabular-nums">{formatEtb(item.lineTotalSantim)}</td>
             </tr>

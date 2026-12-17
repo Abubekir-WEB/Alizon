@@ -35,7 +35,7 @@ import { type AdminContext, adminActor, authorize } from './auth';
 // reads what the admin typed). Deleting keeps the row (orders point at it) and
 // its slug stays taken. Every change writes an audit entry in its
 // transaction. Callers refresh the shop's cached catalog afterwards
-// (updateTag(CATALOG_TAG) in Server Actions).
+// (refreshCatalog() in Server Actions).
 
 export type AdminCatalogContext = AdminContext & { locale?: Locale };
 

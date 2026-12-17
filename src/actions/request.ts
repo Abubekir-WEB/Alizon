@@ -7,7 +7,9 @@ import {
   CART_COOKIE_MAX_AGE_SECONDS,
   type CartLine,
   DELIVERY_ZONE_COOKIE,
+  MAX_SAVED_LINES,
   parseCart,
+  SAVED_COOKIE,
   parseRemovedLine,
   REMOVED_LINE_COOKIE,
   REMOVED_LINE_MAX_AGE_SECONDS,
@@ -46,6 +48,23 @@ export async function writeCart(lines: CartLine[]): Promise<void> {
     httpOnly: false,
   });
   if (jar.has(REMOVED_LINE_COOKIE)) await writeRemovedLine(null);
+}
+
+/** The lines saved for later (see SAVED_COOKIE). */
+export async function readSaved(): Promise<CartLine[]> {
+  return parseCart((await cookies()).get(SAVED_COOKIE)?.value, MAX_SAVED_LINES);
+}
+
+/** Saves the saved-for-later lines; none deletes the cookie. Only the server reads it. */
+export async function writeSaved(lines: CartLine[]): Promise<void> {
+  const value = serializeCart(lines);
+  (await cookies()).set(SAVED_COOKIE, value, {
+    path: '/',
+    maxAge: value ? CART_COOKIE_MAX_AGE_SECONDS : 0,
+    sameSite: 'lax',
+    secure,
+    httpOnly: true,
+  });
 }
 
 /** The line the shopper removed last, for "Undo" (see REMOVED_LINE_COOKIE). */

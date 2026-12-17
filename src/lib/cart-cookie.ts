@@ -24,19 +24,31 @@ export function cartCookieValue(cookies: string): string | undefined {
   return part?.slice(CART_COOKIE.length + 1);
 }
 
-export type CartLine = { productId: number; quantity: number };
+/** `replace`: if it runs out, the shopper wants something similar instead of a refund. */
+export type CartLine = { productId: number; quantity: number; replace?: boolean };
 
-// "v1.12x2.7x1": a version, then product ID x quantity per line. Only letters,
-// digits and dots, so the value never needs escaping in a cookie.
-const VERSION = 'v1';
-const LINE = /^(\d{1,9})x(\d{1,2})$/;
+// "v2.12x2.7x1r": a version, then product ID x quantity per line, and "r" when
+// the shopper wants a replacement if it runs out. Only letters, digits and
+// dots, so the value never needs escaping in a cookie. "v1" (no flags) is
+// still read.
+const VERSION = 'v2';
+const VERSIONS = ['v1', 'v2'];
+const LINE = /^(\d{1,9})x(\d{1,2})(r?)$/;
 
 /**
- * Reads a cart cookie. Anything unexpected (another version, a bad line, a
- * zero or too large quantity, a repeated product, more than 50 lines) is left
- * out: the cookie is only a list of wishes, never trusted.
+ * Lines "saved for later": out of the cart, nothing reserved, in a cookie of
+ * their own (HttpOnly: only the server reads it), in the cart's format.
  */
-export function parseCart(value: string | null | undefined): CartLine[] {
+export const SAVED_COOKIE = 'alizon_saved';
+export const MAX_SAVED_LINES = 20;
+
+/**
+ * Reads a cart cookie (or the saved-for-later one, with its own `maxLines`).
+ * Anything unexpected (another version, a bad line, a zero or too large
+ * quantity, a repeated product, more than 50 lines) is left out: the cookie
+ * is only a list of wishes, never trusted.
+ */
+export function parseCart(value: string | null | undefined, maxLines = MAX_CART_LINES): CartLine[] {
   if (!value) return [];
   let text: string;
   try {
@@ -45,19 +57,19 @@ export function parseCart(value: string | null | undefined): CartLine[] {
     return [];
   }
   const [version, ...parts] = text.split('.');
-  if (version !== VERSION) return [];
+  if (!VERSIONS.includes(version)) return [];
 
   const lines: CartLine[] = [];
   const seen = new Set<number>();
   for (const part of parts) {
-    if (lines.length === MAX_CART_LINES) break;
+    if (lines.length === maxLines) break;
     const match = LINE.exec(part);
     if (!match) continue;
     const productId = Number(match[1]);
     const quantity = Number(match[2]);
     if (productId < 1 || quantity < 1 || quantity > MAX_LINE_QUANTITY || seen.has(productId)) continue;
     seen.add(productId);
-    lines.push({ productId, quantity });
+    lines.push(match[3] ? { productId, quantity, replace: true } : { productId, quantity });
   }
   return lines;
 }
@@ -65,7 +77,7 @@ export function parseCart(value: string | null | undefined): CartLine[] {
 /** The cookie value for these lines; an empty string means "delete the cookie". */
 export function serializeCart(lines: readonly CartLine[]): string {
   if (lines.length === 0) return '';
-  return [VERSION, ...lines.map((line) => `${line.productId}x${line.quantity}`)].join('.');
+  return [VERSION, ...lines.map((line) => `${line.productId}x${line.quantity}${line.replace ? 'r' : ''}`)].join('.');
 }
 
 /** Number of packs in the cart (the header's count). */
@@ -79,12 +91,13 @@ export function quantityInCart(lines: readonly CartLine[], productId: number): n
 
 /**
  * The cart with one product's quantity set: 0 removes the line, a new product
- * is added at the end. The caller checks stock and the 50-line limit.
+ * is added at the end (its replace choice kept). The caller checks stock and
+ * the 50-line limit.
  */
 export function withQuantity(lines: readonly CartLine[], productId: number, quantity: number): CartLine[] {
   if (quantity <= 0) return lines.filter((line) => line.productId !== productId);
   if (lines.some((line) => line.productId === productId)) {
-    return lines.map((line) => (line.productId === productId ? { productId, quantity } : line));
+    return lines.map((line) => (line.productId === productId ? { ...line, quantity } : line));
   }
   return [...lines, { productId, quantity }];
 }
@@ -115,7 +128,7 @@ export type RemovedLine = CartLine & { index: number };
 const REMOVED = /^v1\.(\d{1,9})x(\d{1,2})@(\d{1,2})$/;
 
 export function serializeRemovedLine({ productId, quantity, index }: RemovedLine): string {
-  return `${VERSION}.${productId}x${quantity}@${index}`;
+  return `v1.${productId}x${quantity}@${index}`;
 }
 
 /** Reads the removed-line cookie; null when there is none or it is not as written. */

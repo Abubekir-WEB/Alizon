@@ -3,6 +3,7 @@ import { localTimeToUtc } from './addis-time';
 import {
   availableSlots,
   deliveryTotals,
+  orderWithinMinutes,
   holdsSlotPlace,
   isSlotOpen,
   shownDaysEnd,
@@ -14,30 +15,78 @@ const at = (iso: string) => new Date(iso);
 const MINUTE = 60_000;
 
 describe('delivery fee and minimum order', () => {
-  const zone = { feeSantim: 3000, minimumOrderSantim: 20000 };
+  const zone = { feeSantim: 3000, minimumOrderSantim: 20000, freeDeliveryOverSantim: null };
 
   it('adds the fee to the items for the total', () => {
-    expect(deliveryTotals(25000, zone)).toEqual({ feeSantim: 3000, totalSantim: 28000, shortfallSantim: 0 });
+    expect(deliveryTotals(25000, zone)).toEqual({
+      feeSantim: 3000,
+      totalSantim: 28000,
+      shortfallSantim: 0,
+      freeDeliveryShortfallSantim: null,
+    });
   });
 
   it('counts the items, not the fee, toward the minimum order', () => {
     // ETB 199.99 of items plus a ETB 30 fee is still 1 santim short.
-    expect(deliveryTotals(19999, zone)).toEqual({ feeSantim: 3000, totalSantim: 22999, shortfallSantim: 1 });
+    expect(deliveryTotals(19999, zone)).toMatchObject({ feeSantim: 3000, totalSantim: 22999, shortfallSantim: 1 });
     expect(deliveryTotals(20000, zone).shortfallSantim).toBe(0);
     expect(deliveryTotals(0, zone).shortfallSantim).toBe(20000);
   });
 
   it('handles an area without a fee or a minimum', () => {
-    expect(deliveryTotals(4500, { feeSantim: 0, minimumOrderSantim: 0 })).toEqual({
+    expect(deliveryTotals(4500, { feeSantim: 0, minimumOrderSantim: 0, freeDeliveryOverSantim: null })).toEqual({
       feeSantim: 0,
       totalSantim: 4500,
       shortfallSantim: 0,
+      freeDeliveryShortfallSantim: null,
     });
+  });
+
+  it('makes delivery free at the area\'s free-delivery amount, not below it', () => {
+    const free = { ...zone, freeDeliveryOverSantim: 100000 };
+    // One santim short: the fee is paid, and the shopper is told how much is missing.
+    expect(deliveryTotals(99999, free)).toEqual({
+      feeSantim: 3000,
+      totalSantim: 102999,
+      shortfallSantim: 0,
+      freeDeliveryShortfallSantim: 1,
+    });
+    expect(deliveryTotals(100000, free)).toEqual({
+      feeSantim: 0,
+      totalSantim: 100000,
+      shortfallSantim: 0,
+      freeDeliveryShortfallSantim: 0,
+    });
+    expect(deliveryTotals(250000, free)).toMatchObject({ feeSantim: 0, totalSantim: 250000 });
+    // The total is always the items plus the fee (the orders table checks the same).
+    for (const subtotal of [0, 1, 99999, 100000, 100001]) {
+      const totals = deliveryTotals(subtotal, free);
+      expect(totals.totalSantim).toBe(subtotal + totals.feeSantim);
+    }
   });
 
   it('refuses amounts that are not whole santim', () => {
     expect(() => deliveryTotals(100.5, zone)).toThrow(TypeError);
-    expect(() => deliveryTotals(100, { feeSantim: 0.1, minimumOrderSantim: 0 })).toThrow(TypeError);
+    expect(() => deliveryTotals(100, { feeSantim: 0.1, minimumOrderSantim: 0, freeDeliveryOverSantim: null })).toThrow(TypeError);
+    expect(() => deliveryTotals(100, { ...zone, freeDeliveryOverSantim: 0.5 })).toThrow(TypeError);
+  });
+});
+
+describe('order-within countdown', () => {
+  const closes = at('2026-12-10T09:00:00Z');
+  const before = (minutes: number) => new Date(closes.getTime() - minutes * MINUTE);
+
+  it('rounds down to 5 minutes, only under 3 hours before the cutoff', () => {
+    expect(orderWithinMinutes(closes, before(180))).toBeNull();
+    expect(orderWithinMinutes(closes, before(179.9))).toBe(175);
+    expect(orderWithinMinutes(closes, before(84))).toBe(80);
+    expect(orderWithinMinutes(closes, before(5))).toBe(5);
+  });
+
+  it('shows nothing in the last 5 minutes or after the cutoff', () => {
+    expect(orderWithinMinutes(closes, before(4.9))).toBeNull();
+    expect(orderWithinMinutes(closes, before(0))).toBeNull();
+    expect(orderWithinMinutes(closes, before(-10))).toBeNull();
   });
 });
 

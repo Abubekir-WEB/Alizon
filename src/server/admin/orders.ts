@@ -243,6 +243,8 @@ export type AdminOrder = AdminOrderRow & {
     unitPriceSantim: number;
     quantity: number;
     lineTotalSantim: number;
+    /** If it runs out: the customer wants something similar (true) or a refund (false). */
+    replaceIfOut: boolean;
   }[];
   subtotalSantim: number;
   deliveryFeeSantim: number;
@@ -392,6 +394,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
         unitPriceSantim: orderItems.unitPriceSantim,
         quantity: orderItems.quantity,
         lineTotalSantim: orderItems.lineTotalSantim,
+        replaceIfOut: orderItems.replaceIfOut,
       })
       .from(orderItems)
       .where(eq(orderItems.orderId, order.id))

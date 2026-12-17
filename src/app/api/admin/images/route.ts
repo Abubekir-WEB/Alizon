@@ -1,10 +1,9 @@
-import { revalidateTag } from 'next/cache';
 import { hasLocale } from 'next-intl';
 import { adminContext, clearAdminSession, refusalPath } from '@/actions/admin/session';
 import { routing } from '@/i18n/routing';
 import { AdminAuthError } from '@/server/admin/auth';
 import { uploadProductPhoto } from '@/server/admin/product-photos';
-import { CATALOG_TAG } from '@/server/catalog-cache';
+import { refreshCatalog } from '@/server/catalog-cache';
 import { MAX_UPLOAD_BYTES } from '@/server/images/process';
 import { logError } from '@/server/log-error';
 
@@ -42,7 +41,7 @@ export async function POST(request: Request): Promise<Response> {
     const result = await uploadProductPhoto({ productId, bytes, extra }, await adminContext());
     switch (result.status) {
       case 'done':
-        revalidateTag(CATALOG_TAG, { expire: 0 });
+        refreshCatalog('route');
         return back(locale, productId, { done: 'photo' });
       case 'invalid':
         return back(locale, productId, { problem: result.problem });

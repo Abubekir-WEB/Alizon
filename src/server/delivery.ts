@@ -27,6 +27,8 @@ export type DeliveryZone = {
   neighborhoods: string;
   feeSantim: number;
   minimumOrderSantim: number;
+  /** Delivery is free from this items subtotal on; null: never free. */
+  freeDeliveryOverSantim: number | null;
 };
 
 /** A zone as the server uses it: also its English name (orders keep it for staff) and search text. */
@@ -71,6 +73,7 @@ export async function loadDeliveryZones(
       neighborhoods: sql<string>`coalesce(nullif(${local.neighborhoods}, ''), ${english.neighborhoods})`,
       feeSantim: deliveryZones.feeSantim,
       minimumOrderSantim: deliveryZones.minimumOrderSantim,
+      freeDeliveryOverSantim: deliveryZones.freeDeliveryOverSantim,
       searchText: deliveryZones.searchText,
     })
     .from(deliveryZones)
@@ -82,8 +85,16 @@ export async function loadDeliveryZones(
 }
 
 /** Leaves out what shoppers don't see. */
-export function publicZone({ id, slug, name, neighborhoods, feeSantim, minimumOrderSantim }: DeliveryZoneRow): DeliveryZone {
-  return { id, slug, name, neighborhoods, feeSantim, minimumOrderSantim };
+export function publicZone({
+  id,
+  slug,
+  name,
+  neighborhoods,
+  feeSantim,
+  minimumOrderSantim,
+  freeDeliveryOverSantim,
+}: DeliveryZoneRow): DeliveryZone {
+  return { id, slug, name, neighborhoods, feeSantim, minimumOrderSantim, freeDeliveryOverSantim };
 }
 
 /** The delivery areas a shopper can choose from, in display order. */

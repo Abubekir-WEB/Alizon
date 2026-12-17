@@ -117,7 +117,20 @@
     "deliveryFrom": "{fee} irraa eegalee",
     "deliveryNote": "Naannoo keessan irratti hundaa'a. Fuula ajajaa irratti ni filattu.",
     "totalBeforeDelivery": "Waliigala (kaffaltii geejjibaa malee)",
-    "belowMinimum": "Naannoo {area} keessatti ajajni xiqqaan {minimum} dha. Ajajuuf {shortfall} dabalaa."
+    "belowMinimum": "Naannoo {area} keessatti ajajni xiqqaan {minimum} dha. Ajajuuf {shortfall} dabalaa.",
+    "free": "Bilisa",
+    "freeDeliveryShortfall": "Geejjiba bilisaaf {shortfall} dabalaa.",
+    "freeDeliveryReached": "Geejjibni kee bilisa.",
+    "orderWithinMinutes": "Geejjiba har'aa {time}f daqiiqaa {minutes} keessatti ajajaa.",
+    "orderWithinHours": "Geejjiba har'aa {time}f sa'aatii {hours} fi daqiiqaa {minutes} keessatti ajajaa.",
+    "replaceIfOut": "Yoo dhume, wanta walfakkaatu fidaa",
+    "replaceIfOutName": "Yoo {name} dhume, wanta walfakkaatu fidaa (yoo kun hin taane maallaqni deebi'a)",
+    "saveForLater": "Booddeef olkaa'i",
+    "saveForLaterName": "{name} booddeef olkaa'i",
+    "savedTitle": "Kan booddeef olkaa'aman",
+    "savedHint": "Ajaja kee keessa hin jiran, siif hin qabaman. Gara gaarii yeroo deebiftu gatii fi kuusaan irra deebi'ee ilaalama.",
+    "moveToCart": "Gara gaariitti deebisi",
+    "moveToCartName": "{name} gara gaariitti deebisi"
   },
   "Checkout": {
     "title": "Ajaja xumuruu",
@@ -628,7 +641,9 @@
         "failed": "Chapa kaffaltiin hin milkoofne ykn haqameera jedha.",
         "review": "Kaffaltiin ilaalamuu qaba: gadi ilaalaa.",
         "error": "Chapa argachuun hin danda’amne. Daqiiqaa booda irra deebi’aa yaalaa."
-      }
+      },
+      "replaceIfOut": "Yoo dhume: wanta walfakkaatu fidaa",
+      "refundIfOut": "Yoo dhume: maallaqa deebisaa"
     },
     "slip": {
       "title": "Waraqaa qophii {number}",
@@ -914,7 +929,10 @@
       "done": {
         "created": "Naannoon dabalameera.",
         "saved": "Naannoon olkaa'ameera."
-      }
+      },
+      "freeDelivery": "Geejjiba bilisaa irraa (Birrii)",
+      "freeDeliveryHint": "Ida'ama meeshaalee geejjiba bilisaaf. Duwwaa yoo ta'e geejjibni bilisaa hin jiru.",
+      "freeDeliveryOver": "Geejjiba bilisaa {amount} irraa"
     },
     "slots": {
       "title": "Yeroowwan geejjibaa",
@@ -1482,7 +1500,20 @@
       "deliveryFrom": "needs native review",
       "deliveryNote": "needs native review",
       "totalBeforeDelivery": "needs native review",
-      "belowMinimum": "needs native review"
+      "belowMinimum": "needs native review",
+      "free": "needs native review",
+      "freeDeliveryShortfall": "needs native review",
+      "freeDeliveryReached": "needs native review",
+      "orderWithinMinutes": "needs native review",
+      "orderWithinHours": "needs native review",
+      "replaceIfOut": "needs native review",
+      "replaceIfOutName": "needs native review",
+      "saveForLater": "needs native review",
+      "saveForLaterName": "needs native review",
+      "savedTitle": "needs native review",
+      "savedHint": "needs native review",
+      "moveToCart": "needs native review",
+      "moveToCartName": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1993,7 +2024,9 @@
           "failed": "needs native review",
           "review": "needs native review",
           "error": "needs native review"
-        }
+        },
+        "replaceIfOut": "needs native review",
+        "refundIfOut": "needs native review"
       },
       "slip": {
         "title": "needs native review",
@@ -2279,7 +2312,10 @@
         "done": {
           "created": "needs native review",
           "saved": "needs native review"
-        }
+        },
+        "freeDelivery": "needs native review",
+        "freeDeliveryHint": "needs native review",
+        "freeDeliveryOver": "needs native review"
       },
       "slots": {
         "title": "needs native review",

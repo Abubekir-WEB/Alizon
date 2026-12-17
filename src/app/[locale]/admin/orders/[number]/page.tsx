@@ -344,6 +344,9 @@ async function ItemsSection({ order }: { order: AdminOrder }) {
               <p className="text-sm text-text-muted">
                 <SizeText value={item.sizeValue} unit={item.sizeUnit} /> · {formatEtb(item.unitPriceSantim)}
               </p>
+              <p className={`text-sm ${item.replaceIfOut ? 'font-semibold' : 'text-text-muted'}`}>
+                {item.replaceIfOut ? t('order.replaceIfOut') : t('order.refundIfOut')}
+              </p>
             </div>
             <span className="whitespace-nowrap tabular-nums">{formatEtb(item.lineTotalSantim)}</span>
           </li>

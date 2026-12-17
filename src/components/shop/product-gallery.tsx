@@ -23,7 +23,7 @@ export function ProductGallery({ product }: { product: ProductDetails }) {
   const keys = [product.imageKey, ...product.extraImageKeys];
   return (
     <div className="min-w-0">
-      <ul aria-label={t('photos')} className="flex snap-x snap-mandatory overflow-x-auto rounded-card">
+      <ul aria-label={t('photos')} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card">
         {keys.map((key, index) => (
           <li key={key} id={`photo-${index + 1}`} className="w-full shrink-0 snap-center">
             {index === 0 ? (

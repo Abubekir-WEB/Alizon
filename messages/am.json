@@ -117,7 +117,20 @@
     "deliveryFrom": "ከ{fee} ጀምሮ",
     "deliveryNote": "በአካባቢዎ ይወሰናል። በትዕዛዝ ገጹ ላይ ይመርጡታል።",
     "totalBeforeDelivery": "ጠቅላላ (ያለ ማድረሻ ክፍያ)",
-    "belowMinimum": "ለ{area} ዝቅተኛው ትዕዛዝ {minimum} ነው። ለማዘዝ {shortfall} ተጨማሪ ይጨምሩ።"
+    "belowMinimum": "ለ{area} ዝቅተኛው ትዕዛዝ {minimum} ነው። ለማዘዝ {shortfall} ተጨማሪ ይጨምሩ።",
+    "free": "ነፃ",
+    "freeDeliveryShortfall": "ለነፃ ማድረሻ {shortfall} ተጨማሪ ይጨምሩ።",
+    "freeDeliveryReached": "ማድረሻዎ ነፃ ነው።",
+    "orderWithinMinutes": "ለዛሬው {time} ማድረሻ በ{minutes} ደቂቃ ውስጥ ይዘዙ።",
+    "orderWithinHours": "ለዛሬው {time} ማድረሻ በ{hours} ሰዓት ከ{minutes} ደቂቃ ውስጥ ይዘዙ።",
+    "replaceIfOut": "ካለቀ ተመሳሳይ ነገር ያምጡልኝ",
+    "replaceIfOutName": "{name} ካለቀ ተመሳሳይ ነገር ያምጡልኝ (ካልሆነ ገንዘቡ ይመለሳል)",
+    "saveForLater": "ለበኋላ አስቀምጥ",
+    "saveForLaterName": "{name}ን ለበኋላ አስቀምጥ",
+    "savedTitle": "ለበኋላ የተቀመጡ",
+    "savedHint": "በትዕዛዝዎ ውስጥ አይደሉም፤ አልተያዙልዎትም። ወደ ጋሪ ሲመልሷቸው ዋጋና ክምችት እንደገና ይታያሉ።",
+    "moveToCart": "ወደ ጋሪ መልስ",
+    "moveToCartName": "{name}ን ወደ ጋሪ መልስ"
   },
   "Checkout": {
     "title": "ትዕዛዝ መስጫ",
@@ -628,7 +641,9 @@
         "failed": "ቻፓ ክፍያው አልተሳካም ወይም ተሰርዟል ይላል።",
         "review": "ክፍያው መፈተሽ አለበት፦ ከታች ይመልከቱ።",
         "error": "ቻፓን ማግኘት አልተቻለም። ከደቂቃ በኋላ እንደገና ይሞክሩ።"
-      }
+      },
+      "replaceIfOut": "ካለቀ፦ ተመሳሳይ ነገር አምጡ",
+      "refundIfOut": "ካለቀ፦ ገንዘቡን መልሱ"
     },
     "slip": {
       "title": "የማሸጊያ ወረቀት {number}",
@@ -914,7 +929,10 @@
       "done": {
         "created": "አካባቢው ተጨምሯል።",
         "saved": "አካባቢው ተቀምጧል።"
-      }
+      },
+      "freeDelivery": "ነፃ ማድረሻ ከ (ብር)",
+      "freeDeliveryHint": "ለነፃ ማድረሻ የዕቃዎቹ ድምር። ባዶ ከሆነ ነፃ ማድረሻ የለም።",
+      "freeDeliveryOver": "ነፃ ማድረሻ ከ{amount}"
     },
     "slots": {
       "title": "የማድረሻ ሰዓቶች",
@@ -1482,7 +1500,20 @@
       "deliveryFrom": "needs native review",
       "deliveryNote": "needs native review",
       "totalBeforeDelivery": "needs native review",
-      "belowMinimum": "needs native review"
+      "belowMinimum": "needs native review",
+      "free": "needs native review",
+      "freeDeliveryShortfall": "needs native review",
+      "freeDeliveryReached": "needs native review",
+      "orderWithinMinutes": "needs native review",
+      "orderWithinHours": "needs native review",
+      "replaceIfOut": "needs native review",
+      "replaceIfOutName": "needs native review",
+      "saveForLater": "needs native review",
+      "saveForLaterName": "needs native review",
+      "savedTitle": "needs native review",
+      "savedHint": "needs native review",
+      "moveToCart": "needs native review",
+      "moveToCartName": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1993,7 +2024,9 @@
           "failed": "needs native review",
           "review": "needs native review",
           "error": "needs native review"
-        }
+        },
+        "replaceIfOut": "needs native review",
+        "refundIfOut": "needs native review"
       },
       "slip": {
         "title": "needs native review",
@@ -2279,7 +2312,10 @@
         "done": {
           "created": "needs native review",
           "saved": "needs native review"
-        }
+        },
+        "freeDelivery": "needs native review",
+        "freeDeliveryHint": "needs native review",
+        "freeDeliveryOver": "needs native review"
       },
       "slots": {
         "title": "needs native review",
