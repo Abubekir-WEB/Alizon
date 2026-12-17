@@ -78,6 +78,13 @@
       "when": 1797511337339,
       "tag": "0010_cart_options",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797525034260,
+      "tag": "0011_saved_lists",
+      "breakpoints": true
     }
   ]
 }

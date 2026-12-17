@@ -4,7 +4,8 @@
 // payments and stock adjustments, Milestone 5 payment attempts, Chapa
 // verifications and webhooks, and the shop's payment settings. Milestone 6 adds
 // tracking links, the notification outbox, message templates, order comments
-// and the shop's contact settings. Milestone 8.6 adds anonymous search counts.
+// and the shop's contact settings. Milestone 8.6 adds anonymous search counts
+// and saved lists.
 //
 // Rules (CLAUDE.md):
 // - Money columns are integer santim (`integer` / `bigint`), never float or real.
@@ -16,6 +17,7 @@ export * from './audit.ts';
 export * from './catalog.ts';
 export * from './delivery.ts';
 export * from './enums.ts';
+export * from './lists.ts';
 export * from './orders.ts';
 export * from './payments.ts';
 export * from './notifications.ts';

@@ -19,6 +19,9 @@ export function ShopFooter() {
         <Link href={{ pathname: '/', query: { tour: '1' } }} prefetch={false} data-tour-start className={textLink}>
           {t('tour')}
         </Link>
+        <Link href="/lists" prefetch={false} className={textLink}>
+          {t('lists')}
+        </Link>
         <Link href="/privacy" className={textLink}>
           {t('privacy')}
         </Link>

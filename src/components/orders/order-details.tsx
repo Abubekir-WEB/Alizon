@@ -6,7 +6,7 @@ import { reorderAction } from '@/actions/orders';
 import type { PayCode } from '@/actions/payments';
 import { CheckIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
-import { outlineButton } from '@/components/ui/styles';
+import { outlineButton, textLink } from '@/components/ui/styles';
 import { deliveryDayText, deliveryTimeText, momentText } from '@/i18n/delivery-text';
 import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
@@ -100,6 +100,13 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           </button>
           <p className="text-sm text-text-muted">{t('reorderHint')}</p>
         </form>
+        <Link
+          href={{ pathname: '/lists/add', query: { order: order.number } }}
+          prefetch={false}
+          className={`${textLink} mt-2`}
+        >
+          {t('saveAsList')}
+        </Link>
       </section>
 
       <section className="mb-6 rounded-card border border-border bg-surface p-3">

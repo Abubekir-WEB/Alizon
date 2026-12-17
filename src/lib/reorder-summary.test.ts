@@ -20,6 +20,12 @@ describe('reorder summary cookie', () => {
     expect(parseReorderSummary(value)).toEqual(summary);
   });
 
+  it('has no order number for a saved list', () => {
+    const fromList = { ...summary, orderNumber: null, changed: [] };
+    expect(serializeReorderSummary(fromList)).toBe('v1..3.12.7-9..');
+    expect(parseReorderSummary(serializeReorderSummary(fromList))).toEqual(fromList);
+  });
+
   it('keeps empty lists empty', () => {
     const empty = { ...summary, added: 0, limited: [], unavailable: [], changed: [], cartFull: [5] };
     expect(parseReorderSummary(serializeReorderSummary(empty))).toEqual(empty);

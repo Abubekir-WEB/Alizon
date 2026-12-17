@@ -38,7 +38,8 @@
     "photos": "Suuraalee",
     "photoNumber": "{name}, suuraa {total} keessaa {number}ffaa",
     "showPhoto": "Suuraa {number} agarsiisi",
-    "moreFrom": "Dabalata {category} keessaa"
+    "moreFrom": "Dabalata {category} keessaa",
+    "addToList": "Tarreetti dabali"
   },
   "Size": {
     "g": "{amount} g",
@@ -137,7 +138,9 @@
     "reorderLimited": "Kan ajajame irra xiqqaa (gahaan hin hafne):",
     "reorderCartFull": "Gaariin kee waan guuteef kan hin galle:",
     "reorderChanged": "Gatiin isaanii erga ajaja sanaa jijjiirame:",
-    "reorderChangedLine": "{name}: kanaan dura {old}, amma {price}"
+    "reorderChangedLine": "{name}: kanaan dura {old}, amma {price}",
+    "listAdded": "{count, plural, =0 {Tarree kee irraa homtuu hin dabalamne.} one {Tarree kee irraa meeshaan # gatii har'aatiin gaarii kee keessa jira.} other {Tarree kee irraa meeshaaleen # gatii har'aatiin gaarii kee keessa jiru.}}",
+    "saveAsList": "Gaarii kana akka tarreetti olkaa'i"
   },
   "Checkout": {
     "title": "Ajaja xumuruu",
@@ -391,7 +394,8 @@
       "telegram": "Telegiraamiin nuuf barreessaa"
     },
     "reorder": "Irra deebi'ii ajaji",
-    "reorderHint": "Meeshaalee kana gatii har'aatiin gara gaarii keetti galcha."
+    "reorderHint": "Meeshaalee kana gatii har'aatiin gara gaarii keetti galcha.",
+    "saveAsList": "Meeshaalee kana akka tarreetti olkaa'i"
   },
   "OrderLookup": {
     "title": "Ajaja keessan argadhaa",
@@ -425,7 +429,8 @@
     "label": "Gargaarsa",
     "findOrder": "Ajaja keessan argadhaa",
     "tour": "Akkaataa itti ajajan na agarsiisaa",
-    "privacy": "Iccitii"
+    "privacy": "Iccitii",
+    "lists": "Tarreewwan koo"
   },
   "Admin": {
     "title": "Bulchiinsa Alizon",
@@ -1436,7 +1441,8 @@
       "photos": "needs native review",
       "photoNumber": "needs native review",
       "showPhoto": "needs native review",
-      "moreFrom": "needs native review"
+      "moreFrom": "needs native review",
+      "addToList": "needs native review"
     },
     "Size": {
       "g": "needs native review",
@@ -1535,7 +1541,9 @@
       "reorderLimited": "needs native review",
       "reorderCartFull": "needs native review",
       "reorderChanged": "needs native review",
-      "reorderChangedLine": "needs native review"
+      "reorderChangedLine": "needs native review",
+      "listAdded": "needs native review",
+      "saveAsList": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1789,7 +1797,8 @@
         "telegram": "needs native review"
       },
       "reorder": "needs native review",
-      "reorderHint": "needs native review"
+      "reorderHint": "needs native review",
+      "saveAsList": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1823,7 +1832,8 @@
       "label": "needs native review",
       "findOrder": "needs native review",
       "tour": "needs native review",
-      "privacy": "needs native review"
+      "privacy": "needs native review",
+      "lists": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -2858,6 +2868,57 @@
       "historyFor": "needs native review",
       "forget": "needs native review",
       "none": "needs native review"
+    },
+    "Lists": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "none": "needs native review",
+      "itemCount": "needs native review",
+      "newTitle": "needs native review",
+      "limits": "needs native review",
+      "nameLabel": "needs native review",
+      "nameHint": "needs native review",
+      "create": "needs native review",
+      "needPhoneTitle": "needs native review",
+      "needPhone": "needs native review",
+      "findOrder": "needs native review",
+      "backToLists": "needs native review",
+      "notFound": "needs native review",
+      "empty": "needs native review",
+      "issueUnavailable": "needs native review",
+      "issueOutOfStock": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "addAll": "needs native review",
+      "renameTitle": "needs native review",
+      "save": "needs native review",
+      "delete": "needs native review",
+      "deleteConfirm": "needs native review",
+      "deleteYes": "needs native review",
+      "deleteNo": "needs native review",
+      "addTitle": "needs native review",
+      "addNothing": "needs native review",
+      "addProduct": "needs native review",
+      "addProducts": "needs native review",
+      "addOrder": "needs native review",
+      "pickList": "needs native review",
+      "done": {
+        "created": "needs native review",
+        "added": "needs native review",
+        "renamed": "needs native review",
+        "deleted": "needs native review"
+      },
+      "error": {
+        "invalid": "needs native review",
+        "too_many_lists": "needs native review",
+        "list_full": "needs native review",
+        "unavailable": "needs native review",
+        "rate_limited": "needs native review",
+        "not_found": "needs native review"
+      }
     }
   },
   "Suggest": {
@@ -2924,5 +2985,56 @@
     "historyFor": "Waan {phone}n bitatte illee ni dabalata.",
     "forget": "Bilbila kana irraanfadhu",
     "none": "Bilbila kanaan hanga ammaatti wanti bitame hin jiru."
+  },
+  "Lists": {
+    "title": "Tarreewwan koo",
+    "intro": "Meeshaalee yeroo baay'ee bittu olkaa'ii, achiis tuqaa tokkoon hunda gaarii keetti galchi.",
+    "none": "Hanga ammaatti tarree tokkollee hin qabdu.",
+    "itemCount": "{count, plural, one {meeshaa #} other {meeshaalee #}}",
+    "newTitle": "Tarree haaraa",
+    "limits": "Hanga tarreewwan {lists}, tokkoon tokkoon isaanii hanga meeshaalee {items}.",
+    "nameLabel": "Maqaa tarree",
+    "nameHint": "Fakkeenyaaf: Gundoo torbanii. Hanga qubee {max}.",
+    "create": "Tarree uumi",
+    "needPhoneTitle": "Dura ajajoota kee darban agarsiisi",
+    "needPhone": "Tarreewwan kan lakkoofsa bilbila keeti. Ajajoota kee keessaa tokko lakkoofsa bilbilaa isaatiin barbaadiitii \"Waan kanaan dura bilbila kanaan bitadhe illee agarsiisi\" mallatteessi.",
+    "findOrder": "Ajaja kee barbaadi",
+    "backToLists": "Gara tarreewwan kootti deebi'i",
+    "notFound": "Tarreen kun hin argamne. Haqamee ta'uu danda'a.",
+    "empty": "Tarreen kun duwwaa dha. Fuula meeshaa, gaarii kee ykn ajaja darbe irraa meeshaalee dabali.",
+    "issueUnavailable": "Kana booda hin gurguramu",
+    "issueOutOfStock": "Har'a hin jiru",
+    "quantityOf": "Baay'ina {name}:",
+    "decrease": "{name} tokko hir'isi",
+    "increase": "{name} tokko dabali",
+    "remove": "Haqi",
+    "removeName": "{name} tarree irraa haqi",
+    "addAll": "Hunda gaariitti dabali",
+    "renameTitle": "Maqaa jijjiiri",
+    "save": "Maqaa olkaa'i",
+    "delete": "Tarree kana haqi",
+    "deleteConfirm": "\"{name}\" haqamuu? Kun deebi'uu hin danda'u.",
+    "deleteYes": "Eeyyee, haqi",
+    "deleteNo": "Lakki, haa turu",
+    "addTitle": "Tarreetti dabali",
+    "addNothing": "Wanti dabalamu hin jiru.",
+    "addProduct": "{name}f tarree filadhu.",
+    "addProducts": "{count, plural, one {Meeshaa # gaarii kee keessa jiruuf tarree filadhu.} other {Meeshaalee # gaarii kee keessa jiraniif tarree filadhu.}}",
+    "addOrder": "{count, plural, one {Meeshaa # ajaja {number}f tarree filadhu.} other {Meeshaalee # ajaja {number}f tarree filadhu.}}",
+    "pickList": "Tarreewwan kee",
+    "done": {
+      "created": "Tarreen uumameera.",
+      "added": "Tarree kanatti dabalameera.",
+      "renamed": "Maqaan olkaa'ameera.",
+      "deleted": "Tarreen haqameera."
+    },
+    "error": {
+      "invalid": "Tarreef maqaa kenni.",
+      "too_many_lists": "Hanga tarreewwan {lists} qabachuu dandeessa. Kan biraa jalqabuuf tokko haqi.",
+      "list_full": "Tarreen tokko hanga meeshaalee {items} qabata. Homtuu hin dabalamne.",
+      "unavailable": "Meeshaalee kana keessaa tokkollee amma hin gurguramu, kanaaf wanti dabalamu hin jiru.",
+      "rate_limited": "Yeroo gabaabaa keessatti jijjiiramni baay'ee. Maaloo daqiiqaa muraasa eegi.",
+      "not_found": "Tarreen ykn ajajni sun hin argamne."
+    }
   }
 }

@@ -38,7 +38,8 @@
     "photos": "Photos",
     "photoNumber": "{name}, photo {number} of {total}",
     "showPhoto": "Show photo {number}",
-    "moreFrom": "More from {category}"
+    "moreFrom": "More from {category}",
+    "addToList": "Add to a list"
   },
   "Size": {
     "g": "{amount} g",
@@ -137,7 +138,9 @@
     "reorderLimited": "Fewer packs than ordered (not enough left):",
     "reorderCartFull": "Left out because your cart is full:",
     "reorderChanged": "Price changed since that order:",
-    "reorderChangedLine": "{name}: was {old}, now {price}"
+    "reorderChangedLine": "{name}: was {old}, now {price}",
+    "listAdded": "{count, plural, =0 {Nothing from your list could be added.} one {# product from your list is in your cart, at today's price.} other {# products from your list are in your cart, at today's prices.}}",
+    "saveAsList": "Save this cart as a list"
   },
   "Checkout": {
     "title": "Checkout",
@@ -391,7 +394,8 @@
       "telegram": "Message us on Telegram"
     },
     "reorder": "Order again",
-    "reorderHint": "Puts these products in your cart at today's prices."
+    "reorderHint": "Puts these products in your cart at today's prices.",
+    "saveAsList": "Save these products as a list"
   },
   "OrderLookup": {
     "title": "Find your order",
@@ -425,7 +429,8 @@
     "label": "Help",
     "findOrder": "Find your order",
     "tour": "Show me how to order",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "lists": "My lists"
   },
   "Admin": {
     "title": "Alizon admin",
@@ -1460,5 +1465,56 @@
     "historyFor": "Including what you bought with {phone}.",
     "forget": "Forget this phone",
     "none": "Nothing bought with this phone yet."
+  },
+  "Lists": {
+    "title": "My lists",
+    "intro": "Save the groceries you buy often, then put them all in your cart with one tap.",
+    "none": "You have no lists yet.",
+    "itemCount": "{count, plural, one {# product} other {# products}}",
+    "newTitle": "New list",
+    "limits": "Up to {lists} lists of {items} products each.",
+    "nameLabel": "List name",
+    "nameHint": "For example: Weekly basket. Up to {max} letters.",
+    "create": "Create list",
+    "needPhoneTitle": "First, show your past orders",
+    "needPhone": "Lists belong to your phone number. Find one of your orders with its phone number and tick \"Also show what I bought before with this phone\".",
+    "findOrder": "Find your order",
+    "backToLists": "Back to my lists",
+    "notFound": "This list was not found. It may have been deleted.",
+    "empty": "This list is empty. Add products from a product page, your cart or a past order.",
+    "issueUnavailable": "No longer sold",
+    "issueOutOfStock": "Out of stock today",
+    "quantityOf": "Packs of {name}:",
+    "decrease": "One less {name}",
+    "increase": "One more {name}",
+    "remove": "Remove",
+    "removeName": "Remove {name} from the list",
+    "addAll": "Add all to cart",
+    "renameTitle": "Rename",
+    "save": "Save name",
+    "delete": "Delete this list",
+    "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+    "deleteYes": "Yes, delete",
+    "deleteNo": "No, keep it",
+    "addTitle": "Add to a list",
+    "addNothing": "There is nothing to add.",
+    "addProduct": "Choose a list for {name}.",
+    "addProducts": "{count, plural, one {Choose a list for the # product in your cart.} other {Choose a list for the # products in your cart.}}",
+    "addOrder": "{count, plural, one {Choose a list for the # product of order {number}.} other {Choose a list for the # products of order {number}.}}",
+    "pickList": "Your lists",
+    "done": {
+      "created": "List created.",
+      "added": "Added to this list.",
+      "renamed": "Name saved.",
+      "deleted": "List deleted."
+    },
+    "error": {
+      "invalid": "Give the list a name.",
+      "too_many_lists": "You can keep up to {lists} lists. Delete one to start another.",
+      "list_full": "A list holds up to {items} products. Nothing was added.",
+      "unavailable": "None of these products is sold now, so there is nothing to add.",
+      "rate_limited": "Too many changes in a short time. Please wait a few minutes.",
+      "not_found": "That list or order was not found."
+    }
   }
 }

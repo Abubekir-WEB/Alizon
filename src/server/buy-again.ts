@@ -95,21 +95,33 @@ export async function reorder(
   const number = normalizeOrderNumber(z.string().max(40).catch('').parse(input.number));
   if (!number || !grantedOrderNumbers(context.orderAccess).includes(number)) return { status: 'not_found' };
 
-  const db = getDb();
-  const items = await db
-    .select({ productId: orderItems.productId, quantity: orderItems.quantity, unitPriceSantim: orderItems.unitPriceSantim })
+  const items = await getDb()
+    .select({ productId: orderItems.productId, quantity: orderItems.quantity, paidSantim: orderItems.unitPriceSantim })
     .from(orderItems)
     .innerJoin(orders, eq(orders.id, orderItems.orderId))
     .where(eq(orders.number, number))
     .orderBy(orderItems.productId);
   if (items.length === 0) return { status: 'not_found' };
-  const rows = new Map(
-    (await loadCartProducts(db, items.map((item) => item.productId), context.locale)).map((row) => [row.id, row]),
-  );
+  return { status: 'done', ...(await addLinesToCart(items, number, context.cart, context.locale)) };
+}
 
-  let cart = context.cart;
-  const summary: ReorderSummary = { orderNumber: number, added: 0, limited: [], unavailable: [], changed: [], cartFull: [] };
-  for (const item of items) {
+/**
+ * Puts products in the cart (Order again, a saved list's "Add all to cart"):
+ * as many packs as each line asks, added to what the cart has, fewer when
+ * stock or the most per product says so; products no longer sold or out of
+ * stock are left out. `paidSantim`: what an order paid, to say which prices changed.
+ */
+export async function addLinesToCart(
+  lines: { productId: number; quantity: number; paidSantim?: number }[],
+  orderNumber: string | null,
+  cart: CartLine[],
+  locale: Locale,
+): Promise<{ cart: CartLine[]; summary: ReorderSummary }> {
+  const rows = new Map(
+    (await loadCartProducts(getDb(), lines.map((line) => line.productId), locale)).map((row) => [row.id, row]),
+  );
+  const summary: ReorderSummary = { orderNumber, added: 0, limited: [], unavailable: [], changed: [], cartFull: [] };
+  for (const item of lines) {
     const row = rows.get(item.productId);
     const stock = Math.min(row?.stockQuantity ?? MAX_LINE_QUANTITY, MAX_LINE_QUANTITY);
     if (!row || !row.sellable || stock <= 0) {
@@ -128,15 +140,15 @@ export async function reorder(
       cart = withQuantity(cart, item.productId, quantity);
       summary.added += 1;
     }
-    if (row.priceSantim !== item.unitPriceSantim) {
-      summary.changed.push({ productId: item.productId, oldPriceSantim: item.unitPriceSantim });
+    if (item.paidSantim !== undefined && row.priceSantim !== item.paidSantim) {
+      summary.changed.push({ productId: item.productId, oldPriceSantim: item.paidSantim });
     }
   }
-  return { status: 'done', cart, summary };
+  return { cart, summary };
 }
 
 export type ReorderNotice = {
-  orderNumber: string;
+  orderNumber: string | null;
   added: number;
   limited: string[];
   unavailable: string[];

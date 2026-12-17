@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { AlertIcon, BasketIcon, ChevronRightIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
-import { outlineButton, primaryButton, stickyBar } from '@/components/ui/styles';
+import { outlineButton, primaryButton, stickyBar, textLink } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
 import { imageUrl } from '@/lib/image-url';
@@ -115,6 +115,9 @@ export function CartView({
           <FreeDeliveryProgress cart={cart} />
         </div>
         <OrderCountdownText countdown={countdown} />
+        <Link href={{ pathname: '/lists/add', query: { cart: '1' } }} prefetch={false} className={`${textLink} mt-2`}>
+          {t('saveAsList')}
+        </Link>
       </section>
       <SavedSection saved={cart.saved} />
       <BuyAgainSection products={buyAgain} />

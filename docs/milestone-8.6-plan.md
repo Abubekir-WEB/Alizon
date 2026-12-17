@@ -84,6 +84,24 @@ Step 5a (Buy again, Order again, past orders), 2026-12-17; saved lists follow as
 - **"Usually buys"** (admin order page, customer section): the 5 products most bought with the
   order's phone in 6 months, paid and later orders only, read only.
 
+Step 5b (saved lists), 2026-12-17:
+- **Pages:** `/lists` (my lists, new list), `/lists/[id]` (products at today's prices, − / + and
+  Remove, Add all to cart, rename, delete after "Delete this list?"), `/lists/add?product=|cart=1|order=`
+  (pick a list or start one with those products). Links: product page "Add to a list", cart "Save
+  this cart as a list", order page "Save these products as a list", footer "My lists". Plain forms,
+  no client script; every action answers with a redirect (codes in the address, never the name typed).
+- **Owner:** `keyedHash('list-owner', phone)` from the history cookie; without it the pages explain
+  "Find your order" with the box ticked. Ids are 128-bit random; another owner's list, a made-up id
+  and a deleted list all answer "not found".
+- **Limits:** 5 lists (creates for one owner run one after another, so two at once can't make a
+  sixth), 50 products a list (adding is all or nothing), 1–99 packs, names 1–60 letters. Products
+  no longer sold can't be added; an order can be used only if this browser may see it.
+- **Add all to cart** shares Order again's code (`addLinesToCart`) and its cart notice ("N products
+  from your list are in your cart…"), with no price-changed lines (a list keeps no prices).
+- **Rate limit:** 60 list changes per owner per 10 minutes. Reads get no limit of their own (the
+  plan said per-session and per-address limits): they need the proved phone, which the lookup's
+  limits already guard, and an id can't be guessed.
+
 ## 0. Things to know before reading
 
 1. **There is no Milestone 8.5 commit.** `git log` ends at `0565a3f` (Milestone 8). If 8.5 was

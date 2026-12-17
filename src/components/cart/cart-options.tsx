@@ -196,7 +196,7 @@ export async function OrderCountdownText({ countdown }: { countdown: OrderCountd
   );
 }
 
-/** What "Order again" did: how many products went in, and which didn't or changed. */
+/** What "Order again" or a list's "Add all to cart" did: how many products went in, and which didn't or changed. */
 export function ReorderNoticeBox({ notice }: { notice: ReorderNotice }) {
   const t = useTranslations('Cart');
   const list = (title: string, names: string[]) =>
@@ -216,7 +216,9 @@ export function ReorderNoticeBox({ notice }: { notice: ReorderNotice }) {
     <section role="status" className="mb-4 rounded-card border-2 border-primary bg-surface p-3">
       <p className="flex items-start gap-1.5 font-semibold">
         <CheckIcon className="mt-0.5 size-5 shrink-0 text-primary" />
-        {t('reorderAdded', { count: notice.added, number: formatOrderNumber(notice.orderNumber) })}
+        {notice.orderNumber
+          ? t('reorderAdded', { count: notice.added, number: formatOrderNumber(notice.orderNumber) })
+          : t('listAdded', { count: notice.added })}
       </p>
       {list(t('reorderUnavailable'), notice.unavailable)}
       {list(t('reorderLimited'), notice.limited)}

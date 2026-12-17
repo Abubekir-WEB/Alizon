@@ -12,7 +12,8 @@ import { ShopHeader } from '@/components/shop/shop-header';
 import { ProductDetailsSkeleton } from '@/components/shop/skeletons';
 import { Price } from '@/components/ui/price';
 import { SizeText } from '@/components/ui/size-text';
-import { getPathname } from '@/i18n/navigation';
+import { textLink } from '@/components/ui/styles';
+import { getPathname, Link } from '@/i18n/navigation';
 import { notFoundMetadata } from '@/lib/not-found-metadata';
 import type { ProductDetails } from '@/server/catalog';
 import { getCachedProduct, getCachedProductFacts, getCachedProductSlugs, getCachedShopProducts } from '@/server/catalog-cache';
@@ -71,6 +72,13 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
           <Price priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} large />
           {!product.inStock && <p className="font-semibold text-error">{t('outOfStock')}</p>}
           {product.description && <p className="mt-2">{product.description}</p>}
+          <Link
+            href={{ pathname: '/lists/add', query: { product: String(product.id) } }}
+            prefetch={false}
+            className={`${textLink} self-start`}
+          >
+            {t('addToList')}
+          </Link>
         </div>
       </div>
       <Related product={product} />

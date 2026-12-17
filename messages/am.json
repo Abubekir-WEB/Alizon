@@ -38,7 +38,8 @@
     "photos": "ፎቶዎች",
     "photoNumber": "{name}፣ ፎቶ {number} ከ{total}",
     "showPhoto": "ፎቶ {number}ን አሳይ",
-    "moreFrom": "ተጨማሪ ከ{category}"
+    "moreFrom": "ተጨማሪ ከ{category}",
+    "addToList": "ወደ ዝርዝር ጨምር"
   },
   "Size": {
     "g": "{amount} ግራም",
@@ -137,7 +138,9 @@
     "reorderLimited": "ከታዘዘው ያነሰ (በቂ አልቀረም)፦",
     "reorderCartFull": "ጋሪዎ ስለሞላ ያልገቡ፦",
     "reorderChanged": "ከዚያ ትዕዛዝ በኋላ ዋጋቸው የተቀየረ፦",
-    "reorderChangedLine": "{name}፦ በፊት {old}፣ አሁን {price}"
+    "reorderChangedLine": "{name}፦ በፊት {old}፣ አሁን {price}",
+    "listAdded": "{count, plural, =0 {ከዝርዝርዎ ምንም ዕቃ መጨመር አልተቻለም።} one {ከዝርዝርዎ # ዕቃ በዛሬው ዋጋ ጋሪዎ ውስጥ ነው።} other {ከዝርዝርዎ # ዕቃዎች በዛሬው ዋጋ ጋሪዎ ውስጥ ናቸው።}}",
+    "saveAsList": "ይህን ጋሪ እንደ ዝርዝር አስቀምጥ"
   },
   "Checkout": {
     "title": "ትዕዛዝ መስጫ",
@@ -391,7 +394,8 @@
       "telegram": "በቴሌግራም ይጻፉልን"
     },
     "reorder": "እንደገና እዘዝ",
-    "reorderHint": "እነዚህን ዕቃዎች በዛሬው ዋጋ ወደ ጋሪዎ ያስገባል።"
+    "reorderHint": "እነዚህን ዕቃዎች በዛሬው ዋጋ ወደ ጋሪዎ ያስገባል።",
+    "saveAsList": "እነዚህን ዕቃዎች እንደ ዝርዝር አስቀምጥ"
   },
   "OrderLookup": {
     "title": "ትዕዛዝዎን ያግኙ",
@@ -425,7 +429,8 @@
     "label": "እገዛ",
     "findOrder": "ትዕዛዝዎን ያግኙ",
     "tour": "እንዴት እንደሚታዘዝ አሳዩኝ",
-    "privacy": "ግላዊነት"
+    "privacy": "ግላዊነት",
+    "lists": "የእኔ ዝርዝሮች"
   },
   "Admin": {
     "title": "የአሊዞን አስተዳደር",
@@ -1436,7 +1441,8 @@
       "photos": "needs native review",
       "photoNumber": "needs native review",
       "showPhoto": "needs native review",
-      "moreFrom": "needs native review"
+      "moreFrom": "needs native review",
+      "addToList": "needs native review"
     },
     "Size": {
       "g": "needs native review",
@@ -1535,7 +1541,9 @@
       "reorderLimited": "needs native review",
       "reorderCartFull": "needs native review",
       "reorderChanged": "needs native review",
-      "reorderChangedLine": "needs native review"
+      "reorderChangedLine": "needs native review",
+      "listAdded": "needs native review",
+      "saveAsList": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1789,7 +1797,8 @@
         "telegram": "needs native review"
       },
       "reorder": "needs native review",
-      "reorderHint": "needs native review"
+      "reorderHint": "needs native review",
+      "saveAsList": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1823,7 +1832,8 @@
       "label": "needs native review",
       "findOrder": "needs native review",
       "tour": "needs native review",
-      "privacy": "needs native review"
+      "privacy": "needs native review",
+      "lists": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -2858,6 +2868,57 @@
       "historyFor": "needs native review",
       "forget": "needs native review",
       "none": "needs native review"
+    },
+    "Lists": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "none": "needs native review",
+      "itemCount": "needs native review",
+      "newTitle": "needs native review",
+      "limits": "needs native review",
+      "nameLabel": "needs native review",
+      "nameHint": "needs native review",
+      "create": "needs native review",
+      "needPhoneTitle": "needs native review",
+      "needPhone": "needs native review",
+      "findOrder": "needs native review",
+      "backToLists": "needs native review",
+      "notFound": "needs native review",
+      "empty": "needs native review",
+      "issueUnavailable": "needs native review",
+      "issueOutOfStock": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "addAll": "needs native review",
+      "renameTitle": "needs native review",
+      "save": "needs native review",
+      "delete": "needs native review",
+      "deleteConfirm": "needs native review",
+      "deleteYes": "needs native review",
+      "deleteNo": "needs native review",
+      "addTitle": "needs native review",
+      "addNothing": "needs native review",
+      "addProduct": "needs native review",
+      "addProducts": "needs native review",
+      "addOrder": "needs native review",
+      "pickList": "needs native review",
+      "done": {
+        "created": "needs native review",
+        "added": "needs native review",
+        "renamed": "needs native review",
+        "deleted": "needs native review"
+      },
+      "error": {
+        "invalid": "needs native review",
+        "too_many_lists": "needs native review",
+        "list_full": "needs native review",
+        "unavailable": "needs native review",
+        "rate_limited": "needs native review",
+        "not_found": "needs native review"
+      }
     }
   },
   "Suggest": {
@@ -2924,5 +2985,56 @@
     "historyFor": "በ{phone} የገዙትንም ያካትታል።",
     "forget": "ይህን ስልክ እርሳ",
     "none": "በዚህ ስልክ እስካሁን የተገዛ ነገር የለም።"
+  },
+  "Lists": {
+    "title": "የእኔ ዝርዝሮች",
+    "intro": "ብዙ ጊዜ የሚገዙትን ሸቀጦች ያስቀምጡ፣ ከዚያ በአንድ መንካት ሁሉንም ወደ ጋሪዎ ያስገቡ።",
+    "none": "እስካሁን ምንም ዝርዝር የለዎትም።",
+    "itemCount": "{count, plural, one {# ዕቃ} other {# ዕቃዎች}}",
+    "newTitle": "አዲስ ዝርዝር",
+    "limits": "እስከ {lists} ዝርዝሮች፣ እያንዳንዳቸው እስከ {items} ዕቃዎች።",
+    "nameLabel": "የዝርዝሩ ስም",
+    "nameHint": "ለምሳሌ፦ የሳምንቱ ቅርጫት። እስከ {max} ፊደላት።",
+    "create": "ዝርዝር ፍጠር",
+    "needPhoneTitle": "መጀመሪያ ያለፉ ትዕዛዞችዎን ያሳዩ",
+    "needPhone": "ዝርዝሮች የስልክ ቁጥርዎ ናቸው። ከትዕዛዞችዎ አንዱን በስልክ ቁጥሩ ይፈልጉና «ከዚህ በፊት በዚህ ስልክ የገዛሁትንም አሳይ»ን ምልክት ያድርጉ።",
+    "findOrder": "ትዕዛዝዎን ይፈልጉ",
+    "backToLists": "ወደ ዝርዝሮቼ ተመለስ",
+    "notFound": "ይህ ዝርዝር አልተገኘም። ተሰርዞ ሊሆን ይችላል።",
+    "empty": "ይህ ዝርዝር ባዶ ነው። ከዕቃ ገጽ፣ ከጋሪዎ ወይም ካለፈ ትዕዛዝ ዕቃዎችን ይጨምሩ።",
+    "issueUnavailable": "ከአሁን በኋላ አይሸጥም",
+    "issueOutOfStock": "ዛሬ የለም",
+    "quantityOf": "የ{name} ብዛት፦",
+    "decrease": "አንድ ያነሰ {name}",
+    "increase": "አንድ ተጨማሪ {name}",
+    "remove": "አስወግድ",
+    "removeName": "{name}ን ከዝርዝሩ አስወግድ",
+    "addAll": "ሁሉንም ወደ ጋሪ ጨምር",
+    "renameTitle": "ስም ቀይር",
+    "save": "ስሙን አስቀምጥ",
+    "delete": "ይህን ዝርዝር ሰርዝ",
+    "deleteConfirm": "«{name}» ይሰረዝ? ይህ መመለስ አይቻልም።",
+    "deleteYes": "አዎ፣ ሰርዝ",
+    "deleteNo": "አይ፣ ይቆይ",
+    "addTitle": "ወደ ዝርዝር ጨምር",
+    "addNothing": "የሚጨመር ነገር የለም።",
+    "addProduct": "ለ{name} ዝርዝር ይምረጡ።",
+    "addProducts": "{count, plural, one {በጋሪዎ ላለው # ዕቃ ዝርዝር ይምረጡ።} other {በጋሪዎ ላሉት # ዕቃዎች ዝርዝር ይምረጡ።}}",
+    "addOrder": "{count, plural, one {ለትዕዛዝ {number} # ዕቃ ዝርዝር ይምረጡ።} other {ለትዕዛዝ {number} # ዕቃዎች ዝርዝር ይምረጡ።}}",
+    "pickList": "ዝርዝሮችዎ",
+    "done": {
+      "created": "ዝርዝሩ ተፈጥሯል።",
+      "added": "ወደዚህ ዝርዝር ተጨምሯል።",
+      "renamed": "ስሙ ተቀምጧል።",
+      "deleted": "ዝርዝሩ ተሰርዟል።"
+    },
+    "error": {
+      "invalid": "ለዝርዝሩ ስም ይስጡ።",
+      "too_many_lists": "እስከ {lists} ዝርዝሮች ማቆየት ይችላሉ። ሌላ ለመጀመር አንዱን ይሰርዙ።",
+      "list_full": "አንድ ዝርዝር እስከ {items} ዕቃዎች ይይዛል። ምንም አልተጨመረም።",
+      "unavailable": "ከነዚህ ዕቃዎች አንዱም አሁን አይሸጥም፤ ስለዚህ የሚጨመር የለም።",
+      "rate_limited": "በአጭር ጊዜ ውስጥ በጣም ብዙ ለውጦች። እባክዎ ጥቂት ደቂቃዎች ይጠብቁ።",
+      "not_found": "ያ ዝርዝር ወይም ትዕዛዝ አልተገኘም።"
+    }
   }
 }
