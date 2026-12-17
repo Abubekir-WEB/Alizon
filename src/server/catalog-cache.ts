@@ -9,6 +9,7 @@ import {
   listProductSlugs,
   listProductVocabulary,
   searchProducts,
+  suggestSearch,
 } from './catalog';
 
 // Cached versions of the catalog reads, for pages. Cached results are part of
@@ -68,4 +69,12 @@ export async function getCachedProductVocabulary(locale: Locale) {
   cacheLife('hours');
   cacheTag(CATALOG_TAG);
   return listProductVocabulary({}, { locale });
+}
+
+/** `query` should already be normalized (search words joined by spaces), so variants share one entry. */
+export async function getCachedSuggestions(query: string, locale: Locale) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CATALOG_TAG);
+  return suggestSearch({ query }, { locale });
 }

@@ -22,6 +22,7 @@ const PAGES = [
   { href: '/admin/payment-settings', label: 'paymentSettings', permission: 'payments.settings' },
   { href: '/admin/messages', label: 'messageSettings', permission: 'messages.settings' },
   { href: '/admin/users', label: 'users', permission: 'users.manage' },
+  { href: '/admin/searches', label: 'searches', permission: 'catalog.manage' },
   { href: '/admin/audit', label: 'audit', permission: 'audit.view' },
   { href: '/admin/account', label: 'account', permission: 'account.self' },
 ] as const satisfies readonly { href: string; label: string; permission: Permission }[];

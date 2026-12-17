@@ -31,6 +31,8 @@ export const RATE_LIMITS = {
   // Admin sign-in: the account itself also locks after 5 wrong passwords (src/server/admin/login.ts).
   adminLoginPerAddress: { bucket: 'admin-login-ip', limit: 20, windowSeconds: 15 * 60 },
   adminLoginPerEmail: { bucket: 'admin-login-email', limit: 10, windowSeconds: 15 * 60 },
+  // Search suggestions as the shopper types (Milestone 8.6): debounced in the browser, cached on the server.
+  suggestPerAddress: { bucket: 'suggest-ip', limit: 300, windowSeconds: 10 * 60 },
   // Voice assistant (Milestone 8): each turn can call Gemini; the shop-wide daily budget is src/server/voice/budget.ts.
   voicePerAddress: { bucket: 'voice-ip', limit: 60, windowSeconds: 10 * 60 },
   voicePerSession: { bucket: 'voice-session', limit: 20, windowSeconds: 10 * 60 },

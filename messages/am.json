@@ -50,7 +50,10 @@
     "noResults": "ለ“{query}” ምንም ምርት አልተገኘም።",
     "noResultsHint": "አጻጻፉን ያረጋግጡ፣ ሌላ ቃል ይሞክሩ ወይም ምድቦቹን ይመልከቱ።",
     "browseCategories": "ምድቦቹን ይመልከቱ",
-    "emptyQuery": "ለመፈለግ የምርት ስም ይጻፉ፤ ለምሳሌ ጤፍ ወይም ሽንኩርት።"
+    "emptyQuery": "ለመፈለግ የምርት ስም ይጻፉ፤ ለምሳሌ ጤፍ ወይም ሽንኩርት።",
+    "closeMatches": "“{query}” በትክክል የያዘ ምርት የለም። ተመሳሳይ ስሞች ይታያሉ።",
+    "askTitle": "አላገኙትም?",
+    "askText": "መደብሩን ይጠይቁ። ልናመጣልዎ እንችል ይሆናል።"
   },
   "NotFound": {
     "title": "ገጹ አልተገኘም",
@@ -416,7 +419,8 @@
       "audit": "የለውጥ መዝገብ",
       "payments": "የሚፈተሹ ክፍያዎች",
       "paymentSettings": "የክፍያ ቅንብሮች",
-      "messageSettings": "መልዕክቶችና አድራሻ"
+      "messageSettings": "መልዕክቶችና አድራሻ",
+      "searches": "ፍለጋዎች"
     },
     "login": {
       "title": "የአስተዳዳሪ መግቢያ",
@@ -1194,6 +1198,17 @@
       "custom": "የራስዎ ቃላት",
       "saveTemplate": "መልዕክቱን ያስቀምጡ",
       "resetHint": "ወደ መጀመሪያው ቃላት ለመመለስ እንደገና ይለጥፉት፦ ከመጀመሪያው ጋር እኩል የሆነ መልዕክት እንደ ራስዎ አይቀመጥም።"
+    },
+    "searches": {
+      "title": "ደንበኞች የሚፈልጉት",
+      "intro": "በሱቁ ፍለጋ ላይ የተጻፉ ቃላት፣ በቀን የተቆጠሩ። ፍለጋን ከሰው ጋር የሚያገናኝ ምንም ነገር የለም። ለ180 ቀናት ይቀመጣሉ።",
+      "days": "{days, plural, one {ያለፈው ቀን} other {ያለፉት # ቀናት}}",
+      "top": "በብዛት የተፈለጉ",
+      "notFound": "ተፈልገው ምንም ያልተገኘላቸው",
+      "term": "ቃላት",
+      "searches": "ፍለጋዎች",
+      "zeroResults": "ያልተገኘ",
+      "none": "በዚህ ጊዜ ምንም ፍለጋ የለም።"
     }
   },
   "TrackLink": {
@@ -1385,7 +1400,10 @@
       "noResults": "needs native review",
       "noResultsHint": "needs native review",
       "browseCategories": "needs native review",
-      "emptyQuery": "needs native review"
+      "emptyQuery": "needs native review",
+      "closeMatches": "needs native review",
+      "askTitle": "needs native review",
+      "askText": "needs native review"
     },
     "NotFound": {
       "title": "needs native review",
@@ -1751,7 +1769,8 @@
         "audit": "needs native review",
         "payments": "needs native review",
         "paymentSettings": "needs native review",
-        "messageSettings": "needs native review"
+        "messageSettings": "needs native review",
+        "searches": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -2529,6 +2548,17 @@
         "custom": "needs native review",
         "saveTemplate": "needs native review",
         "resetHint": "needs native review"
+      },
+      "searches": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "days": "needs native review",
+        "top": "needs native review",
+        "notFound": "needs native review",
+        "term": "needs native review",
+        "searches": "needs native review",
+        "zeroResults": "needs native review",
+        "none": "needs native review"
       }
     },
     "TrackLink": {
@@ -2667,6 +2697,20 @@
       "voiceNoPersonal": "needs native review",
       "voiceStorage": "needs native review",
       "voiceOptional": "needs native review"
+    },
+    "Suggest": {
+      "list": "needs native review",
+      "products": "needs native review",
+      "categories": "needs native review",
+      "count": "needs native review",
+      "none": "needs native review"
     }
+  },
+  "Suggest": {
+    "list": "ጥቆማዎች",
+    "products": "ምርቶች",
+    "categories": "ምድቦች",
+    "count": "{count, plural, one {# ጥቆማ} other {# ጥቆማዎች}}",
+    "none": "ምንም ጥቆማ የለም"
   }
 }

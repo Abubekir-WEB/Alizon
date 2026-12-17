@@ -1,8 +1,6 @@
 import 'server-only';
 import type { Locale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
-import { getDb } from '@/db/client';
-import { shopSettings } from '@/db/schema';
 import { deliveryDayText, deliveryTimeText } from '@/i18n/delivery-text';
 import { getPathname } from '@/i18n/pathname';
 import { localDate } from '@/lib/addis-time';
@@ -11,6 +9,7 @@ import { formatEtb, lineTotalSantim } from '@/lib/money';
 import { sizeLabel } from '@/lib/units';
 import { getCart } from '@/server/cart';
 import { type ProductCard, searchProducts } from '@/server/catalog';
+import { getStoreContact } from '@/server/shop-contact';
 import { chooseDeliveryZone, type DeliveryZone, getDeliveryOptions, listDeliveryZones } from '@/server/delivery';
 import { signConfirmation } from './confirm';
 import { TOOL_SCHEMAS, type ToolName } from './definitions';
@@ -232,12 +231,7 @@ async function askCheckout(context: VoiceContext): Promise<ToolOutcome> {
 }
 
 async function contact(): Promise<ToolOutcome> {
-  const [shop] = await getDb()
-    .select({ phone: shopSettings.contactPhone, telegram: shopSettings.contactTelegram })
-    .from(shopSettings)
-    .limit(1);
-  const phone = shop?.phone || null;
-  const telegram = shop?.telegram || null;
+  const { phone, telegram } = await getStoreContact();
   // The model only learns whether there is a way; the number itself is shown on screen, not sent to Gemini.
   return { result: { phone: phone !== null, telegram: telegram !== null }, actions: [{ type: 'contact', phone, telegram }] };
 }

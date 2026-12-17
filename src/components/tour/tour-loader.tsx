@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { type ComponentType, useEffect, useState, useSyncExternalStore } from 'react';
 import { TOUR_STORAGE_KEY, type TourStart, tourStart } from '@/lib/tour-start';
 import type { VoiceWidgetProps } from '../voice/voice-widget';
@@ -15,7 +15,8 @@ type Open = { Engine: ComponentType<TourEngineProps>; start: TourStart; tapped: 
  * "Show me how to order" link (data-tour-start), the gate's ?tour=1 or
  * ?welcome=1, or the first visit to the cart. The shopping helper
  * (voice-widget.tsx) likewise, on a tap on the header's Talk button
- * (data-voice-start); the two never show at once. Renders nothing on the server.
+ * (data-voice-start); the two never show at once. Search suggestions
+ * (../shop/search-suggest.ts) on the first focus of the search field. Renders nothing on the server.
  */
 const subscribe = () => () => {};
 
@@ -29,6 +30,18 @@ function Watch({ locale, labels }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState<Open | null>(null);
   const [Voice, setVoice] = useState<ComponentType<VoiceWidgetProps> | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const suggest = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLInputElement) || !target.matches('[data-tour="search"]')) return;
+      import('../shop/search-suggest').then(({ attachSuggestions }) => attachSuggestions(target, locale, (href) => router.push(href)), () => {});
+    };
+    const onFocus = (event: FocusEvent) => suggest(event.target);
+    suggest(document.activeElement); // focused before this script ran
+    document.addEventListener('focusin', onFocus);
+    return () => document.removeEventListener('focusin', onFocus);
+  }, [locale, router]);
 
   useEffect(() => {
     const load = (start: TourStart, tapped: boolean) =>

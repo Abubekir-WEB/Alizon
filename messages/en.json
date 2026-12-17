@@ -50,7 +50,10 @@
     "noResults": "No products found for “{query}”.",
     "noResultsHint": "Check the spelling, try another word, or browse the categories.",
     "browseCategories": "Browse categories",
-    "emptyQuery": "Type a product name to search, for example teff or onions."
+    "emptyQuery": "Type a product name to search, for example teff or onions.",
+    "closeMatches": "No product has exactly “{query}”. Showing similar names.",
+    "askTitle": "Can’t find it?",
+    "askText": "Ask the store. We may be able to get it for you."
   },
   "NotFound": {
     "title": "Page not found",
@@ -416,7 +419,8 @@
       "audit": "Audit log",
       "payments": "Payments to review",
       "paymentSettings": "Payment settings",
-      "messageSettings": "Messages and contact"
+      "messageSettings": "Messages and contact",
+      "searches": "Searches"
     },
     "login": {
       "title": "Admin sign-in",
@@ -1194,6 +1198,17 @@
       "custom": "your own wording",
       "saveTemplate": "Save message",
       "resetHint": "To go back to the original wording, paste it in again: a message equal to the original is not kept as your own."
+    },
+    "searches": {
+      "title": "What shoppers search for",
+      "intro": "Words typed in the shop's search, counted per day. Nothing links a search to a person. Kept for 180 days.",
+      "days": "{days, plural, one {Last day} other {Last # days}}",
+      "top": "Most searched",
+      "notFound": "Searched, but nothing found",
+      "term": "Words",
+      "searches": "Searches",
+      "zeroResults": "Nothing found",
+      "none": "No searches in this time."
     }
   },
   "TrackLink": {
@@ -1332,5 +1347,12 @@
     "voiceNoPersonal": "So never tell the helper your name, phone number, address, order number or payment details. Type those only in the checkout form.",
     "voiceStorage": "Alizon does not keep your voice recordings or what you said. Our logs only note that the helper was used.",
     "voiceOptional": "The shop works fully without the helper."
+  },
+  "Suggest": {
+    "list": "Suggestions",
+    "products": "Products",
+    "categories": "Categories",
+    "count": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "none": "No suggestions"
   }
 }

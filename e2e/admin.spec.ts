@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import type { SeedProduct } from '../src/db/seed/data';
+import { normalizeForSearch } from '../src/lib/search-normalize';
 import { DETAILS, placeOrder, setShopper } from './checkout-helpers';
 import { escape, expectNoSidewaysScroll, translator } from './helpers';
 import { closeTestDatabase, createAdmin, makeRoomInDeliveryTimes, stockOf, type TestAdmin } from './test-database';
@@ -121,6 +122,19 @@ test('cancelling an order gives back its stock', async ({ page, browser, baseURL
   expect(await stockOf(slug)).toBe(3);
 });
 
+test('the owner sees what shoppers searched for and did not find', async ({ page }) => {
+  const term = normalizeForSearch(`nosuchthing${randomUUID().replace(/[^a-f]/g, '').slice(0, 6)}`); // as counted
+  await page.goto(`/en/search?q=${term}`);
+  await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(t('SearchPage.noResults', { query: term }));
+  await signIn(page, owner);
+  // Counted just after the search page was sent: look again until it is there.
+  await expect(async () => {
+    await page.goto('/en/admin/searches');
+    await expect(main(page).getByRole('region', { name: t('Admin.searches.notFound') }).getByRole('cell', { name: term })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await expectNoSidewaysScroll(page);
+});
+
 test('staff work on orders but are refused the owner’s pages', async ({ page }) => {
   const staff = await createAdmin('staff');
   await signIn(page, staff);
@@ -128,7 +142,7 @@ test('staff work on orders but are refused the owner’s pages', async ({ page }
   // The menu leaves out what staff can't open (counted closed or open).
   await expect(page.getByRole('link', { name: t('Admin.nav.audit'), exact: true, includeHidden: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: t('Admin.nav.orders'), exact: true, includeHidden: true })).toHaveCount(1);
-  for (const path of ['/en/admin/products/new', '/en/admin/zones', '/en/admin/slot-templates', '/en/admin/audit', '/en/admin/users']) {
+  for (const path of ['/en/admin/products/new', '/en/admin/zones', '/en/admin/slot-templates', '/en/admin/audit', '/en/admin/users', '/en/admin/searches']) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/en\/admin\?denied=1$/);
     await expect(main(page).getByRole('alert')).toHaveText(t('Admin.dashboard.denied'));

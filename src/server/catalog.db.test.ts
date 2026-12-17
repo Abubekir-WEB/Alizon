@@ -124,6 +124,34 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
       expect(results.products[0].name).toBe('ነጭ ጤፍ');
     });
 
+    it('finds Amharic names typed in Latin letters, without an alias', async () => {
+      expect(await search('irgo')).toEqual(['yogurt-500ml']); // እርጎ; the alias is "ergo"
+      expect(await search('kariya')).toEqual(['green-chilies-250g']); // ቃሪያ, ቀ typed as k
+      expect(await search('sinde', 'am')).toEqual(['wheat-flour-1kg']);
+    });
+
+    it('ranks a word found at the start of a word first', async () => {
+      expect(await search('oil')).toEqual(['sunflower-oil-1l', 'sunflower-oil-5l', 'toilet-paper-4']);
+    });
+
+    it('offers close spellings when no product has every word, and says so', async () => {
+      const typo = await searchProducts({ query: 'tomatos' }, { locale: 'en' });
+      expect(slugsOf(typo)).toEqual(['tomatoes-1kg']);
+      expect(typo.closeMatches).toBe(true);
+      expect(await search('banans')).toEqual(['bananas-1kg']);
+      expect(await search('birtokan', 'am')).toEqual(['oranges-1kg']);
+      expect((await searchProducts({ query: 'tomatoes' }, { locale: 'en' })).closeMatches).toBe(false);
+      expect(await search('xyzzyq')).toEqual([]);
+      expect(await search('ric')).toEqual(['rice-1kg', 'turmeric-250g']); // short words: exact only
+    });
+
+    it('treats SQL and other odd input as plain words', async () => {
+      for (const query of ["'; drop table products; --", "rice' or '1'='1", '\\x00 \\', '<script>alert(1)</script>', 'a'.repeat(500)]) {
+        await expect(searchProducts({ query }, { locale: 'en' }), query).resolves.toMatchObject({ query: expect.any(String) });
+      }
+      expect(await search('salt')).toEqual(['salt-1kg']);
+    });
+
     it('returns nothing for empty, one-letter or wildcard-only queries', async () => {
       for (const query of ['', '   ', '%', '_', '%%', "'", 'zzzz', 'x']) {
         expect(await search(query), JSON.stringify(query)).toEqual([]);

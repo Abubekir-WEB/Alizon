@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { after, connection } from 'next/server';
 import { Suspense } from 'react';
+import { CategoryGrid } from '@/components/shop/category-grid';
 import { PageMain } from '@/components/shop/page-main';
 import { ProductGrid } from '@/components/shop/product-card';
 import { ShopHeader } from '@/components/shop/shop-header';
+import { StoreContactLinks } from '@/components/shop/store-contact-links';
 import { ProductGridSkeleton } from '@/components/shop/skeletons';
-import { Link } from '@/i18n/navigation';
-import { getCachedSearchResults } from '@/server/catalog-cache';
+import { getCachedCategories, getCachedSearchResults } from '@/server/catalog-cache';
+import { recordSearch } from '@/server/search-log';
+import { getStoreContact } from '@/server/shop-contact';
 
 type Props = PageProps<'/[locale]/search'>;
 
@@ -52,28 +56,50 @@ async function SearchResults({ query }: { query: Promise<string> }) {
     );
   }
 
-  const { products } = await getCachedSearchResults(q, await getLocale());
-  if (products.length === 0) {
-    return (
-      <>
-        <h1 className={heading}>{t('resultsFor', { query: q })}</h1>
-        <p className="mt-2 wrap-anywhere">{t('noResults', { query: q })}</p>
-        <p className="text-text-muted">{t('noResultsHint')}</p>
-        <Link
-          href="/"
-          className="inline-flex min-h-12 items-center text-primary underline underline-offset-4 hover:text-primary-dark active:text-primary-dark"
-        >
-          {t('browseCategories')}
-        </Link>
-      </>
-    );
-  }
+  const locale = await getLocale();
+  const { products, closeMatches } = await getCachedSearchResults(q, locale);
+  // After the page is sent: an anonymous count of the term (src/server/search-log.ts). Never in a link prefetch.
+  await connection();
+  after(() => recordSearch({ query: q, found: products.length, locale }));
+  if (products.length === 0) return <NoResults query={q} heading={heading} />;
 
   return (
     <>
       <h1 className={heading}>{t('resultsFor', { query: q })}</h1>
+      {closeMatches && <p className="mt-2 wrap-anywhere">{t('closeMatches', { query: q })}</p>}
       <p className="mb-4 text-text-muted">{t('resultCount', { count: products.length })}</p>
       <ProductGrid products={products} />
+    </>
+  );
+}
+
+/** Nothing found, not even a close spelling: the categories, and a way to ask the store. */
+async function NoResults({ query, heading }: { query: string; heading: string }) {
+  const [t, categories, contact] = await Promise.all([
+    getTranslations('SearchPage'),
+    getLocale().then(getCachedCategories),
+    getStoreContact(),
+  ]);
+  const subheading = 'mb-3 text-xl font-semibold text-primary-dark';
+  return (
+    <>
+      <h1 className={heading}>{t('noResults', { query })}</h1>
+      <p className="mt-2 text-text-muted">{t('noResultsHint')}</p>
+      <section aria-labelledby="search-categories" className="mt-6">
+        <h2 id="search-categories" className={subheading}>
+          {t('browseCategories')}
+        </h2>
+        <CategoryGrid categories={categories} />
+      </section>
+      {(contact.phone || contact.telegram) && (
+        <section aria-labelledby="search-ask" className="mt-6 rounded-card border border-border bg-surface p-3">
+          <h2 id="search-ask" className={subheading}>
+            {t('askTitle')}
+          </h2>
+          <p className="mb-3">{t('askText')}</p>
+          <StoreContactLinks contact={contact} />
+        </section>
+      )}
     </>
   );
 }

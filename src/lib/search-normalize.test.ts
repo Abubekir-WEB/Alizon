@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchText, normalizeForSearch, searchTokens } from './search-normalize';
+import { buildSearchText, latinSpelling, normalizeForSearch, searchTokens } from './search-normalize';
 
 const same = (a: string, b: string) => expect(normalizeForSearch(a)).toBe(normalizeForSearch(b));
 
@@ -63,7 +63,35 @@ describe('searchTokens', () => {
 describe('buildSearchText', () => {
   it('joins names and aliases in all languages, skipping empty parts', () => {
     expect(buildSearchText(['Red onions', 'ቀይ ሽንኩርት', 'Qullubbii diimaa', null, 'shinkurt, onion'])).toBe(
-      'red onions ቀይ ሽንኩርት qulubi dima shinkurt onion',
+      'red onions ቀይ ሽንኩርት qulubi dima shinkurt onion qey key shnkurt shinikurit',
     );
+  });
+
+  it('adds Amharic names in Latin letters once, so a Latin search finds them', () => {
+    expect(buildSearchText(['Teff', 'ጤፍ'])).toBe('tef ጤፍ'); // "tef" is already there
+    expect(buildSearchText(['Potatoes', 'ድንች'])).toBe('potatoes ድንች dnch dinich');
+    expect(buildSearchText(['Rice', 'ሩዝ', 'Ruuzii'])).toBe('rice ሩዝ ruzi ruz');
+    expect(buildSearchText(['Salt', null, ''])).toBe('salt');
+  });
+});
+
+describe('latinSpelling', () => {
+  it('spells Amharic the way it is typed on a phone', () => {
+    const spelled = (word: string) => [latinSpelling(word), latinSpelling(word, 'i')];
+    expect(spelled('ጤፍ')).toEqual(['tef', 'tef']);
+    expect(spelled('ቡና')).toEqual(['buna', 'buna']);
+    expect(spelled('በርበሬ')).toEqual(['berbere', 'beribere']);
+    expect(spelled('ሽሮ')).toEqual(['shro', 'shiro']);
+    expect(spelled('ምስር')).toEqual(['msr', 'misir']);
+    expect(spelled('እንጀራ')).toEqual(['injera', 'inijera']); // አ only carries the vowel
+    expect(spelled('አበባ')).toEqual(['abeba', 'abeba']);
+    expect(spelled('ስኳር')).toEqual(['skwar', 'sikwar']); // a w row
+    expect(spelled('ጨው')).toEqual(['chew', 'chew']);
+  });
+
+  it('keeps other letters, digits and spaces as they are', () => {
+    expect(latinSpelling('ቡና 500g')).toBe('buna 500g');
+    expect(latinSpelling('Mi’eessituu')).toBe('Mi’eessituu');
+    expect(latinSpelling('፩፪')).toBe('፩፪'); // Ethiopic digits are not letters
   });
 });

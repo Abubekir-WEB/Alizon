@@ -50,7 +50,10 @@
     "noResults": "Oomishni “{query}” jedhu hin argamne.",
     "noResultsHint": "Barreeffama isaa mirkaneessi, jecha biraa yaali, ykn gosoota ilaali.",
     "browseCategories": "Gosoota ilaali",
-    "emptyQuery": "Barbaaduuf maqaa oomishaa barreessi, fakkeenyaaf xaafii ykn qullubbii."
+    "emptyQuery": "Barbaaduuf maqaa oomishaa barreessi, fakkeenyaaf xaafii ykn qullubbii.",
+    "closeMatches": "Oomishni “{query}” sirritti qabu hin jiru. Maqaawwan wal fakkaatan agarsiifamaniiru.",
+    "askTitle": "Argachuu hin dandeenyee?",
+    "askText": "Suuqii gaafadhaa. Isiniif fiduu ni dandeenya ta’a."
   },
   "NotFound": {
     "title": "Fuulli hin argamne",
@@ -416,7 +419,8 @@
       "audit": "Galmee jijjiiramaa",
       "payments": "Kaffaltiiwwan ilaalamuu qaban",
       "paymentSettings": "Qindaa’ina kaffaltii",
-      "messageSettings": "Ergaawwanii fi qunnamtii"
+      "messageSettings": "Ergaawwanii fi qunnamtii",
+      "searches": "Barbaachawwan"
     },
     "login": {
       "title": "Seensa bulchaa",
@@ -1194,6 +1198,17 @@
       "custom": "jechoota keessan",
       "saveTemplate": "Ergaa olkaa’aa",
       "resetHint": "Gara jechoota jalqabaatti deebi’uuf irra deebi’aa maxxansaa: ergaan kan jalqabaa wajjin walqixa ta’e akka kan keessaniitti hin kuufamu."
+    },
+    "searches": {
+      "title": "Maal maamiltoonni barbaadan",
+      "intro": "Jechoota barbaacha suuqii keessatti barreeffaman, guyyaatti lakkaa’aman. Barbaacha nama tokkoo wajjin kan walqabsiisu hin jiru. Guyyaa 180f ni turu.",
+      "days": "{days, plural, one {Guyyaa darbe} other {Guyyoota # darban}}",
+      "top": "Kan baay’ee barbaadaman",
+      "notFound": "Barbaadamanii homtuu kan hin argamne",
+      "term": "Jechoota",
+      "searches": "Barbaachawwan",
+      "zeroResults": "Hin argamne",
+      "none": "Yeroo kana keessa barbaachi hin jiru."
     }
   },
   "TrackLink": {
@@ -1385,7 +1400,10 @@
       "noResults": "needs native review",
       "noResultsHint": "needs native review",
       "browseCategories": "needs native review",
-      "emptyQuery": "needs native review"
+      "emptyQuery": "needs native review",
+      "closeMatches": "needs native review",
+      "askTitle": "needs native review",
+      "askText": "needs native review"
     },
     "NotFound": {
       "title": "needs native review",
@@ -1751,7 +1769,8 @@
         "audit": "needs native review",
         "payments": "needs native review",
         "paymentSettings": "needs native review",
-        "messageSettings": "needs native review"
+        "messageSettings": "needs native review",
+        "searches": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -2529,6 +2548,17 @@
         "custom": "needs native review",
         "saveTemplate": "needs native review",
         "resetHint": "needs native review"
+      },
+      "searches": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "days": "needs native review",
+        "top": "needs native review",
+        "notFound": "needs native review",
+        "term": "needs native review",
+        "searches": "needs native review",
+        "zeroResults": "needs native review",
+        "none": "needs native review"
       }
     },
     "TrackLink": {
@@ -2667,6 +2697,20 @@
       "voiceNoPersonal": "needs native review",
       "voiceStorage": "needs native review",
       "voiceOptional": "needs native review"
+    },
+    "Suggest": {
+      "list": "needs native review",
+      "products": "needs native review",
+      "categories": "needs native review",
+      "count": "needs native review",
+      "none": "needs native review"
     }
+  },
+  "Suggest": {
+    "list": "Yaadota",
+    "products": "Oomishaalee",
+    "categories": "Gosoota",
+    "count": "{count, plural, one {Yaada #} other {Yaadota #}}",
+    "none": "Yaadni hin jiru"
   }
 }

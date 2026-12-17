@@ -1,15 +1,15 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CartTotals } from '@/components/cart/cart-totals';
+import { StoreContactLinks } from '@/components/shop/store-contact-links';
 import type { PayCode } from '@/actions/payments';
-import { CheckIcon, PhoneIcon, SendIcon } from '@/components/ui/icons';
+import { CheckIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { outlineButton } from '@/components/ui/styles';
 import { deliveryDayText, deliveryTimeText, momentText } from '@/i18n/delivery-text';
 import { Link } from '@/i18n/navigation';
 import { formatEtb } from '@/lib/money';
 import { formatOrderNumber } from '@/lib/order-number';
-import { formatEthiopianMobile } from '@/lib/phone';
 import type { OrderView } from '@/server/orders';
 import { PaymentPanel } from './payment-panel';
 
@@ -128,20 +128,7 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           <h2 id="contact-store" className="mb-2 text-xl font-semibold text-primary-dark">
             {t('contact.title')}
           </h2>
-          <div className="flex flex-wrap gap-2">
-            {order.contact.phone && (
-              <a href={`tel:${order.contact.phone}`} className={outlineButton}>
-                <PhoneIcon className="size-5 shrink-0" />
-                {t('contact.call', { phone: formatEthiopianMobile(order.contact.phone) })}
-              </a>
-            )}
-            {order.contact.telegram && (
-              <a href={`https://t.me/${order.contact.telegram}`} rel="noopener noreferrer" className={outlineButton}>
-                <SendIcon className="size-5 shrink-0" />
-                {t('contact.telegram')}
-              </a>
-            )}
-          </div>
+          <StoreContactLinks contact={order.contact} />
         </section>
       )}
 
