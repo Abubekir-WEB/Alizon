@@ -1200,6 +1200,8 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       expect(await lookup({ number: `${number.slice(0, 4).toLowerCase()}-${number.slice(4)}`, phone: `0${phone.slice(4)}` })).toEqual({
         status: 'found',
         orderNumber: number,
+        // In the stored form, for "Show my past orders".
+        phone,
       });
       expect(await lookup({ number, phone: randomPhone() })).toEqual({ status: 'not_found' });
       expect(await lookup({ number: 'ZZZZZZZZ', phone })).toEqual({ status: 'not_found' });

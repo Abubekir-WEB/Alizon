@@ -1,17 +1,20 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { savedLineAction, setSubstitutionAction } from '@/actions/cart';
+import { addFromCartPageAction, savedLineAction, setSubstitutionAction } from '@/actions/cart';
 import { AlertIcon, CheckIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
 import { outlineButton, textLink } from '@/components/ui/styles';
 import { deliveryTimeText } from '@/i18n/delivery-text';
 import { Link } from '@/i18n/navigation';
 import { formatEtb, formatEtbInText } from '@/lib/money';
+import { formatOrderNumber } from '@/lib/order-number';
+import type { ReorderNotice } from '@/server/buy-again';
 import type { PricedCart, PricedLine, SavedLine } from '@/server/cart';
+import type { ProductCard } from '@/server/catalog';
 import type { OrderCountdown } from '@/server/delivery-cache';
 
 // The cart's extras (Milestone 8.6): "if it runs out", "Save for later", free
-// delivery and the countdown. Server-rendered plain forms and text: no client
+// delivery, the countdown, Buy again and what "Order again" did. Server-rendered plain forms and text: no client
 // JavaScript (the cart page is at the script budget, DESIGN.md §8).
 
 /** "If it runs out, replace it" (a toggle; off = refund) and "Save for later", under a cart line. */
@@ -190,5 +193,96 @@ export async function OrderCountdownText({ countdown }: { countdown: OrderCountd
     <p className="mt-3 text-sm text-text-muted">
       {hours > 0 ? t('orderWithinHours', { hours, minutes, time }) : t('orderWithinMinutes', { minutes, time })}
     </p>
+  );
+}
+
+/** What "Order again" did: how many products went in, and which didn't or changed. */
+export function ReorderNoticeBox({ notice }: { notice: ReorderNotice }) {
+  const t = useTranslations('Cart');
+  const list = (title: string, names: string[]) =>
+    names.length > 0 && (
+      <div className="mt-2">
+        <p className="font-semibold">{title}</p>
+        <ul className="list-disc ps-5">
+          {names.map((name) => (
+            <li key={name} className="wrap-anywhere">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  return (
+    <section role="status" className="mb-4 rounded-card border-2 border-primary bg-surface p-3">
+      <p className="flex items-start gap-1.5 font-semibold">
+        <CheckIcon className="mt-0.5 size-5 shrink-0 text-primary" />
+        {t('reorderAdded', { count: notice.added, number: formatOrderNumber(notice.orderNumber) })}
+      </p>
+      {list(t('reorderUnavailable'), notice.unavailable)}
+      {list(t('reorderLimited'), notice.limited)}
+      {list(t('reorderCartFull'), notice.cartFull)}
+      {notice.changed.length > 0 && (
+        <div className="mt-2">
+          <p className="font-semibold">{t('reorderChanged')}</p>
+          <ul className="list-disc ps-5">
+            {notice.changed.map((line) => (
+              <li key={line.name} className="wrap-anywhere">
+                {t('reorderChangedLine', {
+                  name: line.name,
+                  old: formatEtbInText(line.oldPriceSantim),
+                  price: formatEtbInText(line.priceSantim),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Products this shopper bought before (not in the cart now), each with a plain-form "Add". */
+export function BuyAgainSection({ products }: { products: ProductCard[] }) {
+  const t = useTranslations('BuyAgain');
+  const add = useTranslations('AddToCart');
+  const catalog = useTranslations('Catalog');
+  const locale = useLocale();
+  if (products.length === 0) return null;
+  return (
+    <section aria-labelledby="buy-again-title" className="mt-6 mb-8">
+      <h2 id="buy-again-title" className="mb-2 text-xl font-semibold text-primary-dark">
+        {t('title')}
+      </h2>
+      <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">
+        {products.map((product) => (
+          <li key={product.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+            <div className="min-w-0">
+              <Link
+                href={`/products/${product.slug}`}
+                prefetch={false}
+                className="inline-flex min-h-12 items-center font-medium wrap-anywhere underline-offset-4 hover:underline"
+              >
+                {product.name}
+              </Link>
+              <p className="text-sm text-text-muted">
+                <SizeText value={product.sizeValue} unit={product.sizeUnit} /> ·{' '}
+                <span className="whitespace-nowrap tabular-nums">{formatEtb(product.priceSantim)}</span>
+              </p>
+            </div>
+            {product.inStock ? (
+              <form action={addFromCartPageAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="productId" value={product.id} />
+                <button type="submit" aria-label={add('addName', { name: product.name })} className={outlineButton}>
+                  {add('add')}
+                </button>
+              </form>
+            ) : (
+              <p className="text-sm font-semibold text-error">{catalog('outOfStock')}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

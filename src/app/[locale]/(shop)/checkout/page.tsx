@@ -47,7 +47,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const t = await getTranslations('Checkout');
   return (
     <>
-      <ShopHeader path="/checkout" />
+      <ShopHeader path="/checkout" prefetchHome={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pt-4">
         <h1 className="mb-4 text-2xl font-semibold text-primary-dark">{t('title')}</h1>
         <Suspense fallback={<CheckoutSkeleton />}>

@@ -183,3 +183,8 @@ export async function closeTestDatabase(): Promise<void> {
   await pool?.end();
   pool = undefined;
 }
+
+/** Sets an order's status straight in the database (a test's shortcut past payment and packing). */
+export async function setOrderStatus(number: string, status: 'paid' | 'delivered'): Promise<void> {
+  await testPool().query('UPDATE orders SET status = $1 WHERE number = $2', [status, number]);
+}

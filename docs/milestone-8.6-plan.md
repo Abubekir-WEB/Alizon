@@ -62,6 +62,28 @@ Step 4 (cart), 2026-12-17:
   next delivery (up to a minute old), the minutes from the clock when the page loads.
 - The minimum-order notice also gets a bar. "Only N left" now shows whenever fewer than 5 are left.
 
+Step 5a (Buy again, Order again, past orders), 2026-12-17; saved lists follow as step 5b:
+- **"Show my past orders" is a box on the "Find your order" form** ("Also show what I bought
+  before with this phone"), not a page of its own: same number + phone check and rate limits. When
+  ticked, the signed HttpOnly cookie `alizon_history` (`PHONE.HMAC`, 90 days) proves the phone.
+  It only feeds Buy again; order pages still open only with the order's own grant.
+- **"Forget this phone"** is on the home page's Buy again shelf, which shows the masked phone
+  (the lookup page must stay static, so it can't read the cookie).
+- **"Order again" is on the order page only.** A tracking link (/t/…) doesn't grant the
+  order, so the tracking page has no button. The cart's notice ("2 products from order … are in
+  your cart, at today's prices", then not available / fewer packs / cart full / price changed)
+  comes from a 5-minute HttpOnly cookie (`alizon_reorder`, ids and old prices only) that any cart
+  change forgets. It is not deleted on reading: pages can't change cookies.
+- **Buy again** counts paid and later orders (`paid`, `packing`, `out_for_delivery`, `delivered`)
+  and lists the 8 most recently bought products. Products no longer sold are left out.
+  Orders this browser can see went from 10 to 20.
+  On the cart it is a list with plain-form Add buttons (no script), leaving out what is in the cart
+  or saved. On the home page it is product cards, with Best sellers below.
+- **The cart and checkout headers don't prefetch the home page**: its shelves' Add button script
+  would otherwise put those pages over 153 KB (approved instead of raising the budget).
+- **"Usually buys"** (admin order page, customer section): the 5 products most bought with the
+  order's phone in 6 months, paid and later orders only, read only.
+
 ## 0. Things to know before reading
 
 1. **There is no Milestone 8.5 commit.** `git log` ends at `0565a3f` (Milestone 8). If 8.5 was

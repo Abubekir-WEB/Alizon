@@ -22,6 +22,7 @@ export function OrderLookup({
       labels={{
         number: { label: t('number.label'), hint: t('number.hint') },
         phone: { label: t('phone.label'), hint: t('phone.hint') },
+        history: { label: t('history.label'), hint: t('history.hint') },
         submit: t('submit'),
         finding: t('finding'),
         networkError: t('networkError'),

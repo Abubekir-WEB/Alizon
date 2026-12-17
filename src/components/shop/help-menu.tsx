@@ -20,7 +20,8 @@ export function HelpMenu() {
       </summary>
       <ul className="absolute right-0 z-20 mt-1 min-w-56 rounded-card border border-border bg-surface py-1 shadow-raised">
         <li>
-          <Link href={{ pathname: '/', query: { tour: '1' } }} data-tour-start className={item}>
+          {/* No prefetch: with JavaScript the tour starts on this page (the address is for a page without it). */}
+          <Link href={{ pathname: '/', query: { tour: '1' } }} prefetch={false} data-tour-start className={item}>
             {t('tour')}
           </Link>
         </li>

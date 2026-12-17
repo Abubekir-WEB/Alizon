@@ -24,7 +24,8 @@
   "HomePage": {
     "title": "Shop by category",
     "intro": "Groceries delivered in Jimma.",
-    "empty": "Our shop is getting ready. Please check back soon."
+    "empty": "Our shop is getting ready. Please check back soon.",
+    "seeAllBestSellers": "See all best sellers"
   },
   "Catalog": {
     "productCount": "{count, plural, one {# product} other {# products}}",
@@ -130,7 +131,13 @@
     "savedTitle": "Saved for later",
     "savedHint": "Not in your order and not kept for you. Price and stock are checked again when you move them to your cart.",
     "moveToCart": "Move to cart",
-    "moveToCartName": "Move {name} to cart"
+    "moveToCartName": "Move {name} to cart",
+    "reorderAdded": "{count, plural, =0 {Nothing from order {number} could be added.} one {# product from order {number} is in your cart, at today's price.} other {# products from order {number} are in your cart, at today's prices.}}",
+    "reorderUnavailable": "No longer available:",
+    "reorderLimited": "Fewer packs than ordered (not enough left):",
+    "reorderCartFull": "Left out because your cart is full:",
+    "reorderChanged": "Price changed since that order:",
+    "reorderChangedLine": "{name}: was {old}, now {price}"
   },
   "Checkout": {
     "title": "Checkout",
@@ -382,7 +389,9 @@
       "title": "Questions about your order?",
       "call": "Call the shop: {phone}",
       "telegram": "Message us on Telegram"
-    }
+    },
+    "reorder": "Order again",
+    "reorderHint": "Puts these products in your cart at today's prices."
   },
   "OrderLookup": {
     "title": "Find your order",
@@ -406,6 +415,10 @@
       "required": "Please fill this in.",
       "numberInvalid": "Order numbers have 8 letters and numbers, like 7KQ4-M2XP.",
       "phoneInvalid": "Enter a mobile number like 0911 234 567 or 0711 234 567."
+    },
+    "history": {
+      "label": "Also show what I bought before with this phone",
+      "hint": "For Buy again. The phone number is kept only in this browser; you can remove it on the home page."
     }
   },
   "Footer": {
@@ -643,7 +656,9 @@
         "error": "Chapa could not be reached. Try again in a minute."
       },
       "replaceIfOut": "If out of stock: bring something similar",
-      "refundIfOut": "If out of stock: refund"
+      "refundIfOut": "If out of stock: refund",
+      "usuallyBuys": "Usually buys",
+      "usuallyBuysHint": "Most bought with this phone in the last 6 months (paid orders)."
     },
     "slip": {
       "title": "Packing slip {number}",
@@ -1439,5 +1454,11 @@
     "tomorrow": "Tomorrow",
     "none": "No free delivery times for {area} in the next 7 days",
     "chooseAreaLater": "We deliver across Jimma. Choose your area at checkout."
+  },
+  "BuyAgain": {
+    "title": "Buy again",
+    "historyFor": "Including what you bought with {phone}.",
+    "forget": "Forget this phone",
+    "none": "Nothing bought with this phone yet."
   }
 }

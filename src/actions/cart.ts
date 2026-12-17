@@ -3,6 +3,7 @@
 import { redirect } from '@/i18n/navigation';
 import type { CartLine } from '@/lib/cart-cookie';
 import {
+  addToCart,
   type CartChangeResult,
   moveToCart,
   removeFromCart,
@@ -132,5 +133,13 @@ export async function savedLineAction(formData: FormData): Promise<void> {
     if (result.status !== 'removed') await writeCart(result.cart);
     await writeSaved(result.saved);
   }
+  if (await isPlainFormPost()) redirect({ href: '/cart', locale });
+}
+
+/** "Add" in the cart page's Buy again list: a plain form, so the cart page shows the new line at once. */
+export async function addFromCartPageAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const result = await addToCart({ productId: formText(formData, 'productId') }, { cart: await readCart(), locale });
+  if (CHANGED.includes(result.status)) await writeCart(result.cart);
   if (await isPlainFormPost()) redirect({ href: '/cart', locale });
 }

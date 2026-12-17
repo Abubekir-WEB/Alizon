@@ -24,7 +24,8 @@
   "HomePage": {
     "title": "በምድብ ይግዙ",
     "intro": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ።",
-    "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።"
+    "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።",
+    "seeAllBestSellers": "በብዛት የሚሸጡትን ሁሉ ይዩ"
   },
   "Catalog": {
     "productCount": "{count, plural, one {# ምርት} other {# ምርቶች}}",
@@ -130,7 +131,13 @@
     "savedTitle": "ለበኋላ የተቀመጡ",
     "savedHint": "በትዕዛዝዎ ውስጥ አይደሉም፤ አልተያዙልዎትም። ወደ ጋሪ ሲመልሷቸው ዋጋና ክምችት እንደገና ይታያሉ።",
     "moveToCart": "ወደ ጋሪ መልስ",
-    "moveToCartName": "{name}ን ወደ ጋሪ መልስ"
+    "moveToCartName": "{name}ን ወደ ጋሪ መልስ",
+    "reorderAdded": "{count, plural, =0 {ከትዕዛዝ {number} ምንም ዕቃ መጨመር አልተቻለም።} one {ከትዕዛዝ {number} # ዕቃ በዛሬው ዋጋ ጋሪዎ ውስጥ ነው።} other {ከትዕዛዝ {number} # ዕቃዎች በዛሬው ዋጋ ጋሪዎ ውስጥ ናቸው።}}",
+    "reorderUnavailable": "አሁን የሉም፦",
+    "reorderLimited": "ከታዘዘው ያነሰ (በቂ አልቀረም)፦",
+    "reorderCartFull": "ጋሪዎ ስለሞላ ያልገቡ፦",
+    "reorderChanged": "ከዚያ ትዕዛዝ በኋላ ዋጋቸው የተቀየረ፦",
+    "reorderChangedLine": "{name}፦ በፊት {old}፣ አሁን {price}"
   },
   "Checkout": {
     "title": "ትዕዛዝ መስጫ",
@@ -382,7 +389,9 @@
       "title": "ስለ ትዕዛዝዎ ጥያቄ አለዎት?",
       "call": "ለሱቁ ይደውሉ፦ {phone}",
       "telegram": "በቴሌግራም ይጻፉልን"
-    }
+    },
+    "reorder": "እንደገና እዘዝ",
+    "reorderHint": "እነዚህን ዕቃዎች በዛሬው ዋጋ ወደ ጋሪዎ ያስገባል።"
   },
   "OrderLookup": {
     "title": "ትዕዛዝዎን ያግኙ",
@@ -406,6 +415,10 @@
       "required": "እባክዎ ይህን ይሙሉ።",
       "numberInvalid": "የትዕዛዝ ቁጥር 8 ፊደላትና ቁጥሮች አሉት፣ ለምሳሌ 7KQ4-M2XP።",
       "phoneInvalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ።"
+    },
+    "history": {
+      "label": "ከዚህ በፊት በዚህ ስልክ የገዛሁትንም አሳይ",
+      "hint": "ለ«እንደገና ይግዙ»። ስልክ ቁጥሩ በዚህ አሳሽ ብቻ ይቀመጣል፤ ከመነሻ ገጹ ማስወገድ ይችላሉ።"
     }
   },
   "Footer": {
@@ -643,7 +656,9 @@
         "error": "ቻፓን ማግኘት አልተቻለም። ከደቂቃ በኋላ እንደገና ይሞክሩ።"
       },
       "replaceIfOut": "ካለቀ፦ ተመሳሳይ ነገር አምጡ",
-      "refundIfOut": "ካለቀ፦ ገንዘቡን መልሱ"
+      "refundIfOut": "ካለቀ፦ ገንዘቡን መልሱ",
+      "usuallyBuys": "ብዙ ጊዜ የሚገዛው",
+      "usuallyBuysHint": "ባለፉት 6 ወራት በዚህ ስልክ በብዛት የተገዛ (የተከፈሉ ትዕዛዞች)።"
     },
     "slip": {
       "title": "የማሸጊያ ወረቀት {number}",
@@ -1407,7 +1422,8 @@
     "HomePage": {
       "title": "needs native review",
       "intro": "needs native review",
-      "empty": "needs native review"
+      "empty": "needs native review",
+      "seeAllBestSellers": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",
@@ -1513,7 +1529,13 @@
       "savedTitle": "needs native review",
       "savedHint": "needs native review",
       "moveToCart": "needs native review",
-      "moveToCartName": "needs native review"
+      "moveToCartName": "needs native review",
+      "reorderAdded": "needs native review",
+      "reorderUnavailable": "needs native review",
+      "reorderLimited": "needs native review",
+      "reorderCartFull": "needs native review",
+      "reorderChanged": "needs native review",
+      "reorderChangedLine": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1765,7 +1787,9 @@
         "title": "needs native review",
         "call": "needs native review",
         "telegram": "needs native review"
-      }
+      },
+      "reorder": "needs native review",
+      "reorderHint": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1789,6 +1813,10 @@
         "required": "needs native review",
         "numberInvalid": "needs native review",
         "phoneInvalid": "needs native review"
+      },
+      "history": {
+        "label": "needs native review",
+        "hint": "needs native review"
       }
     },
     "Footer": {
@@ -2026,7 +2054,9 @@
           "error": "needs native review"
         },
         "replaceIfOut": "needs native review",
-        "refundIfOut": "needs native review"
+        "refundIfOut": "needs native review",
+        "usuallyBuys": "needs native review",
+        "usuallyBuysHint": "needs native review"
       },
       "slip": {
         "title": "needs native review",
@@ -2822,6 +2852,12 @@
       "tomorrow": "needs native review",
       "none": "needs native review",
       "chooseAreaLater": "needs native review"
+    },
+    "BuyAgain": {
+      "title": "needs native review",
+      "historyFor": "needs native review",
+      "forget": "needs native review",
+      "none": "needs native review"
     }
   },
   "Suggest": {
@@ -2882,5 +2918,11 @@
     "tomorrow": "ነገ",
     "none": "በሚቀጥሉት 7 ቀናት ለ{area} ነጻ የማድረሻ ሰዓት የለም",
     "chooseAreaLater": "በመላው ጅማ እናደርሳለን። አካባቢዎን ሲያዝዙ ይመርጣሉ።"
+  },
+  "BuyAgain": {
+    "title": "እንደገና ይግዙ",
+    "historyFor": "በ{phone} የገዙትንም ያካትታል።",
+    "forget": "ይህን ስልክ እርሳ",
+    "none": "በዚህ ስልክ እስካሁን የተገዛ ነገር የለም።"
   }
 }

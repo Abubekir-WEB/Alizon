@@ -10,7 +10,16 @@ import { formatEtb } from '@/lib/money';
 import type { CartView as Cart, PricedLine, RemovedProduct } from '@/server/cart';
 import type { OrderCountdown } from '@/server/delivery-cache';
 import { MAX_SAVED_LINES } from '@/lib/cart-cookie';
-import { FreeDeliveryProgress, LineOptions, OrderCountdownText, SavedSection } from './cart-options';
+import type { ReorderNotice } from '@/server/buy-again';
+import type { ProductCard } from '@/server/catalog';
+import {
+  BuyAgainSection,
+  FreeDeliveryProgress,
+  LineOptions,
+  OrderCountdownText,
+  ReorderNoticeBox,
+  SavedSection,
+} from './cart-options';
 import { CartLineControls } from './cart-line-controls';
 import { CartTotals, MinimumOrderNotice } from './cart-totals';
 import { CartUndo } from './cart-undo';
@@ -30,10 +39,16 @@ export function CartView({
   cart,
   removed,
   countdown,
+  buyAgain = [],
+  reorder = null,
 }: {
   cart: Cart;
   removed: RemovedRow | null;
   countdown: OrderCountdown | null;
+  /** Products bought before, not in the cart. */
+  buyAgain?: ProductCard[];
+  /** What "Order again" just did. */
+  reorder?: ReorderNotice | null;
 }) {
   const t = useTranslations('Cart');
   const locale = useLocale();
@@ -52,6 +67,7 @@ export function CartView({
   if (cart.lines.length === 0) {
     return (
       <div data-tour="cart-page" className="group/cart mt-2 flex flex-col items-start gap-2">
+        {reorder && <ReorderNoticeBox notice={reorder} />}
         {undo && <div className="mb-2 w-full rounded-card border border-border bg-surface p-3">{undo}</div>}
         <p className="text-lg">{t('empty')}</p>
         <p className="text-text-muted">{t('emptyHint')}</p>
@@ -60,6 +76,7 @@ export function CartView({
         </Link>
         <div className="w-full">
           <SavedSection saved={cart.saved} />
+          <BuyAgainSection products={buyAgain} />
         </div>
       </div>
     );
@@ -81,6 +98,7 @@ export function CartView({
 
   return (
     <div data-tour="cart-page" className="group/cart">
+      {reorder && <ReorderNoticeBox notice={reorder} />}
       <p className={`mb-3 text-text-muted ${dimWhilePending}`}>{t('itemCount', { count: cart.itemCount })}</p>
       <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">{rows}</ul>
       <section className="mt-6 rounded-card border border-border bg-surface p-3">
@@ -99,6 +117,7 @@ export function CartView({
         <OrderCountdownText countdown={countdown} />
       </section>
       <SavedSection saved={cart.saved} />
+      <BuyAgainSection products={buyAgain} />
       {cart.canCheckout ? (
         <div className={`${stickyBar} flex items-center justify-between gap-3`}>
           <p className="flex flex-col">

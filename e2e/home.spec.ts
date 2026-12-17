@@ -23,7 +23,8 @@ for (const locale of routing.locales) {
     await expect(page.locator('[data-tour="search"]')).toBeVisible();
 
     // Every sample category has a tile, in order, in this language.
-    const tiles = page.getByRole('main').getByRole('listitem');
+    // (The shelves below the categories are lists too.)
+    const tiles = page.locator('[data-tour="categories"]').getByRole('listitem');
     await expect(tiles).toHaveCount(SEED_CATEGORIES.length);
     await expect(tiles.first()).toContainText(SEED_CATEGORIES[0].names[locale]);
 

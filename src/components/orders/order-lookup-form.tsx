@@ -11,6 +11,8 @@ import type { LookupField } from '@/server/orders';
 export type OrderLookupLabels = {
   number: { label: string; hint: string };
   phone: { label: string; hint: string };
+  /** "Show my past orders": also use this phone for Buy again on this browser. */
+  history: { label: string; hint: string };
   submit: string;
   finding: string;
   networkError: string;
@@ -123,6 +125,21 @@ export function OrderLookupForm({
       )}
       {field('number', 'text')}
       {field('phone', 'tel')}
+      <div>
+        <label className="flex min-h-12 items-center gap-3">
+          <input
+            type="checkbox"
+            name="history"
+            value="1"
+            aria-describedby={`${ids}-history-hint`}
+            className="size-6 shrink-0 accent-primary"
+          />
+          <span className="font-semibold">{labels.history.label}</span>
+        </label>
+        <p id={`${ids}-history-hint`} className="text-sm text-text-muted">
+          {labels.history.hint}
+        </p>
+      </div>
       <button type="submit" aria-disabled={pending || undefined} className={primaryButton}>
         {pending ? labels.finding : labels.submit}
       </button>

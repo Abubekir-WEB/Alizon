@@ -24,7 +24,8 @@
   "HomePage": {
     "title": "Gosaan bitadhu",
     "intro": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti.",
-    "empty": "Suuqiin keenya qophaa'aa jira. Maaloo yeroo dhihootti deebi'aa nu daawwadhaa."
+    "empty": "Suuqiin keenya qophaa'aa jira. Maaloo yeroo dhihootti deebi'aa nu daawwadhaa.",
+    "seeAllBestSellers": "Kanneen baay'ee gurguraman hunda ilaali"
   },
   "Catalog": {
     "productCount": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",
@@ -130,7 +131,13 @@
     "savedTitle": "Kan booddeef olkaa'aman",
     "savedHint": "Ajaja kee keessa hin jiran, siif hin qabaman. Gara gaarii yeroo deebiftu gatii fi kuusaan irra deebi'ee ilaalama.",
     "moveToCart": "Gara gaariitti deebisi",
-    "moveToCartName": "{name} gara gaariitti deebisi"
+    "moveToCartName": "{name} gara gaariitti deebisi",
+    "reorderAdded": "{count, plural, =0 {Ajaja {number} irraa homtuu hin dabalamne.} one {Ajaja {number} irraa meeshaan # gatii har'aatiin gaarii kee keessa jira.} other {Ajaja {number} irraa meeshaaleen # gatii har'aatiin gaarii kee keessa jiru.}}",
+    "reorderUnavailable": "Amma hin jiran:",
+    "reorderLimited": "Kan ajajame irra xiqqaa (gahaan hin hafne):",
+    "reorderCartFull": "Gaariin kee waan guuteef kan hin galle:",
+    "reorderChanged": "Gatiin isaanii erga ajaja sanaa jijjiirame:",
+    "reorderChangedLine": "{name}: kanaan dura {old}, amma {price}"
   },
   "Checkout": {
     "title": "Ajaja xumuruu",
@@ -382,7 +389,9 @@
       "title": "Waa’ee ajaja keessanii gaaffii qabdu?",
       "call": "Suuqii bilbilaa: {phone}",
       "telegram": "Telegiraamiin nuuf barreessaa"
-    }
+    },
+    "reorder": "Irra deebi'ii ajaji",
+    "reorderHint": "Meeshaalee kana gatii har'aatiin gara gaarii keetti galcha."
   },
   "OrderLookup": {
     "title": "Ajaja keessan argadhaa",
@@ -406,6 +415,10 @@
       "required": "Maaloo kana guutaa.",
       "numberInvalid": "Lakkoofsi ajajaa qubeewwanii fi lakkoofsota 8 qaba, fakkeenyaaf 7KQ4-M2XP.",
       "phoneInvalid": "Lakkoofsa moobaayilaa kan akka 0911 234 567 ykn 0711 234 567 galchaa."
+    },
+    "history": {
+      "label": "Waan kanaan dura bilbila kanaan bitadhe illee agarsiisi",
+      "hint": "Irra deebi'anii bitachuuf. Lakkoofsi bilbilaa barbaadduu kana qofa keessa kaa'ama; fuula jalqabaa irraa haquu dandeessa."
     }
   },
   "Footer": {
@@ -643,7 +656,9 @@
         "error": "Chapa argachuun hin danda’amne. Daqiiqaa booda irra deebi’aa yaalaa."
       },
       "replaceIfOut": "Yoo dhume: wanta walfakkaatu fidaa",
-      "refundIfOut": "Yoo dhume: maallaqa deebisaa"
+      "refundIfOut": "Yoo dhume: maallaqa deebisaa",
+      "usuallyBuys": "Yeroo baay'ee kan bitu",
+      "usuallyBuysHint": "Ji'oota 6 darban keessatti bilbila kanaan kan baay'ee bitame (ajajoota kaffalaman)."
     },
     "slip": {
       "title": "Waraqaa qophii {number}",
@@ -1407,7 +1422,8 @@
     "HomePage": {
       "title": "needs native review",
       "intro": "needs native review",
-      "empty": "needs native review"
+      "empty": "needs native review",
+      "seeAllBestSellers": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",
@@ -1513,7 +1529,13 @@
       "savedTitle": "needs native review",
       "savedHint": "needs native review",
       "moveToCart": "needs native review",
-      "moveToCartName": "needs native review"
+      "moveToCartName": "needs native review",
+      "reorderAdded": "needs native review",
+      "reorderUnavailable": "needs native review",
+      "reorderLimited": "needs native review",
+      "reorderCartFull": "needs native review",
+      "reorderChanged": "needs native review",
+      "reorderChangedLine": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1765,7 +1787,9 @@
         "title": "needs native review",
         "call": "needs native review",
         "telegram": "needs native review"
-      }
+      },
+      "reorder": "needs native review",
+      "reorderHint": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1789,6 +1813,10 @@
         "required": "needs native review",
         "numberInvalid": "needs native review",
         "phoneInvalid": "needs native review"
+      },
+      "history": {
+        "label": "needs native review",
+        "hint": "needs native review"
       }
     },
     "Footer": {
@@ -2026,7 +2054,9 @@
           "error": "needs native review"
         },
         "replaceIfOut": "needs native review",
-        "refundIfOut": "needs native review"
+        "refundIfOut": "needs native review",
+        "usuallyBuys": "needs native review",
+        "usuallyBuysHint": "needs native review"
       },
       "slip": {
         "title": "needs native review",
@@ -2822,6 +2852,12 @@
       "tomorrow": "needs native review",
       "none": "needs native review",
       "chooseAreaLater": "needs native review"
+    },
+    "BuyAgain": {
+      "title": "needs native review",
+      "historyFor": "needs native review",
+      "forget": "needs native review",
+      "none": "needs native review"
     }
   },
   "Suggest": {
@@ -2882,5 +2918,11 @@
     "tomorrow": "Boru",
     "none": "Guyyoota 7 itti aanan keessatti {area}f yeroon geessuu duwwaa hin jiru",
     "chooseAreaLater": "Jimmaa guutuutti ni geessina. Naannoo kee yeroo ajajattu filadhu."
+  },
+  "BuyAgain": {
+    "title": "Irra deebi'ii bitadhu",
+    "historyFor": "Waan {phone}n bitatte illee ni dabalata.",
+    "forget": "Bilbila kana irraanfadhu",
+    "none": "Bilbila kanaan hanga ammaatti wanti bitame hin jiru."
   }
 }

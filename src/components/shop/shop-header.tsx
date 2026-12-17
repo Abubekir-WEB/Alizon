@@ -23,6 +23,12 @@ type ShopHeaderProps = {
    * Fully static pages (category, product, and the not-found page they share) leave it out.
    */
   deliveryLine?: boolean;
+  /**
+   * Prefetch the home page from the wordmark (default). The cart and checkout
+   * turn it off: the home page's product shelves would bring their Add
+   * button's script to pages that are at the script budget (DESIGN.md §8).
+   */
+  prefetchHome?: boolean;
 };
 
 /**
@@ -30,7 +36,7 @@ type ShopHeaderProps = {
  * help menu, cart button, then search and the shopping helper's Talk button,
  * and the next delivery time for the shopper's area.
  */
-export function ShopHeader({ path, searchQuery, deliveryLine = true }: ShopHeaderProps) {
+export function ShopHeader({ path, searchQuery, deliveryLine = true, prefetchHome = true }: ShopHeaderProps) {
   const t = useTranslations('Header');
 
   return (
@@ -45,6 +51,7 @@ export function ShopHeader({ path, searchQuery, deliveryLine = true }: ShopHeade
         {/* translate="no": browser translation must not change the shop's name. */}
         <Link
           href="/"
+          prefetch={prefetchHome ? undefined : false}
           aria-label={t('home')}
           translate="no"
           className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary hover:text-primary-dark active:text-primary-dark"

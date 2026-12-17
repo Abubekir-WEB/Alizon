@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CartTotals } from '@/components/cart/cart-totals';
 import { StoreContactLinks } from '@/components/shop/store-contact-links';
+import { reorderAction } from '@/actions/orders';
 import type { PayCode } from '@/actions/payments';
 import { CheckIcon } from '@/components/ui/icons';
 import { SizeText } from '@/components/ui/size-text';
@@ -90,6 +91,15 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           totalSantim={order.totalSantim}
           delivery={{ areaName: order.delivery?.zoneName ?? null }}
         />
+        {/* Always answers with a redirect to the cart (this page streams; see isPlainFormPost). */}
+        <form action={reorderAction} className="mt-3 flex flex-col gap-1">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="number" value={order.number} />
+          <button type="submit" className={outlineButton}>
+            {t('reorder')}
+          </button>
+          <p className="text-sm text-text-muted">{t('reorderHint')}</p>
+        </form>
       </section>
 
       <section className="mb-6 rounded-card border border-border bg-surface p-3">

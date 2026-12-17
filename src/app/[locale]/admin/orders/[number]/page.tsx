@@ -219,6 +219,19 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
             )}
           </dl>
           <p className="text-sm text-text-muted">{t('order.language', { language: languages(order.locale) })}</p>
+          {order.usuallyBuys.length > 0 && (
+            <div>
+              <h3 className="font-semibold">{t('order.usuallyBuys')}</h3>
+              <p className="text-sm text-text-muted">{t('order.usuallyBuysHint')}</p>
+              <ul className="list-disc ps-5">
+                {order.usuallyBuys.map((product) => (
+                  <li key={product.productId}>
+                    <span className="tabular-nums">{t('order.quantity', { quantity: product.quantity })}</span> {product.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         <section aria-labelledby="delivery" className={sectionClass}>
