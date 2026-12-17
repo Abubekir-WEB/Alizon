@@ -5,7 +5,10 @@ import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 import { cartChangeMessage } from '@/actions/add-to-cart';
 import { routing } from '@/i18n/routing';
+import { getPathname } from '@/i18n/pathname';
 import type { CartLine } from '@/lib/cart-cookie';
+import type { ReorderSummary } from '@/lib/reorder-summary';
+import { reorder } from '@/server/buy-again';
 import { addToCart, setCartQuantity } from '@/server/cart';
 import { BudgetReached, pauseVoice } from './budget';
 import { readConfirmation } from './confirm';
@@ -58,7 +61,7 @@ export type AssistantReply = {
   actions: VoiceAction[];
   confirm?: { summary: string; token: string };
   /** Cookies for the route to save. */
-  effects: { cart?: CartLine[]; zoneId?: number };
+  effects: { cart?: CartLine[]; zoneId?: number; reorder?: ReorderSummary };
   /** For logs: which tools ran (names only), and how many model calls. */
   tools: string[];
   modelCalls: number;
@@ -198,6 +201,17 @@ async function applyConfirmation(
   if (!action) return { status: 'invalid', reply: t('reply.expired'), ...none };
   if (confirm.answer === 'no') return { status: 'ok', reply: t('reply.cancelled'), ...none };
 
+  if (action.type === 'reorder') {
+    const done = await reorder({ number: action.number }, { orderAccess: context.orderAccess, cart: context.cart, locale });
+    if (done.status !== 'done') return { status: 'ok', reply: t('reply.noPastOrder'), ...none };
+    // The cart page then says what went in, what didn't, and which prices changed.
+    return {
+      status: 'ok',
+      reply: t('reply.reordered', { count: done.summary.added }),
+      actions: [{ type: 'navigate', href: getPathname({ href: '/cart', locale }) }],
+      effects: { cart: done.cart, reorder: done.summary },
+    };
+  }
   if (action.type === 'checkout') {
     return { status: 'ok', reply: t('reply.toCheckout'), actions: [{ type: 'navigate', href: checkoutHref(locale, action.slotId) }], effects: {} };
   }

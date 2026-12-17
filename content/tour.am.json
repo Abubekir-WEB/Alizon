@@ -11,16 +11,30 @@
       "order": 1,
       "route": "/",
       "target": "[data-tour=\"search\"]",
-      "caption": "ማንኛውንም ዕቃ እዚህ ይፈልጉ፣ ወይም ከታች አንድ ምድብ ይንኩ።",
+      "caption": "ማንኛውንም ዕቃ እዚህ ይፈልጉ። ሲተይቡ ጥቆማዎች ይታያሉ። ወይም ከታች ምድብ ይንኩ።",
       "audio": "/audio/am/search.mp3",
       "review": "needs native review"
     },
     {
-      "id": "add-to-cart",
+      "id": "delivery-promise",
       "order": 2,
+      "target": "[data-tour=\"delivery-promise\"]",
+      "caption": "ይህ መስመር ለአካባቢዎ የሚቀጥለውን የማድረሻ ሰዓት ያሳያል።",
+      "review": "needs native review"
+    },
+    {
+      "id": "filters",
+      "order": 3,
       "route": {
         "follow": "[data-tour=\"categories\"] a"
       },
+      "target": "[data-tour=\"filters\"]",
+      "caption": "ዝርዝሩን ይደርድሩ ወይም ያጣሩ፦ ያሉትን፣ ኦርጋኒክ፣ የአካባቢ ወይም በዋጋ።",
+      "review": "needs native review"
+    },
+    {
+      "id": "add-to-cart",
+      "order": 4,
       "target": "[data-tour=\"add-to-cart\"]",
       "caption": "ዕቃውን ወደ ጋሪዎ ለማስገባት «ጨምር»ን ይንኩ።",
       "audio": "/audio/am/add-to-cart.mp3",
@@ -29,7 +43,7 @@
     },
     {
       "id": "cart",
-      "order": 3,
+      "order": 5,
       "target": "[data-tour=\"cart\"]",
       "caption": "ጋሪዎ እዚህ ነው። ዕቃዎችዎን እና ጠቅላላ ዋጋውን ለማየት ይክፈቱት።",
       "audio": "/audio/am/cart.mp3",
@@ -37,7 +51,7 @@
     },
     {
       "id": "delivery-zone",
-      "order": 4,
+      "order": 6,
       "route": "/checkout/tour",
       "target": "[data-tour=\"delivery-zone\"]",
       "caption": "አካባቢዎን ይምረጡ። የማድረሻ ክፍያውን እና ዝቅተኛውን የትዕዛዝ መጠን ይወስናል።",
@@ -46,7 +60,7 @@
     },
     {
       "id": "delivery-slot",
-      "order": 5,
+      "order": 7,
       "target": "[data-tour=\"delivery-slot\"]",
       "caption": "እንዲደርስልዎ የሚፈልጉትን ቀን እና ሰዓት ይምረጡ።",
       "audio": "/audio/am/delivery-slot.mp3",
@@ -54,7 +68,7 @@
     },
     {
       "id": "contact",
-      "order": 6,
+      "order": 8,
       "target": "[data-tour=\"contact\"]",
       "caption": "ስምዎን እና የምንደውልበትን ስልክ ቁጥር ይጻፉ።",
       "audio": "/audio/am/contact.mp3",
@@ -62,7 +76,7 @@
     },
     {
       "id": "address",
-      "order": 7,
+      "order": 9,
       "target": "[data-tour=\"address\"]",
       "caption": "ከዚያም አድራሻዎን፣ አድራሹ የሚያገኘው የታወቀ ቦታ ጋር ይጻፉ።",
       "audio": "/audio/am/address.mp3",
@@ -70,7 +84,7 @@
     },
     {
       "id": "payment-options",
-      "order": 8,
+      "order": 10,
       "target": "[data-tour=\"payment-options\"]",
       "caption": "በቻፓ በመስመር ላይ፣ በባንክ ዝውውር፣ ወይም ዕቃው ሲደርስ በጥሬ ገንዘብ ይክፈሉ።",
       "audio": "/audio/am/payment-options.mp3",
@@ -78,7 +92,7 @@
     },
     {
       "id": "track-order",
-      "order": 9,
+      "order": 11,
       "route": "/orders",
       "target": "[data-tour=\"track-order\"]",
       "caption": "ካዘዙ በኋላ የትዕዛዝ ቁጥር ያገኛሉ። በዚያ ቁጥር እና በስልክዎ ትዕዛዝዎን እዚህ ያግኙ።",

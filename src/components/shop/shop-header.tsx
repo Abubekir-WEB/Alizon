@@ -85,10 +85,13 @@ export function ShopHeader({ path, searchQuery, deliveryLine = true, prefetchHom
       </div>
       {/* The delivery promise depends on the area cookie: rendered on request, after the static header. */}
       <div className="mx-auto max-w-5xl px-4 pb-2">
+        {/* The tour's target sits inside the padding: its highlight reaches 4 px past it. */}
         {deliveryLine && (
-          <Suspense fallback={<DeliveryLineSkeleton />}>
-            <DeliveryLine />
-          </Suspense>
+          <div data-tour="delivery-promise">
+            <Suspense fallback={<DeliveryLineSkeleton />}>
+              <DeliveryLine />
+            </Suspense>
+          </div>
         )}
       </div>
     </header>

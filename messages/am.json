@@ -1382,13 +1382,16 @@
       "cancelled": "እሺ፣ ምንም አልተቀየረም።",
       "toCheckout": "የክፍያ ገጹን በመክፈት ላይ። ዝርዝሮችዎን እዚያ ይጻፉ።",
       "removed": "ከጋሪዎ ተወግዷል።",
-      "contact": "ሱቁን በዚህ ማግኘት ይችላሉ።"
+      "contact": "ሱቁን በዚህ ማግኘት ይችላሉ።",
+      "reordered": "{count, plural, one {# ዕቃ ጋሪዎ ውስጥ ነው። መጨመር ያልተቻለውን ጋሪዎ ያሳያል።} other {# ዕቃዎች ጋሪዎ ውስጥ ናቸው። መጨመር ያልተቻለውን ጋሪዎ ያሳያል።}}",
+      "noPastOrder": "በዚህ አሳሽ ውስጥ ትዕዛዝ ማግኘት አልቻልኩም። መጀመሪያ «ትዕዛዝዎን ይፈልጉ»ን ይጠቀሙ።"
     },
     "confirm": {
       "add": "{quantity} × {name} በ{price} ይጨመር?",
       "set": "{name} ወደ {quantity} በ{price} ይቀየር?",
       "remove": "{name} ከጋሪዎ ይወገድ?",
-      "checkout": "ወደ ክፍያ ይሂዱ? ጠቅላላ፦ {total}።"
+      "checkout": "ወደ ክፍያ ይሂዱ? ጠቅላላ፦ {total}።",
+      "reorder": "{count, plural, one {ከመጨረሻው ትዕዛዝዎ # ዕቃ በዛሬው ዋጋ ወደ ጋሪዎ ይግባ?} other {ከመጨረሻው ትዕዛዝዎ # ዕቃዎች በዛሬው ዋጋ ወደ ጋሪዎ ይግቡ?}}"
     }
   },
   "Privacy": {
@@ -1399,7 +1402,12 @@
     "voiceFreeTier": "ረዳቱ የGoogleን ነፃ አገልግሎት ይጠቀማል። Google ይህን ይዘት ምርቶቹን ለማሻሻል ሊጠቀምበት ይችላል፤ የGoogle ሰራተኞችም ሊያነቡት ይችላሉ።",
     "voiceNoPersonal": "ስለዚህ ስምዎን፣ ስልክ ቁጥርዎን፣ አድራሻዎን፣ የትዕዛዝ ቁጥርዎን ወይም የክፍያ ዝርዝሮችዎን ለረዳቱ በጭራሽ አይንገሩ። እነዚህን በክፍያ ቅጹ ላይ ብቻ ይጻፉ።",
     "voiceStorage": "አሊዞን የድምፅ ቅጂዎችዎን ወይም የተናገሩትን አያስቀምጥም። መዝገቦቻችን ረዳቱ ጥቅም ላይ መዋሉን ብቻ ይመዘግባሉ።",
-    "voiceOptional": "ሱቁ ያለ ረዳቱ ሙሉ በሙሉ ይሠራል።"
+    "voiceOptional": "ሱቁ ያለ ረዳቱ ሙሉ በሙሉ ይሠራል።",
+    "keepTitle": "የምናስቀምጠው",
+    "keepSearch": "ፍለጋዎች፦ ምን እንደምናቀርብ እንድናውቅ በየቀኑ የሚፈለጉትን ቃላት እና ምንም የማያገኙትን እንቆጥራለን። ቁጥሮቹ ከእርስዎ ጋር አልተያያዙም፤ ስልክ ወይም የትዕዛዝ ቁጥር የሚመስሉ ቃላት በፍጹም አይቀመጡም። ሲተይቡ የሚታዩ ጥቆማዎች ከራሳችን አገልጋይ ነው እንጂ ከGoogle አይደሉም።",
+    "keepHistory": "ያለፉ ትዕዛዞች፦ ትዕዛዝ ሲፈልጉ «ከዚህ በፊት በዚህ ስልክ የገዛሁትንም አሳይ»ን ምልክት ካደረጉ፣ ይህ አሳሽ «እንደገና ይግዙ»ን እና ዝርዝሮችዎን ለማሳየት ብቻ ስልክ ቁጥርዎን በተፈረመ ኩኪ ለ90 ቀናት ያስቀምጣል። በመነሻ ገጹ ላይ ያለው «ይህን ስልክ እርሳ» ያስወግደዋል።",
+    "keepLists": "የተቀመጡ ዝርዝሮች፦ የእያንዳንዱን ዝርዝር ዕቃዎች እና ስም ከስልክ ቁጥርዎ በተሠራ ኮድ (ቁጥሩን ራሱን ሳይሆን) እናስቀምጣለን። ዝርዝሩ እስኪሰርዙት ድረስ ይቆያል።",
+    "keepReorder": "እንደገና ማዘዝ፦ ከ«እንደገና እዘዝ» ወይም «ሁሉንም ወደ ጋሪ ጨምር» በኋላ፣ ጋሪዎ እንዲነግርዎ የትኞቹ ዕቃዎች እንደገቡ ወይም እንደቀሩ አንድ ኩኪ ለ5 ደቂቃ ያስቀምጣል። ምንም የግል መረጃ አይዝም።"
   },
   "_review": {
     "Metadata": {
@@ -2785,13 +2793,16 @@
         "cancelled": "needs native review",
         "toCheckout": "needs native review",
         "removed": "needs native review",
-        "contact": "needs native review"
+        "contact": "needs native review",
+        "reordered": "needs native review",
+        "noPastOrder": "needs native review"
       },
       "confirm": {
         "add": "needs native review",
         "set": "needs native review",
         "remove": "needs native review",
-        "checkout": "needs native review"
+        "checkout": "needs native review",
+        "reorder": "needs native review"
       }
     },
     "Privacy": {
@@ -2802,7 +2813,12 @@
       "voiceFreeTier": "needs native review",
       "voiceNoPersonal": "needs native review",
       "voiceStorage": "needs native review",
-      "voiceOptional": "needs native review"
+      "voiceOptional": "needs native review",
+      "keepTitle": "needs native review",
+      "keepSearch": "needs native review",
+      "keepHistory": "needs native review",
+      "keepLists": "needs native review",
+      "keepReorder": "needs native review"
     },
     "Suggest": {
       "list": "needs native review",

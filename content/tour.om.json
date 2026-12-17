@@ -11,16 +11,30 @@
       "order": 1,
       "route": "/",
       "target": "[data-tour=\"search\"]",
-      "caption": "Meeshaa kamiyyuu asitti barbaadaa, ykn gosa gadii jiru tokko tuqaa.",
+      "caption": "Meeshaa kamiyyuu asitti barbaadi. Yeroo barreessitu yaadni ni mul'ata. Yookaan ramaddii gadii tuqi.",
       "audio": "/audio/om/search.mp3",
       "review": "needs native review"
     },
     {
-      "id": "add-to-cart",
+      "id": "delivery-promise",
       "order": 2,
+      "target": "[data-tour=\"delivery-promise\"]",
+      "caption": "Sararri kun yeroo geejjibaa itti aanu naannoo keetiif agarsiisa.",
+      "review": "needs native review"
+    },
+    {
+      "id": "filters",
+      "order": 3,
       "route": {
         "follow": "[data-tour=\"categories\"] a"
       },
+      "target": "[data-tour=\"filters\"]",
+      "caption": "Tarree tartiibessi ykn calali: kan jiru, orgaanikii, kan naannoo ykn gatiidhaan.",
+      "review": "needs native review"
+    },
+    {
+      "id": "add-to-cart",
+      "order": 4,
       "target": "[data-tour=\"add-to-cart\"]",
       "caption": "Meeshaa gaarii keessanitti galchuuf «Dabali» tuqaa.",
       "audio": "/audio/om/add-to-cart.mp3",
@@ -29,7 +43,7 @@
     },
     {
       "id": "cart",
-      "order": 3,
+      "order": 5,
       "target": "[data-tour=\"cart\"]",
       "caption": "Gaariin keessan as jira. Meeshaalee fi waliigala ilaaluuf banaa.",
       "audio": "/audio/om/cart.mp3",
@@ -37,7 +51,7 @@
     },
     {
       "id": "delivery-zone",
-      "order": 4,
+      "order": 6,
       "route": "/checkout/tour",
       "target": "[data-tour=\"delivery-zone\"]",
       "caption": "Naannoo keessan filadhaa. Kaffaltii geejjibaa fi ajaja xiqqaa murteessa.",
@@ -46,7 +60,7 @@
     },
     {
       "id": "delivery-slot",
-      "order": 5,
+      "order": 7,
       "target": "[data-tour=\"delivery-slot\"]",
       "caption": "Guyyaa fi sa’aatii akka isiniif geessifamu barbaaddan filadhaa.",
       "audio": "/audio/om/delivery-slot.mp3",
@@ -54,7 +68,7 @@
     },
     {
       "id": "contact",
-      "order": 6,
+      "order": 8,
       "target": "[data-tour=\"contact\"]",
       "caption": "Maqaa keessanii fi lakkoofsa bilbilaa itti isin bilbilluu barreessaa.",
       "audio": "/audio/om/contact.mp3",
@@ -62,7 +76,7 @@
     },
     {
       "id": "address",
-      "order": 7,
+      "order": 9,
       "target": "[data-tour=\"address\"]",
       "caption": "Itti aansuun teessoo keessan, bakka beekamaa geessituun argatu waliin barreessaa.",
       "audio": "/audio/om/address.mp3",
@@ -70,7 +84,7 @@
     },
     {
       "id": "payment-options",
-      "order": 8,
+      "order": 10,
       "target": "[data-tour=\"payment-options\"]",
       "caption": "Chapaan toora interneetii irratti, dabarsa baankiitiin, ykn yeroo gahu maallaqa harkaan kaffalaa.",
       "audio": "/audio/om/payment-options.mp3",
@@ -78,7 +92,7 @@
     },
     {
       "id": "track-order",
-      "order": 9,
+      "order": 11,
       "route": "/orders",
       "target": "[data-tour=\"track-order\"]",
       "caption": "Erga ajajattanii booda lakkoofsa ajajaa ni argattu. Lakkoofsa sanaa fi bilbila keessaniin ajaja keessan asitti argadhaa.",

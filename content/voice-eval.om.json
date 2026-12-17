@@ -1,4 +1,6 @@
 [
+  { "say": "Ruuzii baay'ee rakasaa natti agarsiisi", "tool": "search_products", "args": { "query": "ruuzii", "sort": "cheapest" } },
+  { "say": "Ajaja koo isa dhumaa irra deebi'ii ajaji", "tool": "reorder_last_order" },
   { "say": "Ruuzii na agarsiisi", "tool": "search_products", "args": { "query": "ruuzii" } },
   { "say": "Ruuzii kiiloo 2 naaf dabali", "tool": "add_to_cart", "args": { "productId": 1, "quantity": 2 } },
   { "say": "Qullubbii diimaa qabdaa?", "tool": "search_products", "args": { "query": "qullubbii" } },

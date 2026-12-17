@@ -1382,13 +1382,16 @@
       "cancelled": "Tole, homtuu hin jijjiiramne.",
       "toCheckout": "Fuula kaffaltii banaa jira. Odeeffannoo keessan achitti barreessaa.",
       "removed": "Gaarii keessan keessaa baafameera.",
-      "contact": "Suuqii akkanaan qunnamuu dandeessu."
+      "contact": "Suuqii akkanaan qunnamuu dandeessu.",
+      "reordered": "{count, plural, one {Meeshaan # gaarii kee keessa jira. Gaariin kee waan dabalamuu hin dandeenye ni agarsiisa.} other {Meeshaaleen # gaarii kee keessa jiru. Gaariin kee waan dabalamuu hin dandeenye ni agarsiisa.}}",
+      "noPastOrder": "Barbaadduu kana keessatti ajaja argachuu hin dandeenye. Dura \"Ajaja kee barbaadi\" fayyadami."
     },
     "confirm": {
       "add": "{quantity} × {name} {price}n haa dabalamu?",
       "set": "{name} gara {quantity}tti {price}n haa jijjiiramu?",
       "remove": "{name} gaarii keessan keessaa haa baafamu?",
-      "checkout": "Gara kaffaltiitti deemtuu? Waliigala: {total}."
+      "checkout": "Gara kaffaltiitti deemtuu? Waliigala: {total}.",
+      "reorder": "{count, plural, one {Ajaja kee isa dhumaa irraa meeshaan # gatii har'aatiin gaarii keetti haa galu?} other {Ajaja kee isa dhumaa irraa meeshaaleen # gatii har'aatiin gaarii keetti haa galan?}}"
     }
   },
   "Privacy": {
@@ -1399,7 +1402,12 @@
     "voiceFreeTier": "Gargaaraan tajaajila bilisaa Google fayyadama. Google qabiyyee kana oomishaalee isaa fooyyessuuf fayyadamuu danda'a, namoonni Google keessaas dubbisuu danda'u.",
     "voiceNoPersonal": "Kanaaf maqaa, lakkoofsa bilbilaa, teessoo, lakkoofsa ajajaa ykn odeeffannoo kaffaltii keessanii gonkumaa gargaaraaf hin himinaa. Isaan kana unka kaffaltii irratti qofa barreessaa.",
     "voiceStorage": "Alizon sagalee waraabame ykn wanta dubbattan hin kuusu. Galmeen keenya gargaaraan fayyadamuu isaa qofa galmeessa.",
-    "voiceOptional": "Suuqiin gargaaraa malee guutummaatti hojjeta."
+    "voiceOptional": "Suuqiin gargaaraa malee guutummaatti hojjeta.",
+    "keepTitle": "Waan nuti olkaa'nu",
+    "keepSearch": "Barbaacha: meeshaa maal akka qabannu beekuuf, jechoota guyyaa guyyaan barbaadaman fi kanneen homaa hin arganne ni lakkoofna. Lakkoofsonni kun siin hin walqabatan; jechoonni lakkoofsa bilbilaa ykn ajajaa fakkaatan gonkumaa hin olkaa'aman. Yaadni yeroo barreessitu mul'atu sarvara keenya irraa dhufa, Google irraa miti.",
+    "keepHistory": "Ajajoota darban: yeroo ajaja barbaaddu \"Waan kanaan dura bilbila kanaan bitadhe illee agarsiisi\" yoo mallatteessite, barbaadduun kun irra deebi'anii bitachuu fi tarreewwan kee agarsiisuuf qofa lakkoofsa bilbila keetii kuukii mallatteeffame keessatti guyyaa 90f ni olkaa'a. \"Bilbila kana irraanfadhu\" fuula jalqabaa irratti jiru ni haqa.",
+    "keepLists": "Tarreewwan olkaa'aman: meeshaalee fi maqaa tarree tokkoon tokkoo, koodii lakkoofsa bilbila keetii irraa hojjetame (lakkoofsa mataa isaa miti) waliin ni olkaa'na. Tarreen hanga ati haqxutti ni tura.",
+    "keepReorder": "Irra deebi'ii ajajuu: \"Irra deebi'ii ajaji\" ykn \"Hunda gaariitti dabali\" booda, gaariin kee akka sitti himuuf, kuukiin tokko meeshaalee kamtu akka gale ykn hafe daqiiqaa 5f ni olkaa'a. Odeeffannoo dhuunfaa tokkollee hin qabu."
   },
   "_review": {
     "Metadata": {
@@ -2785,13 +2793,16 @@
         "cancelled": "needs native review",
         "toCheckout": "needs native review",
         "removed": "needs native review",
-        "contact": "needs native review"
+        "contact": "needs native review",
+        "reordered": "needs native review",
+        "noPastOrder": "needs native review"
       },
       "confirm": {
         "add": "needs native review",
         "set": "needs native review",
         "remove": "needs native review",
-        "checkout": "needs native review"
+        "checkout": "needs native review",
+        "reorder": "needs native review"
       }
     },
     "Privacy": {
@@ -2802,7 +2813,12 @@
       "voiceFreeTier": "needs native review",
       "voiceNoPersonal": "needs native review",
       "voiceStorage": "needs native review",
-      "voiceOptional": "needs native review"
+      "voiceOptional": "needs native review",
+      "keepTitle": "needs native review",
+      "keepSearch": "needs native review",
+      "keepHistory": "needs native review",
+      "keepLists": "needs native review",
+      "keepReorder": "needs native review"
     },
     "Suggest": {
       "list": "needs native review",

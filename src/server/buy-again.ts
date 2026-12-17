@@ -105,6 +105,19 @@ export async function reorder(
   return { status: 'done', ...(await addLinesToCart(items, number, context.cart, context.locale)) };
 }
 
+/** The most recent order this browser may see (the shopping helper's "order my last order again"), or null. */
+export async function latestGrantedOrder(context: { orderAccess?: string }): Promise<string | null> {
+  const numbers = grantedOrderNumbers(context.orderAccess);
+  if (numbers.length === 0) return null;
+  const [row] = await getDb()
+    .select({ number: orders.number })
+    .from(orders)
+    .where(inArray(orders.number, numbers))
+    .orderBy(desc(orders.createdAt))
+    .limit(1);
+  return row?.number ?? null;
+}
+
 /**
  * Puts products in the cart (Order again, a saved list's "Add all to cart"):
  * as many packs as each line asks, added to what the cart has, fewer when

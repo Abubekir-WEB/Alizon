@@ -169,17 +169,23 @@ test('no sound without a tap; a reload resumes the step, muted stays muted, a ta
   await expect(page).toHaveURL(/\/en$/);
   expect(await played(page)).toEqual([]);
 
-  // A tap on Next: the next step speaks.
+  // A tap on Next: the next step speaks, if it has a sound (the delivery promise and filters steps have none yet).
+  const add = enTour.steps.findIndex((step) => step.id === 'add-to-cart');
   await dialog(page).getByRole('button', { name: t('Tour.next'), exact: true }).click();
   await expect(caption(page)).toHaveText(enTour.steps[1].caption, { timeout: 30_000 });
-  expect(await played(page)).toContain('/audio/en/add-to-cart.mp3');
+  await expect(dialog(page).getByRole('button', { name: t('Tour.play') })).toHaveCount(0);
+  for (let i = 2; i <= add; i++) {
+    await dialog(page).getByRole('button', { name: t('Tour.next'), exact: true }).click();
+    await expect(caption(page)).toHaveText(enTour.steps[i].caption, { timeout: 30_000 });
+  }
+  expect(await played(page)).toEqual(['/audio/en/add-to-cart.mp3']);
   await dialog(page).getByRole('button', { name: t('Tour.mute') }).click();
   await expect(dialog(page).getByRole('button', { name: t('Tour.unmute') })).toHaveAttribute('aria-pressed', 'true');
 
   // A reload resumes the same step on the same page, silently, still muted.
   const url = page.url();
   await page.reload();
-  await expect(caption(page)).toHaveText(enTour.steps[1].caption, { timeout: 30_000 });
+  await expect(caption(page)).toHaveText(enTour.steps[add].caption, { timeout: 30_000 });
   expect(page.url()).toBe(url);
   expect(await played(page)).toEqual([]);
   await expect(dialog(page).getByRole('button', { name: t('Tour.unmute') })).toBeVisible();
@@ -188,9 +194,9 @@ test('no sound without a tap; a reload resumes the step, muted stays muted, a ta
   await page.getByRole('heading', { level: 1 }).click();
   await expect(dialog(page)).toHaveCount(0);
   await page.getByRole('button', { name: t('Tour.resume') }).click();
-  await expect(caption(page)).toHaveText(enTour.steps[1].caption);
+  await expect(caption(page)).toHaveText(enTour.steps[add].caption);
   await dialog(page).getByRole('button', { name: t('Tour.next'), exact: true }).click();
-  await expect(caption(page)).toHaveText(enTour.steps[2].caption);
+  await expect(caption(page)).toHaveText(enTour.steps[add + 1].caption);
   expect(await played(page)).not.toContain('/audio/en/cart.mp3');
 });
 
@@ -203,15 +209,16 @@ test('missing sound files and missing elements leave the captions, without error
   // The "Add" step, opened on a page without products (as with an empty catalog).
   await page.goto('/en/orders');
   await page.evaluate(() =>
-    localStorage.setItem('alizon.tour.v1', JSON.stringify({ status: 'running', step: 1, muted: false, cartOffered: true, pages: { 1: '/en/orders' } })),
+    localStorage.setItem('alizon.tour.v1', JSON.stringify({ status: 'running', step: 3, muted: false, cartOffered: true, pages: { 3: '/en/orders' } })),
   );
   await page.reload();
-  await expect(caption(page)).toHaveText(enTour.steps[1].caption, { timeout: 30_000 });
+  expect(enTour.steps[3].id).toBe('add-to-cart');
+  await expect(caption(page)).toHaveText(enTour.steps[3].caption, { timeout: 30_000 });
   await expect(dialog(page)).toContainText(t('Tour.missing'), { timeout: 30_000 });
   await expect(page.locator('[data-tour-highlight]')).toHaveCount(0);
   await dialog(page).getByRole('button', { name: t('Tour.play') }).click();
   await dialog(page).getByRole('button', { name: t('Tour.next'), exact: true }).click();
-  await expect(caption(page)).toHaveText(enTour.steps[2].caption);
+  await expect(caption(page)).toHaveText(enTour.steps[4].caption);
   await expect(page.locator('[data-tour-highlight]')).toBeVisible();
   expect(errors).toEqual([]);
 });

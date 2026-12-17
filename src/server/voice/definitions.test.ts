@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { systemInstruction, TOOL_SCHEMAS, toolDeclarations } from './definitions';
 
 describe('assistant tools', () => {
-  it('are exactly the eleven planned tools: no order tracking, payment or admin tool', () => {
+  it('are exactly the twelve planned tools: no order tracking, payment or admin tool', () => {
     expect(toolDeclarations().map((tool) => tool.name)).toEqual([
       'search_products',
       'add_to_cart',
@@ -15,6 +15,7 @@ describe('assistant tools', () => {
       'start_tour',
       'switch_language',
       'contact_store',
+      'reorder_last_order',
     ]);
     for (const tool of toolDeclarations()) {
       expect(tool.description.length).toBeGreaterThan(10);

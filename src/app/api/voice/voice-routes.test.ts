@@ -24,7 +24,9 @@ vi.mock('@/actions/request', () => ({
   clientAddress: async () => '10.0.0.1',
   readCart: async () => [],
   readDeliveryZone: async () => undefined,
+  readOrderAccess: async () => undefined,
   writeCart: vi.fn(),
+  writeReorderSummary: vi.fn(),
   writeDeliveryZone: vi.fn(),
 }));
 vi.mock('@/server/rate-limit', () => ({

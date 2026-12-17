@@ -117,7 +117,7 @@ export async function ProductBrowser({ items, filters, path, fixed = {} }: Props
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div data-tour="filters" className="mb-3 flex flex-wrap items-center gap-2">
         <p className="me-auto text-text-muted" role="status">
           {t('count', { count: result.total })}
         </p>

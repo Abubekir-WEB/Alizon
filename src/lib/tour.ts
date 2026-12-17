@@ -22,6 +22,8 @@ export const TOUR_TARGETS = [
   'track-order',
   'order-number',
   'order-status',
+  'filters',
+  'delivery-promise',
 ] as const;
 export type TourTarget = (typeof TOUR_TARGETS)[number];
 
@@ -32,7 +34,15 @@ export type TourTarget = (typeof TOUR_TARGETS)[number];
  */
 export type TourRoute = string | { follow: string };
 export type TourClip = { caption: string; audio: string; review?: string };
-export type TourStep = TourClip & { id: string; order: number; route?: TourRoute; target: string; actionHint?: string };
+/** A step's sound is optional: a step recorded later shows its caption only (no Play button). */
+export type TourStep = Omit<TourClip, 'audio'> & {
+  audio?: string;
+  id: string;
+  order: number;
+  route?: TourRoute;
+  target: string;
+  actionHint?: string;
+};
 export type TourContent = { locale: string; welcome: TourClip; steps: TourStep[]; finish: TourClip };
 
 export { TOUR_STORAGE_KEY, type TourStart, tourStart } from './tour-start';

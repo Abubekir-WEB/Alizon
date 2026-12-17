@@ -17,6 +17,8 @@ export const confirmedActionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('add'), productId: id, quantity: z.int().min(1).max(VOICE_MAX_QUANTITY) }),
   z.strictObject({ type: z.literal('set'), productId: id, quantity: z.int().min(0).max(VOICE_MAX_QUANTITY) }),
   z.strictObject({ type: z.literal('checkout'), slotId: id.nullable() }),
+  // The order number stays between the server and this browser (never in what the model sees).
+  z.strictObject({ type: z.literal('reorder'), number: z.string().max(40) }),
 ]);
 export type ConfirmedAction = z.infer<typeof confirmedActionSchema>;
 

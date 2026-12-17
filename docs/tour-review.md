@@ -8,7 +8,9 @@ remove its `"review"` line in the am/om file and run the command again.
 | Step id | English | አማርኛ (Amharic) | Afaan Oromoo | Status |
 |---|---|---|---|---|
 | `welcome` | Welcome to Alizon. Fresh groceries in Jimma, brought to your door. | እንኳን ወደ Alizon በደህና መጡ። ትኩስ የምግብ ሸቀጦች በጅማ፣ እስከ ቤትዎ ድረስ። | Baga gara Alizon dhuftan. Meeshaalee nyaataa haaraa Jimmaa keessatti, hanga balbala keessaniitti. | needs native review |
-| `search` | Search for any item here, or tap a category below. | ማንኛውንም ዕቃ እዚህ ይፈልጉ፣ ወይም ከታች አንድ ምድብ ይንኩ። | Meeshaa kamiyyuu asitti barbaadaa, ykn gosa gadii jiru tokko tuqaa. | needs native review |
+| `search` | Search for any item here. Suggestions appear as you type. Or tap a category below. | ማንኛውንም ዕቃ እዚህ ይፈልጉ። ሲተይቡ ጥቆማዎች ይታያሉ። ወይም ከታች ምድብ ይንኩ። | Meeshaa kamiyyuu asitti barbaadi. Yeroo barreessitu yaadni ni mul'ata. Yookaan ramaddii gadii tuqi. | needs native review |
+| `delivery-promise` | This line shows the next delivery time for your area. | ይህ መስመር ለአካባቢዎ የሚቀጥለውን የማድረሻ ሰዓት ያሳያል። | Sararri kun yeroo geejjibaa itti aanu naannoo keetiif agarsiisa. | needs native review |
+| `filters` | Sort the list, or filter it: in stock, organic, local or by price. | ዝርዝሩን ይደርድሩ ወይም ያጣሩ፦ ያሉትን፣ ኦርጋኒክ፣ የአካባቢ ወይም በዋጋ። | Tarree tartiibessi ykn calali: kan jiru, orgaanikii, kan naannoo ykn gatiidhaan. | needs native review |
 | `add-to-cart` | Tap Add to put an item in your cart.<br>*Hint:* In the tour nothing is added. Tap Next. | ዕቃውን ወደ ጋሪዎ ለማስገባት «ጨምር»ን ይንኩ።<br>*Hint:* በጉብኝቱ ጊዜ ምንም አይጨመርም። «ቀጣይ»ን ይንኩ። | Meeshaa gaarii keessanitti galchuuf «Dabali» tuqaa.<br>*Hint:* Daawwannaa keessatti wanti dabalamu hin jiru. «Itti aanu» tuqaa. | needs native review |
 | `cart` | Your cart is here. Open it to check your items and the total. | ጋሪዎ እዚህ ነው። ዕቃዎችዎን እና ጠቅላላ ዋጋውን ለማየት ይክፈቱት። | Gaariin keessan as jira. Meeshaalee fi waliigala ilaaluuf banaa. | needs native review |
 | `delivery-zone` | Choose your area. It sets the delivery fee and the smallest order. | አካባቢዎን ይምረጡ። የማድረሻ ክፍያውን እና ዝቅተኛውን የትዕዛዝ መጠን ይወስናል። | Naannoo keessan filadhaa. Kaffaltii geejjibaa fi ajaja xiqqaa murteessa. | needs native review |

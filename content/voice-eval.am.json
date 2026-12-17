@@ -1,4 +1,6 @@
 [
+  { "say": "በጣም ርካሹን ሩዝ አሳየኝ", "tool": "search_products", "args": { "query": "ሩዝ", "sort": "cheapest" } },
+  { "say": "ባለፈው ያዘዝኩትን እንደገና እዘዝልኝ", "tool": "reorder_last_order" },
   { "say": "ሩዝ አሳየኝ", "tool": "search_products", "args": { "query": "ሩዝ" } },
   { "say": "2 ኪሎ ሩዝ ጨምርልኝ", "tool": "add_to_cart", "args": { "productId": 1, "quantity": 2 } },
   { "say": "ቀይ ሽንኩርት አላችሁ?", "tool": "search_products", "args": { "query": "ሽንኩርት" } },

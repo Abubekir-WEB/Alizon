@@ -1,4 +1,6 @@
 [
+  { "say": "Show me the cheapest rice", "tool": "search_products", "args": { "query": "rice", "sort": "cheapest" } },
+  { "say": "Order my last order again", "tool": "reorder_last_order" },
   { "say": "Show me rice", "tool": "search_products", "args": { "query": "rice" } },
   { "say": "Add 2 kilos of rice", "tool": "add_to_cart", "args": { "productId": 1, "quantity": 2 } },
   { "say": "Do you have red onions?", "tool": "search_products", "args": { "query": "onion" } },

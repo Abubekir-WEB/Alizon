@@ -121,12 +121,14 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 ## Language gate, guided ordering tour and shopping helper (DESIGN.md §10)
 - Key elements carry stable `data-tour` attributes: `search`, `categories`, `add-to-cart`, `cart`,
   `cart-page`, `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `contact`, `address`,
-  `payment-options`, `track-order`, `order-number`, `order-status` (`TOUR_TARGETS`, `src/lib/tour.ts`).
+  `payment-options`, `track-order`, `order-number`, `order-status`, `filters`, `delivery-promise`
+  (`TOUR_TARGETS`, `src/lib/tour.ts`).
   Never rename or remove them.
 - The bare address `/` is the language gate (`src/app/(gate)`, `src/proxy.ts`); the choice lives in
   `src/lib/locale-choice.ts` (cookie `alizon_locale` + local storage). next-intl's own cookie is off.
 - The tour: steps in `content/tour.{am,om,en}.json` (am/om marked `"review": "needs native review"`
-  per step; `npm run tour:sheet` writes `docs/tour-review.md`), sounds in `public/audio/{locale}/`.
+  per step; `npm run tour:sheet` writes `docs/tour-review.md`), sounds in `public/audio/{locale}/` (optional per step:
+  `delivery-promise` and `filters` have captions only until they are recorded).
   `src/components/tour/tour-loader.tsx` is on every page and must stay tiny; the engine loads only
   while the tour runs. The tour never adds to the cart or sends a form. Sound plays only after a tap.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
@@ -135,15 +137,17 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   shopping helper calls the same functions as tools; the functions enforce auth and every rule above.
 - The shopping helper (Milestone 8, `docs/milestone-8-plan.md`): Gemini API **free tier**, so nothing
   personal may reach it. Code in `src/server/voice/` (provider interfaces `provider.ts`, `gemini.ts` with
-  plain fetch and `store: false`, the 11 tools in `definitions.ts`/`tools.ts`, `assistant.ts`,
+  plain fetch and `store: false`, the 12 tools in `definitions.ts`/`tools.ts`, `assistant.ts`,
   `redact.ts` removes phones, order numbers and emails before any model call, `confirm.ts` signed Yes/No
   tokens, `budget.ts` the shop-wide `VOICE_DAILY_REQUEST_BUDGET` in `rate_limits`), routes
   `/api/assistant`, `/api/voice/{stt,tts,status}`, widget `src/components/voice/voice-widget.tsx`
   (loaded by the tour loader on a tap on the header's Talk button, `data-voice-start`). No tool may
-  take personal data, place orders, pay, read orders, set prices or reach the admin; cart changes and
-  checkout wait for the shopper's Yes. Speech in and out: `am` and `en` only (Gemini lists no Oromoo
+  take personal data, place orders, pay, read orders, set prices or reach the admin (`reorder_last_order`
+  sees only the product lines of an order this browser may see, never its number or details); cart
+  changes, "order again" and checkout wait for the shopper's Yes. Speech in and out: `am` and `en` only (Gemini lists no Oromoo
   speech); `om` is typed. Logs never hold what was said or typed. `GEMINI_API_KEY` is server-only.
-  The privacy page (`/[locale]/privacy#voice`) says voice goes to Google and may improve its products.
+  The privacy page (`/[locale]/privacy#voice`) says voice goes to Google and may improve its products;
+  `#keep` lists what the shop keeps (search counts, the history cookie, saved lists, the reorder cookie).
 
 ## Workflow (every task)
 1. **Plan first**: state the approach, files to touch, schema changes, and risks. Wait for approval on

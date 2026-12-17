@@ -38,7 +38,34 @@ vi.mock('@/server/catalog', () => ({
     const words = query.toLowerCase().split(/\s+/);
     return { query, products: PRODUCTS.filter((product) => words.every((word) => product.name.toLowerCase().includes(word))) };
   }),
+  // Red onions are organic and sold more; rice is not in stock today.
+  listProductFacts: vi.fn(async () =>
+    PRODUCTS.map((product) => ({
+      id: product.id,
+      categorySlug: 'food',
+      brand: null,
+      priceSantim: product.priceSantim,
+      inStock: product.id !== 1,
+      isOrganic: product.id === 2,
+      isLocal: false,
+      unit: 'weight',
+      sold: product.id === 2 ? 10 : 1,
+      createdAt: 0,
+    })),
+  ),
 }));
+
+// "Order again": order ORDER1 is this browser's (its cookie is 'granted'), with rice and a product no longer sold.
+vi.mock('@/server/buy-again', () => {
+  const summary = { orderNumber: 'ORDER1', added: 1, limited: [], unavailable: [404], changed: [], cartFull: [] };
+  return {
+    latestGrantedOrder: vi.fn(async ({ orderAccess }: { orderAccess?: string }) => (orderAccess === 'granted' ? 'ORDER1' : null)),
+    reorder: vi.fn(async ({ number }: { number: string }, { orderAccess, cart }: { orderAccess?: string; cart: CartLine[] }) =>
+      orderAccess === 'granted' && number === 'ORDER1' ? { status: 'done', cart: [...cart, { productId: 1, quantity: 2 }], summary } : { status: 'not_found' },
+    ),
+    describeReorder: vi.fn(async () => ({ ...summary, limited: [], unavailable: ['Old soap'], changed: [], cartFull: [] })),
+  };
+});
 
 vi.mock('@/server/cart', () => {
   const line = (productId: number, quantity: number) => {
@@ -137,6 +164,41 @@ describe('the assistant', () => {
     const reply = await runAssistant({ text: '2 kilo rice' }, context(), deps(llm));
     expect(reply.actions[0]).toMatchObject({ type: 'products', products: [{ id: 1 }] });
     expect(toolResults(llm.inputs[1]!)[0]!.result).toMatchObject({ closestMatches: true });
+  });
+
+  it('filters and sorts a search like the search page', async () => {
+    const llm = scriptedModel((round) =>
+      round === 0
+        ? { calls: [{ name: 'search_products', arguments: { query: 'e', inStock: true, sort: 'cheapest', maxBirr: 100 } }] }
+        : { text: 'Here.' },
+    );
+    const reply = await runAssistant({ text: 'cheapest in stock under 100 birr' }, context(), deps(llm));
+    // Rice (not in stock) and the 150-birr product are left out.
+    expect(reply.actions[0]).toMatchObject({ type: 'products', products: [{ id: 9 }, { id: 2 }] });
+
+    const none = scriptedModel((round) => (round === 0 ? { calls: [{ name: 'search_products', arguments: { query: 'rice', organic: true } }] } : { text: '' }));
+    const empty = await runAssistant({ text: 'organic rice' }, context(), deps(none));
+    expect(empty.actions).toEqual([{ type: 'navigate', href: '/en/search?q=rice&organic=1' }]);
+  });
+
+  it('puts the last order in the cart again only after a Yes, telling the model only counts and product names', async () => {
+    const llm = scriptedModel((round) => (round === 0 ? { calls: [{ name: 'reorder_last_order', arguments: {} }] } : { text: '' }));
+    const asked = await runAssistant({ text: 'order my last order again' }, { ...context(), orderAccess: 'granted' }, deps(llm));
+    expect(asked.reply).toBe("Put 1 product from your last order in your cart, at today's price?");
+    expect(asked.effects).toEqual({});
+    expect(JSON.stringify(llm.inputs)).not.toContain('ORDER1');
+
+    const yes = await runAssistant({ confirm: { token: asked.confirm!.token, answer: 'yes' } }, { ...context(), orderAccess: 'granted' }, deps(llm));
+    expect(yes.effects).toEqual({ cart: [{ productId: 1, quantity: 2 }], reorder: expect.objectContaining({ orderNumber: 'ORDER1', added: 1 }) });
+    expect(yes.actions).toEqual([{ type: 'navigate', href: '/en/cart' }]);
+    // The same Yes in a browser that may not see the order changes nothing.
+    const elsewhere = await runAssistant({ confirm: { token: asked.confirm!.token, answer: 'yes' } }, context(), deps(llm));
+    expect(elsewhere.effects).toEqual({});
+
+    const nothing = scriptedModel((round) => (round === 0 ? { calls: [{ name: 'reorder_last_order', arguments: {} }] } : { text: '' }));
+    const noOrder = await runAssistant({ text: 'order again' }, context(), deps(nothing));
+    expect(noOrder.confirm).toBeUndefined();
+    expect(toolResults(nothing.inputs[1]!)[0]!.result).toEqual({ error: 'no_past_order' });
   });
 
   it('asks before changing the cart, in its own words with the server price, and changes nothing yet', async () => {

@@ -1382,13 +1382,16 @@
       "cancelled": "OK, nothing was changed.",
       "toCheckout": "Opening checkout. Type your details there.",
       "removed": "Removed from your cart.",
-      "contact": "Here is how to reach the store."
+      "contact": "Here is how to reach the store.",
+      "reordered": "{count, plural, one {# product is in your cart. Your cart shows what could not be added.} other {# products are in your cart. Your cart shows what could not be added.}}",
+      "noPastOrder": "I can't find an order in this browser. Use Find your order first."
     },
     "confirm": {
       "add": "Add {quantity} × {name} for {price}?",
       "set": "Change {name} to {quantity} for {price}?",
       "remove": "Remove {name} from your cart?",
-      "checkout": "Go to checkout? Total: {total}."
+      "checkout": "Go to checkout? Total: {total}.",
+      "reorder": "{count, plural, one {Put # product from your last order in your cart, at today's price?} other {Put # products from your last order in your cart, at today's prices?}}"
     }
   },
   "Privacy": {
@@ -1399,7 +1402,12 @@
     "voiceFreeTier": "The helper uses Google's free service. Google may use this content to improve its products, and people at Google may read it.",
     "voiceNoPersonal": "So never tell the helper your name, phone number, address, order number or payment details. Type those only in the checkout form.",
     "voiceStorage": "Alizon does not keep your voice recordings or what you said. Our logs only note that the helper was used.",
-    "voiceOptional": "The shop works fully without the helper."
+    "voiceOptional": "The shop works fully without the helper.",
+    "keepTitle": "What we keep",
+    "keepSearch": "Searches: we count which words are searched each day, and which find nothing, so we know what to stock. The counts are not linked to you, and words that look like a phone or order number are never kept. Suggestions while you type come from our own server, not from Google.",
+    "keepHistory": "Past orders: if you tick \"Also show what I bought before with this phone\" when you find an order, this browser keeps your phone number in a signed cookie for 90 days, only to show Buy again and your lists. \"Forget this phone\" on the home page removes it.",
+    "keepLists": "Saved lists: we keep the products and the name of each list, with a code made from your phone number (not the number itself). A list stays until you delete it.",
+    "keepReorder": "Order again: after \"Order again\" or \"Add all to cart\", a cookie keeps for 5 minutes which products were added or left out, so your cart can tell you. It holds no personal details."
   },
   "Suggest": {
     "list": "Suggestions",

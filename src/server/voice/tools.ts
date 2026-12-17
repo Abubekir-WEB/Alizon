@@ -8,7 +8,10 @@ import type { CartLine } from '@/lib/cart-cookie';
 import { formatEtb, lineTotalSantim } from '@/lib/money';
 import { sizeLabel } from '@/lib/units';
 import { getCart } from '@/server/cart';
-import { type ProductCard, searchProducts } from '@/server/catalog';
+import { listProductFacts, type ProductCard, searchProducts } from '@/server/catalog';
+import { describeReorder, latestGrantedOrder, reorder } from '@/server/buy-again';
+import { browseProducts, type Filters, NO_FILTERS } from '@/lib/product-filters';
+import type { z } from 'zod';
 import { getStoreContact } from '@/server/shop-contact';
 import { chooseDeliveryZone, type DeliveryZone, getDeliveryOptions, listDeliveryZones } from '@/server/delivery';
 import { signConfirmation } from './confirm';
@@ -30,6 +33,8 @@ export type VoiceContext = {
   sessionKey: string;
   /** The delivery time chosen earlier in this conversation (from the browser, checked again at checkout). */
   chosenSlotId: number | null;
+  /** The orders this browser may see (cookie), unchecked: for "order my last order again". */
+  orderAccess?: string;
 };
 
 export type VoiceProduct = { id: number; name: string; size: string; price: string; inStock: boolean; href: string };
@@ -68,7 +73,7 @@ export async function runTool(name: string, args: unknown, context: VoiceContext
 
   switch (name as ToolName) {
     case 'search_products':
-      return search(String(input.query), locale);
+      return search(input as SearchInput, locale);
     case 'add_to_cart':
     case 'update_cart_quantity':
       return askCartChange(name === 'add_to_cart' ? 'add' : 'set', Number(input.productId), Number(input.quantity), context);
@@ -88,6 +93,8 @@ export async function runTool(name: string, args: unknown, context: VoiceContext
       return { result: { switched: input.locale }, actions: [{ type: 'language', locale: input.locale as Locale }] };
     case 'contact_store':
       return contact();
+    case 'reorder_last_order':
+      return askReorder(context);
   }
 }
 
@@ -108,11 +115,42 @@ async function voiceProduct(card: ProductCard, locale: Locale): Promise<VoicePro
   };
 }
 
+type SearchInput = z.infer<(typeof TOOL_SCHEMAS)['search_products']>;
+const VOICE_SORTS = { cheapest: 'price_asc', most_expensive: 'price_desc', best_selling: 'best', newest: 'new' } as const;
+
+/** The search's filters and sort, as the shop's own filter rules read them (src/lib/product-filters.ts). */
+function voiceFilters(input: SearchInput): Filters | null {
+  const filters: Filters = {
+    ...NO_FILTERS,
+    sort: input.sort ? VOICE_SORTS[input.sort] : null,
+    stock: input.inStock === true,
+    organic: input.organic === true,
+    local: input.local === true,
+    max: input.maxBirr ? input.maxBirr * 100 : null,
+    show: MAX_PRODUCTS,
+  };
+  return filters.sort || filters.stock || filters.organic || filters.local || filters.max ? filters : null;
+}
+
+/** The same choices in the search page's address (?sort=&stock=1&max=<birr>…). */
+function searchQuery(input: SearchInput): Record<string, string> {
+  return {
+    q: input.query,
+    ...(input.sort && { sort: VOICE_SORTS[input.sort] }),
+    ...(input.inStock && { stock: '1' }),
+    ...(input.organic && { organic: '1' }),
+    ...(input.local && { local: '1' }),
+    ...(input.maxBirr && { max: String(input.maxBirr) }),
+  };
+}
+
 /**
  * Every word must match, like the search page; when nothing does ("2 kilo
  * rice"), the products matching any one word are offered as the closest.
+ * Filters and sort ("cheapest organic rice under 200 birr") work as on the search page.
  */
-async function search(query: string, locale: Locale): Promise<ToolOutcome> {
+async function search(input: SearchInput, locale: Locale): Promise<ToolOutcome> {
+  const { query } = input;
   let cards = (await searchProducts({ query }, { locale })).products;
   let closest = false;
   if (cards.length === 0) {
@@ -122,10 +160,15 @@ async function search(query: string, locale: Locale): Promise<ToolOutcome> {
     cards = found.flatMap((result) => result.products).filter((card) => !seen.has(card.id) && seen.add(card.id));
     closest = cards.length > 0;
   }
+  const filters = voiceFilters(input);
+  if (filters && cards.length > 0) {
+    const facts = new Map((await listProductFacts()).map((fact) => [fact.id, fact]));
+    cards = browseProducts(cards, facts, filters).shown;
+  }
   const products = await Promise.all(cards.slice(0, MAX_PRODUCTS).map((card) => voiceProduct(card, locale)));
   return {
     result: { closestMatches: closest, products: products.map((product) => ({ ...product, href: undefined })) },
-    actions: products.length > 0 ? [{ type: 'products', products }] : [{ type: 'navigate', href: getPathname({ href: { pathname: '/search', query: { q: query } }, locale }) }],
+    actions: products.length > 0 ? [{ type: 'products', products }] : [{ type: 'navigate', href: getPathname({ href: { pathname: '/search', query: searchQuery(input) }, locale }) }],
   };
 }
 
@@ -152,6 +195,29 @@ async function askCartChange(type: 'add' | 'set', productId: number, quantity: n
     result: { waitingForShopperToConfirm: true },
     actions: [],
     confirm: { summary, token: signConfirmation({ type, productId, quantity }, context.sessionKey) },
+  };
+}
+
+/**
+ * "Order my last order again": the most recent order this browser may see, at
+ * today's prices. The model learns only how many products would go in and the
+ * names of those that can't; the Yes runs it again (assistant.ts).
+ */
+async function askReorder(context: VoiceContext): Promise<ToolOutcome> {
+  const { locale } = context;
+  const number = await latestGrantedOrder(context);
+  const preview = number ? await reorder({ number }, context) : null;
+  if (!number || !preview || preview.status !== 'done') return refused('no_past_order');
+  const notice = await describeReorder(preview.summary, locale);
+  const t = await getTranslations({ locale, namespace: 'Voice' });
+  if (preview.summary.added === 0) return { result: { nothingCanBeAdded: true, unavailable: notice.unavailable }, actions: [] };
+  return {
+    result: { waitingForShopperToConfirm: true, products: preview.summary.added, unavailable: notice.unavailable },
+    actions: [],
+    confirm: {
+      summary: t('confirm.reorder', { count: preview.summary.added }),
+      token: signConfirmation({ type: 'reorder', number }, context.sessionKey),
+    },
   };
 }
 

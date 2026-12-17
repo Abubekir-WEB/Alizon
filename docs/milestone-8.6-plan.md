@@ -102,6 +102,23 @@ Step 5b (saved lists), 2026-12-17:
   plan said per-session and per-address limits): they need the proved phone, which the lookup's
   limits already guard, and an id can't be guessed.
 
+Step 6 (tour, voice, privacy, docs), 2026-12-17:
+- **Tour:** two new steps after Search, `delivery-promise` (the header's "Next delivery" line) and
+  `filters` (the sort and filter bar, on the first category page, before Add). The Search caption
+  mentions suggestions. **No Buy again step:** the tour is for first-time shoppers, who have no Buy
+  again shelf, and a step that only says "not on this page" would confuse them. **Sound is
+  optional per step:** the two new steps have captions only (no Play button) until the MP3s are
+  recorded (question 9); add `"audio": "/audio/<locale>/<id>.mp3"` to the step when they are.
+- **Voice:** `search_products` takes `sort` (cheapest, most_expensive, best_selling, newest),
+  `inStock`, `organic`, `local` and `maxBirr` (not `maxPrice`: tool parameters never say "price"),
+  applied with the search page's own filter rules. **No `category` argument:** the model knows no
+  category slugs, and the query words already name the product. New tool `reorder_last_order` (12
+  tools): the most recent order this browser may see; the model learns only how many products and
+  the names of those that can't be added; the Yes runs "Order again" and opens the cart with its notice.
+- **Privacy page:** new section `#keep` ("What we keep"): search counts, the history cookie and
+  "Forget this phone", saved lists (hashed phone), the 5-minute reorder cookie, suggestions from our
+  own server.
+
 ## 0. Things to know before reading
 
 1. **There is no Milestone 8.5 commit.** `git log` ends at `0565a3f` (Milestone 8). If 8.5 was

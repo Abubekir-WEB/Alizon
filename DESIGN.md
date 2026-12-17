@@ -204,6 +204,8 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   | `track-order` | "Find your order" form (order number and phone) |
   | `order-number` | The order number on the confirmation (just placed) and order pages |
   | `order-status` | The order's status and what happened so far (order and tracking pages) |
+  | `filters` | Sort and filter bar on search, category and all-products pages |
+  | `delivery-promise` | "Next delivery" line under the header's search field |
 
   Tour text is translated like all other text. The tour never blocks ordering and stays light
   (no tour library without approval).

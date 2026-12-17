@@ -96,24 +96,25 @@ describe('pages and missing elements', () => {
 
   it('goes to each step page in the visitor language', () => {
     expect(where(0)).toBe('/om');
-    expect(where(1)).toBe('/om/categories/teff');
-    expect(where(2)).toBe('/om/now');
-    expect(where(3)).toBe('/om/checkout/tour');
-    expect(where(8)).toBe('/om/orders');
+    expect(where(1)).toBe('/om/now');
+    expect(where(2)).toBe('/om/categories/teff');
+    expect(where(3)).toBe('/om/now');
+    expect(where(5)).toBe('/om/checkout/tour');
+    expect(where(10)).toBe('/om/orders');
   });
 
   it('goes back to the page a step was shown on', () => {
-    expect(where(2, { 2: '/om/categories/fruit' })).toBe('/om/categories/fruit');
+    expect(where(3, { 3: '/om/categories/fruit' })).toBe('/om/categories/fruit');
   });
 
   it('stays on the page when there is no link to follow (empty catalog)', () => {
-    expect(where(1, {}, () => null)).toBe('/om/now');
+    expect(where(2, {}, () => null)).toBe('/om/now');
   });
 
   it('explains a missing element instead of hinting at it', () => {
-    const state = run({ type: 'start' }, { type: 'next', total });
-    expect(bubbleFor(en, state, true)).toMatchObject({ id: 'add-to-cart', missing: false, hint: en.steps[1].actionHint, number: 2, total });
-    expect(bubbleFor(en, state, false)).toMatchObject({ id: 'add-to-cart', missing: true, hint: undefined, caption: en.steps[1].caption });
+    const state = run({ type: 'start' }, { type: 'next', total }, { type: 'next', total }, { type: 'next', total });
+    expect(bubbleFor(en, state, true)).toMatchObject({ id: 'add-to-cart', missing: false, hint: en.steps[3].actionHint, number: 4, total });
+    expect(bubbleFor(en, state, false)).toMatchObject({ id: 'add-to-cart', missing: true, hint: undefined, caption: en.steps[3].caption });
     expect(bubbleFor(en, run({ type: 'start' }), true)).toMatchObject({ first: true, last: false });
   });
 });
@@ -138,10 +139,11 @@ describe('tour content (content/tour.*.json)', () => {
     }
   });
 
-  it('has text and an audio file for every clip, in its own language folder', () => {
+  it('has text for every clip, and its audio file (optional for a step) in its own language folder', () => {
     for (const [locale, c] of Object.entries(files)) {
       for (const [id, clip] of [['welcome', c.welcome], ...c.steps.map((step) => [step.id, step] as const), ['finish', c.finish]] as const) {
         expect(clip.caption.trim(), `${locale} ${id}`).not.toBe('');
+        if (clip.audio === undefined && id !== 'welcome' && id !== 'finish') continue;
         expect(clip.audio).toBe(`/audio/${locale}/${id}.mp3`);
         expect(existsSync(`public${clip.audio}`), clip.audio).toBe(true);
       }

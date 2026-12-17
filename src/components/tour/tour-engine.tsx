@@ -126,8 +126,8 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
   const tap = () => {
     mayPlay.current = true;
   };
-  const play = (src: string) => {
-    if (mayPlay.current) void audio.current.play(src, state.muted);
+  const play = (src: string | undefined) => {
+    if (src && mayPlay.current) void audio.current.play(src, state.muted);
   };
   /** Opens the page of `next.step` (recorded, so Back and a reload return there). */
   const show = (next: TourState, steps: TourContent['steps']) => {
@@ -200,7 +200,7 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
       heading.current?.focus({ preventScroll: true });
       play(current.audio);
       const upcoming = content.steps[state.step + 1];
-      if (upcoming) audio.current.preload(upcoming.audio);
+      if (upcoming?.audio) audio.current.preload(upcoming.audio);
     }, 200);
     return () => clearInterval(timer);
     // play() reads the latest mute setting; it is not a reason to look again.
@@ -417,16 +417,18 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
             >
               {labels.skip}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                tap();
-                play(step.audio);
-              }}
-              className={textLink}
-            >
-              {labels.play}
-            </button>
+            {step.audio && (
+              <button
+                type="button"
+                onClick={() => {
+                  tap();
+                  play(step.audio);
+                }}
+                className={textLink}
+              >
+                {labels.play}
+              </button>
+            )}
           </div>
         </section>
       </Card>

@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { readCart, readDeliveryZone, writeCart, writeDeliveryZone } from '@/actions/request';
+import { readCart, readDeliveryZone, readOrderAccess, writeCart, writeDeliveryZone, writeReorderSummary } from '@/actions/request';
 import { logError } from '@/server/log-error';
 import { RATE_LIMITS } from '@/server/rate-limit';
 import { MAX_TEXT, runAssistant } from '@/server/voice/assistant';
@@ -42,9 +42,11 @@ export async function POST(request: Request): Promise<Response> {
     if (!(await voiceAllowed(sessionKey, [RATE_LIMITS.voicePerSession, RATE_LIMITS.voicePerSessionDay]))) {
       return answer({ status: 'too_many', reply: t('errors.tooMany'), actions: [] }, 429);
     }
-    const [cart, zoneId] = await Promise.all([readCart(), readDeliveryZone()]);
-    const result = await runAssistant(input, { locale, cart, zoneId, sessionKey }, { llm: voiceProviders().llm, charge: () => chargeVoiceRequest() });
+    const [cart, zoneId, orderAccess] = await Promise.all([readCart(), readDeliveryZone(), readOrderAccess()]);
+    const result = await runAssistant(input, { locale, cart, zoneId, sessionKey, orderAccess }, { llm: voiceProviders().llm, charge: () => chargeVoiceRequest() });
     if (result.effects.cart) await writeCart(result.effects.cart);
+    // After the cart: writing the cart forgets an older summary.
+    if (result.effects.reorder) await writeReorderSummary(result.effects.reorder);
     if (result.effects.zoneId) await writeDeliveryZone(result.effects.zoneId);
     await logVoice('voice.turn', {
       locale,
