@@ -22,6 +22,19 @@ Step 1 (search), 2026-12-17:
 - **Suggestions** are plain DOM code (no React) loaded on the first focus of the search field;
   the API sends text already translated and formatted.
 
+Step 2 (filters, sort, best sellers), 2026-12-17:
+- **Brand is a text column on products** (`products.brand`, migration `0008_product_filters.sql`),
+  not a `brands` table: brands are proper nouns, not translated, and the filter lists the ones in use.
+- **Category pages stay static.** They show the first 24 products with the filter and sort; choosing
+  one, or "Show more", opens `/products?cat=<category>` (same heading, filters applied there).
+- **The filter panel opens in place** (a `<details>` above the list, on phones and wide screens),
+  not as a bottom sheet or a left column: no script, no extra CSS layer.
+- **Multiple values are repeated keys** (`cat=a&cat=b`, what a plain form sends), and prices in the
+  address are whole birr (`min=50`), turned into santim on the server.
+- **Best sellers** show on the no-results page; the home page shelf waits for step 5 (Buy again),
+  so the home page doesn't load the Add button's script before then.
+- Options that would change nothing are hidden (brand, organic and local until products have them).
+
 ## 0. Things to know before reading
 
 1. **There is no Milestone 8.5 commit.** `git log` ends at `0565a3f` (Milestone 8). If 8.5 was

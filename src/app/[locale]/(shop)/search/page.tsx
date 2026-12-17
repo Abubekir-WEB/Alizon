@@ -5,10 +5,12 @@ import { Suspense } from 'react';
 import { CategoryGrid } from '@/components/shop/category-grid';
 import { PageMain } from '@/components/shop/page-main';
 import { ProductGrid } from '@/components/shop/product-card';
+import { bestSellers, ProductBrowser } from '@/components/shop/product-browser';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { StoreContactLinks } from '@/components/shop/store-contact-links';
 import { ProductGridSkeleton } from '@/components/shop/skeletons';
-import { getCachedCategories, getCachedSearchResults } from '@/server/catalog-cache';
+import { type Filters, filtersQuery, parseFilters } from '@/lib/product-filters';
+import { getCachedCategories, getCachedSearchResults, getCachedShopProducts } from '@/server/catalog-cache';
 import { recordSearch } from '@/server/search-log';
 import { getStoreContact } from '@/server/shop-contact';
 
@@ -26,21 +28,25 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function SearchPage({ searchParams }: Props) {
   const query = searchParams.then(({ q }) => (Array.isArray(q) ? q[0] : q)?.slice(0, 100).trim() ?? '');
-  const path = query.then((q) => (q ? { pathname: '/search', query: { q } } : '/search'));
+  const filters = searchParams.then(parseFilters);
+  const path = Promise.all([query, filters]).then(([q, f]) => {
+    const search = filtersQuery(f, q ? { q } : {});
+    return search ? `/search?${search}` : '/search';
+  });
 
   return (
     <>
       <ShopHeader path={path} searchQuery={query} />
       <PageMain className="mx-auto max-w-5xl px-4 pb-12 pt-4">
         <Suspense fallback={<ProductGridSkeleton />}>
-          <SearchResults query={query} />
+          <SearchResults query={query} filters={filters} />
         </Suspense>
       </PageMain>
     </>
   );
 }
 
-async function SearchResults({ query }: { query: Promise<string> }) {
+async function SearchResults({ query, filters }: { query: Promise<string>; filters: Promise<Filters> }) {
   const q = await query;
   const t = await getTranslations('SearchPage');
   // wrap-anywhere: a long query without spaces (up to 100 letters) breaks
@@ -67,24 +73,38 @@ async function SearchResults({ query }: { query: Promise<string> }) {
     <>
       <h1 className={heading}>{t('resultsFor', { query: q })}</h1>
       {closeMatches && <p className="mt-2 wrap-anywhere">{t('closeMatches', { query: q })}</p>}
-      <p className="mb-4 text-text-muted">{t('resultCount', { count: products.length })}</p>
-      <ProductGrid products={products} />
+      <div className="mt-2">
+        <ProductBrowser items={products} filters={await filters} path="/search" fixed={{ q }} />
+      </div>
     </>
   );
 }
 
-/** Nothing found, not even a close spelling: the categories, and a way to ask the store. */
+const NO_RESULTS_BEST_SELLERS = 4;
+
+/** Nothing found, not even a close spelling: best sellers, the categories, and a way to ask the store. */
 async function NoResults({ query, heading }: { query: string; heading: string }) {
-  const [t, categories, contact] = await Promise.all([
+  const locale = await getLocale();
+  const [t, browse, categories, contact, popular] = await Promise.all([
     getTranslations('SearchPage'),
-    getLocale().then(getCachedCategories),
+    getTranslations('Browse'),
+    getCachedCategories(locale),
     getStoreContact(),
+    getCachedShopProducts(locale).then((items) => bestSellers(items, NO_RESULTS_BEST_SELLERS)),
   ]);
   const subheading = 'mb-3 text-xl font-semibold text-primary-dark';
   return (
     <>
       <h1 className={heading}>{t('noResults', { query })}</h1>
       <p className="mt-2 text-text-muted">{t('noResultsHint')}</p>
+      {popular.length > 0 && (
+        <section aria-labelledby="search-best" className="mt-6">
+          <h2 id="search-best" className={subheading}>
+            {browse('bestSellers')}
+          </h2>
+          <ProductGrid products={popular} />
+        </section>
+      )}
       <section aria-labelledby="search-categories" className="mt-6">
         <h2 id="search-categories" className={subheading}>
           {t('browseCategories')}

@@ -44,9 +44,10 @@ const PRODUCT_TEXT_FIELDS = [
   'aliases',
   'sortOrder',
   'stock',
+  'brand',
 ] as const;
 const PRODUCT_LONG_FIELDS = ['descriptionEn', 'descriptionAm', 'descriptionOm'] as const;
-const PRODUCT_CHECKBOXES = ['active', 'stockCounted', 'reviewedAm', 'reviewedOm'] as const;
+const PRODUCT_CHECKBOXES = ['active', 'stockCounted', 'reviewedAm', 'reviewedOm', 'organic', 'local'] as const;
 /** Longer addresses are refused by some proxies; descriptions are dropped first. */
 const MAX_QUERY_LENGTH = 6000;
 
@@ -76,6 +77,9 @@ function productInput(formData: FormData) {
     oldPrice: formText(formData, 'oldPrice'),
     aliases: formText(formData, 'aliases'),
     sortOrder: formText(formData, 'sortOrder'),
+    brand: formText(formData, 'brand'),
+    isOrganic: formText(formData, 'organic') === 'on',
+    isLocal: formText(formData, 'local') === 'on',
     isActive: formText(formData, 'active') === 'on',
     stockCounted: formText(formData, 'stockCounted') === 'on',
     stock: formText(formData, 'stock'),

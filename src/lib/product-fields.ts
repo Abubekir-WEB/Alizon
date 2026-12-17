@@ -14,6 +14,7 @@ export const NAME_MAX = 120;
 export const DESCRIPTION_MAX = 2000;
 export const ALIASES_MAX = 500;
 export const SLUG_MAX = 100;
+export const BRAND_MAX = 60;
 /** Packs in stock (or one stock change) at most. */
 export const STOCK_MAX = 100_000;
 const SIZE_MAX = 1_000_000;

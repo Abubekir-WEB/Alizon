@@ -1,11 +1,22 @@
-import { eq } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { applyMigrations } from '@/db/apply-migrations';
 import { closeDb, getDb } from '@/db/client';
-import { categories, products, productTranslations } from '@/db/schema';
+import { categories, orderItems, orders, products, productTranslations } from '@/db/schema';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '@/db/seed/data';
 import { seedCatalog } from '@/db/seed/seed';
-import { getCategory, getProduct, listCategories, listProductSlugs, searchProducts } from './catalog';
+import { generateOrderNumber } from '@/lib/order-number';
+import type { OrderStatus } from '@/lib/order-status';
+import {
+  getCategory,
+  getProduct,
+  listCategories,
+  listProductFacts,
+  listProductSlugs,
+  listShopProducts,
+  searchProducts,
+} from './catalog';
 
 // Runs against the Neon "test" branch only (DATABASE_URL_TEST in .env.local;
 // vitest.config.mts maps it to DATABASE_URL). Skipped when it is not set.
@@ -157,5 +168,75 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
         expect(await search(query), JSON.stringify(query)).toEqual([]);
       }
     });
+  });
+
+  describe('filter facts and best sellers', () => {
+    it('lists every product on sale with its facts, in the same order as the cards', async () => {
+      const [facts, cards] = await Promise.all([listProductFacts(), listShopProducts({}, { locale: 'en' })]);
+      expect(facts.map((f) => f.id)).toEqual(cards.map((c) => c.id));
+      const onions = facts.find((f) => f.id === cards.find((c) => c.slug === 'red-onions-1kg')?.id);
+      expect(onions).toMatchObject({ categorySlug: 'vegetables', unit: 'weight', inStock: true, isOrganic: false, brand: null });
+    });
+
+    it('counts packs only from paid or delivered orders of the last 30 days', async () => {
+      const db = getDb();
+      const [oils] = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, 'oil-sugar-salt'));
+      const slug = `best-seller-${randomUUID().slice(0, 8)}`;
+      const [product] = await db
+        .insert(products)
+        .values({ slug, categoryId: oils.id, sizeValue: 1000, sizeUnit: 'ml', priceSantim: 100, brand: 'Test Brand', isLocal: true })
+        .returning({ id: products.id });
+      await db.insert(productTranslations).values({ productId: product.id, locale: 'en', name: 'Best seller test' });
+      const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+      const placed: [OrderStatus, number, Date][] = [
+        ['paid', 2, daysAgo(0)],
+        ['delivered', 3, daysAgo(29)],
+        ['packing', 1, daysAgo(1)],
+        ['awaiting_delivery_payment', 5, daysAgo(0)],
+        ['pending_payment', 7, daysAgo(0)],
+        ['cancelled', 11, daysAgo(0)],
+        ['expired', 13, daysAgo(0)],
+        ['paid', 17, daysAgo(31)],
+      ];
+      const orderIds: number[] = [];
+      try {
+        for (const [status, quantity, createdAt] of placed) {
+          const [order] = await db
+            .insert(orders)
+            .values({
+              number: generateOrderNumber(),
+              status,
+              locale: 'en',
+              customerName: 'Test Shopper',
+              customerPhone: '+251911000000',
+              deliveryAddress: 'Kebele 01',
+              deliveryLandmark: 'Market',
+              subtotalSantim: 100 * quantity,
+              deliveryFeeSantim: 0,
+              totalSantim: 100 * quantity,
+              checkoutKey: randomUUID(),
+              createdAt,
+            })
+            .returning({ id: orders.id });
+          orderIds.push(order.id);
+          await db.insert(orderItems).values({
+            orderId: order.id,
+            productId: product.id,
+            productName: 'Best seller test',
+            productNameEn: 'Best seller test',
+            sizeValue: 1000,
+            sizeUnit: 'ml',
+            unitPriceSantim: 100,
+            quantity,
+            lineTotalSantim: 100 * quantity,
+          });
+        }
+        const facts = (await listProductFacts()).find((f) => f.id === product.id);
+        expect(facts).toMatchObject({ sold: 6, brand: 'Test Brand', isLocal: true, unit: 'volume', categorySlug: 'oil-sugar-salt' });
+      } finally {
+        if (orderIds.length > 0) await db.delete(orders).where(inArray(orders.id, orderIds));
+        await db.delete(products).where(eq(products.id, product.id));
+      }
+    }, 120_000);
   });
 });

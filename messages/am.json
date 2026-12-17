@@ -742,7 +742,12 @@
       "deleteConfirm": "አዎ፣ ይህን ምርት ሰርዝ",
       "restore": "መልስ",
       "restoreHint": "መመለስ ምርቱን ተደብቆ ያመጣዋል።",
-      "stateNotAllowed": "ይህ አሁን ሊደረግ አይችልም። ገጹን እንደገና ጭነው ይሞክሩ።"
+      "stateNotAllowed": "ይህ አሁን ሊደረግ አይችልም። ገጹን እንደገና ጭነው ይሞክሩ።",
+      "filters": "የንግድ ምልክት እና መለያዎች",
+      "brand": "የንግድ ምልክት (አማራጭ)",
+      "brandHint": "በፓኬቱ ላይ እንደተጻፈው። ለልቅ ምርት ባዶ ይተዉት። ደንበኞች በንግድ ምልክት ማጣራት ይችላሉ።",
+      "organic": "ኦርጋኒክ",
+      "local": "በኢትዮጵያ የበቀለ ወይም የተመረተ"
     },
     "stock": {
       "title": "ክምችት",
@@ -2092,7 +2097,12 @@
         "deleteConfirm": "needs native review",
         "restore": "needs native review",
         "restoreHint": "needs native review",
-        "stateNotAllowed": "needs native review"
+        "stateNotAllowed": "needs native review",
+        "filters": "needs native review",
+        "brand": "needs native review",
+        "brandHint": "needs native review",
+        "organic": "needs native review",
+        "local": "needs native review"
       },
       "stock": {
         "title": "needs native review",
@@ -2704,6 +2714,51 @@
       "categories": "needs native review",
       "count": "needs native review",
       "none": "needs native review"
+    },
+    "Browse": {
+      "count": "needs native review",
+      "sortCurrent": "needs native review",
+      "sort": {
+        "relevance": "needs native review",
+        "shop": "needs native review",
+        "price_asc": "needs native review",
+        "price_desc": "needs native review",
+        "best": "needs native review",
+        "new": "needs native review"
+      },
+      "filter": "needs native review",
+      "categories": "needs native review",
+      "brand": "needs native review",
+      "price": "needs native review",
+      "min": "needs native review",
+      "max": "needs native review",
+      "only": "needs native review",
+      "stock": "needs native review",
+      "organic": "needs native review",
+      "local": "needs native review",
+      "soldBy": "needs native review",
+      "unit": {
+        "weight": "needs native review",
+        "volume": "needs native review",
+        "piece": "needs native review"
+      },
+      "option": "needs native review",
+      "apply": "needs native review",
+      "clearAll": "needs native review",
+      "applied": "needs native review",
+      "remove": "needs native review",
+      "priceRange": "needs native review",
+      "priceFrom": "needs native review",
+      "priceTo": "needs native review",
+      "noMatch": "needs native review",
+      "shownOf": "needs native review",
+      "showMore": "needs native review",
+      "bestSellers": "needs native review",
+      "seeAll": "needs native review",
+      "filterCount": "needs native review"
+    },
+    "ProductsPage": {
+      "title": "needs native review"
     }
   },
   "Suggest": {
@@ -2712,5 +2767,50 @@
     "categories": "ምድቦች",
     "count": "{count, plural, one {# ጥቆማ} other {# ጥቆማዎች}}",
     "none": "ምንም ጥቆማ የለም"
+  },
+  "Browse": {
+    "count": "{count, plural, one {# ምርት} other {# ምርቶች}}",
+    "sortCurrent": "ቅደም ተከተል፦ {name}",
+    "sort": {
+      "relevance": "በጣም የሚቀርበው",
+      "shop": "የሚመከር",
+      "price_asc": "ዋጋ፦ ከዝቅተኛ ወደ ከፍተኛ",
+      "price_desc": "ዋጋ፦ ከከፍተኛ ወደ ዝቅተኛ",
+      "best": "በብዛት የተሸጡ",
+      "new": "አዲስ የገቡ"
+    },
+    "filter": "አጣራ",
+    "categories": "ምድብ",
+    "brand": "የንግድ ምልክት",
+    "price": "ዋጋ (ብር)",
+    "min": "ከ",
+    "max": "እስከ",
+    "only": "እነዚህን ብቻ አሳይ",
+    "stock": "ያለ",
+    "organic": "ኦርጋኒክ",
+    "local": "በኢትዮጵያ የተመረተ",
+    "soldBy": "የሚሸጠው በ",
+    "unit": {
+      "weight": "ክብደት (ኪ.ግ፣ ግ)",
+      "volume": "መጠን (ሊትር)",
+      "piece": "በቁጥር እና በፓኬት"
+    },
+    "option": "{name} ({count})",
+    "apply": "ውጤቶቹን አሳይ",
+    "clearAll": "ሁሉንም አጽዳ",
+    "applied": "የተመረጡ ማጣሪያዎች",
+    "remove": "ማጣሪያውን አስወግድ፦ {name}",
+    "priceRange": "ከ{min} እስከ {max}",
+    "priceFrom": "ከ{min} በላይ",
+    "priceTo": "እስከ {max}",
+    "noMatch": "ከእነዚህ ማጣሪያዎች ጋር የሚስማማ ምርት የለም። ተጨማሪ ለማየት አንድ ማጣሪያ ያስወግዱ።",
+    "shownOf": "ከ{total} ውስጥ {shown} ታይተዋል",
+    "showMore": "ተጨማሪ አሳይ",
+    "bestSellers": "በብዛት የተሸጡ",
+    "seeAll": "ሁሉንም እይ",
+    "filterCount": "አጣራ ({count})"
+  },
+  "ProductsPage": {
+    "title": "ሁሉም ምርቶች"
   }
 }

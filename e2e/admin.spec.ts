@@ -57,8 +57,15 @@ test('an owner adds a product with a photo; its order goes from bank transfer to
   await page.locator('[name=price]').fill('420.50');
   await page.locator('[name=stockCounted]').check();
   await page.locator('[name=stock]').fill('5');
+  await page.locator('[name=brand]').fill('  E2E   Roasters ');
+  await page.locator('[name=organic]').check();
   await page.getByRole('button', { name: t('Admin.product.create') }).click();
   await expect(page).toHaveURL(/done=created/);
+  // Brand and labels are kept (one space between words), for the shop's filters. (The page
+  // left behind stays hidden in the document, so only the visible form counts.)
+  await expect(page.locator('[name=brand]').filter({ visible: true })).toHaveValue('E2E Roasters');
+  await expect(page.locator('[name=organic]').filter({ visible: true })).toBeChecked();
+  await expect(page.locator('[name=local]').filter({ visible: true })).not.toBeChecked();
 
   // A phone photo: resized and stored, then shown in the shop.
   const photo = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: { r: 120, g: 80, b: 40 } } })

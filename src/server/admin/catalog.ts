@@ -13,6 +13,7 @@ import {
   type ProductFieldProblem,
   type ProductValues,
   parseStock,
+  BRAND_MAX,
 } from '@/lib/product-fields';
 import { buildSearchText, searchTokens } from '@/lib/search-normalize';
 import type { SizeUnit } from '@/lib/units';
@@ -216,6 +217,9 @@ export type AdminProduct = {
   stockQuantity: number | null;
   searchAliases: string;
   imageKey: string | null;
+  brand: string | null;
+  isOrganic: boolean;
+  isLocal: boolean;
   sortOrder: number;
   isActive: boolean;
   deleted: boolean;
@@ -270,6 +274,9 @@ export async function getAdminProduct(input: unknown, context: AdminCatalogConte
     stockQuantity: product.stockQuantity,
     searchAliases: product.searchAliases,
     imageKey: product.imageKey,
+    brand: product.brand,
+    isOrganic: product.isOrganic,
+    isLocal: product.isLocal,
     sortOrder: product.sortOrder,
     isActive: product.isActive,
     deleted: product.deletedAt !== null,
@@ -280,7 +287,7 @@ export async function getAdminProduct(input: unknown, context: AdminCatalogConte
   };
 }
 
-export type ProductFormField = keyof ProductFieldErrors | 'category' | 'stock' | 'sortOrder';
+export type ProductFormField = keyof ProductFieldErrors | 'category' | 'stock' | 'sortOrder' | 'brand';
 export type ProductFormProblem = ProductFieldProblem | 'slug_taken' | 'category_missing';
 
 export type SaveResult =
@@ -304,6 +311,10 @@ const productInputSchema = z.object({
   oldPrice: z.string(),
   aliases: z.string(),
   sortOrder: z.string(),
+  /** Shop filters (Milestone 8.6); optional so older callers keep working. */
+  brand: z.string().default(''),
+  isOrganic: z.boolean().default(false),
+  isLocal: z.boolean().default(false),
   isActive: z.boolean(),
   stockCounted: z.boolean(),
   /** Packs in stock: on a new product, or when an existing one starts being counted. */
@@ -336,6 +347,9 @@ function productAuditView(
     | 'imageKey'
     | 'sortOrder'
     | 'searchAliases'
+    | 'brand'
+    | 'isOrganic'
+    | 'isLocal'
   > & { deletedAt?: Date | null },
   names?: ProductValues['names'],
 ) {
@@ -352,6 +366,9 @@ function productAuditView(
     imageKey: product.imageKey,
     sortOrder: product.sortOrder,
     searchAliases: product.searchAliases,
+    brand: product.brand,
+    isOrganic: product.isOrganic,
+    isLocal: product.isLocal,
     ...(names ? { names } : {}),
   };
 }
@@ -451,6 +468,9 @@ export async function saveProduct(input: unknown, context: AdminCatalogContext):
   const stockText = data.stock.trim();
   const stock = stockText ? parseStock(stockText) : null;
   if (stockText && stock === null) fieldErrors.stock = 'stock_invalid';
+  // One space between words, so "Abebe  Foods" and "Abebe Foods" are one brand in the shop's filter.
+  const brand = data.brand.trim().replace(/\s+/g, ' ') || null;
+  if (brand && brand.length > BRAND_MAX) fieldErrors.brand = 'too_long';
   if (!checked.ok || Object.keys(fieldErrors).length > 0 || sortOrder === null) {
     return { status: 'invalid', fieldErrors };
   }
@@ -479,6 +499,9 @@ export async function saveProduct(input: unknown, context: AdminCatalogContext):
         oldPriceSantim: values.oldPriceSantim,
         searchAliases: values.aliases,
         searchText,
+        brand,
+        isOrganic: data.isOrganic,
+        isLocal: data.isLocal,
         sortOrder,
         isActive: data.isActive,
       };

@@ -742,7 +742,12 @@
       "deleteConfirm": "Yes, delete this product",
       "restore": "Restore",
       "restoreHint": "Restoring brings the product back, hidden.",
-      "stateNotAllowed": "That can't be done now. Reload the page and try again."
+      "stateNotAllowed": "That can't be done now. Reload the page and try again.",
+      "filters": "Brand and labels",
+      "brand": "Brand (optional)",
+      "brandHint": "As printed on the pack. Leave it empty for loose produce. Shoppers can filter by brand.",
+      "organic": "Organic",
+      "local": "Grown or made in Ethiopia"
     },
     "stock": {
       "title": "Stock",
@@ -1354,5 +1359,50 @@
     "categories": "Categories",
     "count": "{count, plural, one {# suggestion} other {# suggestions}}",
     "none": "No suggestions"
+  },
+  "Browse": {
+    "count": "{count, plural, one {# product} other {# products}}",
+    "sortCurrent": "Sort: {name}",
+    "sort": {
+      "relevance": "Best match",
+      "shop": "Recommended",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low",
+      "best": "Best selling",
+      "new": "Newest"
+    },
+    "filter": "Filter",
+    "categories": "Category",
+    "brand": "Brand",
+    "price": "Price (ETB)",
+    "min": "From",
+    "max": "To",
+    "only": "Show only",
+    "stock": "In stock",
+    "organic": "Organic",
+    "local": "Made in Ethiopia",
+    "soldBy": "Sold by",
+    "unit": {
+      "weight": "Weight (kg, g)",
+      "volume": "Volume (litres)",
+      "piece": "Pieces and packs"
+    },
+    "option": "{name} ({count})",
+    "apply": "Show results",
+    "clearAll": "Clear all",
+    "applied": "Filters in use",
+    "remove": "Remove filter: {name}",
+    "priceRange": "{min} to {max}",
+    "priceFrom": "From {min}",
+    "priceTo": "Up to {max}",
+    "noMatch": "No products match these filters. Remove a filter to see more.",
+    "shownOf": "{shown} of {total} shown",
+    "showMore": "Show more",
+    "bestSellers": "Best sellers",
+    "seeAll": "See all",
+    "filterCount": "Filter ({count})"
+  },
+  "ProductsPage": {
+    "title": "All products"
   }
 }

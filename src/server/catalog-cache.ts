@@ -6,8 +6,10 @@ import {
   getProduct,
   listCategories,
   listCategorySlugs,
+  listProductFacts,
   listProductSlugs,
   listProductVocabulary,
+  listShopProducts,
   searchProducts,
   suggestSearch,
 } from './catalog';
@@ -77,4 +79,20 @@ export async function getCachedSuggestions(query: string, locale: Locale) {
   cacheLife('hours');
   cacheTag(CATALOG_TAG);
   return suggestSearch({ query }, { locale });
+}
+
+/** Every product on sale, as cards (the all-products and category pages filter these). */
+export async function getCachedShopProducts(locale: Locale) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CATALOG_TAG);
+  return listShopProducts({}, { locale });
+}
+
+/** Filter facts and 30-day sales of every product on sale; sales refresh at most hourly. */
+export async function getCachedProductFacts() {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CATALOG_TAG);
+  return listProductFacts();
 }

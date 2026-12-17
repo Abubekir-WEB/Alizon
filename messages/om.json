@@ -742,7 +742,12 @@
       "deleteConfirm": "Eeyyee, oomisha kana haqi",
       "restore": "Deebisi",
       "restoreHint": "Deebisuun oomishicha dhokatee deebisa.",
-      "stateNotAllowed": "Kun amma hojjetamuu hin danda'u. Fuula irra deebi'aa fe'aatii yaalaa."
+      "stateNotAllowed": "Kun amma hojjetamuu hin danda'u. Fuula irra deebi'aa fe'aatii yaalaa.",
+      "filters": "Mallattoo daldalaa fi mallattoolee",
+      "brand": "Mallattoo daldalaa (filannoo)",
+      "brandHint": "Akka paakeejii irratti barreeffametti. Oomisha hin maramneef duwwaa dhiisi. Maamiltoonni mallattoo daldalaatiin calaluu danda'u.",
+      "organic": "Orgaanikii",
+      "local": "Itoophiyaatti kan biqile ykn oomishame"
     },
     "stock": {
       "title": "Kuusaa",
@@ -2092,7 +2097,12 @@
         "deleteConfirm": "needs native review",
         "restore": "needs native review",
         "restoreHint": "needs native review",
-        "stateNotAllowed": "needs native review"
+        "stateNotAllowed": "needs native review",
+        "filters": "needs native review",
+        "brand": "needs native review",
+        "brandHint": "needs native review",
+        "organic": "needs native review",
+        "local": "needs native review"
       },
       "stock": {
         "title": "needs native review",
@@ -2704,6 +2714,51 @@
       "categories": "needs native review",
       "count": "needs native review",
       "none": "needs native review"
+    },
+    "Browse": {
+      "count": "needs native review",
+      "sortCurrent": "needs native review",
+      "sort": {
+        "relevance": "needs native review",
+        "shop": "needs native review",
+        "price_asc": "needs native review",
+        "price_desc": "needs native review",
+        "best": "needs native review",
+        "new": "needs native review"
+      },
+      "filter": "needs native review",
+      "categories": "needs native review",
+      "brand": "needs native review",
+      "price": "needs native review",
+      "min": "needs native review",
+      "max": "needs native review",
+      "only": "needs native review",
+      "stock": "needs native review",
+      "organic": "needs native review",
+      "local": "needs native review",
+      "soldBy": "needs native review",
+      "unit": {
+        "weight": "needs native review",
+        "volume": "needs native review",
+        "piece": "needs native review"
+      },
+      "option": "needs native review",
+      "apply": "needs native review",
+      "clearAll": "needs native review",
+      "applied": "needs native review",
+      "remove": "needs native review",
+      "priceRange": "needs native review",
+      "priceFrom": "needs native review",
+      "priceTo": "needs native review",
+      "noMatch": "needs native review",
+      "shownOf": "needs native review",
+      "showMore": "needs native review",
+      "bestSellers": "needs native review",
+      "seeAll": "needs native review",
+      "filterCount": "needs native review"
+    },
+    "ProductsPage": {
+      "title": "needs native review"
     }
   },
   "Suggest": {
@@ -2712,5 +2767,50 @@
     "categories": "Gosoota",
     "count": "{count, plural, one {Yaada #} other {Yaadota #}}",
     "none": "Yaadni hin jiru"
+  },
+  "Browse": {
+    "count": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",
+    "sortCurrent": "Tartiiba: {name}",
+    "sort": {
+      "relevance": "Kan baay'ee walsimu",
+      "shop": "Kan gorfamu",
+      "price_asc": "Gatii: gadii gara olii",
+      "price_desc": "Gatii: olii gara gadii",
+      "best": "Kan baay'ee gurgurame",
+      "new": "Kan haaraa"
+    },
+    "filter": "Calali",
+    "categories": "Gosa",
+    "brand": "Mallattoo daldalaa",
+    "price": "Gatii (Birrii)",
+    "min": "Irraa",
+    "max": "Hanga",
+    "only": "Kana qofa agarsiisi",
+    "stock": "Kan jiru",
+    "organic": "Orgaanikii",
+    "local": "Itoophiyaatti kan oomishame",
+    "soldBy": "Kan gurguramu",
+    "unit": {
+      "weight": "Ulfaatina (kg, g)",
+      "volume": "Hamma (liitira)",
+      "piece": "Lakkoofsaan fi paakeejiin"
+    },
+    "option": "{name} ({count})",
+    "apply": "Bu'aa agarsiisi",
+    "clearAll": "Hunda haqi",
+    "applied": "Calaltoota filataman",
+    "remove": "Calaltuu haqi: {name}",
+    "priceRange": "{min} irraa hanga {max}",
+    "priceFrom": "{min} irraa",
+    "priceTo": "Hanga {max}",
+    "noMatch": "Oomishni calaltoota kanaan walsimu hin jiru. Dabalata arguuf calaltuu tokko haqi.",
+    "shownOf": "{total} keessaa {shown} agarsiifameera",
+    "showMore": "Dabalata agarsiisi",
+    "bestSellers": "Kan baay'ee gurguraman",
+    "seeAll": "Hunda ilaali",
+    "filterCount": "Calali ({count})"
+  },
+  "ProductsPage": {
+    "title": "Oomishaalee hunda"
   }
 }

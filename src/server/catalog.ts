@@ -1,11 +1,12 @@
 import 'server-only';
-import { type AnyColumn, and, asc, count, desc, eq, isNull, like, or, type SQL, sql } from 'drizzle-orm';
+import { type AnyColumn, and, asc, count, desc, eq, gt, inArray, isNull, like, or, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
-import { categories, categoryTranslations, products, productTranslations } from '@/db/schema';
+import { categories, categoryTranslations, orderItems, orders, products, productTranslations } from '@/db/schema';
 import { routing } from '@/i18n/routing';
+import { type ProductFacts, unitKind } from '@/lib/product-filters';
 import { buildSearchText, searchTokens } from '@/lib/search-normalize';
 import type { SizeUnit } from '@/lib/units';
 
@@ -262,6 +263,65 @@ export async function suggestSearch(input: { query: string }, context: CatalogCo
     categories: categoryMatches.slice(0, MAX_SUGGESTED_CATEGORIES),
     closeMatches: found.closeMatches,
   };
+}
+
+// shortcut: the shop's whole list is filtered in the app (src/lib/product-filters.ts); fine for a
+// couple of thousand products, move filters and paging into SQL past that.
+const MAX_SHOP_PRODUCTS = 2000;
+/** Orders that count as sold for "Best selling": paid, or cash collected on delivery. */
+const SOLD_STATUSES = ['paid', 'packing', 'out_for_delivery', 'delivered'] as const;
+const BEST_SELLER_DAYS = 30;
+
+/** Every product on sale, as cards in the shop's order (category, then position). */
+export async function listShopProducts(_input: Record<string, never>, context: CatalogContext): Promise<ProductCard[]> {
+  const { locale } = contextSchema.parse(context);
+  return selectProductCards(locale, undefined, MAX_SHOP_PRODUCTS);
+}
+
+/**
+ * What the shop's filters and sorts need about every product on sale, in the
+ * same order, with the packs sold in the last 30 days. No names: one list
+ * serves every language.
+ */
+export async function listProductFacts(): Promise<ProductFacts[]> {
+  const db = getDb();
+  const sold = db
+    .select({ productId: orderItems.productId, sold: sql<number>`sum(${orderItems.quantity})`.as('sold') })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(
+      and(
+        inArray(orders.status, [...SOLD_STATUSES]),
+        gt(orders.createdAt, sql`now() - make_interval(days => ${BEST_SELLER_DAYS})`),
+      ),
+    )
+    .groupBy(orderItems.productId)
+    .as('sold');
+  const rows = await db
+    .select({
+      id: products.id,
+      categorySlug: categories.slug,
+      brand: products.brand,
+      priceSantim: products.priceSantim,
+      stockQuantity: products.stockQuantity,
+      isOrganic: products.isOrganic,
+      isLocal: products.isLocal,
+      sizeUnit: products.sizeUnit,
+      createdAt: products.createdAt,
+      sold: sql<number>`coalesce(${sold.sold}, 0)`.mapWith(Number),
+    })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(sold, eq(sold.productId, products.id))
+    .where(and(eq(products.isActive, true), eq(categories.isActive, true)))
+    .orderBy(asc(categories.sortOrder), asc(products.sortOrder), asc(products.id))
+    .limit(MAX_SHOP_PRODUCTS);
+  return rows.map(({ stockQuantity, sizeUnit, createdAt, ...facts }) => ({
+    ...facts,
+    inStock: stockQuantity === null || stockQuantity > 0,
+    unit: unitKind(sizeUnit),
+    createdAt: createdAt.getTime(),
+  }));
 }
 
 /** Slugs of active categories (for prerendering category pages). */

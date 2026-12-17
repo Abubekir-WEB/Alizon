@@ -85,6 +85,12 @@ export const products = pgTable(
      */
     searchText: text('search_text').notNull().default(''),
     imageKey: text('image_key'),
+    /** Brand as printed on the pack (not translated); NULL for loose produce. A shop filter (Milestone 8.6). */
+    brand: text('brand'),
+    /** Sold as organic. A shop filter. */
+    isOrganic: boolean('is_organic').notNull().default(false),
+    /** Grown or made in Ethiopia. A shop filter. */
+    isLocal: boolean('is_local').notNull().default(false),
     sortOrder: integer('sort_order').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
     /** Deleted by an admin (ordered products must keep existing); hidden everywhere, restorable by the owner. */
