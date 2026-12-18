@@ -18,11 +18,11 @@ export function Price({ priceSantim, oldPriceSantim, large = false }: PriceProps
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
       {/* tabular-nums: every digit is the same width, so prices line up across cards. */}
-      <span className={`${large ? 'text-2xl' : 'text-lg'} whitespace-nowrap font-semibold text-text tabular-nums`}>
+      <span className={`${large ? 'text-2xl' : 'text-lg'} whitespace-nowrap font-semibold text-on-surface tabular-nums`}>
         {formatEtb(priceSantim)}
       </span>
       {oldPriceSantim != null && (
-        <span className="whitespace-nowrap text-sm text-text-muted tabular-nums">
+        <span className="whitespace-nowrap text-sm text-on-surface-variant tabular-nums">
           <span className="sr-only">{t('oldPrice', { price: formatEtb(oldPriceSantim) })}</span>
           <s aria-hidden="true">{formatEtb(oldPriceSantim)}</s>
         </span>

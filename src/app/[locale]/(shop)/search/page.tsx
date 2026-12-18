@@ -51,13 +51,13 @@ async function SearchResults({ query, filters }: { query: Promise<string>; filte
   const t = await getTranslations('SearchPage');
   // wrap-anywhere: a long query without spaces (up to 100 letters) breaks
   // instead of making the page scroll sideways.
-  const heading = 'text-2xl font-semibold text-primary-dark wrap-anywhere';
+  const heading = 'text-2xl font-semibold text-primary-container wrap-anywhere';
 
   if (!q) {
     return (
       <>
         <h1 className={heading}>{t('title')}</h1>
-        <p className="text-text-muted">{t('emptyQuery')}</p>
+        <p className="text-on-surface-variant">{t('emptyQuery')}</p>
       </>
     );
   }
@@ -92,11 +92,11 @@ async function NoResults({ query, heading }: { query: string; heading: string })
     getStoreContact(),
     getCachedShopProducts(locale).then((items) => bestSellers(items, NO_RESULTS_BEST_SELLERS)),
   ]);
-  const subheading = 'mb-3 text-xl font-semibold text-primary-dark';
+  const subheading = 'mb-3 text-xl font-semibold text-primary-container';
   return (
     <>
       <h1 className={heading}>{t('noResults', { query })}</h1>
-      <p className="mt-2 text-text-muted">{t('noResultsHint')}</p>
+      <p className="mt-2 text-on-surface-variant">{t('noResultsHint')}</p>
       {popular.length > 0 && (
         <section aria-labelledby="search-best" className="mt-6">
           <h2 id="search-best" className={subheading}>
@@ -112,7 +112,7 @@ async function NoResults({ query, heading }: { query: string; heading: string })
         <CategoryGrid categories={categories} />
       </section>
       {(contact.phone || contact.telegram) && (
-        <section aria-labelledby="search-ask" className="mt-6 rounded-card border border-border bg-surface p-3">
+        <section aria-labelledby="search-ask" className="mt-6 rounded-md border border-outline-variant bg-surface p-3">
           <h2 id="search-ask" className={subheading}>
             {t('askTitle')}
           </h2>

@@ -26,47 +26,39 @@ Warm, trustworthy, simple. Talk like a helpful neighborhood shopkeeper.
 
 ## 3. Brand
 
-- **Wordmark**: text only, "Alizon" (Latin letters in every locale), in `primary`, semibold.
-  **No logo yet** (client decision). The favicon `src/app/icon.svg` is a placeholder letter "A" on
-  `primary-dark`. The wordmark must render in all three languages without breaking the header.
-- **Palette: green + warm cream (client palette).** Colors are defined **in one place only**: the
-  `@theme static` block in `src/app/globals.css`, which creates both the Tailwind classes
-  (`bg-primary`, `text-text-muted`, …) and CSS variables (`var(--color-primary)`). Change a value
-  there and the whole site follows. Never write a hex value anywhere else (except `icon.svg`).
-  `npm test` re-checks the contrast of every allowed pair below.
+- **Source of truth: the Stitch design** in `design-reference/stitch/` (approved Dec 2026), mapped
+  to tokens in `docs/stitch-design-plan.md` §6. It replaces the earlier green-and-cream palette.
+- **Wordmark**: text only, "Alizon" (Latin letters in every locale), in `primary`.
+  **No logo yet** (client decision). The favicon `src/app/icon.svg` is a placeholder letter "A".
+  The wordmark must render in all three languages without breaking the header.
+- **Colors are defined in one place only**: the `@theme static` block in `src/app/globals.css`, which
+  creates both the Tailwind classes (`bg-primary`, `text-on-surface-variant`, …) and CSS variables
+  (`var(--color-primary)`). Change a value there and the whole site follows. Never write a hex value
+  anywhere else (except `icon.svg`). `npm test` re-checks the contrast of every pair the design uses
+  (`src/design/contrast.test.ts`). Token names are Stitch's (Material roles) without `light-`.
 
 | Token | Hex | Use |
 |---|---|---|
-| `primary` | `#1F7A4D` | Brand, wordmark, main buttons (white text), links, selected states |
-| `primary-dark` | `#145A38` | Pressed/hover states, header bar, headings, focus ring (white text only) |
-| `accent` | `#F59E0B` | Badges and highlights (discounts, "new"), warnings. **Dark `text` on it only; never as text** |
-| `background` | `#FBF8F1` | Page background |
-| `text` | `#1C1C1A` | Body text, prices |
-| `success` | `#2E9E5B` | Success icons, large text, fills with dark `text`. **Not body text** |
-| `error` | `#C73A2E` | Error text, error banners (white text) |
-| `surface`\* | `#FFFFFF` | Cards, inputs, sheets |
-| `white`\* | `#FFFFFF` | Text on `primary`, `primary-dark` and `error` fills |
-| `text-muted`\* | `#6B675E` | Secondary and helper text, form-input borders |
-| `border`\* | `#E5DED0` | Card and divider lines (decorative only) |
+| `primary` | `#116B3E` | Brand, wordmark, main buttons (`on-primary` text), links, focus ring |
+| `primary-container` | `#0B522F` | Hover and pressed main buttons (`on-primary-container` text) |
+| `secondary-container` / `on-secondary-container` | `#E8F5EE` / `#0B522F` | Light green fills: Add, chips, success notices |
+| `tertiary` / `tertiary-container` / `on-tertiary-container` | `#B45309` / `#FEF3C7` / `#451A03` | Amber notices and tags |
+| `error` / `on-error` | `#BA1A1A` / `#FFFFFF` | Error text; error fills with white text |
+| `error-container` / `on-error-container` | `#FFDAD6` / `#410002` | Error notices (not defined by Stitch; Material 3's pair, approved) |
+| `surface` (= `surface-container-lowest`) | `#FFFFFF` | Page, cards, inputs, sheets |
+| `surface-container-low` / `surface-container` / `-high` / `-highest` | `#F8F9FA` / `#F3F4F6` / `#E5E7EB` / `#D1D5DB` | Light fills: search field, chips, skeletons |
+| `on-surface` | `#111827` | Body text, prices |
+| `on-surface-variant` | `#4B5563` | Secondary and helper text |
+| `outline` | `#6B7280` | **Form-control borders** (inputs, checkboxes, radios, selects): 3:1 or more |
+| `outline-variant` | `#E5E7EB` | Card and divider lines (decorative only) |
+| `inverse-surface` / `inverse-on-surface` | `#1F2937` / `#F9FAFB` | Dark toasts, the hero's shade |
+| `accent` / `on-accent` | `#F5C428` / `#111827` | Highlights; **never as text** |
+| `white` | `#FFFFFF` | Text on `primary`, `primary-container`, `error` and banner fills |
 
-\* Neutrals added for roles the client palette doesn't cover. There is no separate warning color:
-warnings use an `accent` fill with `text`, a warning icon and words. Status is never shown by color alone.
-
-### Contrast (measured, WCAG 2.2 AA: 4.5:1 body text, 3:1 large text, icons and borders)
-
-| Pair | Ratio | Verdict |
-|---|---|---|
-| `text` on `background` / `surface` | 16.09 / 17.07 | ✅ body text |
-| `text-muted` on `background` / `surface` | 5.31 / 5.63 | ✅ body text |
-| `primary` on `background` / `surface` | 5.01 / 5.32 | ✅ body text, links |
-| `primary-dark` on `background` / `surface` | 7.77 / 8.24 | ✅ body text |
-| `error` on `background` / `surface` | 4.86 / 5.16 | ✅ body text |
-| `white` on `primary` / `primary-dark` / `error` | 5.32 / 8.24 / 5.16 | ✅ body text |
-| `text` on `accent` / `success` | 7.95 / 5.00 | ✅ body text |
-| `success` on `background` / `surface` | 3.22 / 3.41 | ⚠️ icons and large text only (≥ 24px, or ≥ 19px bold) |
-| `white` on `success`; `text` on `primary` / `error` | 3.41; 3.21 / 3.31 | ⚠️ large text only; avoid |
-| `accent` as text on `background` / `surface` | 2.02 / 2.15 | ❌ never |
-| `white` on `accent`; `text` on `primary-dark` | 2.15; 2.07 | ❌ never |
+Status is never shown by color alone. The pairs, their ratios and where they are used are in
+`docs/stitch-design-plan.md` §4 and the contrast test; the narrowest is `tertiary` on
+`tertiary-container` (4.51). `outline-variant` (1.2:1) is too faint for form controls, so they use
+`outline` (4.8:1), the one deliberate change from the Stitch export.
 
 ### Seasonal banner palette (banners only, §11)
 
@@ -78,15 +70,11 @@ error. Never use them for anything else.
 |---|---|---|---|---|
 | `coffee` | `#4B2E20` | `white` | 12.27 | roasted *bunna* |
 | `indigo` | `#2F3B6E` | `white` | 10.65 | indigo thread of *tibeb* |
-| `teff` | `#EBDFC6` | `text` | 12.93 | teff flour, basket straw |
-| `sky` | `#DCE7EF` | `text` | 13.59 | highland morning sky |
+| `teff` | `#EBDFC6` | `on-surface` | 13.43 | teff flour, basket straw |
+| `sky` | `#DCE7EF` | `on-surface` | 14.12 | highland morning sky |
 
-`teff` and `sky` are close to `background` (1.24 / 1.18): the woven edge, not the fill, marks the
-banner's place, like `border` lines.
-
-- Success messages: write the words in `text` (or `primary-dark`) next to a `success` icon.
-- `border` (1.2:1) is too faint for form controls: **inputs, checkboxes and radios use a
-  `text-muted` border** (5.6:1) so they stay visible in sunlight.
+`teff` and `sky` are close to `surface` (1.32 / 1.26): the woven edge, not the fill, marks the
+banner's place, like `outline-variant` lines. (Until the banners are rebuilt from Stitch, Q1.)
 
 ## 4. Consistency ("same thing, same place, every page")
 
@@ -96,17 +84,19 @@ predictability is the lesson.
 - One product card everywhere: photo → name → unit/size → **price** → "Add" button. Same order,
   same sizes, same positions, on home, category, search and "buy again".
 - Price always in the same place and style. Cart total always visible on cart and checkout.
-- One button style per role: `primary` filled with white text = main action (one per screen,
-  `primary-dark` when pressed); `primary` outline = secondary; `primary` text link = tertiary.
-  Never two filled buttons side by side.
-- Same spacing scale (4px base: 4, 8, 12, 16, 24, 32), same radius (8px cards, 8px buttons,
-  full for chips), one subtle shadow for raised elements only.
+- One button style per role, as in Stitch: `primary` filled pill with `on-primary` text = main action
+  (`primary-container` on hover and press); `primary` outline = secondary; `primary` text link =
+  tertiary. Never two filled buttons side by side.
+- Stitch's scales only: spacing `gutter-xs` 4, `gutter-sm` 8, `gutter-md` 12, `gutter-lg` 16,
+  `gutter-xl` 24, `section` 32, `page-margin` 16 px; radius `sm` 6, `rounded` 10, `md` 12 (cards),
+  `lg` 16, `xl` 24 px, `full` (buttons, chips); type styles `display-lg` … `mono-price`
+  (`globals.css`); shadows `shadow-sm` (bars, buttons) and `shadow-md` (menus, sheets).
 
 ## 5. Layout and touch
 
 - Mobile first: layouts must work from **360px** wide (smaller Android phones). The standard check
   size is **390×844** (Playwright tests and Playwright MCP checks). No horizontal scrolling.
-- **Touch targets ≥ 48×48px** with ≥ 8px between them. Quantity steppers use large − / + buttons.
+- **Touch targets ≥ 44×44px** (client decision, Dec 2026; Stitch's 32–40 px controls grow to 44 px) with ≥ 8px between them. Quantity steppers use large − / + buttons.
 - Main action sits in a sticky bottom bar on product, cart and checkout pages (thumb reach).
 - Icons always have a visible text label for actions. Never rely on color alone.
 - Forms: one column, large inputs, labels above fields, numeric keyboard for phone numbers,
@@ -154,8 +144,9 @@ predictability is the lesson.
 - Money is stored as integer santim; the UI formats it with one shared formatter.
 - Display format: **`ETB 1,250.00` in every locale** (client decision), Western digits,
   comma thousands separator, always two decimals.
-- Price is the most prominent text on a product card (`text`, semibold, ≥ 18px), with unit beside it
-  ("per kg", "1 L"). Discounts show the old price struck through in `text-muted` next to the new one.
+- Prices use Stitch's `mono-price` style (`on-surface`; `primary` on desktop cards), with the size
+  beside or above it ("1 kg", "1 L"). Discounts show the old price struck through in
+  `on-surface-variant` next to the new one.
 - Delivery fee and total are shown **before** the customer commits to pay. No surprise fees.
 
 ## 8. Performance budget (slow data first)
@@ -179,13 +170,14 @@ predictability is the lesson.
 - Lazy-load images below the fold; always set width/height to avoid layout shift.
 - No carousels that auto-advance, no autoplay video, no animation libraries, no third-party chat
   widgets or trackers without approval.
-- **Minimal animation**: only short (≤ 150ms) transitions that respond to a user action
-  (button press, sheet open, item added). Respect `prefers-reduced-motion`.
+- **Minimal animation**: only short transitions that respond to a user action: Stitch's
+  `duration-state-change` (120 ms, `ease-state-change`) for buttons and chips, `duration-surface-enter`
+  (200 ms, `ease-surface-enter`) for sheets. Respect `prefers-reduced-motion` (no motion).
 - Pages must still be usable if images fail to load (alt text, names and prices are text).
 
 ## 9. Accessibility floor
 
-Visible focus ring (`primary-dark`, 2px) on every interactive element; keyboard and screen-reader
+Visible focus ring (`primary`, 2px) on every interactive element; keyboard and screen-reader
 usable; form errors announced and tied to fields; content readable at 200% zoom.
 
 ## 10. Planned features (build today's pages so these can be added later)

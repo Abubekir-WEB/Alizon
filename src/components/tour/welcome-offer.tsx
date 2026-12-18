@@ -32,7 +32,7 @@ export function WelcomeOffer({
           {text.caption}
         </p>
       )}
-      <h2 id="tour-offer" ref={heading} tabIndex={-1} className="text-xl font-semibold text-primary-dark outline-none">
+      <h2 id="tour-offer" ref={heading} tabIndex={-1} className="text-xl font-semibold text-primary-container outline-none">
         {text.offer}
       </h2>
       <div className="flex flex-wrap gap-2">

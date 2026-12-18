@@ -39,8 +39,8 @@ export default async function TourCheckoutPage() {
     <>
       <ShopHeader path="/checkout/tour" />
       <PageMain className="mx-auto max-w-5xl px-4 pt-4">
-        <h1 className="mb-2 text-2xl font-semibold text-primary-dark">{t('demoTitle')}</h1>
-        <p role="note" className="mb-4 flex items-start gap-2 rounded-card bg-accent px-3 py-2 font-semibold">
+        <h1 className="mb-2 text-2xl font-semibold text-primary-container">{t('demoTitle')}</h1>
+        <p role="note" className="mb-4 flex items-start gap-2 rounded-md bg-accent px-3 py-2 font-semibold">
           <AlertIcon className="mt-0.5 size-5 shrink-0" />
           {t('demoNotice')}
         </p>

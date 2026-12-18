@@ -16,11 +16,11 @@ function Loading({ children }: { children: React.ReactNode }) {
 export function ProductGridSkeleton() {
   return (
     <Loading>
-      <div className="mb-3 h-12 w-2/3 rounded-card bg-border" />
-      <div className="mb-4 h-8 w-1/2 rounded-card bg-border" />
+      <div className="mb-3 h-12 w-2/3 rounded-md bg-outline-variant" />
+      <div className="mb-4 h-8 w-1/2 rounded-md bg-outline-variant" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="aspect-[3/4] rounded-card bg-border" />
+          <div key={i} className="aspect-[3/4] rounded-md bg-outline-variant" />
         ))}
       </div>
     </Loading>
@@ -30,9 +30,9 @@ export function ProductGridSkeleton() {
 export function CartSkeleton() {
   return (
     <Loading>
-      <div className="mt-2 mb-3 h-6 w-1/3 rounded-card bg-border" />
-      <div className="mb-6 h-56 w-full rounded-card bg-border" />
-      <div className="h-28 w-full rounded-card bg-border" />
+      <div className="mt-2 mb-3 h-6 w-1/3 rounded-md bg-outline-variant" />
+      <div className="mb-6 h-56 w-full rounded-md bg-outline-variant" />
+      <div className="h-28 w-full rounded-md bg-outline-variant" />
     </Loading>
   );
 }
@@ -40,10 +40,10 @@ export function CartSkeleton() {
 export function CheckoutSkeleton() {
   return (
     <Loading>
-      <div className="mb-6 h-48 w-full rounded-card bg-border" />
-      <div className="mb-3 h-8 w-1/2 rounded-card bg-border" />
-      <div className="mb-3 h-12 w-full rounded-card bg-border" />
-      <div className="h-12 w-full rounded-card bg-border" />
+      <div className="mb-6 h-48 w-full rounded-md bg-outline-variant" />
+      <div className="mb-3 h-8 w-1/2 rounded-md bg-outline-variant" />
+      <div className="mb-3 h-12 w-full rounded-md bg-outline-variant" />
+      <div className="h-12 w-full rounded-md bg-outline-variant" />
     </Loading>
   );
 }
@@ -52,9 +52,9 @@ export function CheckoutSkeleton() {
 export function DeliveryTimesSkeleton() {
   return (
     <Loading>
-      <div className="mb-2 h-6 w-1/2 rounded-card bg-border" />
-      <div className="mb-2 h-12 w-full rounded-card bg-border" />
-      <div className="h-12 w-full rounded-card bg-border" />
+      <div className="mb-2 h-6 w-1/2 rounded-md bg-outline-variant" />
+      <div className="mb-2 h-12 w-full rounded-md bg-outline-variant" />
+      <div className="h-12 w-full rounded-md bg-outline-variant" />
     </Loading>
   );
 }
@@ -62,10 +62,10 @@ export function DeliveryTimesSkeleton() {
 export function OrderSkeleton() {
   return (
     <Loading>
-      <div className="mb-3 h-8 w-2/3 rounded-card bg-border" />
-      <div className="mb-4 h-6 w-1/3 rounded-card bg-border" />
-      <div className="mb-4 h-48 w-full rounded-card bg-border" />
-      <div className="h-40 w-full rounded-card bg-border" />
+      <div className="mb-3 h-8 w-2/3 rounded-md bg-outline-variant" />
+      <div className="mb-4 h-6 w-1/3 rounded-md bg-outline-variant" />
+      <div className="mb-4 h-48 w-full rounded-md bg-outline-variant" />
+      <div className="h-40 w-full rounded-md bg-outline-variant" />
     </Loading>
   );
 }
@@ -73,10 +73,10 @@ export function OrderSkeleton() {
 export function ProductDetailsSkeleton() {
   return (
     <Loading>
-      <div className="mb-3 h-12 w-2/3 rounded-card bg-border" />
-      <div className="mb-4 aspect-[4/3] w-full rounded-card bg-border" />
-      <div className="mb-2 h-8 w-3/4 rounded-card bg-border" />
-      <div className="h-8 w-1/3 rounded-card bg-border" />
+      <div className="mb-3 h-12 w-2/3 rounded-md bg-outline-variant" />
+      <div className="mb-4 aspect-[4/3] w-full rounded-md bg-outline-variant" />
+      <div className="mb-2 h-8 w-3/4 rounded-md bg-outline-variant" />
+      <div className="h-8 w-1/3 rounded-md bg-outline-variant" />
     </Loading>
   );
 }

@@ -97,7 +97,7 @@ export async function BannerForm({
           {label}
         </label>
         {hint && (
-          <p id={`${id}-hint`} className="text-sm text-text-muted">
+          <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
             {hint}
           </p>
         )}
@@ -160,7 +160,7 @@ export async function BannerForm({
           {BANNER_THEMES.map((theme) => (
             <label key={theme} className="flex min-h-12 items-center gap-3">
               <input type="radio" name="theme" value={theme} defaultChecked={value('theme') === theme} className="size-6 shrink-0 accent-primary" />
-              <span aria-hidden="true" className={`size-8 shrink-0 rounded-card border border-text-muted ${SWATCH[theme]}`} />
+              <span aria-hidden="true" className={`size-8 shrink-0 rounded-md border border-outline ${SWATCH[theme]}`} />
               {t(`banners.themes.${theme}`)}
             </label>
           ))}
@@ -227,7 +227,7 @@ export async function BannerForm({
       {LANGUAGES.map(([language, suffix]) => (
         <fieldset key={language} className="flex flex-col gap-4">
           <legend className="mb-2 text-lg font-semibold">{t('banners.form.texts', { language: languages(language) })}</legend>
-          {language !== 'en' && <p className="text-sm text-text-muted">{t('banners.form.textOptional')}</p>}
+          {language !== 'en' && <p className="text-sm text-on-surface-variant">{t('banners.form.textOptional')}</p>}
           <Field
             id={`banner-title-${language}`}
             name={`title${suffix}`}
@@ -280,7 +280,7 @@ export async function BannerForm({
         </fieldset>
       ))}
 
-      <p className="text-sm text-text-muted">{t('banners.form.saveNote')}</p>
+      <p className="text-sm text-on-surface-variant">{t('banners.form.saveNote')}</p>
       <SubmitButton className={primaryButton} sending={t('sending')}>
         {banner ? t('banners.form.save') : t('banners.form.create')}
       </SubmitButton>

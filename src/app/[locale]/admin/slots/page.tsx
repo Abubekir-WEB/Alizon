@@ -49,8 +49,8 @@ export default async function SlotsPage({ searchParams }: PageProps<'/[locale]/a
     <>
       <AdminHeader admin={admin} path="/admin/slots" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('slots.title')}</h1>
-        <p className="text-text-muted">
+        <h1 className="text-2xl font-semibold text-primary-container">{t('slots.title')}</h1>
+        <p className="text-on-surface-variant">
           {t('slots.intro')}{' '}
           <Link href="/admin/slot-templates" className={textLink}>
             {t('slots.weekly')}
@@ -84,7 +84,7 @@ export default async function SlotsPage({ searchParams }: PageProps<'/[locale]/a
 
         {done && <Notice tone="done">{t(`slots.done.${done}`)}</Notice>}
 
-        <details open={form === 'new'} className="group rounded-card border border-border bg-surface px-4">
+        <details open={form === 'new'} className="group rounded-md border border-outline-variant bg-surface px-4">
           <summary className={disclosure}>
             {t('slots.add')}
             <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -110,16 +110,16 @@ export default async function SlotsPage({ searchParams }: PageProps<'/[locale]/a
               .filter(Boolean)
               .join(', ');
             return (
-              <li key={slot.id} className="rounded-card border border-border bg-surface p-4">
+              <li key={slot.id} className="rounded-md border border-outline-variant bg-surface p-4">
                 <p className="font-semibold">{deliveryTimeText(delivery, locale, slot)}</p>
                 <p>
                   {t('slots.places', { taken: slot.placesTaken, capacity: slot.capacity })} · {state}
                 </p>
-                <p className="text-sm text-text-muted wrap-anywhere">
+                <p className="text-sm text-on-surface-variant wrap-anywhere">
                   {names}
                   {!slot.fromTemplate && ` · ${t('slots.byHand')}`}
                 </p>
-                <details open={form === `edit-${slot.id}`} className="group mt-2 border-t border-border">
+                <details open={form === `edit-${slot.id}`} className="group mt-2 border-t border-outline-variant">
                   <summary className={disclosure}>
                     {t('slots.change')}
                     <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -193,7 +193,7 @@ async function SlotForm({
         </Notice>
       )}
       {slot ? (
-        <p className="text-sm text-text-muted">{t('slots.fixedTimes')}</p>
+        <p className="text-sm text-on-surface-variant">{t('slots.fixedTimes')}</p>
       ) : (
         <>
           <Field
@@ -205,7 +205,7 @@ async function SlotForm({
             required
             error={error('date')}
           />
-          <p className="text-sm text-text-muted">{t('slots.clockHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('slots.clockHint')}</p>
           <div className="grid grid-cols-2 gap-4">
             <Field
               id={`${prefix}-start`}

@@ -63,7 +63,7 @@ export function LanguageGate({ options, children }: { options: GateOption[]; chi
               lang={option.locale}
               hrefLang={option.locale}
               onClick={(event) => choose(event, option)}
-              className="flex min-h-16 w-full items-center justify-center rounded-card bg-primary px-4 py-3 text-2xl font-semibold text-white hover:bg-primary-dark active:bg-primary-dark"
+              className="flex min-h-16 w-full items-center justify-center rounded-md bg-primary px-4 py-3 text-2xl font-semibold text-white hover:bg-primary-container active:bg-primary-container"
             >
               {option.name}
             </a>

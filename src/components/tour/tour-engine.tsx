@@ -293,7 +293,7 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
             tap();
             move({ type: 'resume' });
           }}
-          className={`${primaryButton} shadow-raised`}
+          className={`${primaryButton} shadow-md`}
         >
           {labels.resume}
         </button>
@@ -303,7 +303,7 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
             act({ type: 'skip' });
             close();
           }}
-          className={`${outlineButton} shadow-raised`}
+          className={`${outlineButton} shadow-md`}
         >
           {labels.skip}
         </button>
@@ -315,7 +315,7 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
     return (
       <Card>
         <section lang={locale} aria-labelledby="tour-title" className="flex flex-col gap-3">
-          <h2 id="tour-title" className="text-xl font-semibold text-primary-dark">
+          <h2 id="tour-title" className="text-xl font-semibold text-primary-container">
             {labels.label}
           </h2>
           <p aria-live="polite" className="text-lg leading-relaxed">
@@ -345,15 +345,15 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
         <div
           aria-hidden
           data-tour-highlight
-          className="pointer-events-none absolute z-40 rounded-card outline-4 outline-accent shadow-[0_0_0_200vmax_color-mix(in_srgb,var(--color-text)_45%,transparent)] motion-safe:transition-[top,left,width,height] motion-safe:duration-200"
+          className="pointer-events-none absolute z-40 rounded-md outline-4 outline-accent shadow-[0_0_0_200vmax_color-mix(in_srgb,var(--color-on-surface)_45%,transparent)] motion-safe:transition-[top,left,width,height] motion-safe:duration-200"
           style={box}
         />
       )}
       <Card ref={bubble}>
         <section lang={locale} aria-labelledby="tour-title" className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="tour-title" ref={heading} tabIndex={-1} className="font-semibold text-primary-dark outline-none">
-              {labels.label} <span className="font-normal text-text-muted">· {progress}</span>
+            <h2 id="tour-title" ref={heading} tabIndex={-1} className="font-semibold text-primary-container outline-none">
+              {labels.label} <span className="font-normal text-on-surface-variant">· {progress}</span>
             </h2>
             <button
               type="button"
@@ -371,15 +371,15 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
           <p aria-live="polite" className="text-lg leading-relaxed">
             {target === undefined ? labels.loading : view.caption}
           </p>
-          {view.missing && target === null && <p className="text-text-muted">{labels.missing}</p>}
+          {view.missing && target === null && <p className="text-on-surface-variant">{labels.missing}</p>}
           {hint && view.hint && (
-            <p role="status" className="rounded-card bg-accent px-3 py-2 font-semibold">
+            <p role="status" className="rounded-md bg-accent px-3 py-2 font-semibold">
               {view.hint}
             </p>
           )}
           <ol aria-hidden className="flex gap-1.5">
             {content.steps.map((item, i) => (
-              <li key={item.id} className={`h-1.5 flex-1 rounded-full ${i <= state.step ? 'bg-primary' : 'bg-border'}`} />
+              <li key={item.id} className={`h-1.5 flex-1 rounded-full ${i <= state.step ? 'bg-primary' : 'bg-outline-variant'}`} />
             ))}
           </ol>
           <div className="flex gap-2">
@@ -440,7 +440,7 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
 function Card({ children, ref, labelledBy = 'tour-title' }: { children: ReactNode; ref?: Ref<HTMLDivElement>; labelledBy?: string }) {
   return (
     <div ref={ref} role="dialog" aria-modal="false" aria-labelledby={labelledBy} className="fixed inset-x-0 bottom-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto max-w-xl rounded-card border border-border bg-surface p-4 shadow-raised">{children}</div>
+      <div className="mx-auto max-w-xl rounded-md border border-outline-variant bg-surface p-4 shadow-md">{children}</div>
     </div>
   );
 }

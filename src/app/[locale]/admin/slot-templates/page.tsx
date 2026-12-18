@@ -51,8 +51,8 @@ export default async function SlotTemplatesPage({ searchParams }: PageProps<'/[l
     <>
       <AdminHeader admin={admin} path="/admin/slot-templates" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('templates.title')}</h1>
-        <p className="text-text-muted">
+        <h1 className="text-2xl font-semibold text-primary-container">{t('templates.title')}</h1>
+        <p className="text-on-surface-variant">
           {t('templates.intro', { days: SLOT_DAYS_AHEAD })}{' '}
           <Link href="/admin/slots" className={textLink}>
             {t('templates.daily')}
@@ -63,15 +63,15 @@ export default async function SlotTemplatesPage({ searchParams }: PageProps<'/[l
         )}
         {pageProblem && <Notice tone="problem">{t('problems.failed')}</Notice>}
 
-        <form action={makeSlotsAction} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+        <form action={makeSlotsAction} className="flex flex-col gap-2 rounded-md border border-outline-variant bg-surface p-4">
           <input type="hidden" name="locale" value={locale} />
-          <p className="text-sm text-text-muted">{t('templates.makeHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('templates.makeHint')}</p>
           <SubmitButton className={outlineButton} sending={t('sending')}>
             {t('templates.make')}
           </SubmitButton>
         </form>
 
-        <details open={form === 'new'} className="group rounded-card border border-border bg-surface px-4">
+        <details open={form === 'new'} className="group rounded-md border border-outline-variant bg-surface px-4">
           <summary className={disclosure}>
             {t('templates.add')}
             <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -89,23 +89,23 @@ export default async function SlotTemplatesPage({ searchParams }: PageProps<'/[l
               {templates
                 .filter((template) => template.weekday === weekday)
                 .map((template) => (
-                  <li key={template.id} className="rounded-card border border-border bg-surface p-4">
+                  <li key={template.id} className="rounded-md border border-outline-variant bg-surface p-4">
                     <p className="font-semibold">
                       {deliveryTimeText(delivery, locale, template)}
                       {!template.isActive && (
-                        <span className="font-normal text-text-muted"> · {t('templates.paused')}</span>
+                        <span className="font-normal text-on-surface-variant"> · {t('templates.paused')}</span>
                       )}
                     </p>
                     <p className="text-sm">
                       {t('templates.details', { capacity: template.capacity, cutoff: template.cutoffMinutes })}
                     </p>
-                    <p className="text-sm text-text-muted wrap-anywhere">
+                    <p className="text-sm text-on-surface-variant wrap-anywhere">
                       {template.zoneIds
                         .map((id) => zones.find((zone) => zone.id === id)?.name)
                         .filter(Boolean)
                         .join(', ')}
                     </p>
-                    <details open={form === `edit-${template.id}`} className="group mt-2 border-t border-border">
+                    <details open={form === `edit-${template.id}`} className="group mt-2 border-t border-outline-variant">
                       <summary className={disclosure}>
                         {t('templates.change')}
                         <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -117,10 +117,10 @@ export default async function SlotTemplatesPage({ searchParams }: PageProps<'/[l
                         query={query}
                         locale={locale}
                       />
-                      <form action={deleteTemplateAction} className="flex flex-col gap-2 border-t border-border py-4">
+                      <form action={deleteTemplateAction} className="flex flex-col gap-2 border-t border-outline-variant py-4">
                         <input type="hidden" name="locale" value={locale} />
                         <input type="hidden" name="id" value={template.id} />
-                        <p className="text-sm text-text-muted">{t('templates.deleteHint')}</p>
+                        <p className="text-sm text-on-surface-variant">{t('templates.deleteHint')}</p>
                         <SubmitButton className={dangerButton} sending={t('sending')}>
                           {t('templates.delete')}
                         </SubmitButton>
@@ -190,7 +190,7 @@ async function TemplateForm({
           ))}
         </select>
       </div>
-      <p className="text-sm text-text-muted">{t('slots.clockHint')}</p>
+      <p className="text-sm text-on-surface-variant">{t('slots.clockHint')}</p>
       <div className="grid grid-cols-2 gap-4">
         <Field
           id={`${prefix}-start`}

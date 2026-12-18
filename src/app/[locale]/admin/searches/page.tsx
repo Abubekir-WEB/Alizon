@@ -23,15 +23,15 @@ export default async function SearchesPage({ searchParams }: PageProps<'/[locale
     <>
       <AdminHeader admin={admin} path="/admin/searches" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('searches.title')}</h1>
-        <p className="text-text-muted">{t('searches.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('searches.title')}</h1>
+        <p className="text-on-surface-variant">{t('searches.intro')}</p>
         <nav aria-label={t('searches.title')} className="flex flex-wrap gap-2">
           {([7, 30] as const).map((count) => (
             <Link
               key={count}
               href={{ pathname: '/admin/searches', query: { days: String(count) } }}
               aria-current={report.days === count ? 'page' : undefined}
-              className={`${outlineButton} aria-[current=page]:bg-background`}
+              className={`${outlineButton} aria-[current=page]:bg-surface-container-low`}
             >
               {t('searches.days', { days: count })}
             </Link>
@@ -45,10 +45,10 @@ export default async function SearchesPage({ searchParams }: PageProps<'/[locale
 }
 
 function Terms({ title, rows, labels: t }: { title: string; rows: SearchTermRow[]; labels: Awaited<ReturnType<typeof getTranslations<'Admin'>>> }) {
-  const cell = 'border-b border-border px-2 py-2';
+  const cell = 'border-b border-outline-variant px-2 py-2';
   return (
-    <section aria-label={title} className="rounded-card border border-border bg-surface p-4">
-      <h2 className="mb-2 text-xl font-semibold text-primary-dark">{title}</h2>
+    <section aria-label={title} className="rounded-md border border-outline-variant bg-surface p-4">
+      <h2 className="mb-2 text-xl font-semibold text-primary-container">{title}</h2>
       {rows.length === 0 ? (
         <p>{t('searches.none')}</p>
       ) : (

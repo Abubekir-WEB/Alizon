@@ -42,7 +42,7 @@ const PHOTO_PROBLEMS = [
   'too_many_photos',
   'main_photo_first',
 ] as const;
-const sectionClass = 'flex flex-col gap-3 rounded-card border border-border bg-surface p-4';
+const sectionClass = 'flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4';
 const disclosure =
   'flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-primary [&::-webkit-details-marker]:hidden';
 
@@ -86,7 +86,7 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
           {t('product.back')}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{name}</h1>
+          <h1 className="text-2xl font-semibold text-primary-container wrap-anywhere">{name}</h1>
           <StateBadge product={product} labels={{ hidden: t('products.hidden'), deleted: t('products.deleted') }} />
         </div>
         {done && <Notice tone="done">{doneText[done]}</Notice>}
@@ -98,7 +98,7 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
               <SizeText value={product.sizeValue} unit={product.sizeUnit} /> ·{' '}
               <span className="tabular-nums">{formatEtb(product.priceSantim)}</span>
             </p>
-            <p className="text-sm text-text-muted">{t('product.staffNote')}</p>
+            <p className="text-sm text-on-surface-variant">{t('product.staffNote')}</p>
           </section>
         )}
 
@@ -123,10 +123,10 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
 
 function StateBadge({ product, labels }: { product: AdminProduct; labels: { hidden: string; deleted: string } }) {
   if (product.deleted) {
-    return <span className="rounded-card border-2 border-error px-2 text-sm font-semibold text-error">{labels.deleted}</span>;
+    return <span className="rounded-md border-2 border-error px-2 text-sm font-semibold text-error">{labels.deleted}</span>;
   }
   if (!product.isActive) {
-    return <span className="rounded-card border-2 border-text-muted px-2 text-sm font-semibold">{labels.hidden}</span>;
+    return <span className="rounded-md border-2 border-outline px-2 text-sm font-semibold">{labels.hidden}</span>;
   }
   return null;
 }
@@ -240,13 +240,13 @@ async function StockSection({
           <h3 className="font-semibold">{t('stock.history')}</h3>
           <ol className="flex flex-col gap-2">
             {product.stockHistory.map((entry, index) => (
-              <li key={`${entry.at}-${index}`} className="border-l-2 border-border pl-3">
+              <li key={`${entry.at}-${index}`} className="border-l-2 border-outline-variant pl-3">
                 <p>
                   <span className="font-semibold tabular-nums">{entry.change > 0 ? `+${entry.change}` : entry.change}</span>{' '}
                   {t('stock.historyLine', { after: entry.quantityAfter, reason: t(`reasons.${entry.reason as (typeof STOCK_REASONS)[number]}`), name: entry.adminName })}
                 </p>
                 {entry.note && <p className="text-sm italic">{entry.note}</p>}
-                <p className="text-sm text-text-muted">{momentText(delivery, locale, new Date(entry.at), today)}</p>
+                <p className="text-sm text-on-surface-variant">{momentText(delivery, locale, new Date(entry.at), today)}</p>
               </li>
             ))}
           </ol>
@@ -266,7 +266,7 @@ async function PhotoSection({ product, query, locale }: SectionProps) {
       <h2 id="photo-heading" className="text-lg font-semibold">
         {t('product.photo')}
       </h2>
-      <div className="flex size-40 items-center justify-center overflow-hidden rounded-card bg-background text-text-muted">
+      <div className="flex size-40 items-center justify-center overflow-hidden rounded-md bg-surface-container-low text-on-surface-variant">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- already a sized WebP file
           <img src={photo.src} width={160} height={160} alt={t('product.photoAlt')} className="size-full object-contain" />
@@ -304,7 +304,7 @@ async function PhotoSection({ product, query, locale }: SectionProps) {
             <ul className="flex flex-wrap gap-3">
               {product.extraPhotos.map((extra, index) => (
                 <li key={extra.id} className="flex flex-col items-center">
-                  <div className="flex size-24 items-center justify-center overflow-hidden rounded-card bg-background">
+                  <div className="flex size-24 items-center justify-center overflow-hidden rounded-md bg-surface-container-low">
                     {/* eslint-disable-next-line @next/next/no-img-element -- already a sized WebP file */}
                     <img
                       src={productImage(extra.imageKey).src}
@@ -368,7 +368,7 @@ async function StateSection({ product, query, locale }: SectionProps) {
       {product.deleted ? (
         <form action={productStateAction} className="flex flex-col gap-2">
           {hidden}
-          <p className="text-sm text-text-muted">{t('product.restoreHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('product.restoreHint')}</p>
           <SubmitButton className={primaryButton} sending={t('sending')} name="action" value="restore">
             {t('product.restore')}
           </SubmitButton>
@@ -377,12 +377,12 @@ async function StateSection({ product, query, locale }: SectionProps) {
         <>
           <form action={productStateAction} className="flex flex-col gap-2">
             {hidden}
-            <p className="text-sm text-text-muted">{product.isActive ? t('product.hideHint') : t('product.showHint')}</p>
+            <p className="text-sm text-on-surface-variant">{product.isActive ? t('product.hideHint') : t('product.showHint')}</p>
             <SubmitButton className={outlineButton} sending={t('sending')} name="action" value={product.isActive ? 'hide' : 'show'}>
               {product.isActive ? t('product.hide') : t('product.show')}
             </SubmitButton>
           </form>
-          <details className="group border-t border-border">
+          <details className="group border-t border-outline-variant">
             <summary className={disclosure}>
               {t('product.delete')}
               <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />

@@ -63,7 +63,7 @@ async function ListContent({ params, searchParams }: Props) {
   if (!list) {
     return (
       <>
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('title')}</h1>
         {historyPhone(history) ? <p className="my-3">{t('notFound')}</p> : <NeedPhone />}
         {back}
       </>
@@ -79,14 +79,14 @@ async function ListContent({ params, searchParams }: Props) {
   );
   return (
     <>
-      <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{list.name}</h1>
+      <h1 className="text-2xl font-semibold text-primary-container wrap-anywhere">{list.name}</h1>
       <ListNotice done={queryCode(query, 'done', LIST_DONE)} error={error} />
 
       {list.items.length === 0 ? (
         <p className="my-4">{t('empty')}</p>
       ) : (
         <>
-          <ul className="my-4 divide-y divide-border rounded-card border border-border bg-surface px-3">
+          <ul className="my-4 divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface px-3">
             {list.items.map((item) => (
               <li key={item.productId} className="flex flex-col gap-1 py-3">
                 {item.issue === 'unavailable' ? (
@@ -100,7 +100,7 @@ async function ListContent({ params, searchParams }: Props) {
                     {item.name}
                   </Link>
                 )}
-                <p className="text-sm text-text-muted">
+                <p className="text-sm text-on-surface-variant">
                   <SizeText value={item.sizeValue} unit={item.sizeUnit} /> ·{' '}
                   <span className="whitespace-nowrap tabular-nums">{formatEtb(item.priceSantim)}</span>
                 </p>
@@ -162,8 +162,8 @@ async function ListContent({ params, searchParams }: Props) {
         </>
       )}
 
-      <section aria-labelledby="rename" className="mb-4 rounded-card border border-border bg-surface p-3">
-        <h2 id="rename" className="mb-1 text-xl font-semibold text-primary-dark">
+      <section aria-labelledby="rename" className="mb-4 rounded-md border border-outline-variant bg-surface p-3">
+        <h2 id="rename" className="mb-1 text-xl font-semibold text-primary-container">
           {t('renameTitle')}
         </h2>
         <form action={renameListAction} className="flex flex-col gap-2">
@@ -189,7 +189,7 @@ async function ListContent({ params, searchParams }: Props) {
 
       {/* Deleting asks first (?delete=1): a tap by mistake deletes nothing. */}
       {query.delete === '1' ? (
-        <section role="alert" className="mb-4 rounded-card border-2 border-error bg-surface p-3">
+        <section role="alert" className="mb-4 rounded-md border-2 border-error bg-surface p-3">
           <p className="mb-2 font-semibold">{t('deleteConfirm', { name: list.name })}</p>
           <div className="flex flex-wrap gap-3">
             <form action={deleteListAction}>

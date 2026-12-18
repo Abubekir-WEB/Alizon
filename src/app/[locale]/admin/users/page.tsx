@@ -56,11 +56,11 @@ export default async function AdminUsersPage({ searchParams }: PageProps<'/[loca
     <>
       <AdminHeader admin={admin} path="/admin/users" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('users.title')}</h1>
-        <p className="text-text-muted">{t('users.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('users.title')}</h1>
+        <p className="text-on-surface-variant">{t('users.intro')}</p>
         {done && <Notice tone="done">{doneText[done]}</Notice>}
 
-        <details open={form === 'new'} className="group rounded-card border border-border bg-surface px-4">
+        <details open={form === 'new'} className="group rounded-md border border-outline-variant bg-surface px-4">
           <summary className={disclosure}>
             {t('users.add')}
             <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -102,7 +102,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<'/[loca
 
         <ul className="flex flex-col gap-3">
           {users.map((user) => (
-            <li key={user.id} className="rounded-card border border-border bg-surface p-4">
+            <li key={user.id} className="rounded-md border border-outline-variant bg-surface p-4">
               <UserSummary
                 user={user}
                 isYou={user.id === admin.id}
@@ -118,7 +118,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<'/[loca
               {user.id !== admin.id && (
                 <details
                   open={form === `edit-${user.id}` || form === `reset-${user.id}`}
-                  className="group mt-2 border-t border-border"
+                  className="group mt-2 border-t border-outline-variant"
                 >
                   <summary className={disclosure}>
                     {t('users.change', { name: user.name })}
@@ -153,7 +153,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<'/[loca
                       {t('users.save')}
                     </SubmitButton>
                   </form>
-                  <form action={resetAdminPasswordAction} className="flex flex-col gap-4 border-t border-border py-4">
+                  <form action={resetAdminPasswordAction} className="flex flex-col gap-4 border-t border-outline-variant py-4">
                     {hidden}
                     <input type="hidden" name="id" value={user.id} />
                     {formNotice(`reset-${user.id}`)}
@@ -196,13 +196,13 @@ function UserSummary({
     <div className="flex flex-col gap-0.5">
       <p className="font-semibold">
         {user.name}
-        {isYou && <span className="ms-2 rounded-card bg-background px-2 text-sm font-normal">{labels.you}</span>}
+        {isYou && <span className="ms-2 rounded-md bg-surface-container-low px-2 text-sm font-normal">{labels.you}</span>}
       </p>
-      <p className="break-all text-text-muted">{user.email}</p>
+      <p className="break-all text-on-surface-variant">{user.email}</p>
       <p>
         {labels.role} · {labels.status}
       </p>
-      <p className="text-sm text-text-muted">{labels.lastLogin}</p>
+      <p className="text-sm text-on-surface-variant">{labels.lastLogin}</p>
     </div>
   );
 }

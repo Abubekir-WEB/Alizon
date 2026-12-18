@@ -33,9 +33,9 @@ export function DeliveryArea({ zones, chosen, answer, locale }: Props) {
       id="delivery-area"
       data-tour="delivery-zone"
       aria-labelledby="delivery-area-title"
-      className="rounded-card border border-border bg-surface p-3"
+      className="rounded-md border border-outline-variant bg-surface p-3"
     >
-      <h2 id="delivery-area-title" className="mb-1 text-xl font-semibold text-primary-dark">
+      <h2 id="delivery-area-title" className="mb-1 text-xl font-semibold text-primary-container">
         {t('areaTitle')}
       </h2>
       {zones.length === 0 ? (
@@ -46,12 +46,12 @@ export function DeliveryArea({ zones, chosen, answer, locale }: Props) {
       ) : chosen ? (
         <>
           <p>{t.rich('yourArea', { area: chosen.name, strong: (chunks) => <strong>{chunks}</strong> })}</p>
-          <p className="text-sm text-text-muted">{chosen.neighborhoods}</p>
+          <p className="text-sm text-on-surface-variant">{chosen.neighborhoods}</p>
           <p className="text-sm">
             <FeeText zone={chosen} />
           </p>
           <details className="group mt-1" open={answer !== null || undefined}>
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-semibold text-primary underline underline-offset-4 hover:text-primary-dark [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-semibold text-primary underline underline-offset-4 hover:text-primary-container [&::-webkit-details-marker]:hidden">
               <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" />
               {t('changeArea')}
             </summary>
@@ -100,17 +100,17 @@ function AreaChooser({
   return (
     <div className="flex flex-col gap-4">
       {problem && (
-        <p role="alert" className="flex items-start gap-2 rounded-card border-2 border-error bg-surface p-3">
+        <p role="alert" className="flex items-start gap-2 rounded-md border-2 border-error bg-surface p-3">
           <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />
           {problem}
         </p>
       )}
       <form action={chooseDeliveryZoneAction} className="flex flex-col gap-1">
         <input type="hidden" name="locale" value={locale} />
-        <label htmlFor="area-neighborhood" className="font-semibold text-text">
+        <label htmlFor="area-neighborhood" className="font-semibold text-on-surface">
           {t('findLabel')}
         </label>
-        <p id="area-neighborhood-hint" className="text-sm text-text-muted">
+        <p id="area-neighborhood-hint" className="text-sm text-on-surface-variant">
           {t('findHint')}
         </p>
         {/* The button goes under the field when both don't fit (longer words in om). */}
@@ -130,7 +130,7 @@ function AreaChooser({
       </form>
       <form action={chooseDeliveryZoneAction}>
         <input type="hidden" name="locale" value={locale} />
-        <p role={several.length > 0 ? 'alert' : undefined} className="mb-2 font-semibold text-text">
+        <p role={several.length > 0 ? 'alert' : undefined} className="mb-2 font-semibold text-on-surface">
           {several.length > 0 ? t('areaAnswer.several') : t('listTitle')}
         </p>
         <ul className="flex flex-col gap-2">
@@ -138,7 +138,7 @@ function AreaChooser({
             <li key={zone.id}>
               <AreaOption zoneId={zone.id} current={zone.id === chosenId} choosing={t('choosing')}>
                 <span className="flex w-full items-start justify-between gap-2">
-                  <span className="font-semibold text-text">{zone.name}</span>
+                  <span className="font-semibold text-on-surface">{zone.name}</span>
                   {zone.id === chosenId && (
                     <span className="flex shrink-0 items-center gap-1 text-sm text-primary">
                       <CheckIcon className="size-4 shrink-0" />
@@ -146,8 +146,8 @@ function AreaChooser({
                     </span>
                   )}
                 </span>
-                <span className="text-sm text-text-muted">{zone.neighborhoods}</span>
-                <span className="text-sm text-text">
+                <span className="text-sm text-on-surface-variant">{zone.neighborhoods}</span>
+                <span className="text-sm text-on-surface">
                   <FeeText zone={zone} />
                 </span>
               </AreaOption>

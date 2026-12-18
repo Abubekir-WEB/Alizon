@@ -31,8 +31,8 @@ export default async function HomePage() {
     <>
       <ShopHeader path="/" />
       <PageMain className="mx-auto max-w-5xl px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
-        <p className="mb-4 text-text-muted">{t('intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('title')}</h1>
+        <p className="mb-4 text-on-surface-variant">{t('intro')}</p>
         <ShopBanner placement="home_hero" className="mb-6" />
         {/* No categories yet, e.g. a new shop before its catalog is added. */}
         {categories.length > 0 ? <CategoryGrid categories={categories} /> : <p>{t('empty')}</p>}
@@ -41,7 +41,7 @@ export default async function HomePage() {
         </Suspense>
         {popular.length > 0 && (
           <section aria-labelledby="best-sellers-title" className="mt-8">
-            <h2 id="best-sellers-title" className="mb-3 text-xl font-semibold text-primary-dark">
+            <h2 id="best-sellers-title" className="mb-3 text-xl font-semibold text-primary-container">
               {browse('bestSellers')}
             </h2>
             <ProductGrid products={popular} />

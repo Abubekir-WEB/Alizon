@@ -23,7 +23,7 @@ export function ListNotice({
   const t = useTranslations('Lists');
   if (error) {
     return (
-      <p role="alert" className="my-3 flex items-start gap-2 rounded-card border-2 border-error bg-surface p-3 font-semibold">
+      <p role="alert" className="my-3 flex items-start gap-2 rounded-md border-2 border-error bg-surface p-3 font-semibold">
         <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />
         {t(`error.${error}`, { lists: MAX_LISTS, items: MAX_LIST_ITEMS })}
       </p>
@@ -31,7 +31,7 @@ export function ListNotice({
   }
   if (done) {
     return (
-      <p role="status" className="my-3 flex items-start gap-2 rounded-card border-2 border-primary bg-surface p-3">
+      <p role="status" className="my-3 flex items-start gap-2 rounded-md border-2 border-primary bg-surface p-3">
         <CheckIcon className="mt-0.5 size-5 shrink-0 text-primary" />
         {t(`done.${done}`)}
       </p>
@@ -44,8 +44,8 @@ export function ListNotice({
 export function NeedPhone() {
   const t = useTranslations('Lists');
   return (
-    <section aria-labelledby="need-phone" className="my-4 rounded-card border border-border bg-surface p-3">
-      <h2 id="need-phone" className="text-xl font-semibold text-primary-dark">
+    <section aria-labelledby="need-phone" className="my-4 rounded-md border border-outline-variant bg-surface p-3">
+      <h2 id="need-phone" className="text-xl font-semibold text-primary-container">
         {t('needPhoneTitle')}
       </h2>
       <p className="mb-3">{t('needPhone')}</p>
@@ -79,7 +79,7 @@ export function NewListForm({ source, invalid }: { source?: ListSource; invalid?
       <label htmlFor="new-list-name" className="font-semibold">
         {t('nameLabel')}
       </label>
-      <p id="new-list-name-hint" className="text-sm text-text-muted">
+      <p id="new-list-name-hint" className="text-sm text-on-surface-variant">
         {t('nameHint', { max: LIST_NAME_MAX })}
       </p>
       <input

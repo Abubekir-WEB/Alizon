@@ -41,7 +41,7 @@ export default async function ImportPage() {
         <Link href="/admin/products" className={`${textLink} self-start`}>
           {t('product.back')}
         </Link>
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('import.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('import.title')}</h1>
         <ol className="flex list-decimal flex-col gap-1 ps-6">
           <li>
             <a href={`/api/admin/products-csv?locale=${locale}`} className={`${textLink} justify-start text-start`} download>
@@ -51,7 +51,7 @@ export default async function ImportPage() {
           <li>{t('import.step2')}</li>
           <li>{t('import.step3')}</li>
         </ol>
-        <details className="rounded-card border border-border bg-surface px-4">
+        <details className="rounded-md border border-outline-variant bg-surface px-4">
           <summary className="flex min-h-12 cursor-pointer list-none items-center font-semibold text-primary [&::-webkit-details-marker]:hidden">
             {t('import.rulesTitle')}
           </summary>
@@ -68,7 +68,7 @@ export default async function ImportPage() {
           </ul>
         </details>
         <noscript>
-          <p className="rounded-card border-2 border-error bg-surface p-3 font-semibold">{t('import.needsScript')}</p>
+          <p className="rounded-md border-2 border-error bg-surface p-3 font-semibold">{t('import.needsScript')}</p>
         </noscript>
         <CsvImport
           locale={locale}

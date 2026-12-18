@@ -26,8 +26,8 @@ export default async function ListsPage({ searchParams }: PageProps<'/[locale]/l
     <>
       <ShopHeader path="/lists" />
       <PageMain className="mx-auto max-w-xl px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
-        <p className="text-text-muted">{t('intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('title')}</h1>
+        <p className="text-on-surface-variant">{t('intro')}</p>
         <Suspense fallback={<CartSkeleton />}>
           <ListsContent searchParams={searchParams} />
         </Suspense>
@@ -56,7 +56,7 @@ async function ListsContent({ searchParams }: Pick<PageProps<'/[locale]/lists'>,
       {result.lists.length === 0 ? (
         <p className="my-4">{t('none')}</p>
       ) : (
-        <ul className="my-4 divide-y divide-border rounded-card border border-border bg-surface px-3">
+        <ul className="my-4 divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface px-3">
           {result.lists.map((list) => (
             <li key={list.id}>
               <Link
@@ -65,21 +65,21 @@ async function ListsContent({ searchParams }: Pick<PageProps<'/[locale]/lists'>,
                 className="flex min-h-12 items-center justify-between gap-3 py-2 underline-offset-4 hover:underline"
               >
                 <span className="font-medium wrap-anywhere">{list.name}</span>
-                <span className="shrink-0 text-sm text-text-muted">{t('itemCount', { count: list.itemCount })}</span>
+                <span className="shrink-0 text-sm text-on-surface-variant">{t('itemCount', { count: list.itemCount })}</span>
               </Link>
             </li>
           ))}
         </ul>
       )}
       {result.lists.length < MAX_LISTS && (
-        <section aria-labelledby="new-list" className="rounded-card border border-border bg-surface p-3">
-          <h2 id="new-list" className="mb-1 text-xl font-semibold text-primary-dark">
+        <section aria-labelledby="new-list" className="rounded-md border border-outline-variant bg-surface p-3">
+          <h2 id="new-list" className="mb-1 text-xl font-semibold text-primary-container">
             {t('newTitle')}
           </h2>
           <NewListForm invalid={error === 'invalid'} />
         </section>
       )}
-      <p className="mt-3 text-sm text-text-muted">{t('limits', { lists: MAX_LISTS, items: MAX_LIST_ITEMS })}</p>
+      <p className="mt-3 text-sm text-on-surface-variant">{t('limits', { lists: MAX_LISTS, items: MAX_LIST_ITEMS })}</p>
     </>
   );
 }

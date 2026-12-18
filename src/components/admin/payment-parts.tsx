@@ -15,7 +15,7 @@ import { SubmitButton } from './submit-button';
 // Chapa" button and the cash on delivery steps. The server checks each
 // action again (src/server/admin/payments.ts).
 
-const sectionClass = 'flex flex-col gap-2 rounded-card border border-border bg-surface p-4';
+const sectionClass = 'flex flex-col gap-2 rounded-md border border-outline-variant bg-surface p-4';
 const disclosure =
   'flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-primary [&::-webkit-details-marker]:hidden';
 
@@ -114,7 +114,7 @@ export async function PaymentAttempts({ order }: { order: AdminOrder }) {
         {order.payments.map((payment, index) => (
           <li
             key={payment.id}
-            className={`flex flex-col gap-1 rounded-card border-2 p-3 ${payment.status === 'needs_review' ? 'border-error' : 'border-border'}`}
+            className={`flex flex-col gap-1 rounded-md border-2 p-3 ${payment.status === 'needs_review' ? 'border-error' : 'border-outline-variant'}`}
           >
             <p className="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">
               <span>{t('pay.attempt', { number: total - index, method: t(`order.method.${payment.method}`) })}</span>
@@ -139,11 +139,11 @@ export async function PaymentAttempts({ order }: { order: AdminOrder }) {
             )}
             {payment.providerStatus && <p className="text-sm">{t('pay.providerStatus', { status: payment.providerStatus })}</p>}
             {payment.merchantReference && (
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-on-surface-variant">
                 {payment.lastVerifiedAt ? t('pay.checked', { time: moment(payment.lastVerifiedAt) }) : t('pay.neverChecked')}
               </p>
             )}
-            {payment.paidAt && <p className="text-sm text-text-muted">{t('pay.paidAt', { time: moment(payment.paidAt) })}</p>}
+            {payment.paidAt && <p className="text-sm text-on-surface-variant">{t('pay.paidAt', { time: moment(payment.paidAt) })}</p>}
             {payment.method === 'cash_on_delivery' && payment.codNeedsConfirmation && (
               <p className="text-sm">
                 {payment.codConfirmedAt ? t('pay.codConfirmedAt', { time: moment(payment.codConfirmedAt) }) : t('pay.codWaitsConfirm')}
@@ -157,7 +157,7 @@ export async function PaymentAttempts({ order }: { order: AdminOrder }) {
                 </summary>
                 <ol className="flex flex-col gap-1 pb-2">
                   {payment.verifications.map((check, i) => (
-                    <li key={`${check.at}-${i}`} className="border-l-2 border-border pl-3 text-sm">
+                    <li key={`${check.at}-${i}`} className="border-l-2 border-outline-variant pl-3 text-sm">
                       {t('pay.checkLine', {
                         time: moment(check.at),
                         source: t(`pay.source.${check.source as 'return'}`),
@@ -175,7 +175,7 @@ export async function PaymentAttempts({ order }: { order: AdminOrder }) {
       {order.actions.reverify && (
         <form action={reverifyPaymentAction} className="flex flex-col gap-1">
           {hidden}
-          <p className="text-sm text-text-muted">{t('pay.reverifyHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('pay.reverifyHint')}</p>
           <SubmitButton className={`${outlineButton} self-start`} sending={t('sending')}>
             {t('pay.reverify')}
           </SubmitButton>

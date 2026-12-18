@@ -55,7 +55,7 @@ export default async function GatePage() {
         </p>
         <LanguageGate options={options}>
           <div className="flex flex-col gap-1 text-center">
-            <h1 className="flex flex-col text-2xl font-semibold leading-relaxed text-primary-dark">
+            <h1 className="flex flex-col text-2xl font-semibold leading-relaxed text-primary-container">
               {LOCALES.map((locale, i) => (
                 <span key={locale} lang={locale}>
                   {gate[i]('prompt')}
@@ -63,7 +63,7 @@ export default async function GatePage() {
               ))}
             </h1>
             {LOCALES.map((locale, i) => (
-              <p key={locale} lang={locale} className="leading-relaxed text-text-muted">
+              <p key={locale} lang={locale} className="leading-relaxed text-on-surface-variant">
                 {gate[i]('hint')}
               </p>
             ))}

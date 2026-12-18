@@ -17,7 +17,7 @@ export function CartCount({ srTemplate }: { srTemplate: string }) {
     <>
       <span
         aria-hidden="true"
-        className="absolute -right-2.5 -top-1.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-semibold text-text tabular-nums"
+        className="absolute -right-2.5 -top-1.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-semibold text-on-surface tabular-nums"
       >
         {count > 99 ? '99+' : count}
       </span>

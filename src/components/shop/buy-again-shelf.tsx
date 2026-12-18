@@ -31,12 +31,12 @@ export async function BuyAgainShelf() {
   const t = await getTranslations('BuyAgain');
   return (
     <section aria-labelledby="buy-again-title" className="mt-8">
-      <h2 id="buy-again-title" className="mb-1 text-xl font-semibold text-primary-dark">
+      <h2 id="buy-again-title" className="mb-1 text-xl font-semibold text-primary-container">
         {t('title')}
       </h2>
       {phone && (
         // Always answers with a redirect: this page streams (see isPlainFormPost).
-        <form action={forgetHistoryAction} className="mb-2 flex flex-wrap items-center gap-x-3 text-sm text-text-muted">
+        <form action={forgetHistoryAction} className="mb-2 flex flex-wrap items-center gap-x-3 text-sm text-on-surface-variant">
           <input type="hidden" name="locale" value={locale} />
           <span>{t('historyFor', { phone: maskEthiopianMobile(phone) })}</span>
           <button type="submit" className={`${textLink} text-sm`}>
@@ -44,7 +44,7 @@ export async function BuyAgainShelf() {
           </button>
         </form>
       )}
-      {products.length > 0 ? <ProductGrid products={products} /> : <p className="text-text-muted">{t('none')}</p>}
+      {products.length > 0 ? <ProductGrid products={products} /> : <p className="text-on-surface-variant">{t('none')}</p>}
     </section>
   );
 }

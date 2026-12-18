@@ -53,13 +53,13 @@ export function SlotPicker({
   // to the next day's first time, still knows which day it is.
   const day = ({ date, label, slots }: SlotDay) => (
     <div key={date}>
-      <h3 id={`${ids}-day-${date}`} className="mb-2 font-semibold text-text">
+      <h3 id={`${ids}-day-${date}`} className="mb-2 font-semibold text-on-surface">
         {label}
       </h3>
       <ul className="flex flex-col gap-2">
         {slots.map((slot) => (
           <li key={slot.id}>
-            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-card border-2 border-border bg-surface px-3 py-2 hover:border-primary has-checked:border-primary">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-outline-variant bg-surface px-3 py-2 hover:border-primary has-checked:border-primary">
               <input
                 type="radio"
                 name="slotId"
@@ -74,7 +74,7 @@ export function SlotPicker({
               <span className="flex min-w-0 flex-col">
                 <span id={`${ids}-time-${slot.id}`}>{slot.time}</span>
                 {slot.note && (
-                  <span id={`${ids}-note-${slot.id}`} className="text-sm font-semibold text-text">
+                  <span id={`${ids}-note-${slot.id}`} className="text-sm font-semibold text-on-surface">
                     {slot.note}
                   </span>
                 )}
@@ -105,7 +105,7 @@ export function SlotPicker({
       {days.slice(0, DAYS_SHOWN).map(day)}
       {days.length > DAYS_SHOWN && (
         <details className="group" open={days.slice(DAYS_SHOWN).some((day) => day.slots.some((slot) => slot.id === chosen)) || undefined}>
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-semibold text-primary underline underline-offset-4 hover:text-primary-dark [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-semibold text-primary underline underline-offset-4 hover:text-primary-container [&::-webkit-details-marker]:hidden">
             <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" />
             {moreDays}
           </summary>

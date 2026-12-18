@@ -105,7 +105,7 @@ export function CartLineControls({ productId, locale, quantity, max, labels }: P
           >
             <MinusIcon className="size-5" />
           </button>
-          <span aria-live="polite" className="min-w-10 text-center text-lg font-semibold text-text tabular-nums">
+          <span aria-live="polite" className="min-w-10 text-center text-lg font-semibold text-on-surface tabular-nums">
             <span className="sr-only">{labels.quantity} </span>
             {shown}
           </span>
@@ -127,7 +127,7 @@ export function CartLineControls({ productId, locale, quantity, max, labels }: P
         name="intent"
         value="remove"
         aria-label={labels.removeName}
-        className="ml-auto inline-flex min-h-12 items-center gap-1.5 rounded-card px-2 text-primary underline-offset-4 hover:underline active:text-primary-dark"
+        className="ml-auto inline-flex min-h-12 items-center gap-1.5 rounded-md px-2 text-primary underline-offset-4 hover:underline active:text-primary-container"
       >
         <TrashIcon className="size-5 shrink-0" />
         {labels.remove}

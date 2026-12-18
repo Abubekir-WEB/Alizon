@@ -58,8 +58,8 @@ export default async function BulkPage({ searchParams }: PageProps<'/[locale]/ad
         <Link href="/admin/products" className={`${textLink} self-start`}>
           {t('product.back')}
         </Link>
-        <h1 className="text-2xl font-semibold text-primary-dark">{prices ? t('bulk.title') : t('bulk.titleStaff')}</h1>
-        <p className="text-text-muted">{prices ? t('bulk.intro') : t('bulk.introStaff')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{prices ? t('bulk.title') : t('bulk.titleStaff')}</h1>
+        <p className="text-on-surface-variant">{prices ? t('bulk.intro') : t('bulk.introStaff')}</p>
         {done && <Notice tone="done">{t('bulk.saved', { count: changed })}</Notice>}
         {problem && <Notice tone="problem">{problem === 'failed' ? t('problems.failed') : t('bulk.rowsProblem')}</Notice>}
 
@@ -81,13 +81,13 @@ export default async function BulkPage({ searchParams }: PageProps<'/[locale]/ad
           </button>
         </form>
 
-        {list && list.products.length === 0 && <p className="text-text-muted">{t('bulk.empty')}</p>}
+        {list && list.products.length === 0 && <p className="text-on-surface-variant">{t('bulk.empty')}</p>}
         {list && list.products.length > 0 && (
           <form action={bulkSaveAction} className="flex flex-col">
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="category" value={category} />
             {list.pageCount > 1 && <p className="mb-2 text-sm">{t('bulk.firstOnly', { count: list.products.length })}</p>}
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface">
+            <ul className="flex flex-col divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface">
               {list.products.map((product) => {
                 const priceError = rowProblem('price', product.id);
                 const stockError = rowProblem('stock', product.id);
@@ -95,7 +95,7 @@ export default async function BulkPage({ searchParams }: PageProps<'/[locale]/ad
                   <li key={product.id} className="flex flex-col gap-2 p-3">
                     <p>
                       <span className="font-semibold wrap-anywhere">{product.name}</span>{' '}
-                      <span className="text-sm text-text-muted">
+                      <span className="text-sm text-on-surface-variant">
                         <SizeText value={product.sizeValue} unit={product.sizeUnit} />
                         {!product.isActive && ` · ${t('products.hidden')}`}
                       </span>
@@ -134,7 +134,7 @@ export default async function BulkPage({ searchParams }: PageProps<'/[locale]/ad
                           {t('bulk.stock')}
                         </label>
                         {product.stockQuantity === null ? (
-                          <p className="flex min-h-12 items-center text-sm text-text-muted">{t('stock.notCounted')}</p>
+                          <p className="flex min-h-12 items-center text-sm text-on-surface-variant">{t('stock.notCounted')}</p>
                         ) : (
                           <>
                             <input type="hidden" name={`was_stock_${product.id}`} value={product.stockQuantity} />

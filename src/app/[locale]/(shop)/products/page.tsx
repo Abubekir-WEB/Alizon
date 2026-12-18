@@ -46,7 +46,7 @@ async function Products({ filters: filtersPromise }: { filters: Promise<Filters>
   const only = filters.cat.length === 1 ? categories.find((category) => category.slug === filters.cat[0]) : undefined;
   return (
     <>
-      <h1 className="mb-2 text-2xl font-semibold text-primary-dark wrap-anywhere">{only?.name ?? t('title')}</h1>
+      <h1 className="mb-2 text-2xl font-semibold text-primary-container wrap-anywhere">{only?.name ?? t('title')}</h1>
       <ProductBrowser items={items} filters={filters} path="/products" />
     </>
   );

@@ -48,11 +48,11 @@ export default async function CategoriesPage({ searchParams }: PageProps<'/[loca
     <>
       <AdminHeader admin={admin} path="/admin/categories" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('categories.title')}</h1>
-        <p className="text-text-muted">{t('categories.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('categories.title')}</h1>
+        <p className="text-on-surface-variant">{t('categories.intro')}</p>
         {done && <Notice tone="done">{doneText[done]}</Notice>}
 
-        <details open={form === 'new'} className="group rounded-card border border-border bg-surface px-4">
+        <details open={form === 'new'} className="group rounded-md border border-outline-variant bg-surface px-4">
           <summary className={disclosure}>
             {t('categories.add')}
             <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -62,11 +62,11 @@ export default async function CategoriesPage({ searchParams }: PageProps<'/[loca
 
         <ul className="flex flex-col gap-3">
           {categories.map((category) => (
-            <li key={category.id} className="rounded-card border border-border bg-surface p-4">
+            <li key={category.id} className="rounded-md border border-outline-variant bg-surface p-4">
               <p className="font-semibold wrap-anywhere">
                 {category.translations[locale]?.name ?? category.translations.en?.name ?? category.slug}
               </p>
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-on-surface-variant">
                 {t('categories.products', { count: category.productCount })}
                 {category.deleted
                   ? ` · ${t('products.deleted')}`
@@ -80,7 +80,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<'/[loca
                   {t('categories.seeProducts')}
                 </Link>
               )}
-              <details open={form === `edit-${category.id}`} className="group mt-2 border-t border-border">
+              <details open={form === `edit-${category.id}`} className="group mt-2 border-t border-outline-variant">
                 <summary className={disclosure}>
                   {t('categories.change')}
                   <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -228,7 +228,7 @@ async function CategoryState({ category, query, locale }: { category: AdminCateg
     </>
   );
   return (
-    <div className="flex flex-col gap-2 border-t border-border py-4">
+    <div className="flex flex-col gap-2 border-t border-outline-variant py-4">
       {stateProblem && (
         <Notice tone="problem">
           {stateProblem === 'in_use'

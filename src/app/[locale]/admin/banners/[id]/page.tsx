@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const DONE = ['created', 'saved', 'approve', 'send_back', 'override', 'archive', 'copied', 'photo', 'remove_photo'] as const;
 const ACTION_PROBLEMS = ['not_allowed', 'ended', 'no_date', 'failed'] as const;
 const PHOTO_PROBLEMS = ['image_type', 'image_too_large', 'image_missing', 'image_storage', 'failed', 'not_allowed'] as const;
-const sectionClass = 'flex flex-col gap-3 rounded-card border border-border bg-surface p-4';
+const sectionClass = 'flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4';
 const disclosure =
   'flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-primary [&::-webkit-details-marker]:hidden';
 
@@ -77,10 +77,10 @@ export default async function AdminBannerPage({ params, searchParams }: PageProp
           {t('banners.back')}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{title}</h1>
+          <h1 className="text-2xl font-semibold text-primary-container wrap-anywhere">{title}</h1>
           <BannerStatus status={banner.displayStatus} />
         </div>
-        <p className="text-sm text-text-muted">
+        <p className="text-sm text-on-surface-variant">
           {t(`banners.statusHint.${banner.displayStatus}`)}{' '}
           {banner.createdByName && t('banners.createdBy', { name: banner.createdByName })}{' '}
           {banner.approvedByName && banner.approvedAt && t('banners.approvedBy', { name: banner.approvedByName })}
@@ -113,13 +113,13 @@ export default async function AdminBannerPage({ params, searchParams }: PageProp
             {banner.status === 'draft' && (
               <form action={bannerAction} className="flex flex-col gap-2">
                 {hidden}
-                <p className="text-sm text-text-muted">{t('banners.approveHint')}</p>
+                <p className="text-sm text-on-surface-variant">{t('banners.approveHint')}</p>
                 <SubmitButton className={primaryButton} sending={t('sending')} name="do" value="approve">
                   {t('banners.approve')}
                 </SubmitButton>
               </form>
             )}
-            <details className="group border-t border-border">
+            <details className="group border-t border-outline-variant">
               <summary className={disclosure}>
                 {t('banners.sendBack')}
                 <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -132,7 +132,7 @@ export default async function AdminBannerPage({ params, searchParams }: PageProp
                 </SubmitButton>
               </form>
             </details>
-            <form action={bannerAction} className="flex flex-col gap-2 border-t border-border pt-2">
+            <form action={bannerAction} className="flex flex-col gap-2 border-t border-outline-variant pt-2">
               {hidden}
               <fieldset className="flex flex-col">
                 <legend className="mb-1 font-semibold">{t('banners.override')}</legend>
@@ -165,7 +165,7 @@ export default async function AdminBannerPage({ params, searchParams }: PageProp
           <form action={bannerAction} className={sectionClass}>
             {hidden}
             <h2 className="text-lg font-semibold">{t('banners.copy')}</h2>
-            <p className="text-sm text-text-muted">{t('banners.copyHint', { calendar: t(`banners.copyCalendar.${nextYear}`) })}</p>
+            <p className="text-sm text-on-surface-variant">{t('banners.copyHint', { calendar: t(`banners.copyCalendar.${nextYear}`) })}</p>
             <SubmitButton className={outlineButton} sending={t('sending')} name="do" value="copy">
               {t('banners.copy')}
             </SubmitButton>
@@ -201,7 +201,7 @@ async function Preview({ banner }: { banner: AdminBanner }) {
       <h2 id="preview-heading" className="text-lg font-semibold">
         {t('banners.preview')}
       </h2>
-      <p className="text-sm text-text-muted">{t('banners.previewIntro')}</p>
+      <p className="text-sm text-on-surface-variant">{t('banners.previewIntro')}</p>
       {routing.locales.map((language) => {
         const text = pickText(banner.texts, language);
         if (!text) return null;
@@ -237,8 +237,8 @@ async function PhotoSection({ banner, query, locale }: { banner: AdminBanner; qu
       <h2 id="photo-heading" className="text-lg font-semibold">
         {t('banners.photo')}
       </h2>
-      {textOnly && <p className="text-sm text-text-muted">{t('banners.photoTextOnly')}</p>}
-      {!banner.imageKey && <p className="text-sm text-text-muted">{t('banners.photoNone')}</p>}
+      {textOnly && <p className="text-sm text-on-surface-variant">{t('banners.photoTextOnly')}</p>}
+      {!banner.imageKey && <p className="text-sm text-on-surface-variant">{t('banners.photoNone')}</p>}
       {problem && (
         <Notice tone="problem">
           {problem === 'not_allowed' ? t('banners.problem.not_allowed') : t(`product.photoProblem.${problem}`, { max: maxMegabytes })}

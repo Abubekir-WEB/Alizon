@@ -68,9 +68,9 @@ export function CartView({
     return (
       <div data-tour="cart-page" className="group/cart mt-2 flex flex-col items-start gap-2">
         {reorder && <ReorderNoticeBox notice={reorder} />}
-        {undo && <div className="mb-2 w-full rounded-card border border-border bg-surface p-3">{undo}</div>}
+        {undo && <div className="mb-2 w-full rounded-md border border-outline-variant bg-surface p-3">{undo}</div>}
         <p className="text-lg">{t('empty')}</p>
-        <p className="text-text-muted">{t('emptyHint')}</p>
+        <p className="text-on-surface-variant">{t('emptyHint')}</p>
         <Link href="/" className={outlineButton}>
           {t('browse')}
         </Link>
@@ -99,10 +99,10 @@ export function CartView({
   return (
     <div data-tour="cart-page" className="group/cart">
       {reorder && <ReorderNoticeBox notice={reorder} />}
-      <p className={`mb-3 text-text-muted ${dimWhilePending}`}>{t('itemCount', { count: cart.itemCount })}</p>
-      <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">{rows}</ul>
-      <section className="mt-6 rounded-card border border-border bg-surface p-3">
-        <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('summaryTitle')}</h2>
+      <p className={`mb-3 text-on-surface-variant ${dimWhilePending}`}>{t('itemCount', { count: cart.itemCount })}</p>
+      <ul className="divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface px-3">{rows}</ul>
+      <section className="mt-6 rounded-md border border-outline-variant bg-surface p-3">
+        <h2 className="mb-2 text-xl font-semibold text-primary-container">{t('summaryTitle')}</h2>
         <div className={dimWhilePending}>
           <CartTotals
             subtotalSantim={cart.subtotalSantim}
@@ -124,13 +124,13 @@ export function CartView({
       {cart.canCheckout ? (
         <div className={`${stickyBar} flex items-center justify-between gap-3`}>
           <p className="flex flex-col">
-            <span className="text-sm text-text-muted">
+            <span className="text-sm text-on-surface-variant">
               <span className="group-has-[form[data-pending]]/cart:hidden">
                 {cart.zone ? t('total') : t('totalBeforeDelivery')}
               </span>
               <span className="hidden group-has-[form[data-pending]]/cart:inline">{t('updating')}</span>
             </span>
-            <span className={`text-lg font-semibold whitespace-nowrap text-text tabular-nums ${dimWhilePending}`}>
+            <span className={`text-lg font-semibold whitespace-nowrap text-on-surface tabular-nums ${dimWhilePending}`}>
               {formatEtb(cart.totalSantim)}
             </span>
           </p>
@@ -166,9 +166,9 @@ function CartLineItem({ line, canSave }: { line: PricedLine; canSave: boolean })
   return (
     <li className={`flex flex-col gap-2 py-3 ${dimLineWhilePending}`}>
       {/* The product link covers the picture, name and price (not the buttons); this row shows its focus ring. */}
-      <div className="relative flex items-start gap-3 rounded-card has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark">
+      <div className="relative flex items-start gap-3 rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-container">
         {/* The product's card photo (the name follows), or a stand-in picture. */}
-        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-card bg-background text-text-muted">
+        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-container-low text-on-surface-variant">
           {line.imageKey ? (
             // eslint-disable-next-line @next/next/no-img-element -- already a 320 px WebP file
             <img
@@ -185,7 +185,7 @@ function CartLineItem({ line, canSave }: { line: PricedLine; canSave: boolean })
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-text wrap-anywhere">
+          <p className="font-medium text-on-surface wrap-anywhere">
             {/* A product no longer sold has no page to open. Not prefetched: the cart's
                 first view would otherwise download every line's product page and its
                 script (DESIGN.md §8); "Go to checkout", the next step, still is. */}
@@ -202,14 +202,14 @@ function CartLineItem({ line, canSave }: { line: PricedLine; canSave: boolean })
             )}
           </p>
           {/* One fact per line: next to the picture there is no room for both on narrow phones. */}
-          <p className="text-sm text-text-muted">
+          <p className="text-sm text-on-surface-variant">
             <SizeText value={line.sizeValue} unit={line.sizeUnit} />
           </p>
-          <p className="text-sm whitespace-nowrap text-text-muted tabular-nums">
+          <p className="text-sm whitespace-nowrap text-on-surface-variant tabular-nums">
             {t('each', { price: formatEtb(line.unitPriceSantim) })}
           </p>
         </div>
-        <p className="shrink-0 font-semibold whitespace-nowrap text-text tabular-nums">
+        <p className="shrink-0 font-semibold whitespace-nowrap text-on-surface tabular-nums">
           {formatEtb(line.lineTotalSantim)}
         </p>
       </div>

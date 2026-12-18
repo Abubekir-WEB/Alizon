@@ -21,7 +21,7 @@ export function BothCalendars({ instant, locale, words }: { instant: Date; local
   return (
     <span className="flex flex-col">
       <span>{lines.gregorian}</span>
-      <span className="text-text-muted">{lines.ethiopian}</span>
+      <span className="text-on-surface-variant">{lines.ethiopian}</span>
     </span>
   );
 }
@@ -33,7 +33,7 @@ export async function BannerStatus({ status }: { status: BannerDisplayStatus }) 
     status === 'live'
       ? 'border-primary bg-primary text-white'
       : status === 'scheduled'
-        ? 'border-primary text-primary-dark'
-        : 'border-text-muted text-text';
-  return <span className={`shrink-0 rounded-card border-2 px-2 text-sm font-semibold ${style}`}>{t(status)}</span>;
+        ? 'border-primary text-primary-container'
+        : 'border-outline text-on-surface';
+  return <span className={`shrink-0 rounded-md border-2 px-2 text-sm font-semibold ${style}`}>{t(status)}</span>;
 }

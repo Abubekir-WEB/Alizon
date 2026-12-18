@@ -33,8 +33,8 @@ export default async function NewBannerPage({ searchParams }: PageProps<'/[local
         <Link href="/admin/banners" className={`${textLink} self-start`}>
           {t('banners.back')}
         </Link>
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('banners.newTitle')}</h1>
-        <p className="text-text-muted">{t('banners.newIntro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('banners.newTitle')}</h1>
+        <p className="text-on-surface-variant">{t('banners.newIntro')}</p>
         <BannerForm banner={null} categories={categories} products={products} params={await searchParams} words={words} />
       </PageMain>
     </>

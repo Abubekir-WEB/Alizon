@@ -19,9 +19,9 @@ export function OrderSummary({ cart, countdown = null }: { cart: CartView; count
   const lines = cart.lines.filter((line) => line.quantity > 0);
   const leftOut = cart.lines.length - lines.length;
   return (
-    <section className="rounded-card border border-border bg-surface p-3">
+    <section className="rounded-md border border-outline-variant bg-surface p-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-semibold text-primary-dark">{t('summaryTitle')}</h2>
+        <h2 className="text-xl font-semibold text-primary-container">{t('summaryTitle')}</h2>
         <Link href="/cart" className={textLink}>
           {t('changeCart')}
         </Link>
@@ -33,7 +33,7 @@ export function OrderSummary({ cart, countdown = null }: { cart: CartView; count
               <p className="wrap-anywhere">
                 {t('lineQuantity', { count: line.quantity, name: line.name })}
               </p>
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-on-surface-variant">
                 <SizeText value={line.sizeValue} unit={line.sizeUnit} />
                 {' · '}
                 <span className="whitespace-nowrap tabular-nums">

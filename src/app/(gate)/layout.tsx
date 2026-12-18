@@ -24,7 +24,7 @@ export default function GateLayout({ children }: LayoutProps<'/'>) {
   // English as the page language; every prompt and button carries its own.
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-background text-text antialiased">{children}</body>
+      <body className="min-h-dvh bg-surface text-on-surface antialiased">{children}</body>
     </html>
   );
 }

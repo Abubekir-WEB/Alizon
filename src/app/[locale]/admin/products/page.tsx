@@ -44,7 +44,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/[l
         <ProductsHeader admin={admin} />
       </Suspense>
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('products.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('products.title')}</h1>
         <Suspense fallback={<AdminListSkeleton />}>
           <ProductList admin={admin} searchParams={searchParams} />
         </Suspense>
@@ -102,7 +102,7 @@ async function ProductList({
         )}
       </div>
 
-      <form method="get" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+      <form method="get" className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="products-q" className="font-semibold">
             {t('products.search')}
@@ -198,9 +198,9 @@ function ProductRow({
   return (
     <Link
       href={`/admin/products/${product.id}`}
-      className="flex items-center gap-3 rounded-card border border-border bg-surface p-3 hover:border-primary active:bg-background"
+      className="flex items-center gap-3 rounded-md border border-outline-variant bg-surface p-3 hover:border-primary active:bg-surface-container-low"
     >
-      <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-card bg-background text-text-muted">
+      <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-container-low text-on-surface-variant">
         {product.imageKey ? (
           // eslint-disable-next-line @next/next/no-img-element -- already a 320 px WebP file
           <img src={imageUrl(product.imageKey, 320)} width={56} height={56} alt="" loading="lazy" className="size-full object-contain" />
@@ -209,13 +209,13 @@ function ProductRow({
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold text-text wrap-anywhere">{product.name}</span>
-        <span className="text-sm text-text-muted">
+        <span className="font-semibold text-on-surface wrap-anywhere">{product.name}</span>
+        <span className="text-sm text-on-surface-variant">
           {product.categoryName} · <SizeText value={product.sizeValue} unit={product.sizeUnit} />
         </span>
         <span className="flex flex-wrap gap-x-3 text-sm">
-          <span className="tabular-nums text-text">{formatEtb(product.priceSantim)}</span>
-          <span className={low ? 'font-semibold text-error' : 'text-text'}>{labels.stock}</span>
+          <span className="tabular-nums text-on-surface">{formatEtb(product.priceSantim)}</span>
+          <span className={low ? 'font-semibold text-error' : 'text-on-surface'}>{labels.stock}</span>
           {product.deleted ? (
             <span className="font-semibold text-error">{labels.deleted}</span>
           ) : (

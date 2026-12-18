@@ -35,7 +35,7 @@ export function attachSuggestions(input: HTMLInputElement, locale: string, navig
   const listId = `search-suggest-${++lists}`;
   const list = element(
     'div',
-    'absolute inset-x-0 top-full z-30 mt-1 max-h-[60vh] overflow-y-auto rounded-card border border-border bg-surface py-1',
+    'absolute inset-x-0 top-full z-30 mt-1 max-h-[60vh] overflow-y-auto rounded-md border border-outline-variant bg-surface py-1',
   );
   list.id = listId;
   list.setAttribute('role', 'listbox');
@@ -80,7 +80,7 @@ export function attachSuggestions(input: HTMLInputElement, locale: string, navig
   function option(href: string) {
     const link = element(
       'a',
-      'flex min-h-12 items-center gap-3 px-3 py-1 text-text hover:bg-background aria-selected:bg-background aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-primary',
+      'flex min-h-12 items-center gap-3 px-3 py-1 text-on-surface hover:bg-surface-container-low aria-selected:bg-surface-container-low aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-primary',
     );
     link.href = href;
     link.id = `${listId}-${options.length}`;
@@ -95,7 +95,7 @@ export function attachSuggestions(input: HTMLInputElement, locale: string, navig
     const node = element('div', '');
     node.setAttribute('role', 'group');
     node.setAttribute('aria-label', label);
-    const title = element('div', 'px-3 pb-1 pt-2 text-sm text-text-muted', heading);
+    const title = element('div', 'px-3 pb-1 pt-2 text-sm text-on-surface-variant', heading);
     title.setAttribute('aria-hidden', 'true');
     node.append(title);
     list.append(node);
@@ -116,12 +116,12 @@ export function attachSuggestions(input: HTMLInputElement, locale: string, navig
       for (const product of answer.products) {
         const link = option(product.href);
         if (product.image) {
-          const photo = element('img', 'size-10 shrink-0 rounded-card bg-background object-contain');
+          const photo = element('img', 'size-10 shrink-0 rounded-md bg-surface-container-low object-contain');
           Object.assign(photo, { src: product.image, alt: '', width: 40, height: 40, loading: 'lazy', decoding: 'async' });
           link.append(photo);
-        } else link.append(element('span', 'size-10 shrink-0 rounded-card bg-background'));
+        } else link.append(element('span', 'size-10 shrink-0 rounded-md bg-surface-container-low'));
         const text = element('span', 'min-w-0 flex-1');
-        text.append(element('span', 'line-clamp-2 font-semibold wrap-anywhere', product.name), element('span', 'block text-sm text-text-muted', product.size));
+        text.append(element('span', 'line-clamp-2 font-semibold wrap-anywhere', product.name), element('span', 'block text-sm text-on-surface-variant', product.size));
         link.append(text, element('span', 'shrink-0 font-semibold', product.price));
         products.append(link);
       }

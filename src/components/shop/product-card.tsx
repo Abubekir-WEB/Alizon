@@ -40,12 +40,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const locale = useLocale();
   return (
     <article
-      className={`relative flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-150 hover:border-primary has-[a:active]:border-primary-dark has-[a:active]:bg-background has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-dark ${cardRows}`}
+      className={`relative flex w-full flex-col overflow-hidden rounded-md border border-outline-variant bg-surface transition-colors duration-150 hover:border-primary has-[a:active]:border-primary-container has-[a:active]:bg-surface-container-low has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-container ${cardRows}`}
     >
       <ProductPhoto imageKey={product.imageKey} priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} />
       <div className="flex flex-1 flex-col gap-1 p-3 with-subgrid:row-span-5 with-subgrid:grid with-subgrid:grid-rows-subgrid">
         {/* wrap-anywhere: a word longer than the card breaks instead of being cut off. */}
-        <h2 className="font-medium text-text wrap-anywhere">
+        <h2 className="font-medium text-on-surface wrap-anywhere">
           {/* after:inset-0 stretches the link over the card; the card shows its focus ring. */}
           <Link
             href={`/products/${product.slug}`}
@@ -54,7 +54,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             {product.name}
           </Link>
         </h2>
-        <p className="text-sm text-text-muted">
+        <p className="text-sm text-on-surface-variant">
           <SizeText value={product.sizeValue} unit={product.sizeUnit} />
         </p>
         {/* With subgrid this wrapper steps aside (contents): the price and Add get their own rows. */}
@@ -103,7 +103,7 @@ export function ProductPhoto({ imageKey, priceSantim, oldPriceSantim, large }: P
   const photo = imageKey ? productImage(imageKey) : null;
   return (
     <div
-      className={`relative flex w-full items-center justify-center bg-background text-text-muted ${large ? 'aspect-[4/3] rounded-card' : 'aspect-square'}`}
+      className={`relative flex w-full items-center justify-center bg-surface-container-low text-on-surface-variant ${large ? 'aspect-[4/3] rounded-md' : 'aspect-square'}`}
     >
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- files are already sized WebP; no paid image optimization (plan §5)
@@ -117,13 +117,13 @@ export function ProductPhoto({ imageKey, priceSantim, oldPriceSantim, large }: P
           loading={large ? 'eager' : 'lazy'}
           fetchPriority={large ? 'high' : undefined}
           decoding="async"
-          className={`size-full object-contain ${large ? 'rounded-card' : ''}`}
+          className={`size-full object-contain ${large ? 'rounded-md' : ''}`}
         />
       ) : (
         <BasketIcon className={large ? 'size-24' : 'size-14'} />
       )}
       {savingSantim > 0 && (
-        <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-text">
+        <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-on-surface">
           {t('save', { amount: formatEtb(savingSantim) })}
         </span>
       )}

@@ -14,7 +14,7 @@ export function CartLink() {
     <Link
       href="/cart"
       data-tour="cart"
-      className="flex min-h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-card px-2 text-sm leading-tight text-text hover:bg-background active:bg-background"
+      className="flex min-h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-md px-2 text-sm leading-tight text-on-surface hover:bg-surface-container-low active:bg-surface-container-low"
     >
       <span className="relative">
         <CartIcon className="size-6 text-primary" />

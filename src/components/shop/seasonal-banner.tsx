@@ -14,8 +14,8 @@ import { productImage } from '@/lib/image-url';
 const THEMES: Record<BannerTheme, string> = {
   coffee: 'bg-coffee text-white [--tibeb-a:var(--color-teff)] [--tibeb-b:var(--color-coffee)]',
   indigo: 'bg-indigo text-white [--tibeb-a:var(--color-sky)] [--tibeb-b:var(--color-indigo)]',
-  teff: 'bg-teff text-text [--tibeb-a:var(--color-coffee)] [--tibeb-b:var(--color-teff)]',
-  sky: 'bg-sky text-text [--tibeb-a:var(--color-indigo)] [--tibeb-b:var(--color-sky)]',
+  teff: 'bg-teff text-on-surface [--tibeb-a:var(--color-coffee)] [--tibeb-b:var(--color-teff)]',
+  sky: 'bg-sky text-on-surface [--tibeb-a:var(--color-indigo)] [--tibeb-b:var(--color-sky)]',
 };
 
 /** The focus ring in the banner's text color (the shop's green ring would vanish on coffee or indigo). */
@@ -41,7 +41,7 @@ export function SeasonalBanner({ id, placement, theme, text, href, imageKey, del
 
   if (placement === 'cart' || placement === 'checkout_side') {
     return (
-      <section aria-labelledby={titleId} lang={text.lang} className={`flex overflow-hidden rounded-card ${THEMES[theme]}`}>
+      <section aria-labelledby={titleId} lang={text.lang} className={`flex overflow-hidden rounded-md ${THEMES[theme]}`}>
         <div aria-hidden="true" className="tibeb w-3 shrink-0" />
         <div className="flex min-w-0 flex-col px-3 py-2">
           <Heading id={titleId} className="font-semibold wrap-anywhere">
@@ -60,7 +60,7 @@ export function SeasonalBanner({ id, placement, theme, text, href, imageKey, del
 
   const photo = imageKey ? productImage(imageKey) : null;
   return (
-    <section aria-labelledby={titleId} lang={text.lang} className={`flex overflow-hidden rounded-card ${THEMES[theme]}`}>
+    <section aria-labelledby={titleId} lang={text.lang} className={`flex overflow-hidden rounded-md ${THEMES[theme]}`}>
       <div aria-hidden="true" className="tibeb w-3 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
         <div className="flex items-start gap-3">
@@ -81,14 +81,14 @@ export function SeasonalBanner({ id, placement, theme, text, href, imageKey, del
               loading="lazy"
               decoding="async"
               alt={text.imageAlt ?? ''}
-              className="aspect-4/3 w-28 shrink-0 rounded-card object-cover md:w-56"
+              className="aspect-4/3 w-28 shrink-0 rounded-md object-cover md:w-56"
             />
           )}
         </div>
         {link && (
           <Link
             href={link.href}
-            className={`inline-flex min-h-12 items-center justify-center rounded-card border-2 border-current px-4 font-semibold md:self-start ${ring}`}
+            className={`inline-flex min-h-12 items-center justify-center rounded-md border-2 border-current px-4 font-semibold md:self-start ${ring}`}
           >
             {link.label}
           </Link>

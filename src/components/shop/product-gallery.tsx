@@ -23,13 +23,13 @@ export function ProductGallery({ product }: { product: ProductDetails }) {
   const keys = [product.imageKey, ...product.extraImageKeys];
   return (
     <div className="min-w-0">
-      <ul aria-label={t('photos')} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card">
+      <ul aria-label={t('photos')} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-md">
         {keys.map((key, index) => (
           <li key={key} id={`photo-${index + 1}`} className="w-full shrink-0 snap-center">
             {index === 0 ? (
               main
             ) : (
-              <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card bg-background">
+              <div className="flex aspect-[4/3] w-full items-center justify-center rounded-md bg-surface-container-low">
                 {/* eslint-disable-next-line @next/next/no-img-element -- files are already sized WebP */}
                 <img
                   {...productImage(key)}
@@ -39,7 +39,7 @@ export function ProductGallery({ product }: { product: ProductDetails }) {
                   alt={t('photoNumber', { name: product.name, number: index + 1, total: keys.length })}
                   loading="lazy"
                   decoding="async"
-                  className="size-full rounded-card object-contain"
+                  className="size-full rounded-md object-contain"
                 />
               </div>
             )}
@@ -51,7 +51,7 @@ export function ProductGallery({ product }: { product: ProductDetails }) {
           <li key={key} className="shrink-0">
             <a
               href={`#photo-${index + 1}`}
-              className="flex size-16 items-center justify-center overflow-hidden rounded-card border border-border bg-background hover:border-primary focus-visible:outline-2 focus-visible:outline-primary-dark"
+              className="flex size-16 items-center justify-center overflow-hidden rounded-md border border-outline-variant bg-surface-container-low hover:border-primary focus-visible:outline-2 focus-visible:outline-primary-container"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- the small (320 px) WebP file */}
               <img

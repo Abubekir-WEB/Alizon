@@ -29,7 +29,7 @@ const PAGES = [
 ] as const satisfies readonly { href: string; label: string; permission: Permission }[];
 
 const menuItem =
-  'flex min-h-12 w-full items-center px-4 text-left text-text hover:bg-background active:bg-background aria-[current=page]:font-semibold aria-[current=page]:text-primary';
+  'flex min-h-12 w-full items-center px-4 text-left text-on-surface hover:bg-surface-container-low active:bg-surface-container-low aria-[current=page]:font-semibold aria-[current=page]:text-primary';
 
 /**
  * The header on every signed-in admin page: the menu (only the pages this
@@ -50,21 +50,21 @@ export async function AdminHeader({ admin, path }: { admin: Admin; path: string 
   const testMode = chapaTestModeActive();
 
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="border-b border-outline-variant bg-surface">
       {testMode && (
-        <p role="note" className="border-b-2 border-accent bg-background px-4 py-2 text-center text-sm font-semibold text-text">
+        <p role="note" className="border-b-2 border-accent bg-surface-container-low px-4 py-2 text-center text-sm font-semibold text-on-surface">
           {t('testMode')}
         </p>
       )}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-card focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary"
       >
         {header('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-2 px-4">
         <details data-dismiss className="group relative">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-card pr-2 font-semibold text-primary hover:bg-background active:bg-background [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-md pr-2 font-semibold text-primary hover:bg-surface-container-low active:bg-surface-container-low [&::-webkit-details-marker]:hidden">
             <span translate="no" className="text-xl">
               Alizon
             </span>
@@ -73,7 +73,7 @@ export async function AdminHeader({ admin, path }: { admin: Admin; path: string 
           </summary>
           <nav
             aria-label={t('nav.label')}
-            className="absolute left-0 z-20 mt-1 min-w-60 rounded-card border border-border bg-surface py-1 shadow-raised"
+            className="absolute left-0 z-20 mt-1 min-w-60 rounded-md border border-outline-variant bg-surface py-1 shadow-md"
           >
             <ul>
               {pages.map((page) => (
@@ -88,7 +88,7 @@ export async function AdminHeader({ admin, path }: { admin: Admin; path: string 
                   {t('nav.shop')}
                 </Link>
               </li>
-              <li className="border-t border-border">
+              <li className="border-t border-outline-variant">
                 <form action={logoutAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <SubmitButton className={menuItem} sending={t('sending')}>
@@ -100,7 +100,7 @@ export async function AdminHeader({ admin, path }: { admin: Admin; path: string 
           </nav>
         </details>
         <LanguageMenu href={path} />
-        <p className="w-full pb-2 text-sm text-text-muted">
+        <p className="w-full pb-2 text-sm text-on-surface-variant">
           {t('signedInAs', { name: admin.name, role: t(`roles.${admin.role}`) })}
         </p>
       </div>

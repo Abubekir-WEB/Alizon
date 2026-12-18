@@ -30,7 +30,7 @@ export function CalendarLines({
   }, [inputId, locale, words]);
   if (!lines) return null;
   return (
-    <p id={`${inputId}-calendars`} aria-live="polite" className="flex flex-col text-sm text-text-muted">
+    <p id={`${inputId}-calendars`} aria-live="polite" className="flex flex-col text-sm text-on-surface-variant">
       <span>{lines.gregorian}</span>
       <span>{lines.ethiopian}</span>
     </p>

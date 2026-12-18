@@ -58,11 +58,11 @@ function Feedback({ state }: { state: AddToCartState }) {
       {state.message && (
         <span className="flex items-start gap-1.5">
           {ok ? (
-            <CheckIcon className="mt-0.5 size-4 shrink-0 text-success" />
+            <CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
           ) : (
             <AlertIcon className="mt-0.5 size-4 shrink-0 text-error" />
           )}
-          <span className={ok || state.status === 'limited' ? 'text-text' : 'text-error'}>{state.message}</span>
+          <span className={ok || state.status === 'limited' ? 'text-on-surface' : 'text-error'}>{state.message}</span>
         </span>
       )}
     </p>
@@ -167,7 +167,7 @@ export function AddToCartBar({
             onChange={(event: ChangeEvent<HTMLInputElement>) => setQuantity(event.target.value.slice(0, 2))}
             onBlur={() => setQuantity(String(current))}
             aria-label={labels.quantity}
-            className="h-12 w-14 rounded-card border border-text-muted bg-surface text-center font-semibold text-text tabular-nums"
+            className="h-12 w-14 rounded-md border border-outline bg-surface text-center font-semibold text-on-surface tabular-nums"
           />
           <button
             type="button"

@@ -239,7 +239,7 @@ export async function ProductForm({
           {t('product.stockCounted')}
         </label>
         {counted ? (
-          <p className="text-sm text-text-muted">{t('product.stockElsewhere', { count: product.stockQuantity ?? 0 })}</p>
+          <p className="text-sm text-on-surface-variant">{t('product.stockElsewhere', { count: product.stockQuantity ?? 0 })}</p>
         ) : (
           <Field
             id="product-stock"

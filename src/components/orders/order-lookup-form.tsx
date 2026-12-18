@@ -71,10 +71,10 @@ export function OrderLookupForm({
     const error = state.fieldErrors[name];
     return (
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="font-semibold text-text">
+        <label htmlFor={id} className="font-semibold text-on-surface">
           {labels[name].label}
         </label>
-        <p id={`${id}-hint`} className="text-sm text-text-muted">
+        <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
           {labels[name].hint}
         </p>
         <input
@@ -117,7 +117,7 @@ export function OrderLookupForm({
         <p
           ref={noticeRef}
           tabIndex={-1}
-          className="flex items-start gap-2 rounded-card border-2 border-error bg-surface p-3 font-semibold"
+          className="flex items-start gap-2 rounded-md border-2 border-error bg-surface p-3 font-semibold"
         >
           <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />
           {state.notice}
@@ -136,7 +136,7 @@ export function OrderLookupForm({
           />
           <span className="font-semibold">{labels.history.label}</span>
         </label>
-        <p id={`${ids}-history-hint`} className="text-sm text-text-muted">
+        <p id={`${ids}-history-hint`} className="text-sm text-on-surface-variant">
           {labels.history.hint}
         </p>
       </div>

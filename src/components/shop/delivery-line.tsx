@@ -6,7 +6,7 @@ import { DELIVERY_ZONE_COOKIE } from '@/lib/cart-cookie';
 import { dateNames } from '@/lib/ethiopian-clock';
 import { getCachedNextDelivery } from '@/server/delivery-cache';
 
-const line = 'min-h-6 text-sm text-text-muted';
+const line = 'min-h-6 text-sm text-on-surface-variant';
 
 /** Keeps the header's height while the line loads. */
 export function DeliveryLineSkeleton() {

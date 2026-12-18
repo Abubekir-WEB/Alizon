@@ -47,11 +47,11 @@ export function CartTotals({ subtotalSantim, deliveryFeeSantim, totalSantim, del
                     fee: formatEtbInText(delivery.fromSantim),
                   })}
             </dd>
-            {delivery.showNote && <dd className="basis-full text-sm text-text-muted">{t('deliveryNote')}</dd>}
+            {delivery.showNote && <dd className="basis-full text-sm text-on-surface-variant">{t('deliveryNote')}</dd>}
           </>
         )}
       </div>
-      <div className={`${row} mt-1 border-t border-border pt-2 text-lg font-semibold`}>
+      <div className={`${row} mt-1 border-t border-outline-variant pt-2 text-lg font-semibold`}>
         <dt>{areaChosen ? t('total') : t('totalBeforeDelivery')}</dt>
         <dd className={amount}>{formatEtb(totalSantim)}</dd>
       </div>

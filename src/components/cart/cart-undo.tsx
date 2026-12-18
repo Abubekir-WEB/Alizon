@@ -59,7 +59,7 @@ export function CartUndo({ productId, locale, labels }: Props) {
     >
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="locale" value={locale} />
-      <p id={textId} className="min-w-0 flex-1 basis-40 text-text wrap-anywhere">
+      <p id={textId} className="min-w-0 flex-1 basis-40 text-on-surface wrap-anywhere">
         {labels.removed}
       </p>
       <button

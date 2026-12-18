@@ -15,7 +15,7 @@ import { getDashboard } from '@/server/admin/dashboard';
 import { can } from '@/server/admin/permissions';
 
 const tileLink = `${textLink} self-start`;
-const listLink = 'inline-flex min-h-12 items-center text-primary underline underline-offset-4 hover:text-primary-dark';
+const listLink = 'inline-flex min-h-12 items-center text-primary underline underline-offset-4 hover:text-primary-container';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Admin');
@@ -40,7 +40,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<'/[
     <>
       <AdminHeader admin={admin} path="/admin" />
       <PageMain className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('dashboard.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('dashboard.title')}</h1>
         {denied && <Notice tone="problem">{t('dashboard.denied')}</Notice>}
         <p>{t('dashboard.welcome', { name: admin.name })}</p>
 
@@ -80,14 +80,14 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<'/[
           />
         </ul>
 
-        <section aria-labelledby="busy-heading" className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+        <section aria-labelledby="busy-heading" className="flex flex-col gap-2 rounded-md border border-outline-variant bg-surface p-4">
           <h2 id="busy-heading" className="text-lg font-semibold">
             {t('dashboard.busy')}
           </h2>
           {board.busySlots.length === 0 ? (
-            <p className="text-text-muted">{t('dashboard.busyNone')}</p>
+            <p className="text-on-surface-variant">{t('dashboard.busyNone')}</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border">
+            <ul className="flex flex-col divide-y divide-outline-variant">
               {board.busySlots.map((slot) => {
                 const text = (
                   <>
@@ -119,10 +119,10 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<'/[
 
 function Tile({ label, value, detail, link }: { label: string; value: number; detail?: string; link: ReactNode }) {
   return (
-    <li className="flex flex-col gap-1 rounded-card border border-border bg-surface p-4">
+    <li className="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface p-4">
       <span className="font-semibold">{label}</span>
-      <span className="text-3xl font-semibold text-primary-dark tabular-nums">{value}</span>
-      {detail && <span className="text-sm text-text-muted">{detail}</span>}
+      <span className="text-3xl font-semibold text-primary-container tabular-nums">{value}</span>
+      {detail && <span className="text-sm text-on-surface-variant">{detail}</span>}
       {link}
     </li>
   );

@@ -58,7 +58,7 @@ async function CategoryContent({ params }: Pick<Props, 'params'>) {
   return (
     <>
       <Breadcrumbs items={[]} />
-      <h1 className="mb-2 text-2xl font-semibold text-primary-dark wrap-anywhere">{category.name}</h1>
+      <h1 className="mb-2 text-2xl font-semibold text-primary-container wrap-anywhere">{category.name}</h1>
       {/* No delivery line: this page is fully static (it would read the area cookie). */}
       <ShopBanner placement="category_top" deliveryLine={false} className="mb-4" />
       {category.products.length > 0 ? (

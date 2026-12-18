@@ -19,10 +19,10 @@ export default async function PrivacyPage() {
     <>
       <ShopHeader path="/privacy" />
       <PageMain className="mx-auto max-w-xl px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
-        <p className="mb-6 mt-2 text-text-muted">{t('intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('title')}</h1>
+        <p className="mb-6 mt-2 text-on-surface-variant">{t('intro')}</p>
         <section id="keep" aria-labelledby="keep-heading" className="mb-6 flex scroll-mt-4 flex-col gap-3">
-          <h2 id="keep-heading" className="text-xl font-semibold text-primary-dark">
+          <h2 id="keep-heading" className="text-xl font-semibold text-primary-container">
             {t('keepTitle')}
           </h2>
           <p>{t('keepSearch')}</p>
@@ -31,7 +31,7 @@ export default async function PrivacyPage() {
           <p>{t('keepReorder')}</p>
         </section>
         <section id="voice" aria-labelledby="voice-heading" className="flex scroll-mt-4 flex-col gap-3">
-          <h2 id="voice-heading" className="text-xl font-semibold text-primary-dark">
+          <h2 id="voice-heading" className="text-xl font-semibold text-primary-container">
             {t('voiceTitle')}
           </h2>
           <p>{t('voiceGoogle')}</p>

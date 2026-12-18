@@ -72,11 +72,11 @@ export function SavedSection({ saved }: { saved: SavedLine[] }) {
   if (saved.length === 0) return null;
   return (
     <section aria-labelledby="saved-title" className="mt-6">
-      <h2 id="saved-title" className="text-xl font-semibold text-primary-dark">
+      <h2 id="saved-title" className="text-xl font-semibold text-primary-container">
         {t('savedTitle')}
       </h2>
-      <p className="mb-2 text-sm text-text-muted">{t('savedHint')}</p>
-      <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">
+      <p className="mb-2 text-sm text-on-surface-variant">{t('savedHint')}</p>
+      <ul className="divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface px-3">
         {saved.map((line) => (
           <li key={line.productId} className="flex flex-col gap-1 py-3">
             <p className="font-medium wrap-anywhere">
@@ -92,7 +92,7 @@ export function SavedSection({ saved }: { saved: SavedLine[] }) {
                 </Link>
               )}
             </p>
-            <p className="text-sm text-text-muted">
+            <p className="text-sm text-on-surface-variant">
               <SizeText value={line.sizeValue} unit={line.sizeUnit} /> ·{' '}
               <span className="whitespace-nowrap tabular-nums">
                 {t('each', { price: formatEtb(line.unitPriceSantim) })}
@@ -146,7 +146,7 @@ export function ProgressBar({ value, max, labelId }: { value: number; max: numbe
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      className="mt-1 h-2 w-full overflow-hidden rounded-full bg-border"
+      className="mt-1 h-2 w-full overflow-hidden rounded-full bg-outline-variant"
     >
       <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
     </div>
@@ -190,7 +190,7 @@ export async function OrderCountdownText({ countdown }: { countdown: OrderCountd
   const hours = Math.floor(countdown.minutes / 60);
   const minutes = countdown.minutes % 60;
   return (
-    <p className="mt-3 text-sm text-text-muted">
+    <p className="mt-3 text-sm text-on-surface-variant">
       {hours > 0 ? t('orderWithinHours', { hours, minutes, time }) : t('orderWithinMinutes', { minutes, time })}
     </p>
   );
@@ -213,7 +213,7 @@ export function ReorderNoticeBox({ notice }: { notice: ReorderNotice }) {
       </div>
     );
   return (
-    <section role="status" className="mb-4 rounded-card border-2 border-primary bg-surface p-3">
+    <section role="status" className="mb-4 rounded-md border-2 border-primary bg-surface p-3">
       <p className="flex items-start gap-1.5 font-semibold">
         <CheckIcon className="mt-0.5 size-5 shrink-0 text-primary" />
         {notice.orderNumber
@@ -252,10 +252,10 @@ export function BuyAgainSection({ products }: { products: ProductCard[] }) {
   if (products.length === 0) return null;
   return (
     <section aria-labelledby="buy-again-title" className="mt-6 mb-8">
-      <h2 id="buy-again-title" className="mb-2 text-xl font-semibold text-primary-dark">
+      <h2 id="buy-again-title" className="mb-2 text-xl font-semibold text-primary-container">
         {t('title')}
       </h2>
-      <ul className="divide-y divide-border rounded-card border border-border bg-surface px-3">
+      <ul className="divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface px-3">
         {products.map((product) => (
           <li key={product.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
             <div className="min-w-0">
@@ -266,7 +266,7 @@ export function BuyAgainSection({ products }: { products: ProductCard[] }) {
               >
                 {product.name}
               </Link>
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-on-surface-variant">
                 <SizeText value={product.sizeValue} unit={product.sizeUnit} /> ·{' '}
                 <span className="whitespace-nowrap tabular-nums">{formatEtb(product.priceSantim)}</span>
               </p>

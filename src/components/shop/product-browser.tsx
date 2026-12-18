@@ -28,7 +28,7 @@ type Props = {
   fixed?: Record<string, string>;
 };
 
-const panel = 'mt-2 w-full rounded-card border border-border bg-surface p-3';
+const panel = 'mt-2 w-full rounded-md border border-outline-variant bg-surface p-3';
 const choice = 'flex min-h-12 items-center gap-3';
 const box = 'size-6 shrink-0 accent-primary';
 
@@ -118,7 +118,7 @@ export async function ProductBrowser({ items, filters, path, fixed = {} }: Props
   return (
     <>
       <div data-tour="filters" className="mb-3 flex flex-wrap items-center gap-2">
-        <p className="me-auto text-text-muted" role="status">
+        <p className="me-auto text-on-surface-variant" role="status">
           {t('count', { count: result.total })}
         </p>
         <details className="group open:w-full">
@@ -131,7 +131,7 @@ export async function ProductBrowser({ items, filters, path, fixed = {} }: Props
                 <Link
                   href={href({ ...filters, sort, show: PAGE_SIZE })}
                   aria-current={filters.sort === sort ? 'true' : undefined}
-                  className="flex min-h-12 items-center gap-2 text-primary underline-offset-4 hover:underline aria-[current]:font-semibold aria-[current]:text-text"
+                  className="flex min-h-12 items-center gap-2 text-primary underline-offset-4 hover:underline aria-[current]:font-semibold aria-[current]:text-on-surface"
                 >
                   <CheckIcon className={`size-5 shrink-0 ${filters.sort === sort ? '' : 'invisible'}`} />
                   {sortName(sort)}
@@ -213,7 +213,7 @@ export async function ProductBrowser({ items, filters, path, fixed = {} }: Props
               <Link
                 href={chip.href}
                 aria-label={t('remove', { name: chip.label })}
-                className="inline-flex min-h-12 items-center gap-2 rounded-card border border-primary bg-surface px-3 text-primary hover:bg-background active:text-primary-dark"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md border border-primary bg-surface px-3 text-primary hover:bg-surface-container-low active:text-primary-container"
               >
                 <span className="wrap-anywhere">{chip.label}</span>
                 <CloseIcon className="size-5 shrink-0" />
@@ -236,7 +236,7 @@ export async function ProductBrowser({ items, filters, path, fixed = {} }: Props
 
       {result.total > result.shown.length && (
         <div className="mt-6 flex flex-col items-center gap-1">
-          <p className="text-text-muted">{t('shownOf', { shown: result.shown.length, total: result.total })}</p>
+          <p className="text-on-surface-variant">{t('shownOf', { shown: result.shown.length, total: result.total })}</p>
           <Link href={href({ ...filters, show: filters.show + PAGE_SIZE })} scroll={false} className={outlineButton}>
             {t('showMore')}
           </Link>

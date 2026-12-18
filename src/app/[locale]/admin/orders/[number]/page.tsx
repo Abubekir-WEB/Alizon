@@ -53,7 +53,7 @@ const DONE = [
 ] as const;
 const CHECKED = ['paid', 'pending', 'failed', 'review', 'error'] as const;
 
-const sectionClass = 'flex flex-col gap-2 rounded-card border border-border bg-surface p-4';
+const sectionClass = 'flex flex-col gap-2 rounded-md border border-outline-variant bg-surface p-4';
 const disclosure =
   'flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-primary [&::-webkit-details-marker]:hidden';
 
@@ -125,12 +125,12 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
           {t('order.back')}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-primary-dark">
+          <h1 className="text-2xl font-semibold text-primary-container">
             {t('orders.number', { number: formatOrderNumber(order.number) })}
           </h1>
           <StatusBadge status={order.status} />
         </div>
-        <p className="text-text-muted">{t('orders.placed', { time: moment(order.placedAt) })}</p>
+        <p className="text-on-surface-variant">{t('orders.placed', { time: moment(order.placedAt) })}</p>
 
         {done && (
           <Notice tone="done">
@@ -207,22 +207,22 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
             {t('order.call', { phone: formatEthiopianMobile(order.customerPhone) })}
           </a>
           <dl className="grid gap-1">
-            <dt className="text-sm text-text-muted">{t('order.address')}</dt>
+            <dt className="text-sm text-on-surface-variant">{t('order.address')}</dt>
             <dd>{order.deliveryAddress}</dd>
-            <dt className="text-sm text-text-muted">{t('order.landmark')}</dt>
+            <dt className="text-sm text-on-surface-variant">{t('order.landmark')}</dt>
             <dd>{order.deliveryLandmark}</dd>
             {order.notes && (
               <>
-                <dt className="text-sm text-text-muted">{t('order.notes')}</dt>
+                <dt className="text-sm text-on-surface-variant">{t('order.notes')}</dt>
                 <dd className="whitespace-pre-line">{order.notes}</dd>
               </>
             )}
           </dl>
-          <p className="text-sm text-text-muted">{t('order.language', { language: languages(order.locale) })}</p>
+          <p className="text-sm text-on-surface-variant">{t('order.language', { language: languages(order.locale) })}</p>
           {order.usuallyBuys.length > 0 && (
             <div>
               <h3 className="font-semibold">{t('order.usuallyBuys')}</h3>
-              <p className="text-sm text-text-muted">{t('order.usuallyBuysHint')}</p>
+              <p className="text-sm text-on-surface-variant">{t('order.usuallyBuysHint')}</p>
               <ul className="list-disc ps-5">
                 {order.usuallyBuys.map((product) => (
                   <li key={product.productId}>
@@ -253,7 +253,7 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
               <p>
                 {t('order.paidWith', { amount: formatEtb(order.payment.amountSantim), reference: order.payment.bankReference })}
               </p>
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-on-surface-variant">
                 {t('order.confirmedBy', { name: order.payment.confirmedBy, time: moment(order.payment.confirmedAt) })}
               </p>
               {order.payment.note && <p className="whitespace-pre-line text-sm">{order.payment.note}</p>}
@@ -264,7 +264,7 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
             <>
               <p>{t('order.notPaid')}</p>
               {(order.status === 'pending_payment' || order.status === 'awaiting_delivery_payment') && order.expiresAt && (
-                <p className="text-sm text-text-muted">{t('order.payBy', { time: moment(order.expiresAt) })}</p>
+                <p className="text-sm text-on-surface-variant">{t('order.payBy', { time: moment(order.expiresAt) })}</p>
               )}
             </>
           )}
@@ -281,9 +281,9 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
           </h2>
           <ol className="flex flex-col gap-2">
             {order.history.map((entry, index) => (
-              <li key={`${entry.at}-${index}`} className="border-l-2 border-border pl-3">
+              <li key={`${entry.at}-${index}`} className="border-l-2 border-outline-variant pl-3">
                 <p>{historyLines[index]}</p>
-                <p className="text-sm text-text-muted">{moment(entry.at)}</p>
+                <p className="text-sm text-on-surface-variant">{moment(entry.at)}</p>
               </li>
             ))}
           </ol>
@@ -310,7 +310,7 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
                 <label htmlFor="cancel-reason" className="font-semibold">
                   {t('order.reason')}
                 </label>
-                <p id="cancel-reason-hint" className="text-sm text-text-muted">
+                <p id="cancel-reason-hint" className="text-sm text-on-surface-variant">
                   {t('order.reasonHint')}
                 </p>
                 {reasonError && (
@@ -347,17 +347,17 @@ async function ItemsSection({ order }: { order: AdminOrder }) {
       <h2 id="items" className="text-lg font-semibold">
         {t('order.items')}
       </h2>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col divide-y divide-outline-variant">
         {order.items.map((item) => (
           <li key={item.productId} className="flex items-start justify-between gap-3 py-2">
             <div>
               <p className="font-semibold">
                 <span className="tabular-nums">{t('order.quantity', { quantity: item.quantity })}</span> {item.name}
               </p>
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-on-surface-variant">
                 <SizeText value={item.sizeValue} unit={item.sizeUnit} /> · {formatEtb(item.unitPriceSantim)}
               </p>
-              <p className={`text-sm ${item.replaceIfOut ? 'font-semibold' : 'text-text-muted'}`}>
+              <p className={`text-sm ${item.replaceIfOut ? 'font-semibold' : 'text-on-surface-variant'}`}>
                 {item.replaceIfOut ? t('order.replaceIfOut') : t('order.refundIfOut')}
               </p>
             </div>
@@ -365,7 +365,7 @@ async function ItemsSection({ order }: { order: AdminOrder }) {
           </li>
         ))}
       </ul>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-border pt-2">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-outline-variant pt-2">
         <dt>{t('order.subtotal')}</dt>
         <dd className="text-right tabular-nums">{formatEtb(order.subtotalSantim)}</dd>
         <dt>{t('order.fee')}</dt>

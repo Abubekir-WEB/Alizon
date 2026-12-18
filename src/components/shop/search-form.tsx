@@ -25,12 +25,12 @@ export function SearchForm({ defaultValue }: { defaultValue?: string }) {
         enterKeyHint="search"
         autoComplete="off"
         maxLength={100}
-        className="min-h-12 min-w-0 flex-1 rounded-card border border-text-muted bg-surface px-3 text-text placeholder:text-text-muted"
+        className="min-h-12 min-w-0 flex-1 rounded-md border border-outline bg-surface px-3 text-on-surface placeholder:text-on-surface-variant"
       />
       {/* Outline style: the one filled button per screen is kept for the main action. */}
       <button
         type="submit"
-        className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-card border-2 border-primary bg-surface px-3 font-semibold text-primary hover:bg-background active:border-primary-dark active:text-primary-dark"
+        className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md border-2 border-primary bg-surface px-3 font-semibold text-primary hover:bg-surface-container-low active:border-primary-container active:text-primary-container"
       >
         <SearchIcon className="size-5 shrink-0" />
         {t('searchButton')}

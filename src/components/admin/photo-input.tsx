@@ -47,7 +47,7 @@ export function PhotoInput({ id, label, hint, shrinking }: { id: string; label: 
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>
-      <p id={`${id}-hint`} className="text-sm text-text-muted">
+      <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
         {hint}
       </p>
       <input
@@ -58,7 +58,7 @@ export function PhotoInput({ id, label, hint, shrinking }: { id: string; label: 
         required
         aria-describedby={`${id}-hint`}
         onChange={shrink}
-        className="min-h-12 w-full rounded-card border border-text-muted bg-surface px-3 py-2 file:me-3 file:min-h-10 file:rounded-card file:border-0 file:bg-background file:px-3 file:font-semibold file:text-primary"
+        className="min-h-12 w-full rounded-md border border-outline bg-surface px-3 py-2 file:me-3 file:min-h-10 file:rounded-md file:border-0 file:bg-surface-container-low file:px-3 file:font-semibold file:text-primary"
       />
       {busy && (
         <p role="status" className="text-sm">

@@ -345,7 +345,7 @@ export function VoiceWidget({ locale, onClose }: VoiceWidgetProps) {
   return (
     <Sheet locale={locale}>
       <div className="flex items-start justify-between gap-2">
-        <h2 id="voice-title" className="text-xl font-semibold text-primary-dark">
+        <h2 id="voice-title" className="text-xl font-semibold text-primary-container">
           {labels.title}
         </h2>
         <button type="button" onClick={close} className={outlineButton}>
@@ -363,7 +363,7 @@ export function VoiceWidget({ locale, onClose }: VoiceWidgetProps) {
       {turns.length > 0 && (
         <ol ref={captions} aria-live="polite" className="flex min-h-0 flex-col gap-2 overflow-y-auto">
           {turns.map((turn, index) => (
-            <li key={index} className={turn.role === 'shopper' ? 'self-end rounded-card bg-background px-3 py-2' : 'px-1'}>
+            <li key={index} className={turn.role === 'shopper' ? 'self-end rounded-md bg-surface-container-low px-3 py-2' : 'px-1'}>
               <span className="font-semibold">{turn.role === 'shopper' ? labels.you : labels.helper}: </span>
               {turn.text}
             </li>
@@ -379,7 +379,7 @@ export function VoiceWidget({ locale, onClose }: VoiceWidgetProps) {
       )}
 
       {confirm && (
-        <div className="flex flex-col gap-2 rounded-card border-2 border-primary p-3">
+        <div className="flex flex-col gap-2 rounded-md border-2 border-primary p-3">
           <p className="font-semibold">{confirm.summary}</p>
           <div className="flex gap-2">
             <button type="button" disabled={busy} onClick={() => ask({ confirm: { token: confirm.token, answer: 'yes' } }, labels.yes)} className={`${primaryButton} flex-1`}>
@@ -393,7 +393,7 @@ export function VoiceWidget({ locale, onClose }: VoiceWidgetProps) {
       )}
 
       {(error || off) && (
-        <div role="alert" className="flex flex-col items-start gap-2 rounded-card border-2 border-error p-3">
+        <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-error p-3">
           <p>{error ?? offText}</p>
           {off && (
             <Link href={`/${locale}/search`} className={outlineButton}>
@@ -482,7 +482,7 @@ export function VoiceWidget({ locale, onClose }: VoiceWidgetProps) {
 function Sheet({ locale, children }: { locale: string; children: ReactNode }) {
   return (
     <div role="dialog" aria-modal="false" aria-labelledby="voice-title" lang={locale} className="fixed inset-x-0 bottom-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-h-[85dvh] max-w-xl flex-col gap-3 overflow-y-auto rounded-card border border-border bg-surface p-4 shadow-raised">
+      <div className="mx-auto flex max-h-[85dvh] max-w-xl flex-col gap-3 overflow-y-auto rounded-md border border-outline-variant bg-surface p-4 shadow-md">
         {children}
       </div>
     </div>
@@ -511,7 +511,7 @@ function PanelView({
                 <span>
                   {product.name} · {product.size}
                 </span>
-                <span className="font-normal text-text">{product.inStock ? product.price : labels.outOfStock}</span>
+                <span className="font-normal text-on-surface">{product.inStock ? product.price : labels.outOfStock}</span>
               </Link>
             </li>
           ))}

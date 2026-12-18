@@ -40,10 +40,10 @@ export function ShopHeader({ path, searchQuery, deliveryLine = true, prefetchHom
   const t = useTranslations('Header');
 
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="border-b border-outline-variant bg-surface">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-card focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary"
       >
         {t('skipToContent')}
       </a>
@@ -54,7 +54,7 @@ export function ShopHeader({ path, searchQuery, deliveryLine = true, prefetchHom
           prefetch={prefetchHome ? undefined : false}
           aria-label={t('home')}
           translate="no"
-          className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary hover:text-primary-dark active:text-primary-dark"
+          className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary hover:text-primary-container active:text-primary-container"
         >
           Alizon
         </Link>

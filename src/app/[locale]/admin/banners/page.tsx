@@ -38,8 +38,8 @@ export default async function AdminBannersPage({ searchParams }: PageProps<'/[lo
     <>
       <AdminHeader admin={admin} path="/admin/banners" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('banners.title')}</h1>
-        <p className="text-text-muted">{t('banners.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('banners.title')}</h1>
+        <p className="text-on-surface-variant">{t('banners.intro')}</p>
         {queryCode(query, 'problem', ['not_found']) && <Notice tone="problem">{t('banners.notFound')}</Notice>}
         <Link href="/admin/banners/new" className={`${primaryButton} self-start`}>
           {t('banners.add')}
@@ -62,7 +62,7 @@ export default async function AdminBannersPage({ searchParams }: PageProps<'/[lo
         ) : (
           <ul className="flex flex-col gap-3">
             {banners.map((banner) => (
-              <li key={banner.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+              <li key={banner.id} className="flex flex-col gap-2 rounded-md border border-outline-variant bg-surface p-4">
                 <div className="flex items-start justify-between gap-3">
                   <Link href={`/admin/banners/${banner.id}`} className="min-h-12 font-semibold text-primary underline underline-offset-4 wrap-anywhere">
                     {banner.title}

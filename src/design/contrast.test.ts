@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // Reads the palette from its single source of truth (src/app/globals.css) and
-// checks every text/background pair that DESIGN.md §3 allows. If someone
+// checks every text/background pair the design uses. If someone
 // changes a color and breaks WCAG AA contrast, this test fails.
 const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 const colors: Record<string, string> = Object.fromEntries(
@@ -25,31 +25,47 @@ function contrast(a: string, b: string): number {
 const BODY_TEXT = 4.5; // WCAG AA, normal-size text
 const NON_TEXT = 3; // WCAG AA, large text, icons, input borders, focus ring
 
-// [foreground, background, minimum ratio, where it is used]
+// [foreground, background, minimum ratio, where it is used]: every pair in the Stitch screens
+// (docs/stitch-design-plan.md §4) plus the seasonal banners.
 const allowedPairs: [string, string, number, string][] = [
-  ['text', 'background', BODY_TEXT, 'body text'],
-  ['text', 'surface', BODY_TEXT, 'body text on cards'],
-  ['text-muted', 'background', BODY_TEXT, 'secondary text'],
-  ['text-muted', 'surface', BODY_TEXT, 'secondary text on cards'],
-  ['primary', 'background', BODY_TEXT, 'links'],
-  ['primary', 'surface', BODY_TEXT, 'links on cards'],
-  ['primary-dark', 'background', BODY_TEXT, 'headings, pressed links'],
-  ['error', 'background', BODY_TEXT, 'error messages'],
-  ['error', 'surface', BODY_TEXT, 'error messages in forms'],
+  ['on-surface', 'surface', BODY_TEXT, 'body text'],
+  ['on-surface', 'surface-container-low', BODY_TEXT, 'body text on light fills'],
+  ['on-surface', 'surface-container', BODY_TEXT, 'body text on chips'],
+  ['on-surface-variant', 'surface', BODY_TEXT, 'secondary text'],
+  ['on-surface-variant', 'surface-container-low', BODY_TEXT, 'secondary text on light fills'],
+  ['on-surface-variant', 'surface-container', BODY_TEXT, 'secondary text on chips'],
+  ['on-surface-variant', 'secondary-container', BODY_TEXT, 'secondary text on green fills'],
+  ['on-primary', 'primary', BODY_TEXT, 'main buttons'],
+  ['on-primary', 'primary-container', BODY_TEXT, 'main buttons, hover and pressed'],
   ['white', 'primary', BODY_TEXT, 'main buttons'],
-  ['white', 'primary-dark', BODY_TEXT, 'pressed buttons, header'],
+  ['white', 'primary-container', BODY_TEXT, 'pressed buttons'],
+  ['primary', 'surface', BODY_TEXT, 'links, prices'],
+  ['primary', 'surface-container-low', BODY_TEXT, 'links on light fills'],
+  ['primary', 'secondary-container', BODY_TEXT, 'Add buttons, chips'],
+  ['primary-container', 'surface', BODY_TEXT, 'pressed links'],
+  ['on-secondary-container', 'secondary-container', BODY_TEXT, 'green notices'],
+  ['on-tertiary-container', 'tertiary-container', BODY_TEXT, 'amber notices'],
+  ['tertiary', 'tertiary-container', BODY_TEXT, 'amber text on amber fills'],
+  ['tertiary', 'surface', BODY_TEXT, 'amber text'],
+  ['error', 'surface', BODY_TEXT, 'error messages'],
+  ['error', 'surface-container-low', BODY_TEXT, 'error messages on light fills'],
+  ['on-error', 'error', BODY_TEXT, 'error buttons and badges'],
   ['white', 'error', BODY_TEXT, 'error banners'],
-  ['text', 'accent', BODY_TEXT, 'badges and highlights'],
-  ['text', 'success', BODY_TEXT, 'success banners'],
-  ['success', 'background', NON_TEXT, 'success icons and large text'],
-  ['success', 'surface', NON_TEXT, 'success icons on cards'],
-  ['text-muted', 'surface', NON_TEXT, 'form input borders'],
-  ['primary-dark', 'background', NON_TEXT, 'focus ring'],
+  ['on-error-container', 'error-container', BODY_TEXT, 'error notices'],
+  ['error', 'error-container', BODY_TEXT, 'error icon and Undo on error notices'],
+  ['on-accent', 'accent', BODY_TEXT, 'highlights and badges'],
+  ['on-surface', 'accent', BODY_TEXT, 'badges'],
+  ['white', 'inverse-surface', BODY_TEXT, 'dark toasts, text on the hero'],
+  ['inverse-on-surface', 'inverse-surface', BODY_TEXT, 'dark toasts'],
+  ['outline', 'surface', NON_TEXT, 'form-control borders'],
+  ['outline', 'surface-container-low', NON_TEXT, 'form-control borders on light fills'],
+  ['primary', 'surface', NON_TEXT, 'focus ring'],
+  ['accent', 'inverse-surface', NON_TEXT, 'focus ring on the dark hero'],
   // Seasonal banners: text, the outline button and the focus ring are all in the text color.
   ['white', 'coffee', BODY_TEXT, 'coffee banner'],
   ['white', 'indigo', BODY_TEXT, 'indigo banner'],
-  ['text', 'teff', BODY_TEXT, 'teff banner'],
-  ['text', 'sky', BODY_TEXT, 'sky banner'],
+  ['on-surface', 'teff', BODY_TEXT, 'teff banner'],
+  ['on-surface', 'sky', BODY_TEXT, 'sky banner'],
 ];
 
 describe('palette contrast (WCAG AA)', () => {

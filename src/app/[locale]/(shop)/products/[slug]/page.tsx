@@ -65,8 +65,8 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
       <div className="grid gap-4 sm:grid-cols-2">
         <ProductGallery product={product} />
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{product.name}</h1>
-          <p className="text-text-muted">
+          <h1 className="text-2xl font-semibold text-primary-container wrap-anywhere">{product.name}</h1>
+          <p className="text-on-surface-variant">
             <SizeText value={product.sizeValue} unit={product.sizeUnit} />
           </p>
           <Price priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} large />
@@ -119,7 +119,7 @@ async function Related({ product }: { product: ProductDetails }) {
   const sameCategory = others.filter((p) => category.has(p.id) && p.inStock).slice(0, RELATED_COUNT);
   const taken = new Set(sameCategory.map((p) => p.id));
   const popular = await bestSellers(others.filter((p) => !taken.has(p.id)), RELATED_COUNT);
-  const subheading = 'mb-3 text-xl font-semibold text-primary-dark';
+  const subheading = 'mb-3 text-xl font-semibold text-primary-container';
   return (
     <>
       {sameCategory.length > 0 && (

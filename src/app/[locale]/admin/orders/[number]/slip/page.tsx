@@ -39,15 +39,15 @@ export default async function PackingSlipPage({ params }: PageProps<'/[locale]/a
         </Link>
         <PrintButton label={t('slip.print')} />
       </div>
-      <div className="flex items-baseline justify-between gap-2 border-b-2 border-text pb-2">
+      <div className="flex items-baseline justify-between gap-2 border-b-2 border-on-surface pb-2">
         <h1 className="text-2xl font-semibold">{t('slip.title', { number: formatOrderNumber(order.number) })}</h1>
         <span translate="no" className="font-semibold">
           Alizon
         </span>
       </div>
-      {!paid && <p className="rounded-card border-2 border-error p-2 font-semibold text-error">{t('slip.unpaid')}</p>}
+      {!paid && <p className="rounded-md border-2 border-error p-2 font-semibold text-error">{t('slip.unpaid')}</p>}
       {order.status === 'cancelled' && (
-        <p className="rounded-card border-2 border-error p-2 font-semibold text-error">{t('status.cancelled')}</p>
+        <p className="rounded-md border-2 border-error p-2 font-semibold text-error">{t('status.cancelled')}</p>
       )}
       <section className="flex flex-col gap-1">
         <p className="text-lg font-semibold">
@@ -64,7 +64,7 @@ export default async function PackingSlipPage({ params }: PageProps<'/[locale]/a
       </section>
       <table className="w-full border-collapse">
         <thead>
-          <tr className="border-b-2 border-text text-left text-sm">
+          <tr className="border-b-2 border-on-surface text-left text-sm">
             <th scope="col" className="whitespace-nowrap py-1 pr-3">
               {t('slip.packed')}
             </th>
@@ -78,9 +78,9 @@ export default async function PackingSlipPage({ params }: PageProps<'/[locale]/a
         </thead>
         <tbody>
           {order.items.map((item) => (
-            <tr key={item.productId} className="border-b border-text-muted align-top">
+            <tr key={item.productId} className="border-b border-outline align-top">
               <td className="py-2">
-                <span aria-hidden="true" className="inline-block size-6 rounded-sm border-2 border-text" />
+                <span aria-hidden="true" className="inline-block size-6 rounded-sm border-2 border-on-surface" />
               </td>
               <td className="py-2">
                 <span className="text-lg font-semibold tabular-nums">{t('order.quantity', { quantity: item.quantity })}</span>{' '}

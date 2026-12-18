@@ -14,11 +14,11 @@ export function Field({ id, label, hint, error, ...input }: FieldProps) {
   const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ');
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-semibold text-text">
+      <label htmlFor={id} className="font-semibold text-on-surface">
         {label}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-text-muted">
+        <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
           {hint}
         </p>
       )}

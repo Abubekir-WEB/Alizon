@@ -23,10 +23,10 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
   return (
     <>
       {placed && (
-        <div className="mb-4 flex items-start gap-2 rounded-card border-2 border-success bg-surface p-3">
-          <CheckIcon className="mt-0.5 size-6 shrink-0 text-success" />
+        <div className="mb-4 flex items-start gap-2 rounded-md border-2 border-primary bg-surface p-3">
+          <CheckIcon className="mt-0.5 size-6 shrink-0 text-primary" />
           <div>
-            <p className="text-lg font-semibold text-text">{t('placedTitle')}</p>
+            <p className="text-lg font-semibold text-on-surface">{t('placedTitle')}</p>
             <p>{t(`placedByMethod.${order.payment.method}`)}</p>
             <p className="mt-1" data-tour="order-number">
               {t('keepNumber', { number })}
@@ -34,7 +34,7 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           </div>
         </div>
       )}
-      <h1 className="text-2xl font-semibold text-primary-dark">
+      <h1 className="text-2xl font-semibold text-primary-container">
         {/* One message, so each language can place the number where its grammar wants it. */}
         {t.rich('heading', {
           number,
@@ -51,12 +51,12 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
         </p>
         {order.timeline.length > 0 && (
           <>
-            <h2 className="mt-2 font-semibold text-primary-dark">{t('timelineTitle')}</h2>
+            <h2 className="mt-2 font-semibold text-primary-container">{t('timelineTitle')}</h2>
             <ol className="mt-1 flex flex-col gap-2">
               {order.timeline.map((entry, index) => (
                 <li key={`${entry.at}-${index}`} className="border-l-2 border-primary pl-3">
                   <p className="font-semibold">{entry.placed ? t('timelinePlaced') : t(`status.${entry.status}`)}</p>
-                  <p className="text-sm text-text-muted">{momentText(delivery, locale, new Date(entry.at))}</p>
+                  <p className="text-sm text-on-surface-variant">{momentText(delivery, locale, new Date(entry.at))}</p>
                 </li>
               ))}
             </ol>
@@ -66,14 +66,14 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
 
       <PaymentPanel order={order} locale={locale} pay={pay} />
 
-      <section className="mb-4 rounded-card border border-border bg-surface p-3">
-        <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('itemsTitle')}</h2>
+      <section className="mb-4 rounded-md border border-outline-variant bg-surface p-3">
+        <h2 className="mb-2 text-xl font-semibold text-primary-container">{t('itemsTitle')}</h2>
         <ul className="mb-3 flex flex-col gap-2">
           {order.items.map((item) => (
             <li key={item.productId} className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="wrap-anywhere">{t('lineQuantity', { count: item.quantity, name: item.name })}</p>
-                <p className="text-sm text-text-muted">
+                <p className="text-sm text-on-surface-variant">
                   <SizeText value={item.sizeValue} unit={item.sizeUnit} />
                   {' · '}
                   <span className="whitespace-nowrap tabular-nums">
@@ -98,7 +98,7 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
           <button type="submit" className={outlineButton}>
             {t('reorder')}
           </button>
-          <p className="text-sm text-text-muted">{t('reorderHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('reorderHint')}</p>
         </form>
         <Link
           href={{ pathname: '/lists/add', query: { order: order.number } }}
@@ -109,8 +109,8 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
         </Link>
       </section>
 
-      <section className="mb-6 rounded-card border border-border bg-surface p-3">
-        <h2 className="mb-2 text-xl font-semibold text-primary-dark">{t('deliveryTitle')}</h2>
+      <section className="mb-6 rounded-md border border-outline-variant bg-surface p-3">
+        <h2 className="mb-2 text-xl font-semibold text-primary-container">{t('deliveryTitle')}</h2>
         <dl className="flex flex-col gap-2">
           {order.delivery && (
             <>
@@ -141,8 +141,8 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
       </section>
 
       {(order.contact.phone || order.contact.telegram) && (
-        <section aria-labelledby="contact-store" className="mb-6 rounded-card border border-border bg-surface p-3">
-          <h2 id="contact-store" className="mb-2 text-xl font-semibold text-primary-dark">
+        <section aria-labelledby="contact-store" className="mb-6 rounded-md border border-outline-variant bg-surface p-3">
+          <h2 id="contact-store" className="mb-2 text-xl font-semibold text-primary-container">
             {t('contact.title')}
           </h2>
           <StoreContactLinks contact={order.contact} />
@@ -159,7 +159,7 @@ export function OrderDetails({ order, placed, pay }: { order: OrderView; placed:
 function Detail({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-sm text-text-muted">{term}</dt>
+      <dt className="text-sm text-on-surface-variant">{term}</dt>
       <dd className="wrap-anywhere">{children}</dd>
     </div>
   );

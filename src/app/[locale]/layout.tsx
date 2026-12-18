@@ -37,7 +37,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
 
   return (
     <html lang={locale}>
-      <body className="min-h-dvh bg-background text-text antialiased">
+      <body className="min-h-dvh bg-surface text-on-surface antialiased">
         {children}
         <script dangerouslySetInnerHTML={{ __html: dismissMenusScript }} />
         <ErrorText />

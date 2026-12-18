@@ -11,7 +11,7 @@ export function Notice({ tone, children }: { tone: 'done' | 'problem'; children:
   return (
     <p
       role={problem ? 'alert' : 'status'}
-      className={`flex items-start gap-2 rounded-card border-2 bg-surface p-3 font-semibold ${problem ? 'border-error' : 'border-primary'}`}
+      className={`flex items-start gap-2 rounded-md border-2 bg-surface p-3 font-semibold ${problem ? 'border-error' : 'border-primary'}`}
     >
       {problem ? (
         <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />

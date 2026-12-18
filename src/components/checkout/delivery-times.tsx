@@ -27,7 +27,7 @@ export function DeliveryTimes({ zoneId, locale, chosen }: { zoneId: number; loca
   const t = useTranslations('Delivery');
   return (
     <section data-tour="delivery-slot" aria-labelledby={TITLE_ID}>
-      <h2 id={TITLE_ID} className="mb-3 text-xl font-semibold text-primary-dark">
+      <h2 id={TITLE_ID} className="mb-3 text-xl font-semibold text-primary-container">
         {t('timeTitle')}
       </h2>
       <Suspense fallback={<DeliveryTimesSkeleton />}>
@@ -84,7 +84,7 @@ async function DeliveryTimeChoices({ zoneId, locale, chosen }: { zoneId: number;
 
 function Problem({ children }: { children: string }) {
   return (
-    <p role="alert" className="flex items-start gap-2 rounded-card border-2 border-error bg-surface p-3">
+    <p role="alert" className="flex items-start gap-2 rounded-md border-2 border-error bg-surface p-3">
       <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />
       {children}
     </p>

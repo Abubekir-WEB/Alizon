@@ -40,7 +40,7 @@ export default async function CartPage() {
     <>
       <ShopHeader path="/cart" prefetchHome={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('title')}</h1>
         <ShopBanner placement="cart" className="my-4" />
         <Suspense fallback={<CartSkeleton />}>
           <CartContent />

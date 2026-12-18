@@ -71,7 +71,7 @@ async function AddContent({ searchParams }: Pick<Props, 'searchParams'>) {
     return <LoadError />;
   }
 
-  const heading = <h1 className="text-2xl font-semibold text-primary-dark">{t('addTitle')}</h1>;
+  const heading = <h1 className="text-2xl font-semibold text-primary-container">{t('addTitle')}</h1>;
   if (lists.status === 'no_owner') {
     return (
       <>
@@ -106,7 +106,7 @@ async function AddContent({ searchParams }: Pick<Props, 'searchParams'>) {
       <ListNotice error={error} />
       {lists.lists.length > 0 && (
         <section aria-labelledby="pick-list" className="my-4">
-          <h2 id="pick-list" className="mb-2 text-xl font-semibold text-primary-dark">
+          <h2 id="pick-list" className="mb-2 text-xl font-semibold text-primary-container">
             {t('pickList')}
           </h2>
           <ul className="flex flex-col gap-2">
@@ -127,14 +127,14 @@ async function AddContent({ searchParams }: Pick<Props, 'searchParams'>) {
         </section>
       )}
       {lists.lists.length < MAX_LISTS ? (
-        <section aria-labelledby="new-list" className="rounded-card border border-border bg-surface p-3">
-          <h2 id="new-list" className="mb-1 text-xl font-semibold text-primary-dark">
+        <section aria-labelledby="new-list" className="rounded-md border border-outline-variant bg-surface p-3">
+          <h2 id="new-list" className="mb-1 text-xl font-semibold text-primary-container">
             {t('newTitle')}
           </h2>
           <NewListForm source={source} invalid={error === 'invalid'} />
         </section>
       ) : (
-        <p className="text-sm text-text-muted">{t('error.too_many_lists', { lists: MAX_LISTS })}</p>
+        <p className="text-sm text-on-surface-variant">{t('error.too_many_lists', { lists: MAX_LISTS })}</p>
       )}
     </>
   );
