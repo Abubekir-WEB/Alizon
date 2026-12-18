@@ -455,7 +455,8 @@
       "payments": "Payments to review",
       "paymentSettings": "Payment settings",
       "messageSettings": "Messages and contact",
-      "searches": "Searches"
+      "searches": "Searches",
+      "banners": "Seasonal banners"
     },
     "login": {
       "title": "Admin sign-in",
@@ -503,7 +504,11 @@
       "time_taken": "This day already has a weekly time with these clock times.",
       "zones_missing": "Choose at least one area.",
       "date_invalid": "Enter a date.",
-      "in_past": "That time has already passed."
+      "in_past": "That time has already passed.",
+      "end_not_after_start": "The end must be after the start.",
+      "link_invalid": "Use an address of the All products page, like /products?organic=1.",
+      "link_missing": "Choose a category or product that still exists.",
+      "button_required": "A banner with a link needs button text in each language it has."
     },
     "roles": {
       "owner": "Owner",
@@ -1042,7 +1047,8 @@
         "delivery_slot": "Delivery time",
         "delivery_template": "Weekly time",
         "payment": "Payment",
-        "payment_settings": "Payment settings"
+        "payment_settings": "Payment settings",
+        "banner": "Seasonal banner"
       }
     },
     "testMode": "TEST MODE: online payments use Chapa test keys. No real money moves.",
@@ -1262,6 +1268,166 @@
       "searches": "Searches",
       "zeroResults": "Nothing found",
       "none": "No searches in this time."
+    },
+    "banners": {
+      "title": "Seasonal banners",
+      "intro": "Staff write banners and the owner approves them. Each place in the shop shows one banner at a time: the one with the highest priority. Times are Addis Ababa time.",
+      "add": "New banner",
+      "lists": "Which banners",
+      "current": "Current",
+      "archived": "Archived",
+      "none": "No banners yet. Write the first one with New banner.",
+      "noneArchived": "No archived banners.",
+      "notFound": "That banner doesn't exist.",
+      "priorityValue": "Priority {priority}",
+      "needsReview": "The Amharic or Oromo text needs native review.",
+      "hiddenBy": "Hidden from {from} to {to} by “{title}”, which ranks higher.",
+      "forced": {
+        "force_on": "Shown whatever its dates: the owner forced it on.",
+        "force_off": "Hidden whatever its dates: the owner forced it off."
+      },
+      "status": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "live": "Live",
+        "ended": "Ended",
+        "archived": "Archived"
+      },
+      "statusHint": {
+        "draft": "Waiting for the owner's approval.",
+        "scheduled": "Approved: it shows from its start time.",
+        "live": "Showing in the shop now.",
+        "ended": "Its end time has passed; the shop no longer shows it.",
+        "archived": "Put away: never shown again."
+      },
+      "placements": {
+        "home_hero": "Home page, top",
+        "category_top": "Category pages, top",
+        "cart": "Cart",
+        "checkout_side": "Checkout, above the order summary"
+      },
+      "occasions": {
+        "enkutatash": "Enkutatash (New Year)",
+        "meskel": "Meskel",
+        "genna": "Genna (Christmas)",
+        "fasika": "Fasika (Easter)",
+        "eid_al_fitr": "Eid al-Fitr",
+        "eid_al_adha": "Eid al-Adha",
+        "mawlid": "Mawlid",
+        "ramadan": "Ramadan",
+        "irreecha": "Irreecha",
+        "fasting_season": "Fasting season",
+        "custom": "Other"
+      },
+      "themes": {
+        "coffee": "Coffee",
+        "indigo": "Indigo",
+        "teff": "Teff",
+        "sky": "Sky"
+      },
+      "newTitle": "New banner",
+      "newIntro": "It is saved as a draft. Add a picture on its page afterwards; the owner approves it before it shows.",
+      "back": "All banners",
+      "fixBelow": "Nothing was saved. Fix the fields marked below.",
+      "createdBy": "Written by {name}.",
+      "approvedBy": "Approved by {name}.",
+      "sentBack": "Sent back by the owner: {note}",
+      "done": {
+        "created": "Draft saved. The owner approves it before it shows.",
+        "saved": "Saved as a draft. The owner approves it again before it shows.",
+        "approve": "Approved. It shows in its place from its start time.",
+        "send_back": "Sent back to staff with your note.",
+        "override": "Saved. The shop follows it within a minute.",
+        "archive": "Archived. It no longer shows.",
+        "copied": "Copied to next year as a draft. Check the dates, then ask the owner to approve it.",
+        "photo": "Picture saved. The banner is a draft again until the owner approves it.",
+        "remove_photo": "Picture removed. The banner is a draft again until the owner approves it."
+      },
+      "problem": {
+        "not_allowed": "That can't be done to this banner now. Nothing was changed.",
+        "ended": "Its end time has passed. Change the dates first, then approve it.",
+        "no_date": "That day doesn't exist next year. Write a new banner with the dates yourself."
+      },
+      "decision": "Owner's decision",
+      "approve": "Approve",
+      "approveHint": "Check the preview in each language. Approved, it shows in its place between its start and end.",
+      "sendBack": "Send back to staff",
+      "note": "Note for staff (optional)",
+      "override": "Show in the shop",
+      "overrides": {
+        "none": "By its dates",
+        "force_on": "Now, whatever its dates",
+        "force_off": "Never, whatever its dates"
+      },
+      "overrideSave": "Save the choice",
+      "edit": "Edit",
+      "preview": "Preview",
+      "previewIntro": "How it looks in the shop, in each language. A language without its own text shows the English text.",
+      "previewFallback": "{language}: no text yet, shows English",
+      "photo": "Picture (optional)",
+      "photoTextOnly": "The cart and checkout show text only, so this place shows no picture.",
+      "photoNone": "No picture: the banner shows its woven edge only.",
+      "photoHint": "JPEG, PNG or WebP up to {max} MB, cut to 4:3 from the middle. No religious symbols and no people.",
+      "photoAdd": "Choose a picture",
+      "photoReplace": "Choose a new picture",
+      "photoUpload": "Upload picture",
+      "photoRemove": "Remove picture",
+      "copy": "Copy to next year",
+      "copyHint": "Makes a new draft on the same day next year, by the {calendar}. Check its dates before asking for approval.",
+      "copyCalendar": {
+        "ethiopian": "Ethiopian calendar",
+        "gregorian": "Gregorian calendar"
+      },
+      "archive": "Archive",
+      "archiveHint": "Takes the banner off the shop for good. It stays in the archived list and can still be copied.",
+      "calendar": {
+        "gregorian": "{date}, {time}",
+        "ethiopian": "{date}, {part} {time}"
+      },
+      "form": {
+        "what": "Occasion and place",
+        "occasion": "Occasion",
+        "chooseOccasion": "Choose an occasion",
+        "moonHint": "Eid al-Fitr, Eid al-Adha, Mawlid and Ramadan follow the moon: enter their dates only after the official announcement.",
+        "placement": "Place in the shop",
+        "placementHint": "The cart and checkout show the title and the link only, without a picture.",
+        "theme": "Colors",
+        "priority": "Priority (0 to 100)",
+        "priorityHint": "When two approved banners of one place overlap, the higher number shows.",
+        "when": "When",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "timeHint": "Addis Ababa time. It hides by itself at the end time.",
+        "deliverBy": "Holiday delivery day (optional)",
+        "deliverByHint": "Shoppers see the last delivery time before this day, read from your delivery times. Nothing is promised by hand.",
+        "link": "Where the button goes",
+        "linkKind": "Kind of link",
+        "linkKinds": {
+          "none": "No button",
+          "category": "A category",
+          "product": "A product",
+          "collection": "Products with filters"
+        },
+        "linkCategory": "Category",
+        "linkProduct": "Product",
+        "chooseCategory": "Choose a category",
+        "chooseProduct": "Choose a product",
+        "hiddenOption": "{name} (hidden in the shop)",
+        "linkQuery": "Filters address",
+        "linkQueryHint": "Open All products in the shop, choose the filters, and copy the address from /products on, like /products?organic=1&sort=best.",
+        "texts": "Text in {language}",
+        "textOptional": "Optional: without a title here, this language shows the English text.",
+        "title": "Title",
+        "subtitle": "Second line (optional)",
+        "button": "Button text",
+        "buttonHint": "Say where it goes, like “See holiday groceries”. Needed when there is a link.",
+        "alt": "Picture description (optional)",
+        "altHint": "What the picture shows, for people who can't see it. Leave it empty if the picture is only decoration.",
+        "reviewed": "A native speaker checked the {language} text",
+        "saveNote": "Saving makes the banner a draft: the owner approves it again before it shows.",
+        "save": "Save changes",
+        "create": "Save draft"
+      }
     }
   },
   "TrackLink": {

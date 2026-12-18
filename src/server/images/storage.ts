@@ -17,8 +17,8 @@ export type ImageStorage = {
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;
 };
 
-/** Keys look like products/<32 hex>-<width>.webp: nothing else is written or served. */
-export const IMAGE_FILE_KEY = /^products\/[0-9a-f]{32}-(320|960)\.webp$/;
+/** Keys look like products/<32 hex>-<width>.webp (or banners/…): nothing else is written or served. */
+export const IMAGE_FILE_KEY = /^(products|banners)\/[0-9a-f]{32}-(320|960)\.webp$/;
 
 export function storageDriver(): 'r2' | 'local' | null {
   const driver = process.env.IMAGE_STORAGE;

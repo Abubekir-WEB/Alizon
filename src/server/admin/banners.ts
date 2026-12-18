@@ -1,8 +1,12 @@
 import 'server-only';
-import { and, eq, isNull } from 'drizzle-orm';
+import { randomBytes } from 'node:crypto';
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import type { Locale } from 'next-intl';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
-import { bannerTranslations, banners, categories, products } from '@/db/schema';
+import { adminUsers, bannerTranslations, banners, categories, products, productTranslations } from '@/db/schema';
+import { localDate, localMinuteOfDay, localTimeToUtc } from '@/lib/addis-time';
 import {
   addisDateTimeToUtc,
   BANNER_OCCASIONS,
@@ -10,7 +14,16 @@ import {
   BANNER_PLACEMENTS,
   BANNER_SOURCE_LOCALE,
   BANNER_THEMES,
+  type BannerDisplayStatus,
+  displayStatus,
+  NEXT_YEAR_RULE,
+  outranks,
+  overlaps,
+  sameDayNextYear,
 } from '@/lib/banners';
+import { processBannerPhoto } from '../images/process';
+import { bannerHref } from '../banners';
+import { type ImageStorage, imageStorage } from '../images/storage';
 import { collectionQuery } from '@/lib/product-filters';
 import { type Tx, writeAudit } from '../audit';
 import { type AdminContext, adminActor, authorize } from './auth';
@@ -55,7 +68,16 @@ const bannerInputSchema = z.object({
 });
 export type BannerInput = z.input<typeof bannerInputSchema>;
 
-export type BannerProblem = 'required' | 'invalid' | 'too_long' | 'ends_before_start' | 'link_missing' | 'button_required';
+/** Codes the admin pages know (src/components/admin/query.ts FIELD_PROBLEMS). */
+export type BannerProblem =
+  | 'required'
+  | 'too_long'
+  | 'number_invalid'
+  | 'date_invalid'
+  | 'end_not_after_start'
+  | 'link_invalid'
+  | 'link_missing'
+  | 'button_required';
 /** Keys: occasion, placement, theme, priority, startsAt, endsAt, link, deliverBy, and title/subtitle/button/alt + En/Am/Om. */
 export type BannerFieldErrors = Partial<Record<string, BannerProblem>>;
 
@@ -84,27 +106,27 @@ function readBanner(data: z.output<typeof bannerInputSchema>) {
   if (!theme) errors.theme = 'required';
   const priorityText = data.priority.trim() || '0';
   const priority = /^\d{1,3}$/.test(priorityText) ? Number(priorityText) : NaN;
-  if (!(priority >= 0 && priority <= 100)) errors.priority = 'invalid';
+  if (!(priority >= 0 && priority <= 100)) errors.priority = 'number_invalid';
 
   const startsAt = data.startsAt.trim() ? addisDateTimeToUtc(data.startsAt) : null;
   const endsAt = data.endsAt.trim() ? addisDateTimeToUtc(data.endsAt) : null;
-  if (!startsAt) errors.startsAt = data.startsAt.trim() ? 'invalid' : 'required';
-  if (!endsAt) errors.endsAt = data.endsAt.trim() ? 'invalid' : 'required';
-  if (startsAt && endsAt && endsAt <= startsAt) errors.endsAt = 'ends_before_start';
+  if (!startsAt) errors.startsAt = data.startsAt.trim() ? 'date_invalid' : 'required';
+  if (!endsAt) errors.endsAt = data.endsAt.trim() ? 'date_invalid' : 'required';
+  if (startsAt && endsAt && endsAt <= startsAt) errors.endsAt = 'end_not_after_start';
 
   const deliverBy = data.deliverBy.trim() || null;
-  if (deliverBy && (!LOCAL_DATE.test(deliverBy) || Number.isNaN(Date.parse(`${deliverBy}T00:00:00Z`)))) errors.deliverBy = 'invalid';
+  if (deliverBy && (!LOCAL_DATE.test(deliverBy) || Number.isNaN(Date.parse(`${deliverBy}T00:00:00Z`)))) errors.deliverBy = 'date_invalid';
 
   const linkKind = oneOf(LINK_KINDS, data.linkKind || 'none');
   let link: { categoryId: number | null; productId: number | null; query: string | null } = { categoryId: null, productId: null, query: null };
-  if (!linkKind) errors.link = 'invalid';
+  if (!linkKind) errors.link = 'link_invalid';
   else if (linkKind === 'category' || linkKind === 'product') {
     const linkId = id.safeParse(data.linkId.trim());
     if (!linkId.success) errors.link = 'required';
     else link = linkKind === 'category' ? { ...link, categoryId: linkId.data } : { ...link, productId: linkId.data };
   } else if (linkKind === 'collection') {
     const query = collectionQuery(data.linkQuery);
-    if (query === null) errors.link = 'invalid';
+    if (query === null) errors.link = 'link_invalid';
     else link = { ...link, query };
   }
   const hasLink = linkKind !== null && linkKind !== 'none';
@@ -341,3 +363,260 @@ export async function archiveBanner(input: { id: unknown }, context: AdminContex
   const admin = await authorize(context, 'banners.edit');
   return changeBanner(input.id, admin, 'banner.archived', () => ({ status: 'archived' }), context.now ?? new Date());
 }
+
+export type BannerTexts = Partial<
+  Record<BannerLocale, { title: string; subtitle: string | null; buttonText: string | null; imageAlt: string | null; needsReview: boolean }>
+>;
+
+export type AdminBannerRow = {
+  id: number;
+  occasion: BannerRow['occasion'];
+  status: BannerDisplayStatus;
+  placement: BannerRow['placement'];
+  priority: number;
+  override: BannerRow['override'];
+  startsAt: Date;
+  endsAt: Date;
+  /** In the admin's language, or English. */
+  title: string;
+  /** am or om text missing, or not yet approved by a native speaker. */
+  needsReview: boolean;
+  /** Approved banners of the same place that hide this one for part of its time (higher rank). */
+  hiddenBy: { id: number; title: string; from: Date; to: Date }[];
+};
+
+async function titlesOf(ids: number[], locale: Locale): Promise<Map<number, { title: string; needsReview: boolean }>> {
+  const titles = new Map<number, { title: string; needsReview: boolean }>();
+  if (ids.length === 0) return titles;
+  const rows = await getDb().select().from(bannerTranslations).where(inArray(bannerTranslations.bannerId, ids));
+  for (const id of ids) {
+    const own = rows.filter((row) => row.bannerId === id);
+    const title = (own.find((row) => row.locale === locale) ?? own.find((row) => row.locale === BANNER_SOURCE_LOCALE))?.title ?? '';
+    const needsReview = (['am', 'om'] as const).some((l) => own.find((row) => row.locale === l)?.needsReview ?? true);
+    titles.set(id, { title, needsReview });
+  }
+  return titles;
+}
+
+/**
+ * Banners for the admin's list, newest start first: the current ones (drafts,
+ * scheduled, live, ended) or the archived ones. Each says which approved
+ * banner hides it, and when, so staff see a clash before it reaches the shop.
+ */
+export async function listBanners(
+  input: { archived?: boolean },
+  context: AdminContext & { locale: Locale },
+): Promise<AdminBannerRow[]> {
+  await authorize(context, 'banners.edit');
+  const now = context.now ?? new Date();
+  const rows = await getDb()
+    .select()
+    .from(banners)
+    .where(input.archived ? eq(banners.status, 'archived') : ne(banners.status, 'archived'))
+    .orderBy(desc(banners.startsAt), desc(banners.id))
+    .limit(200);
+  const titles = await titlesOf(rows.map((row) => row.id), context.locale);
+  const approved = rows.filter((row) => row.status === 'scheduled' && row.override === 'none' && row.endsAt > now);
+  return rows.map((row) => ({
+    id: row.id,
+    occasion: row.occasion,
+    status: displayStatus(row, now),
+    placement: row.placement,
+    priority: row.priority,
+    override: row.override,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    title: titles.get(row.id)?.title ?? '',
+    needsReview: titles.get(row.id)?.needsReview ?? true,
+    hiddenBy:
+      row.status === 'scheduled' && row.override === 'none'
+        ? approved
+            .filter((other) => overlaps(row, other) && outranks(other, row))
+            .map((other) => ({
+              id: other.id,
+              title: titles.get(other.id)?.title ?? '',
+              from: other.startsAt > row.startsAt ? other.startsAt : row.startsAt,
+              to: other.endsAt < row.endsAt ? other.endsAt : row.endsAt,
+            }))
+        : [],
+  }));
+}
+
+export type AdminBanner = BannerRow & {
+  displayStatus: BannerDisplayStatus;
+  /** Where its button goes in the shop now (null: no link, or its product or category is hidden). */
+  linkHref: string | null;
+  texts: BannerTexts;
+  createdByName: string | null;
+  approvedByName: string | null;
+};
+
+/** One banner with its texts, for its admin page; null if there is none. */
+export async function getAdminBanner(input: { id: unknown }, context: AdminContext): Promise<AdminBanner | null> {
+  await authorize(context, 'banners.edit');
+  const parsed = id.safeParse(input.id);
+  if (!parsed.success) return null;
+  const creator = alias(adminUsers, 'creator');
+  const approver = alias(adminUsers, 'approver');
+  const db = getDb();
+  const [found] = await db
+    .select({
+      banner: banners,
+      createdByName: creator.name,
+      approvedByName: approver.name,
+      categorySlug: categories.slug,
+      categoryShown: sql<boolean>`(${categories.deletedAt} IS NULL AND ${categories.isActive})`,
+      productSlug: products.slug,
+      productShown: sql<boolean>`(${products.deletedAt} IS NULL AND ${products.isActive})`,
+    })
+    .from(banners)
+    .leftJoin(categories, eq(categories.id, banners.linkCategoryId))
+    .leftJoin(products, eq(products.id, banners.linkProductId))
+    .leftJoin(creator, eq(creator.id, banners.createdBy))
+    .leftJoin(approver, eq(approver.id, banners.approvedBy))
+    .where(eq(banners.id, parsed.data));
+  if (!found) return null;
+  const texts = await db.select().from(bannerTranslations).where(eq(bannerTranslations.bannerId, parsed.data));
+  return {
+    ...found.banner,
+    displayStatus: displayStatus(found.banner, context.now ?? new Date()),
+    linkHref: bannerHref(found.banner.linkQuery, found.categoryShown ? found.categorySlug : null, found.productShown ? found.productSlug : null),
+    createdByName: found.createdByName,
+    approvedByName: found.approvedByName,
+    texts: Object.fromEntries(
+      texts.map((t) => [t.locale, { title: t.title, subtitle: t.subtitle, buttonText: t.buttonText, imageAlt: t.imageAlt, needsReview: t.needsReview }]),
+    ),
+  };
+}
+
+export type LinkOption = { id: number; name: string; isActive: boolean };
+
+/** Products a banner may link to (not deleted), by name in the admin's language. */
+export async function listProductOptions(_input: Record<string, never>, context: AdminContext & { locale: Locale }): Promise<LinkOption[]> {
+  await authorize(context, 'banners.edit');
+  const local = alias(productTranslations, 'local_text');
+  const english = alias(productTranslations, 'english_text');
+  const rows = await getDb()
+    .select({ id: products.id, local: local.name, english: english.name, slug: products.slug, isActive: products.isActive })
+    .from(products)
+    .leftJoin(local, and(eq(local.productId, products.id), eq(local.locale, context.locale)))
+    .leftJoin(english, and(eq(english.productId, products.id), eq(english.locale, 'en')))
+    .where(isNull(products.deletedAt))
+    .orderBy(asc(products.slug));
+  return rows
+    .map((row) => ({ id: row.id, name: row.local ?? row.english ?? row.slug, isActive: row.isActive }))
+    .sort((a, b) => a.name.localeCompare(b.name, context.locale));
+}
+
+export type CopyResult =
+  | { status: 'done'; id: number }
+  | { status: 'not_found' }
+  /** This occasion gets no suggested date (moon-sighted, movable, or custom). */
+  | { status: 'not_allowed' }
+  /** Its day doesn't exist next year (Pagume 6, 29 February): staff enter the dates. */
+  | { status: 'no_date' };
+
+/**
+ * "Copy to next year" for a fixed holiday: a new draft with the same texts,
+ * picture, place and time of day, on the same day a year later by the
+ * occasion's calendar (NEXT_YEAR_RULE). Staff check it; the owner approves it
+ * as usual. Nothing is suggested for moon-sighted holidays.
+ */
+export async function copyBannerToNextYear(input: { id: unknown }, context: AdminContext): Promise<CopyResult> {
+  const admin = await authorize(context, 'banners.edit');
+  const parsed = id.safeParse(input.id);
+  if (!parsed.success) return { status: 'not_found' };
+  return getDb().transaction(async (tx): Promise<CopyResult> => {
+    const [source] = await tx.select().from(banners).where(eq(banners.id, parsed.data));
+    if (!source) return { status: 'not_found' };
+    const rule = NEXT_YEAR_RULE[source.occasion];
+    if (!rule) return { status: 'not_allowed' };
+    const day = sameDayNextYear(localDate(source.startsAt), rule);
+    if (!day) return { status: 'no_date' };
+    const startsAt = localTimeToUtc(day, localMinuteOfDay(source.startsAt));
+    const endsAt = new Date(startsAt.getTime() + (source.endsAt.getTime() - source.startsAt.getTime()));
+    const deliverBy = source.deliverBy ? sameDayNextYear(source.deliverBy as ReturnType<typeof localDate>, rule) : null;
+    const [created] = await tx
+      .insert(banners)
+      .values({
+        occasion: source.occasion,
+        placement: source.placement,
+        priority: source.priority,
+        theme: source.theme,
+        linkCategoryId: source.linkCategoryId,
+        linkProductId: source.linkProductId,
+        linkQuery: source.linkQuery,
+        imageKey: source.imageKey,
+        startsAt,
+        endsAt,
+        deliverBy,
+        status: 'draft',
+        override: 'none',
+        approvedBy: null,
+        approvedAt: null,
+        reviewNote: null,
+        createdBy: admin.id,
+        updatedBy: admin.id,
+      })
+      .returning();
+    const texts = await tx.select().from(bannerTranslations).where(eq(bannerTranslations.bannerId, source.id));
+    if (texts.length > 0) {
+      await tx.insert(bannerTranslations).values(
+        texts.map((text) => ({
+          bannerId: created.id,
+          locale: text.locale,
+          title: text.title,
+          subtitle: text.subtitle,
+          buttonText: text.buttonText,
+          imageAlt: text.imageAlt,
+          needsReview: text.needsReview,
+        })),
+      );
+    }
+    await writeAudit(tx, [
+      {
+        ...adminActor(admin),
+        action: 'banner.copied',
+        entityType: 'banner',
+        entityId: String(created.id),
+        before: { copiedFrom: source.id },
+        after: auditView(created),
+      },
+    ]);
+    return { status: 'done', id: created.id };
+  });
+}
+
+export type BannerPhotoResult =
+  | BannerActionResult
+  | { status: 'invalid'; problem: 'image_missing' | 'image_type' | 'image_too_large' }
+  | { status: 'not_configured' };
+
+/**
+ * Adds or replaces a banner's picture (4:3 WebP, src/server/images/process.ts),
+ * stored under a new key that is never reused. An approved banner becomes a
+ * draft again: the owner approves what the shop will show.
+ */
+export async function uploadBannerPhoto(
+  input: { bannerId: unknown; bytes: Uint8Array | null },
+  context: AdminContext & { storage?: ImageStorage },
+): Promise<BannerPhotoResult> {
+  const admin = await authorize(context, 'banners.edit');
+  if (!id.safeParse(input.bannerId).success) return { status: 'not_found' };
+  if (!input.bytes || input.bytes.byteLength === 0) return { status: 'invalid', problem: 'image_missing' };
+  const storage = context.storage ?? imageStorage();
+  if (!storage) return { status: 'not_configured' };
+  const photo = await processBannerPhoto(input.bytes);
+  if (!photo.ok) return { status: 'invalid', problem: photo.problem };
+  const imageKey = `banners/${randomBytes(16).toString('hex')}`;
+  for (const file of photo.files) await storage.put(`${imageKey}-${file.width}.webp`, file.body, 'image/webp');
+  return changeBanner(input.bannerId, admin, 'banner.photo', () => ({ imageKey, ...UNAPPROVED }), context.now ?? new Date());
+}
+
+/** Takes a banner's picture away (its files are kept, like product photos). Unapproves it like any edit. */
+export async function removeBannerPhoto(input: { bannerId: unknown }, context: AdminContext): Promise<BannerActionResult> {
+  const admin = await authorize(context, 'banners.edit');
+  return changeBanner(input.bannerId, admin, 'banner.photo_removed', (before) => (before.imageKey ? { imageKey: null, ...UNAPPROVED } : { refuse: 'not_allowed' }), context.now ?? new Date());
+}
+
+const UNAPPROVED = { status: 'draft' as const, approvedBy: null, approvedAt: null };

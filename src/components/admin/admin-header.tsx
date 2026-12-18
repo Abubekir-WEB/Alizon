@@ -16,6 +16,7 @@ const PAGES = [
   { href: '/admin/payments', label: 'payments', permission: 'orders.view' },
   { href: '/admin/products', label: 'products', permission: 'stock.adjust' },
   { href: '/admin/categories', label: 'categories', permission: 'catalog.manage' },
+  { href: '/admin/banners', label: 'banners', permission: 'banners.edit' },
   { href: '/admin/zones', label: 'zones', permission: 'delivery.manage' },
   { href: '/admin/slots', label: 'slots', permission: 'delivery.manage' },
   { href: '/admin/slot-templates', label: 'slotTemplates', permission: 'delivery.manage' },

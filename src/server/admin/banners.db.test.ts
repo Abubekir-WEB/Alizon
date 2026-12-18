@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hashPassword } from '@/db/admin-accounts';
 import { applyMigrations } from '@/db/apply-migrations';
@@ -9,7 +10,21 @@ import { addisDateTimeToUtc } from '@/lib/banners';
 import { createOrderFixtures, type Fixtures, removeOrderFixtures } from '@/test/order-fixtures';
 import { bannerForPlacement } from '../banners';
 import { createSession } from './auth';
-import { approveBanner, archiveBanner, type BannerInput, saveBanner, sendBackBanner, setBannerOverride } from './banners';
+import type { ImageStorage } from '../images/storage';
+import {
+  approveBanner,
+  archiveBanner,
+  type BannerInput,
+  copyBannerToNextYear,
+  getAdminBanner,
+  listBanners,
+  listProductOptions,
+  removeBannerPhoto,
+  saveBanner,
+  sendBackBanner,
+  setBannerOverride,
+  uploadBannerPhoto,
+} from './banners';
 
 // Seasonal banners against the Neon "test" branch only (see
 // src/server/catalog.db.test.ts): drafts, approval, overrides, the audit log
@@ -213,9 +228,87 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
     );
     expect(result).toEqual({
       status: 'invalid',
-      fieldErrors: { occasion: 'required', priority: 'invalid', endsAt: 'ends_before_start', link: 'invalid', titleEn: 'required', buttonAm: 'button_required' },
+      fieldErrors: { occasion: 'required', priority: 'number_invalid', endsAt: 'end_not_after_start', link: 'link_invalid', titleEn: 'required', buttonAm: 'button_required' },
     });
     const missing = await saveBanner(input({ linkKind: 'product', linkId: '2147483000' }), { session: staff.session });
     expect(missing).toEqual({ status: 'invalid', fieldErrors: { link: 'link_missing' } });
+  });
+
+  it('copies a fixed holiday to the same Ethiopian day next year, as a draft, and audits it', async () => {
+    const id = await create({ deliverBy: '2026-09-10' });
+    await approveBanner({ id }, { session: owner.session, now: new Date('2026-09-01T00:00:00Z') });
+    const result = await copyBannerToNextYear({ id }, { session: staff.session });
+    if (result.status !== 'done') throw new Error(JSON.stringify(result));
+    const copy = await row(result.id);
+    // Meskerem 1 2019 (11 Sept 2026) → Meskerem 1 2020 (12 Sept 2027); Pagume 5 → Pagume 5.
+    expect(copy).toMatchObject({ status: 'draft', approvedBy: null, createdBy: staff.id, occasion: 'enkutatash', deliverBy: '2027-09-10' });
+    expect(copy.startsAt).toEqual(addisDateTimeToUtc('2027-09-12T00:00'));
+    expect(copy.endsAt).toEqual(addisDateTimeToUtc('2027-09-19T00:00'));
+    expect((await row(id)).status).toBe('scheduled');
+    expect((await auditOf(result.id)).at(-1)).toMatchObject({ action: 'banner.copied', actorId: String(staff.id), before: { copiedFrom: id } });
+
+    const page = await getAdminBanner({ id: result.id }, { session: staff.session });
+    expect(page).toMatchObject({ displayStatus: 'draft', createdByName: 'Banners staff', linkHref: '/products?sort=best&local=1' });
+    expect(page?.texts.en?.title).toBe('Fresh for the new year');
+    expect(page?.texts.am).toMatchObject({ title: 'ለአዲስ ዓመት ትኩስ', needsReview: true });
+
+    // Moon-sighted holidays never get a suggested date.
+    const eid = await create({ occasion: 'eid_al_fitr' });
+    expect(await copyBannerToNextYear({ id: eid }, { session: staff.session })).toEqual({ status: 'not_allowed' });
+    expect(await getAdminBanner({ id: '2147483000' }, { session: staff.session })).toBeNull();
+  });
+
+  it('lists banners with the approved banner that hides one of them, and when', async () => {
+    const now = new Date('2026-12-01T00:00:00Z');
+    const approve = async (overrides: Partial<BannerInput>) => {
+      const id = await create({ placement: 'home_hero', occasion: 'genna', ...overrides });
+      await approveBanner({ id }, { session: owner.session, now });
+      return id;
+    };
+    const low = await approve({ priority: '10', startsAt: '2027-01-01T00:00', endsAt: '2027-01-10T00:00' });
+    const high = await approve({ priority: '50', startsAt: '2027-01-05T00:00', endsAt: '2027-01-08T00:00' });
+    const list = await listBanners({}, { session: staff.session, locale: 'am', now });
+    expect(list.find((b) => b.id === low)).toMatchObject({
+      status: 'scheduled',
+      title: 'ለአዲስ ዓመት ትኩስ',
+      needsReview: true,
+      hiddenBy: [{ id: high, from: addisDateTimeToUtc('2027-01-05T00:00'), to: addisDateTimeToUtc('2027-01-08T00:00') }],
+    });
+    expect(list.find((b) => b.id === high)?.hiddenBy).toEqual([]);
+
+    await archiveBanner({ id: low }, { session: staff.session });
+    expect((await listBanners({}, { session: staff.session, locale: 'en', now })).some((b) => b.id === low)).toBe(false);
+    expect((await listBanners({ archived: true }, { session: staff.session, locale: 'en', now })).map((b) => b.id)).toContain(low);
+  });
+
+  it('adds and removes a picture, each time back to draft, audited', async () => {
+    const id = await create({ placement: 'home_hero' });
+    await approveBanner({ id }, { session: owner.session, now: new Date('2026-09-01T00:00:00Z') });
+    const files = new Map<string, Uint8Array>();
+    const storage: ImageStorage = {
+      async put(key, body) {
+        files.set(key, body);
+      },
+    };
+    const photo = await sharp({ create: { width: 1600, height: 900, channels: 3, background: { r: 75, g: 46, b: 32 } } }).jpeg().toBuffer();
+    expect(await uploadBannerPhoto({ bannerId: id, bytes: new Uint8Array(photo) }, { session: staff.session, storage })).toEqual({ status: 'done' });
+    const withPhoto = await row(id);
+    expect(withPhoto).toMatchObject({ status: 'draft', approvedBy: null });
+    expect(withPhoto.imageKey).toMatch(/^banners\/[0-9a-f]{32}$/);
+    expect([...files.keys()].sort()).toEqual([`${withPhoto.imageKey}-320.webp`, `${withPhoto.imageKey}-960.webp`]);
+    expect(await uploadBannerPhoto({ bannerId: id, bytes: new Uint8Array([1, 2, 3]) }, { session: staff.session, storage })).toEqual({
+      status: 'invalid',
+      problem: 'image_type',
+    });
+
+    expect(await removeBannerPhoto({ bannerId: id }, { session: staff.session })).toEqual({ status: 'done' });
+    expect((await row(id)).imageKey).toBeNull();
+    expect(await removeBannerPhoto({ bannerId: id }, { session: staff.session })).toEqual({ status: 'not_allowed' });
+    expect((await auditOf(id)).map((entry) => entry.action)).toEqual(['banner.created', 'banner.approved', 'banner.photo', 'banner.photo_removed']);
+  });
+
+  it('offers products to link to, hidden ones marked, deleted ones left out', async () => {
+    const options = await listProductOptions({}, { session: staff.session, locale: 'am' });
+    expect(options.find((o) => o.id === ids.retired)).toEqual({ id: ids.retired, name: 'የሙከራ ሳሙና', isActive: false });
   });
 });

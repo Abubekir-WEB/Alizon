@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { MAX_UPLOAD_BYTES, processProductPhoto } from './process';
+import { MAX_UPLOAD_BYTES, processBannerPhoto, processProductPhoto } from './process';
 
 /** A noisy (hard to compress) photo of the given size and format. */
 async function photo(width: number, height: number, format: 'jpeg' | 'png' | 'webp' | 'gif' | 'tiff') {
@@ -59,5 +59,22 @@ describe('processProductPhoto', () => {
       .png()
       .toBuffer();
     expect(await processProductPhoto(new Uint8Array(huge))).toEqual({ ok: false, problem: 'image_too_large' });
+  });
+});
+
+describe('processBannerPhoto', () => {
+  it('crops to 4:3 from the middle, 320 px within 30 KB and 960 px, as WebP', async () => {
+    const result = await processBannerPhoto(await photo(3000, 1000, 'jpeg'));
+    if (!result.ok) throw new Error(result.problem);
+    const sizes = await Promise.all(result.files.map(async (file) => ({ ...(await sharp(file.body).metadata()), bytes: file.body.byteLength })));
+    expect(sizes.map(({ width, height, format }) => ({ width, height, format }))).toEqual([
+      { width: 320, height: 240, format: 'webp' },
+      { width: 960, height: 720, format: 'webp' },
+    ]);
+    expect(sizes[0].bytes).toBeLessThanOrEqual(30 * 1024);
+  });
+
+  it('refuses what a product photo refuses', async () => {
+    expect(await processBannerPhoto(new TextEncoder().encode('not a picture'))).toEqual({ ok: false, problem: 'image_type' });
   });
 });

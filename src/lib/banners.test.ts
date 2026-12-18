@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   addisDateTimeToUtc,
+  addisInputValue,
+  calendarLines,
   type BannerTiming,
   chooseBanner,
   displayStatus,
+  ethiopianDate,
   isShowing,
+  MOON_SIGHTED,
+  NEXT_YEAR_RULE,
   nextChangeAt,
   overlaps,
   pickText,
+  sameDayNextYear,
 } from './banners';
 
 // Addis Ababa is UTC+3 all year: 00:00 there is 21:00 UTC the day before.
@@ -156,5 +162,54 @@ describe('a missing translation', () => {
 
   it('shows nothing without English', () => {
     expect(pickText({ am }, 'om')).toBeNull();
+  });
+});
+
+describe('copy to next year', () => {
+  it('reads Ethiopian calendar dates', () => {
+    expect(ethiopianDate('2026-09-11')).toEqual({ year: 2019, month: 1, day: 1 });
+    expect(ethiopianDate('2027-09-11')).toEqual({ year: 2019, month: 13, day: 6 });
+  });
+
+  it('keeps the Ethiopian day across an Ethiopian leap year (Pagume 6)', () => {
+    // Meskerem 1 2019 is 11 September 2026; Meskerem 1 2020 is 12 September 2027.
+    expect(sameDayNextYear('2026-09-11', 'ethiopian')).toBe('2027-09-12');
+    expect(sameDayNextYear('2027-09-12', 'ethiopian')).toBe('2028-09-11');
+    // Meskerem 17: 27 September 2026, 28 September 2027.
+    expect(sameDayNextYear('2026-09-27', 'ethiopian')).toBe('2027-09-28');
+    // Pagume 6 exists only in a leap year.
+    expect(sameDayNextYear('2027-09-11', 'ethiopian')).toBeNull();
+  });
+
+  it('keeps the Gregorian day where that is the rule', () => {
+    expect(sameDayNextYear('2027-01-07', 'gregorian')).toBe('2028-01-07');
+    expect(sameDayNextYear('2028-02-29', 'gregorian')).toBeNull();
+  });
+
+  it('never suggests a moon-sighted holiday', () => {
+    for (const occasion of MOON_SIGHTED) expect(NEXT_YEAR_RULE[occasion]).toBeUndefined();
+  });
+});
+
+describe('dates in both calendars', () => {
+  const words = {
+    partOfDay: { morning: 'morning', afternoon: 'afternoon', evening: 'evening', night: 'night' },
+    gregorian: '{date}, {time}',
+    ethiopian: '{date}, {part} {time}',
+  };
+
+  it('shows a typed Addis Ababa moment in the Gregorian and the Ethiopian calendar and clock', () => {
+    expect(calendarLines('2026-09-11T06:00', 'en', words)).toEqual({
+      gregorian: 'Friday, September 11, 2026, 6 AM',
+      ethiopian: 'Friday, Meskerem 1, 2019, morning 12:00',
+    });
+    expect(calendarLines('2026-09-11T21:30', 'am', words)?.ethiopian).toBe('ዓርብ፣ መስከረም 1 2019, evening 3:30');
+    expect(calendarLines('2026-09-11T06:00', 'om', words)?.ethiopian).toMatch(/^Jimaata, Meskerem 1, 2019/);
+    expect(calendarLines('not a date', 'en', words)).toBeNull();
+  });
+
+  it('writes an instant back as the Addis Ababa clock shows it', () => {
+    expect(addisInputValue(new Date('2026-09-10T21:00:00Z'))).toBe('2026-09-11T00:00');
+    expect(addisInputValue(addis('2026-12-31T23:59'))).toBe('2026-12-31T23:59');
   });
 });

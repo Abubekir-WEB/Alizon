@@ -27,6 +27,12 @@
   --color-text-muted: #6b675e; /* secondary text, form-input borders */
   --color-border: #e5ded0; /* decorative lines only */
 
+  /* Seasonal banners: a heritage palette, never the flag colors (DESIGN.md §3). Fills only. */
+  --color-coffee: #4b2e20; /* roasted bunna; white text */
+  --color-indigo: #2f3b6e; /* tibeb thread; white text */
+  --color-teff: #ebdfc6; /* teff flour, basket straw; text */
+  --color-sky: #dce7ef; /* highland morning sky; text */
+
   /* Latin in the phone's own UI font; Ethiopic falls through to an Ethiopic font. No web fonts. */
   --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
 
@@ -97,4 +103,18 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * The woven edge of a seasonal banner, like the tibeb border of a netela:
+ * small diamonds of --tibeb-a on --tibeb-b, drawn in CSS only (no picture to
+ * load). Decorative (aria-hidden); never moves.
+ */
+@utility tibeb {
+  background:
+    linear-gradient(135deg, var(--tibeb-a) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(225deg, var(--tibeb-a) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(315deg, var(--tibeb-a) 25%, transparent 25%) 0 0 / 12px 12px,
+    linear-gradient(45deg, var(--tibeb-a) 25%, transparent 25%) 0 0 / 12px 12px,
+    var(--tibeb-b);
 }

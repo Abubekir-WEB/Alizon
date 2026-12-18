@@ -57,10 +57,7 @@ async function candidates(placement: BannerPlacement, now: Date): Promise<ShopBa
     .where(inArray(bannerTranslations.bannerId, rows.map((row) => row.banner.id)));
 
   return rows.map(({ banner, categorySlug, categoryShown, productSlug, productShown }) => {
-    let href: string | null = null;
-    if (banner.linkQuery !== null) href = banner.linkQuery ? `/products?${banner.linkQuery}` : '/products';
-    else if (categorySlug && categoryShown) href = `/categories/${categorySlug}`;
-    else if (productSlug && productShown) href = `/products/${productSlug}`;
+    const href = bannerHref(banner.linkQuery, categoryShown ? categorySlug : null, productShown ? productSlug : null);
     return {
       id: banner.id,
       placement: banner.placement,
@@ -80,6 +77,14 @@ async function candidates(placement: BannerPlacement, now: Date): Promise<ShopBa
       ),
     };
   });
+}
+
+/** A banner's link in the shop (without the language prefix), from its collection query or a shown category or product. */
+export function bannerHref(linkQuery: string | null, categorySlug: string | null, productSlug: string | null): string | null {
+  if (linkQuery !== null) return linkQuery ? `/products?${linkQuery}` : '/products';
+  if (categorySlug) return `/categories/${categorySlug}`;
+  if (productSlug) return `/products/${productSlug}`;
+  return null;
 }
 
 /** The banner a place shows at `now` (one at most), and when that can next change. */

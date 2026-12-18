@@ -45,6 +45,11 @@ const allowedPairs: [string, string, number, string][] = [
   ['success', 'surface', NON_TEXT, 'success icons on cards'],
   ['text-muted', 'surface', NON_TEXT, 'form input borders'],
   ['primary-dark', 'background', NON_TEXT, 'focus ring'],
+  // Seasonal banners: text, the outline button and the focus ring are all in the text color.
+  ['white', 'coffee', BODY_TEXT, 'coffee banner'],
+  ['white', 'indigo', BODY_TEXT, 'indigo banner'],
+  ['text', 'teff', BODY_TEXT, 'teff banner'],
+  ['text', 'sky', BODY_TEXT, 'sky banner'],
 ];
 
 describe('palette contrast (WCAG AA)', () => {

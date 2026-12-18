@@ -37,6 +37,10 @@ export const FIELD_PROBLEMS = [
   'zones_missing',
   'date_invalid',
   'in_past',
+  'end_not_after_start',
+  'link_invalid',
+  'link_missing',
+  'button_required',
 ] as const;
 export type FieldProblem = (typeof FIELD_PROBLEMS)[number];
 

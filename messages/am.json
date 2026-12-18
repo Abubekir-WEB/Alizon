@@ -455,7 +455,8 @@
       "payments": "የሚፈተሹ ክፍያዎች",
       "paymentSettings": "የክፍያ ቅንብሮች",
       "messageSettings": "መልዕክቶችና አድራሻ",
-      "searches": "ፍለጋዎች"
+      "searches": "ፍለጋዎች",
+      "banners": "የበዓል ማስታወቂያዎች"
     },
     "login": {
       "title": "የአስተዳዳሪ መግቢያ",
@@ -503,7 +504,11 @@
       "time_taken": "ይህ ቀን በእነዚህ ሰዓቶች ሳምንታዊ ሰዓት አለው።",
       "zones_missing": "ቢያንስ አንድ አካባቢ ይምረጡ።",
       "date_invalid": "ቀን ያስገቡ።",
-      "in_past": "ያ ጊዜ አልፏል።"
+      "in_past": "ያ ጊዜ አልፏል።",
+      "end_not_after_start": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።",
+      "link_invalid": "የ«ሁሉም ምርቶች» ገጽ አድራሻ ይጠቀሙ፤ ለምሳሌ /products?organic=1።",
+      "link_missing": "አሁንም ያለ ምድብ ወይም ምርት ይምረጡ።",
+      "button_required": "አገናኝ ያለው ማስታወቂያ በያዘው በእያንዳንዱ ቋንቋ የቁልፍ ጽሑፍ ያስፈልገዋል።"
     },
     "roles": {
       "owner": "ባለቤት",
@@ -1042,7 +1047,8 @@
         "delivery_slot": "የማድረሻ ሰዓት",
         "delivery_template": "ሳምንታዊ ሰዓት",
         "payment": "ክፍያ",
-        "payment_settings": "የክፍያ ቅንብሮች"
+        "payment_settings": "የክፍያ ቅንብሮች",
+        "banner": "የበዓል ማስታወቂያ"
       }
     },
     "testMode": "የሙከራ ሁነታ፦ የመስመር ላይ ክፍያዎች የቻፓ የሙከራ ቁልፎችን ይጠቀማሉ። እውነተኛ ገንዘብ አይንቀሳቀስም።",
@@ -1262,6 +1268,166 @@
       "searches": "ፍለጋዎች",
       "zeroResults": "ያልተገኘ",
       "none": "በዚህ ጊዜ ምንም ፍለጋ የለም።"
+    },
+    "banners": {
+      "title": "የበዓል ማስታወቂያዎች",
+      "intro": "ሰራተኞች ማስታወቂያ ይጽፋሉ፤ ባለቤቱ ያጸድቃል። በሱቁ እያንዳንዱ ቦታ በአንድ ጊዜ አንድ ማስታወቂያ ብቻ ይታያል፤ ቅድሚያው ከፍተኛ የሆነው። ሰዓቶቹ የአዲስ አበባ ሰዓት ናቸው።",
+      "add": "አዲስ ማስታወቂያ",
+      "lists": "የትኞቹ ማስታወቂያዎች",
+      "current": "የአሁኖቹ",
+      "archived": "የተቀመጡ",
+      "none": "እስካሁን ማስታወቂያ የለም። የመጀመሪያውን በ«አዲስ ማስታወቂያ» ይጻፉ።",
+      "noneArchived": "የተቀመጠ ማስታወቂያ የለም።",
+      "notFound": "ያ ማስታወቂያ የለም።",
+      "priorityValue": "ቅድሚያ {priority}",
+      "needsReview": "የአማርኛ ወይም የኦሮምኛ ጽሑፉ በአፍ መፍቻ ተናጋሪ መታየት አለበት።",
+      "hiddenBy": "ከ{from} እስከ {to} በ«{title}» ይሸፈናል፤ እሱ ቅድሚያ አለው።",
+      "forced": {
+        "force_on": "ቀኖቹ ምንም ቢሆኑ ይታያል፤ ባለቤቱ አብርቶታል።",
+        "force_off": "ቀኖቹ ምንም ቢሆኑ አይታይም፤ ባለቤቱ አጥፍቶታል።"
+      },
+      "status": {
+        "draft": "ረቂቅ",
+        "scheduled": "ቀጠሮ የተያዘለት",
+        "live": "እየታየ ነው",
+        "ended": "ያበቃ",
+        "archived": "የተቀመጠ"
+      },
+      "statusHint": {
+        "draft": "የባለቤቱን ማጽደቅ እየጠበቀ ነው።",
+        "scheduled": "ጸድቋል፤ ከመጀመሪያ ሰዓቱ ጀምሮ ይታያል።",
+        "live": "አሁን በሱቁ እየታየ ነው።",
+        "ended": "የማብቂያ ሰዓቱ አልፏል፤ ሱቁ ከእንግዲህ አያሳየውም።",
+        "archived": "ተቀምጧል፤ ዳግም አይታይም።"
+      },
+      "placements": {
+        "home_hero": "የመነሻ ገጽ፣ ላይ",
+        "category_top": "የምድብ ገጾች፣ ላይ",
+        "cart": "ጋሪ",
+        "checkout_side": "ክፍያ፣ ከትዕዛዝ ማጠቃለያው በላይ"
+      },
+      "occasions": {
+        "enkutatash": "እንቁጣጣሽ (አዲስ ዓመት)",
+        "meskel": "መስቀል",
+        "genna": "ገና",
+        "fasika": "ፋሲካ",
+        "eid_al_fitr": "ዒድ አል-ፈጥር",
+        "eid_al_adha": "ዒድ አል-አድሐ",
+        "mawlid": "መውሊድ",
+        "ramadan": "ረመዳን",
+        "irreecha": "ኢሬቻ",
+        "fasting_season": "የጾም ወቅት",
+        "custom": "ሌላ"
+      },
+      "themes": {
+        "coffee": "ቡና",
+        "indigo": "ሰማያዊ ጥቁር",
+        "teff": "ጤፍ",
+        "sky": "ሰማይ"
+      },
+      "newTitle": "አዲስ ማስታወቂያ",
+      "newIntro": "እንደ ረቂቅ ይቀመጣል። ፎቶውን በኋላ በገጹ ላይ ያክሉ፤ ከመታየቱ በፊት ባለቤቱ ያጸድቀዋል።",
+      "back": "ሁሉም ማስታወቂያዎች",
+      "fixBelow": "ምንም አልተቀመጠም። ከታች የተመለከቱትን መስኮች ያስተካክሉ።",
+      "createdBy": "የጻፈው፦ {name}።",
+      "approvedBy": "ያጸደቀው፦ {name}።",
+      "sentBack": "ባለቤቱ መልሶታል፦ {note}",
+      "done": {
+        "created": "ረቂቁ ተቀምጧል። ከመታየቱ በፊት ባለቤቱ ያጸድቀዋል።",
+        "saved": "እንደ ረቂቅ ተቀምጧል። ከመታየቱ በፊት ባለቤቱ እንደገና ያጸድቀዋል።",
+        "approve": "ጸድቋል። ከመጀመሪያ ሰዓቱ ጀምሮ በቦታው ይታያል።",
+        "send_back": "ከማስታወሻዎ ጋር ለሰራተኞች ተመልሷል።",
+        "override": "ተቀምጧል። ሱቁ በአንድ ደቂቃ ውስጥ ይከተለዋል።",
+        "archive": "ተቀምጧል። ከእንግዲህ አይታይም።",
+        "copied": "ለሚቀጥለው ዓመት እንደ ረቂቅ ተቀድቷል። ቀኖቹን ያረጋግጡ፣ ከዚያ ባለቤቱ እንዲያጸድቀው ይጠይቁ።",
+        "photo": "ፎቶው ተቀምጧል። ባለቤቱ እስኪያጸድቀው ድረስ ማስታወቂያው እንደገና ረቂቅ ነው።",
+        "remove_photo": "ፎቶው ተወግዷል። ባለቤቱ እስኪያጸድቀው ድረስ ማስታወቂያው እንደገና ረቂቅ ነው።"
+      },
+      "problem": {
+        "not_allowed": "ይህ አሁን በዚህ ማስታወቂያ ላይ ሊደረግ አይችልም። ምንም አልተቀየረም።",
+        "ended": "የማብቂያ ሰዓቱ አልፏል። መጀመሪያ ቀኖቹን ይቀይሩ፣ ከዚያ ያጽድቁ።",
+        "no_date": "ያ ቀን በሚቀጥለው ዓመት የለም። ቀኖቹን ራስዎ በማስገባት አዲስ ማስታወቂያ ይጻፉ።"
+      },
+      "decision": "የባለቤቱ ውሳኔ",
+      "approve": "አጽድቅ",
+      "approveHint": "በእያንዳንዱ ቋንቋ ቅድመ እይታውን ይመልከቱ። ከጸደቀ በመጀመሪያና በማብቂያ ሰዓቱ መካከል በቦታው ይታያል።",
+      "sendBack": "ለሰራተኞች መልስ",
+      "note": "ለሰራተኞች ማስታወሻ (አማራጭ)",
+      "override": "በሱቁ ውስጥ አሳይ",
+      "overrides": {
+        "none": "በቀኖቹ መሠረት",
+        "force_on": "አሁን፣ ቀኖቹ ምንም ቢሆኑ",
+        "force_off": "በጭራሽ፣ ቀኖቹ ምንም ቢሆኑ"
+      },
+      "overrideSave": "ምርጫውን አስቀምጥ",
+      "edit": "አስተካክል",
+      "preview": "ቅድመ እይታ",
+      "previewIntro": "በሱቁ ውስጥ በእያንዳንዱ ቋንቋ የሚታይበት መንገድ። የራሱ ጽሑፍ የሌለው ቋንቋ የእንግሊዝኛውን ያሳያል።",
+      "previewFallback": "{language}፦ ጽሑፍ የለም፣ እንግሊዝኛ ያሳያል",
+      "photo": "ፎቶ (አማራጭ)",
+      "photoTextOnly": "ጋሪና ክፍያ ጽሑፍ ብቻ ያሳያሉ፤ ስለዚህ ይህ ቦታ ፎቶ አያሳይም።",
+      "photoNone": "ፎቶ የለም፤ ማስታወቂያው የጥበብ ጠርዙን ብቻ ያሳያል።",
+      "photoHint": "JPEG፣ PNG ወይም WebP እስከ {max} ሜባ፤ ከመሃል 4:3 ሆኖ ይቆረጣል። የሃይማኖት ምልክቶችና ሰዎች አይኑሩበት።",
+      "photoAdd": "ፎቶ ይምረጡ",
+      "photoReplace": "አዲስ ፎቶ ይምረጡ",
+      "photoUpload": "ፎቶ ጫን",
+      "photoRemove": "ፎቶ አስወግድ",
+      "copy": "ለሚቀጥለው ዓመት ቅዳ",
+      "copyHint": "በሚቀጥለው ዓመት በተመሳሳይ ቀን በ{calendar} አዲስ ረቂቅ ይፈጥራል። ማጽደቅ ከመጠየቅዎ በፊት ቀኖቹን ያረጋግጡ።",
+      "copyCalendar": {
+        "ethiopian": "የኢትዮጵያ ዘመን አቆጣጠር",
+        "gregorian": "የአውሮፓ ዘመን አቆጣጠር"
+      },
+      "archive": "አስቀምጥ (ከሱቁ አውርድ)",
+      "archiveHint": "ማስታወቂያውን ከሱቁ በቋሚነት ያወርዳል። በተቀመጡት ዝርዝር ውስጥ ይቆያል፤ አሁንም መቅዳት ይቻላል።",
+      "calendar": {
+        "gregorian": "{date}፣ {time}",
+        "ethiopian": "{date}፣ {part} {time}"
+      },
+      "form": {
+        "what": "በዓልና ቦታ",
+        "occasion": "በዓል",
+        "chooseOccasion": "በዓል ይምረጡ",
+        "moonHint": "ዒድ አል-ፈጥር፣ ዒድ አል-አድሐ፣ መውሊድና ረመዳን ጨረቃን ይከተላሉ፤ ቀኖቻቸውን ይፋዊ ማስታወቂያ ከወጣ በኋላ ብቻ ያስገቡ።",
+        "placement": "በሱቁ ውስጥ ያለው ቦታ",
+        "placementHint": "ጋሪና ክፍያ ርዕሱንና አገናኙን ብቻ ያሳያሉ፤ ያለ ፎቶ።",
+        "theme": "ቀለሞች",
+        "priority": "ቅድሚያ (ከ0 እስከ 100)",
+        "priorityHint": "የአንድ ቦታ ሁለት የጸደቁ ማስታወቂያዎች ሲገጣጠሙ ቁጥሩ ከፍ ያለው ይታያል።",
+        "when": "መቼ",
+        "startsAt": "ይጀምራል",
+        "endsAt": "ያበቃል",
+        "timeHint": "የአዲስ አበባ ሰዓት። በማብቂያ ሰዓቱ ራሱ ይጠፋል።",
+        "deliverBy": "የበዓል ማድረሻ ቀን (አማራጭ)",
+        "deliverByHint": "ገዢዎች ከዚህ ቀን በፊት ያለውን የመጨረሻ ማድረሻ ሰዓት ያያሉ፤ ከማድረሻ ሰዓቶችዎ ይነበባል። በእጅ የሚጻፍ ቃል የለም።",
+        "link": "ቁልፉ የሚወስድበት",
+        "linkKind": "የአገናኝ ዓይነት",
+        "linkKinds": {
+          "none": "ቁልፍ የለም",
+          "category": "ምድብ",
+          "product": "ምርት",
+          "collection": "በማጣሪያ የተመረጡ ምርቶች"
+        },
+        "linkCategory": "ምድብ",
+        "linkProduct": "ምርት",
+        "chooseCategory": "ምድብ ይምረጡ",
+        "chooseProduct": "ምርት ይምረጡ",
+        "hiddenOption": "{name} (በሱቁ ተደብቋል)",
+        "linkQuery": "የማጣሪያ አድራሻ",
+        "linkQueryHint": "በሱቁ «ሁሉም ምርቶች»ን ይክፈቱ፣ ማጣሪያዎችን ይምረጡ፣ አድራሻውን ከ/products ጀምሮ ይቅዱ፤ ለምሳሌ /products?organic=1&sort=best።",
+        "texts": "ጽሑፍ በ{language}",
+        "textOptional": "አማራጭ፤ እዚህ ርዕስ ከሌለ ይህ ቋንቋ የእንግሊዝኛውን ጽሑፍ ያሳያል።",
+        "title": "ርዕስ",
+        "subtitle": "ሁለተኛ መስመር (አማራጭ)",
+        "button": "የቁልፍ ጽሑፍ",
+        "buttonHint": "የሚወስድበትን ይናገሩ፤ ለምሳሌ «የበዓል ሸቀጦችን ይመልከቱ»። አገናኝ ሲኖር ያስፈልጋል።",
+        "alt": "የፎቶ መግለጫ (አማራጭ)",
+        "altHint": "ማየት ለማይችሉ ሰዎች ፎቶው የሚያሳየው። ፎቶው ለጌጥ ብቻ ከሆነ ባዶ ይተዉት።",
+        "reviewed": "የ{language} ጽሑፉን የአፍ መፍቻ ተናጋሪ አረጋግጧል",
+        "saveNote": "ማስቀመጥ ማስታወቂያውን ረቂቅ ያደርገዋል፤ ከመታየቱ በፊት ባለቤቱ እንደገና ያጸድቀዋል።",
+        "save": "ለውጦቹን አስቀምጥ",
+        "create": "ረቂቁን አስቀምጥ"
+      }
     }
   },
   "TrackLink": {
@@ -1866,7 +2032,8 @@
         "payments": "needs native review",
         "paymentSettings": "needs native review",
         "messageSettings": "needs native review",
-        "searches": "needs native review"
+        "searches": "needs native review",
+        "banners": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -1914,7 +2081,11 @@
         "time_taken": "needs native review",
         "zones_missing": "needs native review",
         "date_invalid": "needs native review",
-        "in_past": "needs native review"
+        "in_past": "needs native review",
+        "end_not_after_start": "needs native review",
+        "link_invalid": "needs native review",
+        "link_missing": "needs native review",
+        "button_required": "needs native review"
       },
       "roles": {
         "owner": "needs native review",
@@ -2453,7 +2624,8 @@
           "delivery_slot": "needs native review",
           "delivery_template": "needs native review",
           "payment": "needs native review",
-          "payment_settings": "needs native review"
+          "payment_settings": "needs native review",
+          "banner": "needs native review"
         }
       },
       "testMode": "needs native review",
@@ -2673,6 +2845,166 @@
         "searches": "needs native review",
         "zeroResults": "needs native review",
         "none": "needs native review"
+      },
+      "banners": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "add": "needs native review",
+        "lists": "needs native review",
+        "current": "needs native review",
+        "archived": "needs native review",
+        "none": "needs native review",
+        "noneArchived": "needs native review",
+        "notFound": "needs native review",
+        "priorityValue": "needs native review",
+        "needsReview": "needs native review",
+        "hiddenBy": "needs native review",
+        "forced": {
+          "force_on": "needs native review",
+          "force_off": "needs native review"
+        },
+        "status": {
+          "draft": "needs native review",
+          "scheduled": "needs native review",
+          "live": "needs native review",
+          "ended": "needs native review",
+          "archived": "needs native review"
+        },
+        "statusHint": {
+          "draft": "needs native review",
+          "scheduled": "needs native review",
+          "live": "needs native review",
+          "ended": "needs native review",
+          "archived": "needs native review"
+        },
+        "placements": {
+          "home_hero": "needs native review",
+          "category_top": "needs native review",
+          "cart": "needs native review",
+          "checkout_side": "needs native review"
+        },
+        "occasions": {
+          "enkutatash": "needs native review",
+          "meskel": "needs native review",
+          "genna": "needs native review",
+          "fasika": "needs native review",
+          "eid_al_fitr": "needs native review",
+          "eid_al_adha": "needs native review",
+          "mawlid": "needs native review",
+          "ramadan": "needs native review",
+          "irreecha": "needs native review",
+          "fasting_season": "needs native review",
+          "custom": "needs native review"
+        },
+        "themes": {
+          "coffee": "needs native review",
+          "indigo": "needs native review",
+          "teff": "needs native review",
+          "sky": "needs native review"
+        },
+        "newTitle": "needs native review",
+        "newIntro": "needs native review",
+        "back": "needs native review",
+        "fixBelow": "needs native review",
+        "createdBy": "needs native review",
+        "approvedBy": "needs native review",
+        "sentBack": "needs native review",
+        "done": {
+          "created": "needs native review",
+          "saved": "needs native review",
+          "approve": "needs native review",
+          "send_back": "needs native review",
+          "override": "needs native review",
+          "archive": "needs native review",
+          "copied": "needs native review",
+          "photo": "needs native review",
+          "remove_photo": "needs native review"
+        },
+        "problem": {
+          "not_allowed": "needs native review",
+          "ended": "needs native review",
+          "no_date": "needs native review"
+        },
+        "decision": "needs native review",
+        "approve": "needs native review",
+        "approveHint": "needs native review",
+        "sendBack": "needs native review",
+        "note": "needs native review",
+        "override": "needs native review",
+        "overrides": {
+          "none": "needs native review",
+          "force_on": "needs native review",
+          "force_off": "needs native review"
+        },
+        "overrideSave": "needs native review",
+        "edit": "needs native review",
+        "preview": "needs native review",
+        "previewIntro": "needs native review",
+        "previewFallback": "needs native review",
+        "photo": "needs native review",
+        "photoTextOnly": "needs native review",
+        "photoNone": "needs native review",
+        "photoHint": "needs native review",
+        "photoAdd": "needs native review",
+        "photoReplace": "needs native review",
+        "photoUpload": "needs native review",
+        "photoRemove": "needs native review",
+        "copy": "needs native review",
+        "copyHint": "needs native review",
+        "copyCalendar": {
+          "ethiopian": "needs native review",
+          "gregorian": "needs native review"
+        },
+        "archive": "needs native review",
+        "archiveHint": "needs native review",
+        "calendar": {
+          "gregorian": "needs native review",
+          "ethiopian": "needs native review"
+        },
+        "form": {
+          "what": "needs native review",
+          "occasion": "needs native review",
+          "chooseOccasion": "needs native review",
+          "moonHint": "needs native review",
+          "placement": "needs native review",
+          "placementHint": "needs native review",
+          "theme": "needs native review",
+          "priority": "needs native review",
+          "priorityHint": "needs native review",
+          "when": "needs native review",
+          "startsAt": "needs native review",
+          "endsAt": "needs native review",
+          "timeHint": "needs native review",
+          "deliverBy": "needs native review",
+          "deliverByHint": "needs native review",
+          "link": "needs native review",
+          "linkKind": "needs native review",
+          "linkKinds": {
+            "none": "needs native review",
+            "category": "needs native review",
+            "product": "needs native review",
+            "collection": "needs native review"
+          },
+          "linkCategory": "needs native review",
+          "linkProduct": "needs native review",
+          "chooseCategory": "needs native review",
+          "chooseProduct": "needs native review",
+          "hiddenOption": "needs native review",
+          "linkQuery": "needs native review",
+          "linkQueryHint": "needs native review",
+          "texts": "needs native review",
+          "textOptional": "needs native review",
+          "title": "needs native review",
+          "subtitle": "needs native review",
+          "button": "needs native review",
+          "buttonHint": "needs native review",
+          "alt": "needs native review",
+          "altHint": "needs native review",
+          "reviewed": "needs native review",
+          "saveNote": "needs native review",
+          "save": "needs native review",
+          "create": "needs native review"
+        }
       }
     },
     "TrackLink": {
