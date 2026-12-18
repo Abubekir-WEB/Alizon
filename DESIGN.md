@@ -119,11 +119,14 @@ predictability is the lesson.
 - **Translations**: all text comes from `messages/{am,om,en}.json`. An `am` or `om` string not yet
   approved by a native speaker is marked under `_review` in its file (same key path, value
   `"needs native review"`); remove the mark only after a native speaker approves it.
-- **Ethiopic rendering**: font stack `system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif`:
-  Latin text uses the phone's own UI font, and Ethiopic characters fall through to an Ethiopic font
-  (Android ships Noto Sans Ethiopic; Windows has Nyala/Ebrima), so no web font download by default. Base size 16px
-  (Amharic body ≥ 17px), line-height ≥ 1.6 for Amharic, 1.5 for Latin. No letter-spacing,
-  no faux bold, no `text-transform: uppercase` on any locale.
+- **Fonts (Stitch)**: Alata for display and headlines, Instrument Sans for body, titles and labels,
+  Spline Sans Mono for prices; self-hosted by next/font (`src/app/fonts.ts`), latin subsets, about
+  80 KB per page, `display: swap` with metric-matched fallbacks (no layout shift). **Amharic pages**
+  add Noto Sans Ethiopic (ethiopic subset, about 194 KB, not preloaded) first in every stack, after
+  Alata for headings. On English and Oromo pages Ethiopic letters (the language menu's "አማርኛ") use
+  the phone's own Ethiopic font, so those pages never download it. Base line height 1.6 for Amharic
+  (Amharic body ≥ 17px), 1.5 for Latin. Letter spacing only from the type styles; no faux bold, no
+  `text-transform: uppercase` on any locale.
 - Set `lang` on `<html>` per locale. Language switcher shows each language in its own name
   (አማርኛ · Afaan Oromoo · English), never flags.
 - Numbers: Western digits for prices, quantities and phone numbers.
@@ -158,7 +161,7 @@ predictability is the lesson.
 | Product thumbnail | ≤ 30 KB (AVIF/WebP, sized to the slot) |
 | Largest Contentful Paint | < 2.5 s on throttled "Slow 4G", mid-range Android |
 | Lighthouse mobile performance | ≥ 90 |
-| Web fonts | 0 by default; any added font needs approval and subsetting |
+| Web fonts | The four Stitch fonts only (§6), subset: ≈ 80 KB on English and Oromo pages, ≈ 274 KB on Amharic pages |
 
 - Measured baseline (empty page, Dec 2026): React + Next.js alone are ~132 KB gzipped JS, leaving
   ~18 KB for features. Server-render pages; ship client JS only for interactive parts (cart,

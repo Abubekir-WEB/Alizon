@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LOCALES } from '@/lib/locale-choice';
+import { fontVariables } from '../fonts';
 import '../globals.css';
 
 // The language gate at the bare address (DESIGN.md §10) has its own root
@@ -23,7 +24,7 @@ export const viewport: Viewport = { themeColor: process.env.THEME_COLOR };
 export default function GateLayout({ children }: LayoutProps<'/'>) {
   // English as the page language; every prompt and button carries its own.
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body className="min-h-dvh bg-surface text-on-surface antialiased">{children}</body>
     </html>
   );

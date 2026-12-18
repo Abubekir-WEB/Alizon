@@ -7,6 +7,7 @@ import { dismissMenusScript } from '@/components/shop/dismiss-menus-script';
 import { type TourLabels } from '@/components/tour/tour-engine';
 import { TourLoader } from '@/components/tour/tour-loader';
 import { routing } from '@/i18n/routing';
+import { fontVariables } from '../fonts';
 import '../globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +28,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-// No web fonts (DESIGN.md §6, §8). No NextIntlClientProvider: next-intl runs on
+// Fonts: src/app/fonts.ts (DESIGN.md §6, §8). No NextIntlClientProvider: next-intl runs on
 // the server only, so its message code never reaches the phone (about 10 KB
 // gzipped, DESIGN.md §8). A Client Component that needs text gets its own
 // provider with only its namespaces; links use our server Link (src/i18n/link.tsx).
@@ -36,7 +37,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
   if (!hasLocale(routing.locales, locale)) notFound();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={fontVariables}>
       <body className="min-h-dvh bg-surface text-on-surface antialiased">
         {children}
         <script dangerouslySetInnerHTML={{ __html: dismissMenusScript }} />

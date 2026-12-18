@@ -52,8 +52,16 @@
   --color-teff: #ebdfc6; /* teff flour, basket straw; on-surface text */
   --color-sky: #dce7ef; /* highland morning sky; on-surface text */
 
-  /* Latin in the phone's own UI font; Ethiopic falls through to an Ethiopic font. No web fonts. */
-  --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
+  /* Stitch's fonts (src/app/fonts.ts sets the variables). Each var() has a fallback so a page
+     without them (none today) still gets the phone's font. Ethiopic letters fall through to the
+     phone's Ethiopic font, except on Amharic pages, which put Noto Sans Ethiopic first (below). */
+  --font-sans: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-body: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-label: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-title: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-display: var(--font-alata, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-headline: var(--font-alata, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-mono: var(--font-spline-mono, ui-monospace), ui-monospace, monospace;
 
   /* Type scale: size, line height, letter spacing, weight in one class (text-title-sm …). */
   --text-display-lg: 36px;
@@ -157,6 +165,20 @@
 
   body {
     line-height: 1.5;
+  }
+
+  /*
+   * Amharic pages: Noto Sans Ethiopic first for text, after Alata for headings (Alata has no
+   * Ethiopic letters). Keyed on the page's language, not an element's: the language menu's
+   * "አማርኛ" on English and Oromo pages must not download the 194 KB font.
+   */
+  html:lang(am) {
+    --font-sans: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-body: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-label: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-title: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-display: var(--font-alata, system-ui), var(--font-ethiopic, system-ui), sans-serif;
+    --font-headline: var(--font-alata, system-ui), var(--font-ethiopic, system-ui), sans-serif;
   }
 
   /* Ethiopic script needs a slightly larger size and more line height (DESIGN.md §6). */
