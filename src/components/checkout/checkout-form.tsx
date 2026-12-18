@@ -3,7 +3,9 @@
 import { type FocusEvent, type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { type CheckoutState, type CheckoutValues, placeOrderAction } from '@/actions/checkout';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon, CheckIcon, TrashIcon } from '@/components/ui/icons';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
+import { CheckIcon } from '@/components/ui/control-icons/check';
+import { TrashIcon } from '@/components/ui/control-icons/trash';
 import { inputField, primaryButton, stickyBar, textLink } from '@/components/ui/styles';
 import { CHECKOUT_FIELDS, type CheckoutField, checkoutFieldError, type FieldError } from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';

@@ -422,8 +422,16 @@ Decision: **inline SVG**, no Material Symbols font in any form. Follows the exis
   file once; the app downloads nothing at run time.
 - **Today's 16 icons are redrawn** with their Material equivalents (search, language, expand_more,
   chevron_right, check, shopping_cart, help, add, remove, delete, undo, error, shopping_basket,
-  call, send, close), and the 2 voice icons (mic, stop) move into the same set. Names stay, so the
-  45 importing files don't change.
+  call, send, close). Names stay, so the 45 importing files don't change. The 2 voice icons (mic,
+  stop) are redrawn **in their own file** (`src/components/voice/icons.tsx`, done 18 Dec 2026): a
+  client chunk that uses an icon carries its whole file, so moving them would add them to the
+  cart and checkout pages.
+- **Client icons, one file each** (18 Dec 2026): the 8 icons Client Components use (error, check,
+  remove, add, delete, undo, search, expand_more) live in `src/components/ui/control-icons/`, one
+  file per icon, re-exported by `icons.tsx`. Turbopack copies a whole module into every client chunk
+  that imports from it, and the cart and checkout pages also load the prefetched cart, checkout and
+  order-lookup chunks, so one shared file put all 8 drawings on each page 3 times: 153.5 KB of
+  JavaScript against the 153 KB budget. One file each keeps them at what each chunk draws.
 - **Only icons a rebuilt page actually uses are added**, at most the 77 in §3; icons for features
   we drop (Q7, Q9) are left out. Each icon is about 0.3–0.6 KB of markup, no JavaScript for
   icons in Server Components.

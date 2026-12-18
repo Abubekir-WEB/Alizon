@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { type FindOrderState, findOrderAction } from '@/actions/orders';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon } from '@/components/ui/icons';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
 import { inputField, primaryButton } from '@/components/ui/styles';
 import { PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
 import type { LookupField } from '@/server/orders';

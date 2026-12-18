@@ -2,7 +2,7 @@
 
 import type { MouseEvent, ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
-import { SearchIcon } from '@/components/ui/icons';
+import { SearchIcon } from '@/components/ui/control-icons/search';
 import { outlineButton } from '@/components/ui/styles';
 
 // The submit buttons of the delivery-area forms (src/components/checkout/delivery-area.tsx).

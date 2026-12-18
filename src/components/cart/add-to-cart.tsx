@@ -5,7 +5,10 @@ import { type ChangeEvent, useEffect, useState, useSyncExternalStore } from 'rea
 import type { AddToCartState } from '@/actions/add-to-cart';
 import { addToCartAction } from '@/actions/cart';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon, CheckIcon, MinusIcon, PlusIcon } from '@/components/ui/icons';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
+import { CheckIcon } from '@/components/ui/control-icons/check';
+import { MinusIcon } from '@/components/ui/control-icons/minus';
+import { PlusIcon } from '@/components/ui/control-icons/plus';
 import { outlineButton, primaryButton, stepperButton, stickyBar, textLink } from '@/components/ui/styles';
 import { CART_CHANGED_EVENT, MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
 

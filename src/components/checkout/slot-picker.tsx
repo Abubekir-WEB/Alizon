@@ -1,7 +1,8 @@
 'use client';
 
 import { use, useEffect, useId, useRef } from 'react';
-import { AlertIcon, ChevronDownIcon } from '@/components/ui/icons';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
+import { ChevronDownIcon } from '@/components/ui/control-icons/chevron-down';
 import { chooseTimeAgain } from './checkout-draft';
 import { SlotErrorContext } from './slot-error';
 

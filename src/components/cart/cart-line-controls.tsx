@@ -3,7 +3,9 @@
 import { unstable_rethrow } from 'next/navigation';
 import { type FormEvent, useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import { updateCartLineAction } from '@/actions/cart';
-import { MinusIcon, PlusIcon, TrashIcon } from '@/components/ui/icons';
+import { MinusIcon } from '@/components/ui/control-icons/minus';
+import { PlusIcon } from '@/components/ui/control-icons/plus';
+import { TrashIcon } from '@/components/ui/control-icons/trash';
 import { stepperButton } from '@/components/ui/styles';
 import { CART_CHANGED_EVENT } from '@/lib/cart-cookie';
 import { cancelFocusRequest, requestFocus, takeFocusRequest } from './cart-focus';
