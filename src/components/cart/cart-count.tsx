@@ -11,7 +11,7 @@ import { CART_CHANGED_EVENT, cartCookieValue, cartItemCount, parseCart } from '@
  * browser's back/forward cache.
  */
 export function CartCount({ srTemplate }: { srTemplate: string }) {
-  const count = useSyncExternalStore(subscribe, readCount, () => 0);
+  const count = useSyncExternalStore(subscribeToCart, readCount, () => 0);
   if (count === 0) return null;
   return (
     <>
@@ -30,7 +30,8 @@ function readCount(): number {
   return cartItemCount(parseCart(cartCookieValue(document.cookie)));
 }
 
-function subscribe(onChange: () => void): () => void {
+/** Calls `onChange` whenever the cart cookie may have changed. */
+export function subscribeToCart(onChange: () => void): () => void {
   window.addEventListener(CART_CHANGED_EVENT, onChange);
   window.addEventListener('pageshow', onChange);
   document.addEventListener('visibilitychange', onChange);

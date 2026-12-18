@@ -67,7 +67,7 @@ for (const locale of routing.locales) {
       }
     });
 
-    test('links, buttons and fields are at least 48x48 px (DESIGN.md §5)', async ({ page }) => {
+    test('links, buttons and fields are at least 44x44 px (DESIGN.md §5)', async ({ page }) => {
       for (const path of [`/${locale}`, `/${locale}/categories/${category.slug}`, `/${locale}/products/${product.slug}`]) {
         await page.goto(path);
         expect(await smallTapTargets(page), path).toEqual([]);

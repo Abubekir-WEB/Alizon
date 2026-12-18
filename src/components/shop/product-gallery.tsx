@@ -13,9 +13,7 @@ export function ProductGallery({ product }: { product: ProductDetails }) {
   const main = (
     <ProductPhoto
       imageKey={product.imageKey}
-      priceSantim={product.priceSantim}
-      oldPriceSantim={product.oldPriceSantim}
-      large={{ alt: product.name }}
+      large={{ alt: product.name, priceSantim: product.priceSantim, oldPriceSantim: product.oldPriceSantim }}
     />
   );
   if (!product.imageKey || product.extraImageKeys.length === 0) return main;

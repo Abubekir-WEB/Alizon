@@ -10,7 +10,8 @@ import { answer, fromThisSite } from '../request-checks';
 // and empties the browser's page cache, so its links are fetched again: about
 // 29 KB per tap on a category page, too much on slow mobile networks.
 //
-// Body: {"productId": "12", "quantity": "2", "locale": "am"} (quantity optional).
+// Body: {"productId": "12", "quantity": "2", "locale": "am"} (quantity optional), or with
+// "set": "1" instead of quantity to set the number in the cart (a card's − button; "0" removes).
 
 const MAX_BODY_LENGTH = 1024;
 
@@ -32,10 +33,11 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return answer({ error: 'bad_json' }, 400);
 
-  const { productId, quantity, locale } = body as Record<string, unknown>;
+  const { productId, quantity, set, locale } = body as Record<string, unknown>;
   const state = await addToCartForShopper({
     productId,
     quantity,
+    set,
     locale: typeof locale === 'string' && hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
   });
   return answer(state, 200);

@@ -127,6 +127,20 @@ desktop Add 40, category links 36.
 11. **Category photos on desktop tiles**: no data. Tiles with name only, or with a Material icon per
     category (needs an icon chosen per category: an admin field, i.e. a schema change)?
 
+### Answers (18 Dec 2026)
+- Q1: foundation built first (`e0c60c9` tokens, `5d5c786` fonts, `032cdbc` icons).
+- Q2: 768 px gets the **phone layout** (wider, 3-column product grid); the desktop card and header
+  start at **1024 px** (`lg`).
+- Q3: cart bar and desktop header show the **count and Checkout only**, no total (total → 8.6 list).
+- Q5: a live `home_hero` seasonal banner fills the Stitch hero frame; otherwise heading, delivery
+  line and Start shopping on a plain surface: **no photo, no carousel**.
+- Q7: the badge keeps our **amount** ("Save ETB 25.00") in the Stitch badge style.
+- Card, 18 Dec 2026: the phone Add button reads **"Add to cart"** in sentence case (Stitch's words
+  without the capitals); names **wrap fully** (Stitch's 2-line minimum, never cut); the desktop card
+  shows the **Save badge and old price** like the phone card; on a card's stepper, **− at 1 removes**
+  the item and Add returns (as drawn).
+- Q4, Q6, Q8–Q11: open, needed at step 3.
+
 ## 6. For the Milestone 8.6 list (not built, not faked)
 
 Ratings and stars; "Fresh" / "Popular" badges; choosing the delivery area outside checkout ("Change

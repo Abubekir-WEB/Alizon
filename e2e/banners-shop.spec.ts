@@ -9,7 +9,7 @@ import { closeTestDatabase, createAdmin, makeRoomInDeliveryTimes, type TestAdmin
 // the admin, as in real use (which refreshes the cached pages), and each shows
 // on home, a category, the cart and checkout in am, om and en: one at most,
 // English where a language has no text, the holiday delivery line from real
-// delivery times, nothing sideways, tap targets of 48 px.
+// delivery times, nothing sideways, tap targets of 44 px.
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 });
 test.beforeAll(makeRoomInDeliveryTimes);

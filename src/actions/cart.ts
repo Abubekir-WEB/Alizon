@@ -48,6 +48,7 @@ export async function addToCartAction(_previous: AddToCartState, formData: FormD
   const state = await addToCartForShopper({
     productId: formText(formData, 'productId'),
     quantity: formText(formData, 'quantity'),
+    set: formText(formData, 'set'),
     locale,
   });
   if (IN_CART.includes(state.status) && (await isPlainFormPost())) redirect({ href: '/cart', locale });

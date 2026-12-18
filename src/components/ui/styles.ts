@@ -32,3 +32,26 @@ export const inputField =
 /** The bar at the bottom of product, cart and checkout pages with the main action (DESIGN.md §5). */
 export const stickyBar =
   'sticky bottom-0 z-10 -mx-4 mt-6 border-t border-outline-variant bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]';
+
+// Stitch button variants (docs/stitch-home-step1.md §2): pills. Stitch's 36–40 px controls are
+// 44 px here (min-h-11, the approved minimum). Pressing shrinks them a little, unless the shopper
+// asked for less motion.
+
+/** Filled main action (cart bar Checkout, hero Start shopping). */
+export const pillPrimary =
+  'inline-flex min-h-11 items-center justify-center gap-gutter-xs rounded-full bg-primary px-gutter-xl py-gutter-sm font-label text-label-lg text-on-primary shadow-sm transition duration-state-change hover:bg-primary-container motion-safe:active:scale-[0.97] aria-disabled:cursor-wait';
+
+/** Outlined; fills on hover (the phone card's Add to cart). */
+export const pillOutline =
+  'inline-flex min-h-11 items-center justify-center gap-gutter-xs rounded-full border border-primary bg-surface-container-lowest px-gutter-md font-label text-label-md text-primary transition duration-state-change hover:bg-primary hover:text-on-primary motion-safe:active:scale-[0.97] aria-disabled:cursor-wait';
+
+/** Light green; fills on hover (the desktop card's Add, "All categories"). */
+export const pillTonal =
+  'inline-flex min-h-11 items-center justify-center gap-gutter-xs rounded-full bg-secondary-container px-gutter-md font-label text-label-md text-primary transition-colors duration-state-change hover:bg-primary hover:text-on-primary aria-disabled:cursor-wait';
+
+/** Yellow (the desktop hero's button). */
+export const pillAccent =
+  'inline-flex min-h-12 items-center justify-center gap-gutter-sm rounded-full bg-accent px-gutter-xl font-label text-label-lg text-on-accent transition-colors duration-state-change hover:bg-tertiary-container';
+
+/** Small rounded label on a card (the Save badge). */
+export const badge = 'inline-block rounded-full px-gutter-sm py-0.5 font-label text-label-sm';
