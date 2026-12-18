@@ -1690,5 +1690,10 @@
       "rate_limited": "Too many changes in a short time. Please wait a few minutes.",
       "not_found": "That list or order was not found."
     }
+  },
+  "Banners": {
+    "orderBefore": "Order before {deadline} for delivery by {day}.",
+    "chooseArea": "Choose your area at checkout to see when to order for delivery by {day}.",
+    "none": "Your area has no delivery times left up to {day}."
   }
 }

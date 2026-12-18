@@ -15,6 +15,7 @@ import { DeliveryTimes } from '@/components/checkout/delivery-times';
 import { OrderSummary } from '@/components/checkout/order-summary';
 import { getOrderCountdown } from '@/server/delivery-cache';
 import { PaymentOptions } from '@/components/checkout/payment-options';
+import { ShopBanner } from '@/components/shop/shop-banner';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
@@ -99,6 +100,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   // the address has the answer to a newer choice.
   const areaAnswer: AreaAnswer | null = areaAnswerFromQuery(query) ?? (zoneCookie && !zone ? { status: 'gone' } : null);
   const area = <DeliveryArea zones={priced.zones} chosen={zone} answer={areaAnswer} locale={locale} />;
+  // A text strip above the order summary (seasonal banners), from the cache.
+  const banner = <ShopBanner placement="checkout_side" className="mb-4" />;
 
   // No order form until the area is chosen and its minimum order is reached.
   if (!zone || priced.shortfallSantim > 0) {
@@ -106,6 +109,7 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
       <div className="mb-8 flex flex-col gap-6">
         {sync}
         {area}
+        {banner}
         <OrderSummary cart={priced} countdown={countdown} />
         {zone && (
           <Link href="/cart" className={`${outlineButton} self-start`}>
@@ -131,7 +135,12 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
         seen={cartSnapshot(priced)}
         zoneId={zone.id}
         total={formatEtb(priced.totalSantim)}
-        summary={<OrderSummary cart={priced} countdown={countdown} />}
+        summary={
+          <>
+            {banner}
+            <OrderSummary cart={priced} countdown={countdown} />
+          </>
+        }
         // ?slot=: the time chosen with the shopping helper, ticked if it can still be chosen.
         delivery={<DeliveryTimes zoneId={zone.id} locale={locale} chosen={Number(typeof query.slot === 'string' ? query.slot : NaN) || undefined} />}
         answer={answer}

@@ -16,6 +16,7 @@ import { CartSync } from '@/components/cart/cart-sync';
 import { CartView, type RemovedRow } from '@/components/cart/cart-view';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
+import { ShopBanner } from '@/components/shop/shop-banner';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { CartSkeleton } from '@/components/shop/skeletons';
 import { serializeCart } from '@/lib/cart-cookie';
@@ -40,6 +41,7 @@ export default async function CartPage() {
       <ShopHeader path="/cart" prefetchHome={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pt-4">
         <h1 className="text-2xl font-semibold text-primary-dark">{t('title')}</h1>
+        <ShopBanner placement="cart" className="my-4" />
         <Suspense fallback={<CartSkeleton />}>
           <CartContent />
         </Suspense>

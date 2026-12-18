@@ -74,7 +74,7 @@ export async function saveBannerAction(formData: FormData): Promise<void> {
   const id = formText(formData, 'id');
   const result = await attemptAdminWork(locale, 'saveBannerAction', (context) => saveBanner(bannerInput(formData), context));
   if (result.status === 'saved') {
-    refreshBanners('action');
+    refreshBanners('action', result.shopPlace);
     adminRedirect(locale, `/admin/banners/${result.id}`, { done: id ? 'saved' : 'created' });
   }
   if (result.status === 'not_found') adminRedirect(locale, '/admin/banners', { problem: 'not_found' });
@@ -111,8 +111,9 @@ export async function bannerAction(formData: FormData): Promise<void> {
     }
   });
   if (result.status === 'done') {
-    refreshBanners('action');
+    // A copy is a new draft: the shop doesn't change.
     if ('id' in result) adminRedirect(locale, `/admin/banners/${result.id}`, { done: 'copied' });
+    refreshBanners('action', result.shopPlace);
     adminRedirect(locale, page, { done: action });
   }
   if (result.status === 'not_found') adminRedirect(locale, '/admin/banners', { problem: 'not_found' });

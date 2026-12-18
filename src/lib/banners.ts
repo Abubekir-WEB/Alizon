@@ -79,6 +79,26 @@ export function outranks(a: BannerTiming, b: BannerTiming): boolean {
   return a.id > b.id;
 }
 
+const HOUR = 3600;
+const DAY = 24 * HOUR;
+/** Next refuses a cached part shorter than this on a fully static page (ensureStatic 'navigation': the category pages). */
+const MIN_EXPIRE = 300;
+
+/**
+ * The cache lifetime (seconds, for Next's cacheLife) of a place's banner, read
+ * at `now`, when it can next change at `next` (docs/seasonal-banners-plan.md
+ * §13). Rebuilt at that change: until then the cached copy is right. `stale`
+ * is how long a phone keeps a prefetched page (30 s, Next's least). With the
+ * change under 5 minutes away, expire can't follow it: one visit soon after
+ * the change may still get the copy from before (Next serves it while it
+ * rebuilds). Admin changes expire the copy at once (refreshBanners).
+ */
+export function bannerCacheLife(next: Date | null, now: Date): { stale: number; revalidate: number; expire: number } {
+  if (!next) return { stale: 30, revalidate: HOUR, expire: DAY };
+  const seconds = Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 1000));
+  return { stale: 30, revalidate: Math.min(seconds, HOUR), expire: Math.max(seconds + 1, MIN_EXPIRE) };
+}
+
 /**
  * The next instant after `now` when what these banners show can change (a
  * start or an end of an approved banner the clock still decides), or null.

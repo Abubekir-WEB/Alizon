@@ -255,6 +255,23 @@ export async function nextDelivery(
 }
 
 /**
+ * For a holiday banner's "order before … for delivery by" line: the last
+ * delivery time on or before `date` that a shopper in the area can still
+ * choose (no slot: none left in the days shown). Null when the area isn't
+ * served. Pages use the cached wrapper.
+ */
+export async function lastDeliveryBy(
+  input: { zoneId: unknown; date: LocalDate },
+  context: { locale: Locale; now?: Date },
+): Promise<NextDelivery | null> {
+  const now = context.now ?? new Date();
+  const options = await getDeliveryOptions(input, { ...context, now });
+  if (!options) return null;
+  const before = options.slots.filter((slot) => slot.date <= input.date);
+  return { zoneName: options.zone.name, slot: before.at(-1) ?? null, today: localDate(now) };
+}
+
+/**
  * Makes the coming days' slots from the weekly templates (the daily job).
  * Safe to run again: slots made before are kept as they are.
  */

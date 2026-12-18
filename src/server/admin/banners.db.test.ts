@@ -136,7 +136,7 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
   it('lets the owner approve, also their own banner, recorded in the audit log', async () => {
     const id = await create({}, owner);
     const now = new Date('2026-09-01T00:00:00Z');
-    expect(await approveBanner({ id }, { session: owner.session, now })).toEqual({ status: 'done' });
+    expect(await approveBanner({ id }, { session: owner.session, now })).toEqual({ status: 'done', shopPlace: 'home_hero' });
     expect(await row(id)).toMatchObject({ status: 'scheduled', approvedBy: owner.id, approvedAt: now });
     const audit = await auditOf(id);
     expect(audit.at(-1)).toMatchObject({ action: 'banner.approved', actorId: String(owner.id), before: { status: 'draft' }, after: { status: 'scheduled', approvedBy: owner.id } });
@@ -151,7 +151,7 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
     await approveBanner({ id }, { session: owner.session, now: new Date('2026-09-01T00:00:00Z') });
     expect((await bannerForPlacement({ placement: 'cart' }, { now: during })).banner?.id).toBe(id);
 
-    expect(await saveBanner({ ...input({ placement: 'cart' }), id: String(id) }, { session: staff.session })).toEqual({ status: 'saved', id });
+    expect(await saveBanner({ ...input({ placement: 'cart' }), id: String(id) }, { session: staff.session })).toEqual({ status: 'saved', id, shopPlace: 'cart' });
     expect(await row(id)).toMatchObject({ status: 'draft', approvedBy: null, approvedAt: null, updatedBy: staff.id });
     expect((await bannerForPlacement({ placement: 'cart' }, { now: during })).banner).toBeNull();
     expect((await auditOf(id)).at(-1)).toMatchObject({ action: 'banner.updated', before: { status: 'scheduled' }, after: { status: 'draft' } });
@@ -159,9 +159,10 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
 
   it('sends a banner back with a note, and archives one for good', async () => {
     const id = await create();
-    expect(await sendBackBanner({ id, note: '  Check the Oromo title  ' }, { session: owner.session })).toEqual({ status: 'done' });
+    // A draft: the shop doesn't change, so no page is refreshed.
+    expect(await sendBackBanner({ id, note: '  Check the Oromo title  ' }, { session: owner.session })).toEqual({ status: 'done', shopPlace: null });
     expect((await row(id)).reviewNote).toBe('Check the Oromo title');
-    expect(await archiveBanner({ id }, { session: staff.session })).toEqual({ status: 'done' });
+    expect(await archiveBanner({ id }, { session: staff.session })).toEqual({ status: 'done', shopPlace: null });
     expect((await row(id)).status).toBe('archived');
     expect(await saveBanner({ ...input(), id: String(id) }, { session: staff.session })).toEqual({ status: 'not_allowed' });
     expect(await approveBanner({ id }, { session: owner.session })).toEqual({ status: 'not_allowed' });
@@ -180,7 +181,7 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
     const place = { placement: 'checkout_side' as const };
 
     expect((await bannerForPlacement(place, { now: during })).banner?.id).toBe(high);
-    expect(await setBannerOverride({ id: high, override: 'force_off' }, { session: owner.session })).toEqual({ status: 'done' });
+    expect(await setBannerOverride({ id: high, override: 'force_off' }, { session: owner.session })).toEqual({ status: 'done', shopPlace: 'checkout_side' });
     expect((await bannerForPlacement(place, { now: during })).banner?.id).toBe(low);
     // Forced on: shown before its start, ahead of everything else.
     await setBannerOverride({ id: high, override: 'force_on' }, { session: owner.session });
@@ -291,7 +292,10 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
       },
     };
     const photo = await sharp({ create: { width: 1600, height: 900, channels: 3, background: { r: 75, g: 46, b: 32 } } }).jpeg().toBuffer();
-    expect(await uploadBannerPhoto({ bannerId: id, bytes: new Uint8Array(photo) }, { session: staff.session, storage })).toEqual({ status: 'done' });
+    expect(await uploadBannerPhoto({ bannerId: id, bytes: new Uint8Array(photo) }, { session: staff.session, storage })).toEqual({
+      status: 'done',
+      shopPlace: 'home_hero',
+    });
     const withPhoto = await row(id);
     expect(withPhoto).toMatchObject({ status: 'draft', approvedBy: null });
     expect(withPhoto.imageKey).toMatch(/^banners\/[0-9a-f]{32}$/);
@@ -301,7 +305,7 @@ describe.skipIf(!testDatabaseUrl)('seasonal banners (test database)', { timeout:
       problem: 'image_type',
     });
 
-    expect(await removeBannerPhoto({ bannerId: id }, { session: staff.session })).toEqual({ status: 'done' });
+    expect(await removeBannerPhoto({ bannerId: id }, { session: staff.session })).toEqual({ status: 'done', shopPlace: null });
     expect((await row(id)).imageKey).toBeNull();
     expect(await removeBannerPhoto({ bannerId: id }, { session: staff.session })).toEqual({ status: 'not_allowed' });
     expect((await auditOf(id)).map((entry) => entry.action)).toEqual(['banner.created', 'banner.approved', 'banner.photo', 'banner.photo_removed']);

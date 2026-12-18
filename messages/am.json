@@ -3267,6 +3267,11 @@
         "rate_limited": "needs native review",
         "not_found": "needs native review"
       }
+    },
+    "Banners": {
+      "orderBefore": "needs native review",
+      "chooseArea": "needs native review",
+      "none": "needs native review"
     }
   },
   "Suggest": {
@@ -3384,5 +3389,10 @@
       "rate_limited": "በአጭር ጊዜ ውስጥ በጣም ብዙ ለውጦች። እባክዎ ጥቂት ደቂቃዎች ይጠብቁ።",
       "not_found": "ያ ዝርዝር ወይም ትዕዛዝ አልተገኘም።"
     }
+  },
+  "Banners": {
+    "orderBefore": "እስከ {day} እንዲደርስዎ ከ{deadline} በፊት ይዘዙ።",
+    "chooseArea": "እስከ {day} እንዲደርስዎ መቼ ማዘዝ እንዳለብዎ ለማየት በክፍያ ጊዜ አካባቢዎን ይምረጡ።",
+    "none": "ለአካባቢዎ እስከ {day} የቀረ የማድረሻ ሰዓት የለም።"
   }
 }

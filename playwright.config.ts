@@ -53,6 +53,18 @@ export default defineConfig({
   projects: [
     {
       name: 'phone-390x844',
+      testIgnore: 'banners-shop.spec.ts',
+      use: {
+        ...devices['Pixel 7'],
+        channel: 'chrome',
+        viewport: { width: 390, height: 844 },
+      },
+    },
+    {
+      // Live seasonal banners show on every shop page: only after the other specs are done.
+      name: 'phone-390x844-live-banners',
+      testMatch: 'banners-shop.spec.ts',
+      dependencies: ['phone-390x844'],
       use: {
         ...devices['Pixel 7'],
         channel: 'chrome',

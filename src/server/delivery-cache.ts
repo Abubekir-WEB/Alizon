@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import type { Locale } from 'next-intl';
 import { localDate } from '@/lib/addis-time';
 import { orderWithinMinutes } from '@/lib/delivery-rules';
-import { nextDelivery } from './delivery';
+import { lastDeliveryBy, nextDelivery } from './delivery';
 
 /** Cache tag on delivery data shown in the shop. */
 export const DELIVERY_TAG = 'delivery';
@@ -14,6 +14,14 @@ export async function getCachedNextDelivery(zoneId: number, locale: Locale) {
   cacheLife('minutes');
   cacheTag(DELIVERY_TAG);
   return nextDelivery({ zoneId }, { locale });
+}
+
+/** A holiday banner's last delivery time on or before `date` (an Addis Ababa date), cached like the next delivery. */
+export async function getCachedLastDeliveryBy(zoneId: number, date: string, locale: Locale) {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(DELIVERY_TAG);
+  return lastDeliveryBy({ zoneId, date }, { locale });
 }
 
 /**

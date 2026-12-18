@@ -23,6 +23,12 @@ async function signIn(page: Page, admin: TestAdmin) {
   await expect(page.getByRole('button', { name: t('Admin.sending') })).toHaveCount(0, { timeout: 60_000 });
 }
 
+/** Clicks a form's button and waits for the answer (a save takes a while with other tests running). */
+async function submit(page: Page, name: string) {
+  await page.getByRole('button', { name }).click();
+  await expect(page.getByRole('button', { name: t('Admin.sending') })).toHaveCount(0, { timeout: 60_000 });
+}
+
 test('staff draft a banner; a refused save keeps what was typed; staff cannot approve', async ({ page }) => {
   await signIn(page, await createAdmin('staff'));
   await page.goto('/en/admin/banners');
@@ -35,12 +41,12 @@ test('staff draft a banner; a refused save keeps what was typed; staff cannot ap
   await expect(page.locator('#banner-startsAt-calendars')).toContainText('Meskerem 1, 2020');
   await page.locator('[name=endsAt]').fill('2027-09-11T00:00');
   await page.locator('[name=titleEn]').fill(title);
-  await page.getByRole('button', { name: t('Admin.banners.form.create') }).click();
+  await submit(page, t('Admin.banners.form.create'));
 
   await expect(page.getByText(t('Admin.problems.end_not_after_start'))).toBeVisible();
   await expect(page.locator('[name=titleEn]')).toHaveValue(title);
   await page.locator('[name=endsAt]').fill('2027-09-19T00:00');
-  await page.getByRole('button', { name: t('Admin.banners.form.create') }).click();
+  await submit(page, t('Admin.banners.form.create'));
 
   await expect(page.getByText(t('Admin.banners.done.created'))).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -54,7 +60,7 @@ test('staff draft a banner; a refused save keeps what was typed; staff cannot ap
 test('the owner approves it; the banner pages fit a phone in am, om and en', async ({ page }) => {
   await signIn(page, await createAdmin('owner'));
   await page.goto(`/en${bannerPath}`);
-  await page.getByRole('button', { name: t('Admin.banners.approve') }).click();
+  await submit(page, t('Admin.banners.approve'));
   await expect(page.getByText(t('Admin.banners.done.approve'))).toBeVisible();
   await expect(page.getByText(t('Admin.banners.status.scheduled'), { exact: true }).first()).toBeVisible();
 

@@ -243,3 +243,20 @@ or end. Production build, page requested every 5 seconds:
 - Reads: 4 for 172 page views (build, admin change, start, end); no read per visit.
 - Not covered: a phone that prefetched a page keeps it up to `stale` (30 s) before asking again, so
   a shopper may see a banner up to about 30 s past its end. Step 3 keeps `stale` at 30 s.
+
+## 14. Step 3 notes (18 Dec 2026)
+
+- **Five-minute floor.** The category pages are fully static (`ensureStatic = 'navigation'`), and Next
+  refuses a cached part there whose `expire` is under 5 minutes. So `bannerCacheLife()`
+  (`src/lib/banners.ts`) uses `expire = max(seconds to the next change + 1, 300)`. With the next
+  change more than 5 minutes away nothing changes from §13. With it closer (two changes within
+  5 minutes of each other, or an admin change just before a start or end), one visit soon after the
+  change may still get the copy from before while Next rebuilds the page.
+- **Refresh per place, and only what the shop can see.** Admin changes return `shopPlace`: the place
+  of a banner that was or now is approved. Drafts never show, so saving one refreshes nothing; an
+  approval refreshes only its place's pages (cache tag `banners-<place>`). Refreshing every shop page
+  for each draft made all pages rebuild at once, which this PC's slow database connections
+  could not take.
+- **Holiday delivery line**: home, cart and checkout only. The category pages are fully static and
+  can't read the area cookie. The line shows only while the holiday day is within the 7 days the
+  checkout shows: "order before" the closing time of the last delivery time on or before that day.

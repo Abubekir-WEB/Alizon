@@ -3267,6 +3267,11 @@
         "rate_limited": "needs native review",
         "not_found": "needs native review"
       }
+    },
+    "Banners": {
+      "orderBefore": "needs native review",
+      "chooseArea": "needs native review",
+      "none": "needs native review"
     }
   },
   "Suggest": {
@@ -3384,5 +3389,10 @@
       "rate_limited": "Yeroo gabaabaa keessatti jijjiiramni baay'ee. Maaloo daqiiqaa muraasa eegi.",
       "not_found": "Tarreen ykn ajajni sun hin argamne."
     }
+  },
+  "Banners": {
+    "orderBefore": "Hanga {day} tti akka isin ga'uuf, {deadline} dura ajajaa.",
+    "chooseArea": "Hanga {day} tti akka isin ga'u yoom ajajuu akka qabdan arguuf, yeroo kaffaltii naannoo keessan filadhaa.",
+    "none": "Naannoo keessaniif hanga {day} tti yeroon geejjibaa hafe hin jiru."
   }
 }

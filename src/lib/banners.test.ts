@@ -14,6 +14,7 @@ import {
   overlaps,
   pickText,
   sameDayNextYear,
+  bannerCacheLife,
 } from './banners';
 
 // Addis Ababa is UTC+3 all year: 00:00 there is 21:00 UTC the day before.
@@ -211,5 +212,25 @@ describe('dates in both calendars', () => {
   it('writes an instant back as the Addis Ababa clock shows it', () => {
     expect(addisInputValue(new Date('2026-09-10T21:00:00Z'))).toBe('2026-09-11T00:00');
     expect(addisInputValue(addis('2026-12-31T23:59'))).toBe('2026-12-31T23:59');
+  });
+});
+
+describe('bannerCacheLife', () => {
+  const now = new Date('2026-09-10T20:00:00Z');
+  const later = (seconds: number) => new Date(now.getTime() + seconds * 1000);
+
+  it('expires the cached banner right after the next start or end', () => {
+    expect(bannerCacheLife(later(1800), now)).toEqual({ stale: 30, revalidate: 1800, expire: 1801 });
+    // Far away: checked hourly, still right until the change.
+    expect(bannerCacheLife(later(3 * 86400), now)).toEqual({ stale: 30, revalidate: 3600, expire: 3 * 86400 + 1 });
+  });
+
+  it('keeps expire at 5 minutes or more, which fully static pages need', () => {
+    expect(bannerCacheLife(later(90), now)).toEqual({ stale: 30, revalidate: 90, expire: 300 });
+    expect(bannerCacheLife(later(0.2), now)).toEqual({ stale: 30, revalidate: 1, expire: 300 });
+  });
+
+  it('without a coming change: hourly, like the catalog', () => {
+    expect(bannerCacheLife(null, now)).toEqual({ stale: 30, revalidate: 3600, expire: 86400 });
   });
 });

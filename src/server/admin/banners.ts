@@ -15,6 +15,7 @@ import {
   BANNER_SOURCE_LOCALE,
   BANNER_THEMES,
   type BannerDisplayStatus,
+  type BannerPlacement,
   displayStatus,
   NEXT_YEAR_RULE,
   outranks,
@@ -81,8 +82,13 @@ export type BannerProblem =
 /** Keys: occasion, placement, theme, priority, startsAt, endsAt, link, deliverBy, and title/subtitle/button/alt + En/Am/Om. */
 export type BannerFieldErrors = Partial<Record<string, BannerProblem>>;
 
+/**
+ * `shopPlace`: the place whose shop pages change (the banner was approved, or
+ * now is), so the caller refreshes only those; null for a draft, which the
+ * shop never shows.
+ */
 export type SaveBannerResult =
-  | { status: 'saved'; id: number }
+  | { status: 'saved'; id: number; shopPlace: BannerPlacement | null }
   | { status: 'invalid'; fieldErrors: BannerFieldErrors }
   | { status: 'not_found' }
   /** An archived banner can't be edited (copy it instead). */
@@ -269,7 +275,7 @@ export async function saveBanner(input: unknown, context: AdminContext): Promise
       await writeAudit(tx, [
         { ...adminActor(admin), action: 'banner.created', entityType: 'banner', entityId: String(created.id), before: null, after: auditView(created, texts) },
       ]);
-      return { status: 'saved', id: created.id };
+      return { status: 'saved', id: created.id, shopPlace: null };
     }
 
     const [before] = await tx.select().from(banners).where(eq(banners.id, bannerId.data)).for('update');
@@ -289,12 +295,13 @@ export async function saveBanner(input: unknown, context: AdminContext): Promise
         after: auditView({ ...before, ...change }, texts),
       },
     ]);
-    return { status: 'saved', id: before.id };
+    return { status: 'saved', id: before.id, shopPlace: before.status === 'scheduled' ? before.placement : null };
   });
 }
 
 export type BannerActionResult =
-  | { status: 'done' }
+  /** shopPlace: as for SaveBannerResult. */
+  | { status: 'done'; shopPlace: BannerPlacement | null }
   | { status: 'not_found' }
   /** The action doesn't fit the banner's state (e.g. approving an archived one). */
   | { status: 'not_allowed' }
@@ -329,7 +336,8 @@ async function changeBanner(
         after: auditView({ ...before, ...values }),
       },
     ]);
-    return { status: 'done' };
+    const shown = before.status === 'scheduled' || values.status === 'scheduled';
+    return { status: 'done', shopPlace: shown ? before.placement : null };
   });
 }
 

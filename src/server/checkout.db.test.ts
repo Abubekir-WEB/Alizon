@@ -48,7 +48,7 @@ import {
   setSubstitution,
 } from './cart';
 import { cartSnapshot, type PlaceOrderInput, type PlaceOrderResult, placeOrder } from './checkout';
-import { chooseDeliveryZone, getDeliveryOptions, listDeliveryZones, nextDelivery } from './delivery';
+import { chooseDeliveryZone, getDeliveryOptions, lastDeliveryBy, listDeliveryZones, nextDelivery } from './delivery';
 import { withOrderGrant } from './order-access';
 import { findOrder, getOrder } from './orders';
 import { consumeRateLimits } from './rate-limit';
@@ -786,6 +786,16 @@ describe.skipIf(!testDatabaseUrl)('cart, checkout and orders (test database)', {
       const sameMoment = await getDeliveryOptions({ zoneId: zones.a }, { locale: 'am', now });
       expect(promise).toEqual({ zoneName: 'የሙከራ አካባቢ አንድ', slot: sameMoment!.slots[0], today: localDate(now) });
       expect(await nextDelivery({ zoneId: zones.closed }, { locale: 'en' })).toBeNull();
+
+      // A holiday banner's line: the last time on or before the day, none before the first.
+      const slots = sameMoment!.slots;
+      const last = slots.at(-1)!;
+      expect(await lastDeliveryBy({ zoneId: zones.a, date: last.date }, { locale: 'am', now })).toMatchObject({ slot: { id: last.id }, today: localDate(now) });
+      const earliest = slots[0];
+      const before = slots.filter((slot) => slot.date <= earliest.date).at(-1)!;
+      expect((await lastDeliveryBy({ zoneId: zones.a, date: earliest.date }, { locale: 'am', now }))?.slot?.id).toBe(before.id);
+      expect((await lastDeliveryBy({ zoneId: zones.a, date: '2020-01-01' }, { locale: 'am', now }))?.slot).toBeNull();
+      expect(await lastDeliveryBy({ zoneId: zones.closed, date: last.date }, { locale: 'en' })).toBeNull();
 
       const forB = (await getDeliveryOptions({ zoneId: zones.b }, { locale: 'en' }))?.slots.map((slot) => slot.id);
       expect(forB).toEqual(expect.arrayContaining([onlyB, openSlot]));

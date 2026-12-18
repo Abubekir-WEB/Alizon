@@ -71,7 +71,7 @@ async function bannerPhoto(locale: string, bannerId: string, bytes: Uint8Array |
     const result = await uploadBannerPhoto({ bannerId, bytes }, await adminContext());
     switch (result.status) {
       case 'done':
-        refreshBanners('route');
+        refreshBanners('route', result.shopPlace);
         return redirectTo(`${page}?done=photo`);
       case 'invalid':
         return redirectTo(`${page}?${new URLSearchParams({ form: 'photo', problem: result.problem })}`);
