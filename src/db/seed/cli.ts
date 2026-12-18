@@ -1,5 +1,6 @@
 // Loads the sample catalog and delivery areas and times (src/db/seed/data.ts),
-// and makes the coming days' delivery slots. Run with Node directly:
+// and makes the coming days' delivery slots; on the dev database also three
+// sample seasonal banners, as drafts. Run with Node directly:
 //   npm run db:seed        -> the dev database (DATABASE_URL)
 //   npm run db:test:setup  -> migrates the test database (DATABASE_URL_TEST), clears
 //                             its orders, audit log, rate limits and delivery slots,
@@ -13,7 +14,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import { applyMigrations } from '../apply-migrations.ts';
 import * as schema from '../schema/index.ts';
 import { getTestDatabaseUrl } from '../test-database-url.mts';
-import { seedCatalog, seedDelivery } from './seed.ts';
+import { seedBanners, seedCatalog, seedDelivery } from './seed.ts';
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 
@@ -79,6 +80,15 @@ try {
   console.log(
     `${name} database: ${delivery.zones} sample delivery areas and ${delivery.templates} weekly delivery times loaded, ${delivery.slots} new delivery slots made.`,
   );
+  // Dev only: the end-to-end tests start without banners.
+  if (!testMode) {
+    const banners = await seedBanners(db, { now: new Date() });
+    console.log(
+      banners === null
+        ? 'Dev database: no sample banners (no owner account yet: `npm run admin -- create-owner`, then seed again).'
+        : `Dev database: ${banners} new sample banners added as drafts (staff set the dates; the owner approves).`,
+    );
+  }
 } finally {
   await pool.end();
 }

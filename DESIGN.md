@@ -68,6 +68,22 @@ warnings use an `accent` fill with `text`, a warning icon and words. Status is n
 | `accent` as text on `background` / `surface` | 2.02 / 2.15 | ❌ never |
 | `white` on `accent`; `text` on `primary-dark` | 2.15; 2.07 | ❌ never |
 
+### Seasonal banner palette (banners only, §11)
+
+Four heritage colors for seasonal banners, in the same `@theme static` block and contrast test.
+None is green, yellow or red: a banner never reads as the flag, a button, a discount badge or an
+error. Never use them for anything else.
+
+| Token | Hex | Text on it | Ratio | From |
+|---|---|---|---|---|
+| `coffee` | `#4B2E20` | `white` | 12.27 | roasted *bunna* |
+| `indigo` | `#2F3B6E` | `white` | 10.65 | indigo thread of *tibeb* |
+| `teff` | `#EBDFC6` | `text` | 12.93 | teff flour, basket straw |
+| `sky` | `#DCE7EF` | `text` | 13.59 | highland morning sky |
+
+`teff` and `sky` are close to `background` (1.24 / 1.18): the woven edge, not the fill, marks the
+banner's place, like `border` lines.
+
 - Success messages: write the words in `text` (or `primary-dark`) next to a `success` icon.
 - `border` (1.2:1) is too faint for form controls: **inputs, checkboxes and radios use a
   `text-muted` border** (5.6:1) so they stay visible in sunlight.
@@ -218,3 +234,31 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   then the spoken reply; Stop, Mute, Type instead, Contact the store. Its code loads only on that
   tap. Speech uses Gemini, which lists Amharic and English but not Afaan Oromoo: Oromoo is typed,
   with Oromoo text replies.
+
+## 11. Seasonal banners (built)
+
+Admin-managed holiday banners (`docs/seasonal-banners-plan.md`). Staff draft them, the owner
+approves them, and the shop shows them between their start and end (Addis Ababa time).
+- **Places**: `home_hero` (card under the home intro), `category_top` (card under the category
+  name), `cart` (text strip under the title) and `checkout_side` (text strip above the order
+  summary). Cart and checkout get text and a link only, no picture, so the total and the main
+  button keep their place.
+- **One banner per place**, never a carousel; nothing moves by itself (no animation at all).
+- **The woven edge** (`tibeb` utility in `globals.css`, CSS only, `aria-hidden`) on the left is
+  the one decorative element. No crosses, crescents or other religious symbols, no people, no
+  flags, in the pictures either. System fonts, 8px radius, no shadow, no gradient wash.
+- **The button** is an outline in the banner's text color (never a second filled button beside
+  the page's main action), 48px tall, saying where it goes ("See holiday groceries").
+- **Picture** (optional, home and category only): WebP cut to 4:3, 320 and 960 px wide, ≤ 30 KB
+  at the phone width, in a fixed 112×84 px box (224 px wide on large screens), lazy, with width and
+  height, so nothing shifts. Its alt text is per language; empty when it is decoration.
+- **Languages**: English is required; a language without its own text shows the English text,
+  marked `lang="en"`. Amharic and Oromo text shows "needs native review" in the admin until a
+  native speaker ticks it.
+- **Holiday delivery line**: "Order before {deadline} for delivery by {day}", read from the real
+  delivery times for the shopper's area, never typed. Home, cart and checkout only (the category
+  pages are fully static), and only within the 7 days checkout shows.
+- **Speed**: server-rendered, no client script in the shop. Each place's banner is cached until
+  its next start or end, so the pages stay static and the database is read only when something
+  changes (§8).
+

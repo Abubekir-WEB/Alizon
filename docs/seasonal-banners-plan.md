@@ -1,4 +1,4 @@
-# Seasonal banners: plan (waiting for approval)
+# Seasonal banners: plan (approved 17 Dec 2026, built in steps 1–4)
 
 Staff draft a banner for a holiday ("Enkutatash: fresh produce for the new year"), the owner
 approves it, and it shows on one place in the shop between its start and end times, in am, om and

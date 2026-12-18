@@ -206,3 +206,56 @@ export const SEED_SLOT_TEMPLATES: SeedSlotTemplate[] = [
     zones: ['jimma-centre', 'inner-jimma', 'outer-jimma'],
   },
 ];
+
+/** The text of a sample banner in one language (limits as in src/server/admin/banners.ts). */
+export type SeedBannerText = { title: string; subtitle?: string; button?: string };
+
+/**
+ * Sample seasonal banners (docs/seasonal-banners-plan.md §7): drafts only, for
+ * the dev database. No dates here: they start 30 days after seeding, and staff
+ * set the real ones. No picture (the woven edge alone), no religious symbol,
+ * no person. The Amharic and Oromo text waits for a native speaker.
+ */
+export type SeedBanner = {
+  occasion: 'enkutatash' | 'meskel' | 'fasting_season';
+  placement: 'home_hero' | 'category_top' | 'cart';
+  theme: 'teff' | 'coffee' | 'sky';
+  /** A /products filter address without "?" (src/lib/product-filters.ts collectionQuery), or none. */
+  linkQuery?: string;
+  text: { en: SeedBannerText; am: SeedBannerText; om: SeedBannerText };
+};
+
+export const SEED_BANNERS: SeedBanner[] = [
+  {
+    occasion: 'enkutatash',
+    placement: 'home_hero',
+    theme: 'teff',
+    linkQuery: 'sort=best',
+    text: {
+      en: { title: 'New Year groceries, delivered', subtitle: 'Vegetables, spices and coffee for the holiday table', button: 'See best sellers' },
+      am: { title: 'የአዲስ ዓመት ሸቀጦች እቤትዎ ድረስ', subtitle: 'ለበዓል ገበታ አትክልት፣ ቅመማ ቅመምና ቡና', button: 'ተወዳጆቹን ይመልከቱ' },
+      om: { title: 'Meeshaalee Waggaa Haaraa, hanga manaatti', subtitle: "Kuduraa, qimamaa fi buna maaddii ayyaanaatiif", button: 'Gurguramtoota ilaali' },
+    },
+  },
+  {
+    occasion: 'meskel',
+    placement: 'category_top',
+    theme: 'coffee',
+    text: {
+      en: { title: 'Meskel week: order early', subtitle: 'Delivery times fill up before the holiday.' },
+      am: { title: 'የመስቀል ሳምንት፦ ቀደም ብለው ይዘዙ', subtitle: 'ከበዓሉ በፊት የማድረሻ ሰዓቶች ይሞላሉ።' },
+      om: { title: 'Torban Masqalaa: dafaa ajajaa', subtitle: 'Yeroon geejjibaa ayyaanaan dura guutama.' },
+    },
+  },
+  {
+    occasion: 'fasting_season',
+    placement: 'cart',
+    theme: 'sky',
+    linkQuery: 'sort=best',
+    text: {
+      en: { title: 'Fasting season: lentils, chickpeas and vegetables', button: 'See best sellers' },
+      am: { title: 'የጾም ወቅት፦ ምስር፣ ሽምብራና አትክልት', button: 'ተወዳጆቹን ይመልከቱ' },
+      om: { title: 'Yeroo soomaa: misira, shumburaa fi kuduraa', button: 'Gurguramtoota ilaali' },
+    },
+  },
+];

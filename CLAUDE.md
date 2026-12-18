@@ -39,6 +39,13 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   Customer messages go by hand through Telegram (`telegram-link`, admin order page); staff alerts through a
   Telegram bot. Messages carry no name, phone, address or payment details. Tracking links (`/t/<token>`)
   are an HMAC of a row id (`src/server/tracking-links.ts`), never stored, revocable.
+- Seasonal banners (`docs/seasonal-banners-plan.md`, DESIGN.md §11): schema `src/db/schema/banners.ts`, rules
+  `src/lib/banners.ts`, admin `src/server/admin/banners.ts` (staff `banners.edit` draft, the owner `banners.approve`,
+  every change audited, any edit makes it a draft again), shop `src/server/banners.ts` and `banners-cache.ts`
+  (cached until the next start or end; refresh with `refreshBanners(from, shopPlace)` only for what the shop
+  can see), component `src/components/shop/shop-banner.tsx`. No holiday date is written in code;
+  moon-sighted holidays are never given a date. `e2e/banners-shop.spec.ts` runs after all other specs
+  (its own Playwright project), because live banners show on every shop page.
 - Scheduled jobs: Vercel Schedules in `vercel.json` (`/api/jobs/frequent` every 15 min: expiry and
   messages; slots and the payment check daily). Health check: `GET /api/health`.
 
@@ -52,7 +59,7 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Type check | `npm run typecheck` (generates route types first) |
 | Unit and integration tests | `npm test` (Vitest, single run; DB tests use `DATABASE_URL_TEST` only) |
 | End-to-end tests | `npm run test:e2e` (sets up test DB, builds, serves on port 3100, phone 390x844) |
-| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev) |
+| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev; also 3 draft banners once an owner exists) |
 | Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, banners, admins, audit log, rate limits and delivery slots) |
 | Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders`, `npm run jobs -- rebuild-search-text` (after a change to `buildSearchText`; against `DATABASE_URL`) |
 | Admin accounts | `npm run admin -- create-owner` (first owner from `ADMIN_OWNER_*`), `npm run admin -- unlock <email>`, `npm run admin -- reset-password <email>` (from `ADMIN_NEW_PASSWORD`) |
