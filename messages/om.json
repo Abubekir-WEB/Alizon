@@ -23,9 +23,16 @@
   },
   "HomePage": {
     "title": "Gosaan bitadhu",
-    "intro": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti.",
     "empty": "Suuqiin keenya qophaa'aa jira. Maaloo yeroo dhihootti deebi'aa nu daawwadhaa.",
-    "seeAllBestSellers": "Kanneen baay'ee gurguraman hunda ilaali"
+    "seeAllBestSellers": "Kanneen baay'ee gurguraman hunda ilaali",
+    "heroTitle": "Meeshaalee nyaataa haaraa, Jimmatti isiniif geessina.",
+    "heroText": "Gabaa naannoo salphaa: kuduraa fi muduraa, midhaan, mi'eessituu fi meeshaalee manaa guyyaa guyyaa.",
+    "startShopping": "Bitachuu jalqabi",
+    "factsTitle": "Geejjiba, kaffaltii fi qunnamtii",
+    "areasText": "Gara {areas} ni geessina.",
+    "paymentTitle": "Filannoo kaffaltii",
+    "contactTitle": "Nu qunnamaa",
+    "listSeparator": ", "
   },
   "Catalog": {
     "productCount": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",
@@ -1597,9 +1604,16 @@
     },
     "HomePage": {
       "title": "needs native review",
-      "intro": "needs native review",
       "empty": "needs native review",
-      "seeAllBestSellers": "needs native review"
+      "seeAllBestSellers": "needs native review",
+      "heroTitle": "needs native review",
+      "heroText": "needs native review",
+      "startShopping": "needs native review",
+      "factsTitle": "needs native review",
+      "areasText": "needs native review",
+      "paymentTitle": "needs native review",
+      "contactTitle": "needs native review",
+      "listSeparator": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",

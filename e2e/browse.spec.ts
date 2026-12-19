@@ -66,10 +66,11 @@ test('"Show more" adds the next products, with the count in the address', async 
   await expect(main(page).getByRole('link', { name: t('Browse.showMore') })).toHaveCount(0);
 });
 
-test('the header promises the next delivery for the chosen area, in every language', async ({ page, baseURL }) => {
-  const header = page.getByRole('banner');
+test('the home hero (from 1024 px also the header) promises the next delivery for the chosen area, in every language', async ({ page, baseURL }) => {
+  const hero = main(page).locator('[data-tour="delivery-promise"]');
   await page.goto('/en');
-  await expect(header).toContainText(translator('en')('DeliveryLine.chooseAreaLater'));
+  await expect(hero).toHaveText(translator('en')('DeliveryLine.chooseAreaLater'));
+  await expect(page.getByRole('banner').getByText(translator('en')('DeliveryLine.chooseAreaLater'))).toBeHidden();
 
   const zone = SEED_ZONES[0].slug;
   const ids = await zoneIds([zone]);
@@ -79,7 +80,9 @@ test('the header promises the next delivery for the chosen area, in every langua
     await page.goto(`/${locale}`);
     // "Next delivery: Tomorrow, Morning 3:00–5:00": the day and time depend on the clock.
     const before = t('DeliveryLine.next', { day: '§', time: '' }).split('§')[0];
-    await expect(header.getByText(before)).toBeVisible();
+    await expect(hero.getByText(before)).toBeVisible();
     await expectNoSidewaysScroll(page);
   }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole('banner').getByText(SEED_ZONES[0].names.en)).toBeVisible();
 });

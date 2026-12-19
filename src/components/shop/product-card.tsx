@@ -16,12 +16,21 @@ import type { ProductCard as ProductCardData } from '@/server/catalog';
 // card is a flex column whose price and button sit at the bottom.
 const cardRows = 'with-subgrid:row-span-7 with-subgrid:grid with-subgrid:grid-rows-subgrid with-subgrid:gap-0';
 
-/** Product cards in a grid: two columns on phones, three from 640 px, four from 1024 px. */
-export function ProductGrid({ products }: { products: ProductCardData[] }) {
+/**
+ * Product cards in a grid: two columns on phones, three from 640 px, four from 1024 px. As a
+ * `shelf` (Stitch's Buy again), a row of 172 px cards that scrolls sideways below 1024 px.
+ */
+export function ProductGrid({ products, shelf = false }: { products: ProductCardData[]; shelf?: boolean }) {
   return (
-    <ul className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4">
+    <ul
+      className={
+        shelf
+          ? 'no-scrollbar -mx-page-margin flex gap-gutter-md overflow-x-auto px-page-margin pb-gutter-xs lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0'
+          : 'grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4'
+      }
+    >
       {products.map((product) => (
-        <li key={product.slug} className={`flex ${cardRows}`}>
+        <li key={product.slug} className={`flex ${shelf ? 'w-43 shrink-0 lg:w-auto' : ''} ${cardRows}`}>
           <ProductCard product={product} />
         </li>
       ))}

@@ -23,9 +23,16 @@
   },
   "HomePage": {
     "title": "Shop by category",
-    "intro": "Groceries delivered in Jimma.",
     "empty": "Our shop is getting ready. Please check back soon.",
-    "seeAllBestSellers": "See all best sellers"
+    "seeAllBestSellers": "See all best sellers",
+    "heroTitle": "Fresh groceries, delivered in Jimma.",
+    "heroText": "Simple local shopping for produce, grains, spices and daily home staples.",
+    "startShopping": "Start shopping",
+    "factsTitle": "Delivery, payment and contact",
+    "areasText": "We deliver to {areas}.",
+    "paymentTitle": "Payment options",
+    "contactTitle": "Contact",
+    "listSeparator": ", "
   },
   "Catalog": {
     "productCount": "{count, plural, one {# product} other {# products}}",

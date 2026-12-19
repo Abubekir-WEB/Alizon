@@ -119,7 +119,7 @@ test('the skip link leads to the visible page after moving between pages', async
 
   await page.goBack();
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.HomePage.title);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.HomePage.heroTitle);
   await expect(page.locator('[id="main"]')).toHaveCount(1);
   await expect(page.locator('#main')).toBeVisible();
 });

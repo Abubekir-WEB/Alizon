@@ -147,6 +147,11 @@ desktop Add 40, category links 36.
 - Shell, 18 Dec 2026: the phone header's English button says **"English"**; on phones and tablets the
   delivery promise is **only in the home hero** (desktop header: every page); the phone **cart bar on
   home only, no toast** (category and search later); **"All categories" → `/products`**.
+- Home sections, 19 Dec 2026: hero heading **"Fresh groceries, delivered in Jimma."** with Stitch's
+  sentence under it (no "today": the chip shows the real next delivery); the photo-less hero keeps
+  Stitch's **dark** box; a live home banner **takes the box** (delivery chip on top, then the banner;
+  the heading stays for screen readers, Start shopping hides); the button is **Start shopping on
+  every size**, to Best sellers (green on phones and tablets, yellow from 1024 px).
 
 ## 6. For the Milestone 8.6 list (not built, not faked)
 

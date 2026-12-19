@@ -83,7 +83,7 @@ export function ShopHeader({ path, searchQuery, deliveryLine = true, prefetchHom
         <div className="contents lg:order-3 lg:ml-auto lg:flex lg:min-w-0 lg:flex-wrap lg:items-center lg:justify-end lg:gap-gutter-md">
           {/* The delivery promise depends on the area cookie: rendered on request, after the static header. */}
           {deliveryLine && (
-            <div data-tour="delivery-promise" className="order-5 basis-full lg:order-none lg:max-w-56 lg:basis-auto">
+            <div data-tour="delivery-promise" className="max-lg:hidden lg:max-w-56">
               <Suspense fallback={<DeliveryLineSkeleton />}>
                 <DeliveryLine />
               </Suspense>

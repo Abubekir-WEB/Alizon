@@ -8,10 +8,13 @@ import { getCachedNextDelivery } from '@/server/delivery-cache';
 import { LocalShippingIcon } from '@/components/ui/icons';
 
 const line = 'flex min-h-6 items-start gap-gutter-xs font-body text-body-sm text-on-surface-variant lg:text-primary';
+/** Stitch's hero chip: white on the dark hero, square on phones, round from 1024 px. */
+const chipLine =
+  'inline-flex min-h-8 items-center gap-gutter-xs rounded-sm bg-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-on-surface lg:rounded-full lg:px-gutter-md';
 
-/** Keeps the header's height while the line loads. */
-export function DeliveryLineSkeleton() {
-  return <p className={line} aria-hidden="true" />;
+/** Keeps the line's height while it loads. */
+export function DeliveryLineSkeleton({ chip = false }: { chip?: boolean }) {
+  return <p className={chip ? `${chipLine} min-w-48` : line} aria-hidden="true" />;
 }
 
 /**
@@ -20,7 +23,7 @@ export function DeliveryLineSkeleton() {
  * Rendered per request inside <Suspense>; the slot itself is cached a minute.
  * Server-rendered text: no JavaScript.
  */
-export async function DeliveryLine() {
+export async function DeliveryLine({ chip = false }: { chip?: boolean }) {
   const [store, locale, t, delivery] = await Promise.all([
     cookies(),
     getLocale(),
@@ -31,8 +34,8 @@ export async function DeliveryLine() {
   const next = Number.isSafeInteger(zoneId) && zoneId > 0 ? await getCachedNextDelivery(zoneId, locale) : null;
 
   // Plain text, no link: the area is chosen at checkout (a link here would be a small tap target).
-  if (!next) return <Line>{t('chooseAreaLater')}</Line>;
-  if (!next.slot) return <Line>{t('none', { area: next.zoneName })}</Line>;
+  if (!next) return <Line chip={chip}>{t('chooseAreaLater')}</Line>;
+  if (!next.slot) return <Line chip={chip}>{t('none', { area: next.zoneName })}</Line>;
 
   // Worked out with the (cached) slot: no clock read while the page is prerendered.
   const { today } = next;
@@ -43,14 +46,16 @@ export async function DeliveryLine() {
         ? t('tomorrow')
         : dateNames(next.slot.date, locale).weekday;
   return (
-    <Line area={next.zoneName}>{t('next', { day, time: deliveryTimeText(delivery, locale, next.slot) })}</Line>
+    <Line area={chip ? undefined : next.zoneName} chip={chip}>
+      {t('next', { day, time: deliveryTimeText(delivery, locale, next.slot) })}
+    </Line>
   );
 }
 
-/** Stitch's delivery promise: the truck, and from 1024 px the area's name above the time. */
-function Line({ area, children }: { area?: string; children: string }) {
+/** Stitch's delivery promise: the truck, and in the header from 1024 px the area's name above the time. */
+function Line({ area, chip = false, children }: { area?: string; chip?: boolean; children: string }) {
   return (
-    <p className={line}>
+    <p className={chip ? chipLine : line}>
       <LocalShippingIcon className="size-4.5 shrink-0 text-primary" />
       <span>
         {area && <span className="block font-label text-label-md text-on-surface max-lg:hidden">{area}</span>}

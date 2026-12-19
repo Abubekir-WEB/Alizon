@@ -23,9 +23,16 @@
   },
   "HomePage": {
     "title": "በምድብ ይግዙ",
-    "intro": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ።",
     "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።",
-    "seeAllBestSellers": "በብዛት የሚሸጡትን ሁሉ ይዩ"
+    "seeAllBestSellers": "በብዛት የሚሸጡትን ሁሉ ይዩ",
+    "heroTitle": "ትኩስ የምግብ ሸቀጦች፣ በጅማ ውስጥ እናደርሳለን።",
+    "heroText": "ለአትክልትና ፍራፍሬ፣ ለእህል፣ ለቅመማ ቅመም እና ለዕለት ተዕለት የቤት ፍጆታ ቀላል የአካባቢ ግብይት።",
+    "startShopping": "መገብየት ይጀምሩ",
+    "factsTitle": "ማድረሻ፣ ክፍያ እና መገናኛ",
+    "areasText": "ወደ {areas} እናደርሳለን።",
+    "paymentTitle": "የክፍያ አማራጮች",
+    "contactTitle": "ያግኙን",
+    "listSeparator": "፣ "
   },
   "Catalog": {
     "productCount": "{count, plural, one {# ምርት} other {# ምርቶች}}",
@@ -1597,9 +1604,16 @@
     },
     "HomePage": {
       "title": "needs native review",
-      "intro": "needs native review",
       "empty": "needs native review",
-      "seeAllBestSellers": "needs native review"
+      "seeAllBestSellers": "needs native review",
+      "heroTitle": "needs native review",
+      "heroText": "needs native review",
+      "startShopping": "needs native review",
+      "factsTitle": "needs native review",
+      "areasText": "needs native review",
+      "paymentTitle": "needs native review",
+      "contactTitle": "needs native review",
+      "listSeparator": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",

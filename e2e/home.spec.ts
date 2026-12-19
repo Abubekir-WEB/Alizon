@@ -19,13 +19,13 @@ for (const locale of routing.locales) {
     await expect(page.getByRole('banner').getByText('Alizon', { exact: true })).toBeVisible();
     // Browser translation must not change the shop's name.
     await expect(page.getByRole('link', { name: messages[locale].Header.home })).toHaveAttribute('translate', 'no');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].HomePage.title);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].HomePage.heroTitle);
     await expect(page.locator('[data-tour="search"]')).toBeVisible();
 
-    // Every sample category has a tile, in order, in this language.
-    // (The shelves below the categories are lists too.)
-    const tiles = page.locator('[data-tour="categories"]').getByRole('listitem');
-    await expect(tiles).toHaveCount(SEED_CATEGORIES.length);
+    // Every sample category has a chip (tiles from 1024 px), in order, in this language, plus
+    // any category another test is adding at the same time (the page refreshes every minute).
+    const tiles = page.locator('[data-tour="categories"]:visible').getByRole('listitem');
+    await expect(tiles.nth(SEED_CATEGORIES.length - 1)).toBeVisible();
     await expect(tiles.first()).toContainText(SEED_CATEGORIES[0].names[locale]);
 
     const sidewaysScroll = await page.evaluate(

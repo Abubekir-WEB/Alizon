@@ -124,6 +124,7 @@
   /* Widths from Stitch's desktop screens: max-w-page (header, footer, page), max-w-search (header search). */
   --container-page: 1200px;
   --container-search: 460px;
+  --container-hero: 620px;
 
   /* Plain `rounded` reads --radius. */
   --radius-sm: 6px;
@@ -236,6 +237,14 @@
  * small diamonds of --tibeb-a on --tibeb-b, drawn in CSS only (no picture to
  * load). Decorative (aria-hidden); never moves.
  */
+/* Stitch's sideways rows (category chips, Buy again on phones): no scrollbar; the cut-off item shows there is more. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility tibeb {
   background:
     linear-gradient(135deg, var(--tibeb-a) 25%, transparent 25%) -6px 0 / 12px 12px,

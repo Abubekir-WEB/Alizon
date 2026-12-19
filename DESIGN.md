@@ -81,8 +81,8 @@ banner's place, like `outline-variant` lines. (Until the banners are rebuilt fro
 Like the large marketplaces, users should learn the site once. Our look is our own; the
 predictability is the lesson.
 - One header on every page, as in Stitch: wordmark, language switcher, search with Talk, cart with item
-  count, delivery promise; from 1024 px also Find your order and a category row, pinned to the top
-  (phones: it scrolls away). The footer links: find an order, the tour, lists, delivery areas, privacy.
+  count; from 1024 px also the delivery promise, Find your order and a category row, pinned to the top
+  (phones: it scrolls away). On phones and tablets the delivery promise is in the home hero only. The footer links: find an order, the tour, lists, delivery areas, privacy.
 - One product card everywhere: photo → name → unit/size → **price** → "Add" button. Same order,
   same sizes, same positions, on home, category, search and "buy again".
 - Price always in the same place and style. Cart total always visible on cart and checkout.

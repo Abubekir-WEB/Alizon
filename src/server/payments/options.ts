@@ -44,6 +44,15 @@ export function paymentOptionsFor(totalSantim: number, settings: PaymentSettings
   };
 }
 
+/** The methods the shop offers for some order (the home page's payment line); the checkout still checks the total. */
+export function offeredMethods(settings: PaymentSettings): PaymentMethod[] {
+  const methods: PaymentMethod[] = [];
+  if (chapaConfigured()) methods.push('chapa');
+  if (bankDetailsComplete(settings)) methods.push('bank_transfer');
+  if (settings.codEnabled) methods.push('cash_on_delivery');
+  return methods;
+}
+
 export async function getPaymentOptions(
   input: { totalSantim: number },
   context: { db?: Db | Tx } = {},

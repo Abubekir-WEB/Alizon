@@ -9,6 +9,7 @@ import { getBuyAgain } from '@/server/buy-again';
 import { logError } from '@/server/log-error';
 import { historyPhone } from '@/server/order-access';
 import { ProductGrid } from './product-card';
+import { SectionHeading } from './section-heading';
 
 /**
  * The home page's "Buy again": products from this browser's orders (and a
@@ -28,15 +29,14 @@ export async function BuyAgainShelf() {
     return null;
   }
   if (products.length === 0 && !phone) return null;
-  const t = await getTranslations('BuyAgain');
+  const [t, browse] = await Promise.all([getTranslations('BuyAgain'), getTranslations('Browse')]);
   return (
-    <section aria-labelledby="buy-again-title" className="mt-8">
-      <h2 id="buy-again-title" className="mb-1 text-xl font-semibold text-primary-container">
-        {t('title')}
-      </h2>
+    <section aria-labelledby="buy-again-title" className="flex flex-col gap-gutter-md">
+      {/* No prefetch: the order lookup's script would come with the home page (DESIGN.md §8). */}
+      <SectionHeading id="buy-again-title" title={t('title')} seeAll={{ href: '/orders', label: browse('seeAll'), prefetch: false }} />
       {phone && (
         // Always answers with a redirect: this page streams (see isPlainFormPost).
-        <form action={forgetHistoryAction} className="mb-2 flex flex-wrap items-center gap-x-3 text-sm text-on-surface-variant">
+        <form action={forgetHistoryAction} className="-mt-gutter-sm flex flex-wrap items-center gap-x-gutter-md font-body text-body-sm text-on-surface-variant">
           <input type="hidden" name="locale" value={locale} />
           <span>{t('historyFor', { phone: maskEthiopianMobile(phone) })}</span>
           <button type="submit" className={`${textLink} text-sm`}>
@@ -44,7 +44,11 @@ export async function BuyAgainShelf() {
           </button>
         </form>
       )}
-      {products.length > 0 ? <ProductGrid products={products} /> : <p className="text-on-surface-variant">{t('none')}</p>}
+      {products.length > 0 ? (
+        <ProductGrid products={products} shelf />
+      ) : (
+        <p className="font-body text-body-md text-on-surface-variant">{t('none')}</p>
+      )}
     </section>
   );
 }

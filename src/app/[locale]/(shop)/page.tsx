@@ -2,20 +2,22 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { CartBar } from '@/components/cart/cart-bar';
 import { BuyAgainShelf } from '@/components/shop/buy-again-shelf';
-import { CategoryGrid } from '@/components/shop/category-grid';
+import { CategoryChip, CategoryTile } from '@/components/shop/category-links';
+import { HomeFacts } from '@/components/shop/home-facts';
+import { HomeHero } from '@/components/shop/home-hero';
 import { ProductGrid } from '@/components/shop/product-card';
 import { bestSellers } from '@/components/shop/product-browser';
 import { PageMain } from '@/components/shop/page-main';
-import { ShopBanner } from '@/components/shop/shop-banner';
+import { SectionHeading } from '@/components/shop/section-heading';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { ArrowForwardIcon } from '@/components/ui/icons';
-import { pillPrimary, textLink } from '@/components/ui/styles';
+import { pillPrimary } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { getCachedCategories, getCachedShopProducts } from '@/server/catalog-cache';
 
-// Static HTML and static link prefetches; only the header's delivery line and a
-// holiday banner's delivery line (the area cookie) and Buy again (the order
-// cookies), inside <Suspense>, render on request.
+// Static HTML and static link prefetches; only the delivery lines (the area
+// cookie) and Buy again (the order cookies), inside <Suspense>, render on request.
+// The sections follow Stitch's home (docs/stitch-home-step1.md).
 export const ensureStatic = 'prefetch';
 
 const BEST_SELLERS_COUNT = 8;
@@ -34,26 +36,47 @@ export default async function HomePage() {
   return (
     <>
       <ShopHeader path="/" />
-      <PageMain className="mx-auto max-w-5xl px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-container">{t('title')}</h1>
-        <p className="mb-4 text-on-surface-variant">{t('intro')}</p>
-        <ShopBanner placement="home_hero" className="mb-6" />
-        {/* No categories yet, e.g. a new shop before its catalog is added. */}
-        {categories.length > 0 ? <CategoryGrid categories={categories} /> : <p>{t('empty')}</p>}
+      <PageMain className="mx-auto flex w-full max-w-page flex-col gap-section px-page-margin pt-gutter-lg lg:px-gutter-xl lg:py-section">
+        <HomeHero bestSellersId={popular.length > 0 ? 'best-sellers' : null} />
+        <section aria-labelledby="categories-title" className="flex flex-col gap-gutter-md">
+          <SectionHeading id="categories-title" title={t('title')} />
+          {/* No categories yet, e.g. a new shop before its catalog is added. */}
+          {categories.length > 0 ? (
+            <>
+              {/* Chips in a row that scrolls sideways below 1024 px, tiles from there. */}
+              <ul data-tour="categories" className="no-scrollbar -mx-page-margin flex gap-gutter-sm overflow-x-auto px-page-margin pb-gutter-xs lg:hidden">
+                {categories.map((category) => (
+                  <li key={category.slug} className="flex">
+                    <CategoryChip category={category} />
+                  </li>
+                ))}
+              </ul>
+              <ul data-tour="categories" className="grid grid-cols-6 gap-gutter-md max-lg:hidden">
+                {categories.map((category) => (
+                  <li key={category.slug} className="flex *:flex-1">
+                    <CategoryTile category={category} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="font-body text-body-md text-on-surface-variant">{t('empty')}</p>
+          )}
+        </section>
         <Suspense fallback={null}>
           <BuyAgainShelf />
         </Suspense>
         {popular.length > 0 && (
-          <section aria-labelledby="best-sellers-title" className="mt-8">
-            <h2 id="best-sellers-title" className="mb-3 text-xl font-semibold text-primary-container">
-              {browse('bestSellers')}
-            </h2>
+          <section id="best-sellers" aria-labelledby="best-sellers-title" className="flex flex-col gap-gutter-md">
+            <SectionHeading
+              id="best-sellers-title"
+              title={browse('bestSellers')}
+              seeAll={{ href: '/products?sort=best', label: t('seeAllBestSellers') }}
+            />
             <ProductGrid products={popular} />
-            <Link href="/products?sort=best" className={`${textLink} mt-2`}>
-              {t('seeAllBestSellers')}
-            </Link>
           </section>
         )}
+        <HomeFacts />
       </PageMain>
       <CartBar countTemplate={header('cartCount', { count: '{count}' })}>
         {/* No prefetch: it would bring the checkout's script to the home page (DESIGN.md §8). */}
