@@ -98,9 +98,8 @@ for (const locale of LOCALES) {
     await dialog(page).getByRole('button', { name: t('Tour.skip'), exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
 
-    // Replay from the help menu.
-    await page.getByRole('banner').getByText(t('Help.menu'), { exact: true }).click();
-    await page.getByRole('banner').getByRole('link', { name: t('Help.tour') }).click();
+    // Replay from the footer once more (the header has no Help menu since the Stitch design).
+    await page.getByRole('contentinfo').getByRole('link', { name: t('Footer.tour') }).click();
     await expect(caption(page)).toHaveText(tour.steps[0].caption, { timeout: 30_000 });
 
     // The tour placed no order and touched no cart.
@@ -132,9 +131,8 @@ test('someone who chose skips the gate, and deep links never show it', async ({ 
   await page.goto('/');
   await expect(page).toHaveURL(/\/om$/);
 
-  // The header's language menu changes the choice.
-  await page.locator('summary[aria-label]').click();
-  await page.getByRole('link', { name: 'English', exact: true }).click();
+  // The header's language buttons change the choice.
+  await page.getByRole('banner').getByRole('link', { name: 'English', exact: true }).click();
   await expect(page).toHaveURL(/\/en$/);
   await page.goto('/');
   await expect(page).toHaveURL(/\/en$/);

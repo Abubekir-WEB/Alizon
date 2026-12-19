@@ -3,9 +3,10 @@ import { SearchIcon } from '@/components/ui/icons';
 import { getPathname } from '@/i18n/navigation';
 
 /**
- * Product search in the header: a plain GET form to /{locale}/search, so it
- * works without JavaScript and costs no extra data. The input carries
- * `data-tour="search"` for the planned guided tour (DESIGN.md §10).
+ * Product search in the header, Stitch's search pill: a plain GET form to
+ * /{locale}/search, sent with Enter or the keyboard's search key, so it works
+ * without JavaScript and costs no extra data. The input carries
+ * `data-tour="search"` for the guided tour (DESIGN.md §10).
  * Named with aria-label, not <label for=id>: Next.js keeps visited pages in the
  * DOM (hidden), so a fixed id would repeat and the label could name a hidden copy.
  */
@@ -14,7 +15,13 @@ export function SearchForm({ defaultValue }: { defaultValue?: string }) {
   const t = useTranslations('Header');
 
   return (
-    <form action={getPathname({ href: '/search', locale })} method="get" role="search" className="flex gap-2">
+    <form
+      action={getPathname({ href: '/search', locale })}
+      method="get"
+      role="search"
+      className="flex min-h-11 min-w-0 flex-1 items-center gap-gutter-sm rounded-full border border-outline-variant bg-surface-container-low px-gutter-md focus-within:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary"
+    >
+      <SearchIcon className="size-5 shrink-0 text-on-surface-variant" />
       <input
         aria-label={t('searchLabel')}
         name="q"
@@ -25,16 +32,8 @@ export function SearchForm({ defaultValue }: { defaultValue?: string }) {
         enterKeyHint="search"
         autoComplete="off"
         maxLength={100}
-        className="min-h-12 min-w-0 flex-1 rounded-md border border-outline bg-surface px-3 text-on-surface placeholder:text-on-surface-variant"
+        className="min-h-11 w-full min-w-0 bg-transparent font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none"
       />
-      {/* Outline style: the one filled button per screen is kept for the main action. */}
-      <button
-        type="submit"
-        className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md border-2 border-primary bg-surface px-3 font-semibold text-primary hover:bg-surface-container-low active:border-primary-container active:text-primary-container"
-      >
-        <SearchIcon className="size-5 shrink-0" />
-        {t('searchButton')}
-      </button>
     </form>
   );
 }

@@ -12,9 +12,9 @@
     "languageMenu": "Afaan: {language}",
     "searchLabel": "Oomishaalee barbaadi",
     "searchPlaceholder": "Xaafii, qullubbii, buna…",
-    "searchButton": "Barbaadi",
     "cart": "Gaarii",
-    "cartCount": "Meeshaalee gaarii keessa jiran: {count}"
+    "cartCount": "Meeshaalee gaarii keessa jiran: {count}",
+    "allCategories": "Gosoota hunda"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -430,7 +430,9 @@
     "findOrder": "Ajaja keessan argadhaa",
     "tour": "Akkaataa itti ajajan na agarsiisaa",
     "privacy": "Iccitii",
-    "lists": "Tarreewwan koo"
+    "lists": "Tarreewwan koo",
+    "deliveryAreas": "Naannoowwan geejjibaa",
+    "language": "Afaan"
   },
   "Admin": {
     "title": "Bulchiinsa Alizon",
@@ -1484,11 +1486,6 @@
     "demoTitle": "Ajaja xumuruu (fakkeenya)",
     "demoNotice": "Kun fakkeenya daawwannaaf qophaa’edha. Asii wanti ergamu hin jiru."
   },
-  "Help": {
-    "menu": "Gargaarsa",
-    "tour": "Akkaataa itti ajajan na agarsiisaa",
-    "findOrder": "Ajaja keessan argadhaa"
-  },
   "Voice": {
     "talk": "Dubbadhaa",
     "title": "Gargaaraa bittaa",
@@ -1589,9 +1586,9 @@
       "languageMenu": "needs native review",
       "searchLabel": "needs native review",
       "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review",
       "cart": "needs native review",
-      "cartCount": "needs native review"
+      "cartCount": "needs native review",
+      "allCategories": "needs native review"
     },
     "LanguageNames": {
       "am": "needs native review",
@@ -2007,7 +2004,9 @@
       "findOrder": "needs native review",
       "tour": "needs native review",
       "privacy": "needs native review",
-      "lists": "needs native review"
+      "lists": "needs native review",
+      "deliveryAreas": "needs native review",
+      "language": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -3060,11 +3059,6 @@
       "loading": "needs native review",
       "demoTitle": "needs native review",
       "demoNotice": "needs native review"
-    },
-    "Help": {
-      "menu": "needs native review",
-      "tour": "needs native review",
-      "findOrder": "needs native review"
     },
     "Voice": {
       "talk": "needs native review",

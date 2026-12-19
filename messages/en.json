@@ -12,9 +12,9 @@
     "languageMenu": "Language: {language}",
     "searchLabel": "Search products",
     "searchPlaceholder": "Teff, onions, coffee…",
-    "searchButton": "Search",
     "cart": "Cart",
-    "cartCount": "Items in cart: {count}"
+    "cartCount": "Items in cart: {count}",
+    "allCategories": "All categories"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -430,7 +430,9 @@
     "findOrder": "Find your order",
     "tour": "Show me how to order",
     "privacy": "Privacy",
-    "lists": "My lists"
+    "lists": "My lists",
+    "deliveryAreas": "Delivery areas",
+    "language": "Language"
   },
   "Admin": {
     "title": "Alizon admin",
@@ -1483,11 +1485,6 @@
     "loading": "Loading…",
     "demoTitle": "Checkout (example)",
     "demoNotice": "This is an example for the tour. Nothing here can be sent."
-  },
-  "Help": {
-    "menu": "Help",
-    "tour": "Show me how to order",
-    "findOrder": "Find your order"
   },
   "Voice": {
     "talk": "Talk",

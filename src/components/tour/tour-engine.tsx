@@ -195,7 +195,10 @@ function Engine({ locale, labels, start, tapped, onClose }: TourEngineProps) {
       setFound({ key, element });
       if (element) {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + scrollY - 16), behavior: reduced ? 'auto' : 'smooth' });
+        // From 1024 px the header is pinned: stop below it, not under it.
+        const header = findVisible('header');
+        const pinned = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+        scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + scrollY - 16 - pinned), behavior: reduced ? 'auto' : 'smooth' });
       }
       heading.current?.focus({ preventScroll: true });
       play(current.audio);

@@ -139,7 +139,14 @@ desktop Add 40, category links 36.
   without the capitals); names **wrap fully** (Stitch's 2-line minimum, never cut); the desktop card
   shows the **Save badge and old price** like the phone card; on a card's stepper, **− at 1 removes**
   the item and Add returns (as drawn).
-- Q4, Q6, Q8–Q11: open, needed at step 3.
+- Step 3, 18 Dec 2026: Q4 **Talk beside the search pill, Help's links in the footer** (desktop keeps
+  "Track order" in the header); Q6 **no seasonal panel**; Q8 footer: **Find my order, Show me how to
+  order, Saved lists, Privacy, Delivery areas** (jumps to the home delivery box), no About; Q9 chips
+  are **links**, none selected on home; Q10 **Track order and See all → `/orders`**; Q11 tiles show
+  the **name only** (no category photos).
+- Shell, 18 Dec 2026: the phone header's English button says **"English"**; on phones and tablets the
+  delivery promise is **only in the home hero** (desktop header: every page); the phone **cart bar on
+  home only, no toast** (category and search later); **"All categories" → `/products`**.
 
 ## 6. For the Milestone 8.6 list (not built, not faked)
 

@@ -16,7 +16,7 @@ for (const locale of routing.locales) {
 
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page).toHaveTitle('Alizon');
-    await expect(page.getByText('Alizon', { exact: true })).toBeVisible();
+    await expect(page.getByRole('banner').getByText('Alizon', { exact: true })).toBeVisible();
     // Browser translation must not change the shop's name.
     await expect(page.getByRole('link', { name: messages[locale].Header.home })).toHaveAttribute('translate', 'no');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].HomePage.title);

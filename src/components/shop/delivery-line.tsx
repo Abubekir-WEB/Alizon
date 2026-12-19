@@ -5,8 +5,9 @@ import { addDays } from '@/lib/addis-time';
 import { DELIVERY_ZONE_COOKIE } from '@/lib/cart-cookie';
 import { dateNames } from '@/lib/ethiopian-clock';
 import { getCachedNextDelivery } from '@/server/delivery-cache';
+import { LocalShippingIcon } from '@/components/ui/icons';
 
-const line = 'min-h-6 text-sm text-on-surface-variant';
+const line = 'flex min-h-6 items-start gap-gutter-xs font-body text-body-sm text-on-surface-variant lg:text-primary';
 
 /** Keeps the header's height while the line loads. */
 export function DeliveryLineSkeleton() {
@@ -30,8 +31,8 @@ export async function DeliveryLine() {
   const next = Number.isSafeInteger(zoneId) && zoneId > 0 ? await getCachedNextDelivery(zoneId, locale) : null;
 
   // Plain text, no link: the area is chosen at checkout (a link here would be a small tap target).
-  if (!next) return <p className={line}>{t('chooseAreaLater')}</p>;
-  if (!next.slot) return <p className={line}>{t('none', { area: next.zoneName })}</p>;
+  if (!next) return <Line>{t('chooseAreaLater')}</Line>;
+  if (!next.slot) return <Line>{t('none', { area: next.zoneName })}</Line>;
 
   // Worked out with the (cached) slot: no clock read while the page is prerendered.
   const { today } = next;
@@ -42,8 +43,19 @@ export async function DeliveryLine() {
         ? t('tomorrow')
         : dateNames(next.slot.date, locale).weekday;
   return (
+    <Line area={next.zoneName}>{t('next', { day, time: deliveryTimeText(delivery, locale, next.slot) })}</Line>
+  );
+}
+
+/** Stitch's delivery promise: the truck, and from 1024 px the area's name above the time. */
+function Line({ area, children }: { area?: string; children: string }) {
+  return (
     <p className={line}>
-      {t('next', { day, time: deliveryTimeText(delivery, locale, next.slot) })}
+      <LocalShippingIcon className="size-4.5 shrink-0 text-primary" />
+      <span>
+        {area && <span className="block font-label text-label-md text-on-surface max-lg:hidden">{area}</span>}
+        {children}
+      </span>
     </p>
   );
 }

@@ -80,7 +80,9 @@ banner's place, like `outline-variant` lines. (Until the banners are rebuilt fro
 
 Like the large marketplaces, users should learn the site once. Our look is our own; the
 predictability is the lesson.
-- One header on every page: wordmark, language switcher, search, cart with item count.
+- One header on every page, as in Stitch: wordmark, language switcher, search with Talk, cart with item
+  count, delivery promise; from 1024 px also Find your order and a category row, pinned to the top
+  (phones: it scrolls away). The footer links: find an order, the tour, lists, delivery areas, privacy.
 - One product card everywhere: photo → name → unit/size → **price** → "Add" button. Same order,
   same sizes, same positions, on home, category, search and "buy again".
 - Price always in the same place and style. Cart total always visible on cart and checkout.
@@ -190,7 +192,7 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   English), with the prompt in all three. The choice is remembered (cookie and local storage,
   `src/lib/locale-choice.ts`) and can be changed from the header.
 - **Guided ordering tour** (built, Milestone 7): offered after the language gate, again on the
-  first visit to the cart, and from Help and the footer; optional and skippable at every step.
+  first visit to the cart, and from the footer; optional and skippable at every step.
   Steps, captions and sound files are in `content/tour.{am,om,en}.json` (review sheet:
   `npm run tour:sheet`), sounds in `public/audio/{locale}/{step id}.mp3`. Its checkout steps use an
   example checkout (`/checkout/tour`) where nothing can be sent. Its code loads only while it runs.
@@ -224,8 +226,8 @@ usable; form errors announced and tied to fields; content readable at 200% zoom.
   ("add 2 kg of onions"). It calls the same server functions as the UI (search, cart, delivery slot,
   checkout) as tools, shows every action on screen, and asks "Add 2 × Rice for ETB 300.00?" with
   Yes/No before any cart change or checkout; it never takes personal or payment details (those stay
-  in the checkout form). The header's Talk button (mic icon, label under it like Cart, next to the
-  search field; a link to search without JavaScript) opens a bottom sheet like the tour's card: captions first,
+  in the checkout form). The header's Talk button (mic icon, label under it, next to the
+  search pill; a link to search without JavaScript) opens a bottom sheet like the tour's card: captions first,
   then the spoken reply; Stop, Mute, Type instead, Contact the store. Its code loads only on that
   tap. Speech uses Gemini, which lists Amharic and English but not Afaan Oromoo: Oromoo is typed,
   with Oromoo text replies.

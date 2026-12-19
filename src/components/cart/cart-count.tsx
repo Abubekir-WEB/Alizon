@@ -10,15 +10,12 @@ import { CART_CHANGED_EVENT, cartCookieValue, cartItemCount, parseCart } from '@
  * when the tab becomes visible again and when a page comes back from the
  * browser's back/forward cache.
  */
-export function CartCount({ srTemplate }: { srTemplate: string }) {
+export function CartCount({ srTemplate, className }: { srTemplate: string; className: string }) {
   const count = useSyncExternalStore(subscribeToCart, readCount, () => 0);
   if (count === 0) return null;
   return (
     <>
-      <span
-        aria-hidden="true"
-        className="absolute -right-2.5 -top-1.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-semibold text-on-surface tabular-nums"
-      >
+      <span aria-hidden="true" className={className}>
         {count > 99 ? '99+' : count}
       </span>
       <span className="sr-only">{srTemplate.replace('{count}', String(count))}</span>
@@ -26,7 +23,8 @@ export function CartCount({ srTemplate }: { srTemplate: string }) {
   );
 }
 
-function readCount(): number {
+/** The number of packs in the cart cookie (browser only). */
+export function readCount(): number {
   return cartItemCount(parseCart(cartCookieValue(document.cookie)));
 }
 

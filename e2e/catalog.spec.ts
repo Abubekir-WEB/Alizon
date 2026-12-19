@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import en from '../messages/en.json';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '../src/db/seed/data';
 import { routing } from '../src/i18n/routing';
+import { LOCALE_COOKIE } from '../src/lib/locale-choice';
 import { formatEtb } from '../src/lib/money';
 import { escape, expectNoSidewaysScroll, messages, smallTapTargets } from './helpers';
 
@@ -76,26 +77,30 @@ for (const locale of routing.locales) {
   });
 }
 
-test('the language menu closes on Escape and on a tap outside it', async ({ page }) => {
-  await page.goto('/en');
-  const toggle = page.locator('summary[aria-label]');
-  const oromo = page.getByRole('link', { name: 'Afaan Oromoo' });
+// The language menu is the desktop header's (phones show the three languages as buttons).
+test.describe('from 1024 px', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test('the language menu closes on Escape and on a tap outside it', async ({ page }) => {
+    await page.goto('/en');
+    const toggle = page.locator('summary[aria-label]');
+    const oromo = page.getByRole('banner').getByRole('link', { name: 'Afaan Oromoo' });
 
-  // Keyboard: open with Enter, close with Escape; focus stays on the menu button.
-  await toggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(oromo).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(oromo).toBeHidden();
-  await expect(toggle).toBeFocused();
+    // Keyboard: open with Enter, close with Escape; focus stays on the menu button.
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(oromo).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(oromo).toBeHidden();
+    await expect(toggle).toBeFocused();
 
-  // Touch: a tap anywhere else closes it, so it no longer covers the search box.
-  // (The open menu covers the middle of the heading, so tap its left end.)
-  await toggle.tap();
-  await expect(oromo).toBeVisible();
-  await page.getByRole('heading', { level: 1 }).tap({ position: { x: 4, y: 4 } });
-  await expect(oromo).toBeHidden();
-  await expect(searchBox(page)).toBeVisible();
+    // Touch: a tap anywhere else closes it, so it no longer covers the search box.
+    // (The open menu covers the middle of the heading, so tap its left end.)
+    await toggle.tap();
+    await expect(oromo).toBeVisible();
+    await page.getByRole('heading', { level: 1 }).tap({ position: { x: 4, y: 4 } });
+    await expect(oromo).toBeHidden();
+    await expect(searchBox(page)).toBeVisible();
+  });
 });
 
 test('the skip link leads to the visible page after moving between pages', async ({ page }) => {
@@ -119,15 +124,17 @@ test('the skip link leads to the visible page after moving between pages', async
   await expect(page.locator('#main')).toBeVisible();
 });
 
-test('the language menu opens the same page in another language', async ({ page }) => {
+test('the header\'s language buttons open the same page in another language and keep the choice', async ({ page, context }) => {
   const teff = SEED_PRODUCTS.find((p) => p.slug === 'white-teff-1kg')!;
   await page.goto(`/en/products/${teff.slug}`);
-  await page.locator('summary[aria-label]').click();
-  await page.getByRole('link', { name: 'Afaan Oromoo' }).click();
+  const oromo = page.getByRole('banner').getByRole('link', { name: 'Afaan Oromoo', exact: true });
+  await oromo.click();
 
   await expect(page).toHaveURL(`/om/products/${teff.slug}`);
   await expect(page.locator('html')).toHaveAttribute('lang', 'om');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(teff.names.om);
+  await expect(oromo).toHaveAttribute('aria-current', 'true');
+  expect((await context.cookies()).find((cookie) => cookie.name === LOCALE_COOKIE)?.value).toBe('om');
 });
 
 test('discounts and stock are shown in words, not only colors', async ({ page }) => {

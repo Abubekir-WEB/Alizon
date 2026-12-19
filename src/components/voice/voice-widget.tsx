@@ -186,7 +186,7 @@ export function VoiceWidget({ locale, onClose }: VoiceWidgetProps) {
           break;
         case 'tour':
           stopAll();
-          // The Help menu's "Show me how to order" link: the tour loader opens the tour (and closes this).
+          // The footer's "Show me how to order" link: the tour loader opens the tour (and closes this).
           document.querySelector<HTMLElement>('[data-tour-start]')?.click();
           break;
       }

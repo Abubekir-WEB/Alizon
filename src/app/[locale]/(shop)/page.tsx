@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
+import { CartBar } from '@/components/cart/cart-bar';
 import { BuyAgainShelf } from '@/components/shop/buy-again-shelf';
 import { CategoryGrid } from '@/components/shop/category-grid';
 import { ProductGrid } from '@/components/shop/product-card';
@@ -7,7 +8,8 @@ import { bestSellers } from '@/components/shop/product-browser';
 import { PageMain } from '@/components/shop/page-main';
 import { ShopBanner } from '@/components/shop/shop-banner';
 import { ShopHeader } from '@/components/shop/shop-header';
-import { textLink } from '@/components/ui/styles';
+import { ArrowForwardIcon } from '@/components/ui/icons';
+import { pillPrimary, textLink } from '@/components/ui/styles';
 import { Link } from '@/i18n/navigation';
 import { getCachedCategories, getCachedShopProducts } from '@/server/catalog-cache';
 
@@ -22,6 +24,8 @@ export default async function HomePage() {
   const locale = await getLocale();
   const t = await getTranslations('HomePage');
   const browse = await getTranslations('Browse');
+  const header = await getTranslations('Header');
+  const checkout = await getTranslations('Checkout');
   const [categories, popular] = await Promise.all([
     getCachedCategories(locale),
     getCachedShopProducts(locale).then((items) => bestSellers(items, BEST_SELLERS_COUNT)),
@@ -51,6 +55,13 @@ export default async function HomePage() {
           </section>
         )}
       </PageMain>
+      <CartBar countTemplate={header('cartCount', { count: '{count}' })}>
+        {/* No prefetch: it would bring the checkout's script to the home page (DESIGN.md §8). */}
+        <Link href="/checkout" prefetch={false} className={pillPrimary}>
+          {checkout('title')}
+          <ArrowForwardIcon className="size-4.5 shrink-0" />
+        </Link>
+      </CartBar>
     </>
   );
 }

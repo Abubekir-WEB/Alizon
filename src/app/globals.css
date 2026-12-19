@@ -121,6 +121,10 @@
   --spacing-section: 32px;
   --spacing-page-margin: 16px;
 
+  /* Widths from Stitch's desktop screens: max-w-page (header, footer, page), max-w-search (header search). */
+  --container-page: 1200px;
+  --container-search: 460px;
+
   /* Plain `rounded` reads --radius. */
   --radius-sm: 6px;
   --radius: 10px;
@@ -161,6 +165,13 @@
    */
   html {
     scroll-padding-bottom: 7rem;
+  }
+
+  /* From 1024 px the shop header (with its category row) is pinned to the top: the same for it. */
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-top: 9rem;
+    }
   }
 
   body {

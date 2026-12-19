@@ -12,9 +12,9 @@
     "languageMenu": "ቋንቋ፦ {language}",
     "searchLabel": "ምርቶችን ይፈልጉ",
     "searchPlaceholder": "ጤፍ፣ ሽንኩርት፣ ቡና…",
-    "searchButton": "ፈልግ",
     "cart": "ጋሪ",
-    "cartCount": "በጋሪው ውስጥ ያሉ ዕቃዎች፦ {count}"
+    "cartCount": "በጋሪው ውስጥ ያሉ ዕቃዎች፦ {count}",
+    "allCategories": "ሁሉም ምድቦች"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -430,7 +430,9 @@
     "findOrder": "ትዕዛዝዎን ያግኙ",
     "tour": "እንዴት እንደሚታዘዝ አሳዩኝ",
     "privacy": "ግላዊነት",
-    "lists": "የእኔ ዝርዝሮች"
+    "lists": "የእኔ ዝርዝሮች",
+    "deliveryAreas": "የማድረሻ አካባቢዎች",
+    "language": "ቋንቋ"
   },
   "Admin": {
     "title": "የአሊዞን አስተዳደር",
@@ -1484,11 +1486,6 @@
     "demoTitle": "ትዕዛዝ መስጫ (ምሳሌ)",
     "demoNotice": "ይህ ለጉብኝቱ የቀረበ ምሳሌ ነው። እዚህ ምንም ነገር መላክ አይቻልም።"
   },
-  "Help": {
-    "menu": "እገዛ",
-    "tour": "እንዴት እንደሚታዘዝ አሳዩኝ",
-    "findOrder": "ትዕዛዝዎን ያግኙ"
-  },
   "Voice": {
     "talk": "ይናገሩ",
     "title": "የግብይት ረዳት",
@@ -1589,9 +1586,9 @@
       "languageMenu": "needs native review",
       "searchLabel": "needs native review",
       "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review",
       "cart": "needs native review",
-      "cartCount": "needs native review"
+      "cartCount": "needs native review",
+      "allCategories": "needs native review"
     },
     "LanguageNames": {
       "am": "needs native review",
@@ -2007,7 +2004,9 @@
       "findOrder": "needs native review",
       "tour": "needs native review",
       "privacy": "needs native review",
-      "lists": "needs native review"
+      "lists": "needs native review",
+      "deliveryAreas": "needs native review",
+      "language": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -3060,11 +3059,6 @@
       "loading": "needs native review",
       "demoTitle": "needs native review",
       "demoNotice": "needs native review"
-    },
-    "Help": {
-      "menu": "needs native review",
-      "tour": "needs native review",
-      "findOrder": "needs native review"
     },
     "Voice": {
       "talk": "needs native review",
