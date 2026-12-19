@@ -58,12 +58,14 @@ test('"Show more" adds the next products, with the count in the address', async 
   const t = translator('en');
   await page.goto('/en/products');
   await expect(cardNames(page)).toHaveCount(24);
-  await main(page).getByRole('link', { name: t('Browse.showMore') }).click();
-  // A dynamic page: slow from a PC far from the database.
-  await expect(page).toHaveURL('/en/products?show=48', { timeout: 30_000 });
-  // The sample catalog, plus any product another test is adding at the same time.
+  const showMore = main(page).getByRole('link', { name: t('Browse.showMore') });
+  // Until the last page: products other tests add can make more pages than the sample catalog's two.
+  for (let show = 48; (await showMore.count()) > 0; show += 24) {
+    await showMore.click();
+    // A dynamic page: slow from a PC far from the database.
+    await expect(page).toHaveURL(`/en/products?show=${show}`, { timeout: 30_000 });
+  }
   expect(await cardNames(page).count()).toBeGreaterThanOrEqual(SEED_PRODUCTS.length);
-  await expect(main(page).getByRole('link', { name: t('Browse.showMore') })).toHaveCount(0);
 });
 
 test('the home hero (from 1024 px also the header) promises the next delivery for the chosen area, in every language', async ({ page, baseURL }) => {
