@@ -127,7 +127,8 @@ predictability is the lesson.
   add Noto Sans Ethiopic (ethiopic subset, about 194 KB, not preloaded) first in every stack, after
   Alata for headings. On English and Oromo pages Ethiopic letters (the language menu's "አማርኛ") use
   the phone's own Ethiopic font, so those pages never download it. Base line height 1.6 for Amharic
-  (Amharic body ≥ 17px), 1.5 for Latin. Letter spacing only from the type styles; no faux bold, no
+  (Amharic body ≥ 17px), 1.5 for Latin. Stitch's type styles keep their sizes in Amharic, with line
+  height 1.6 for body, label and title text (headings keep theirs; approved 19 Dec 2026). Letter spacing only from the type styles; no faux bold, no
   `text-transform: uppercase` on any locale.
 - Set `lang` on `<html>` per locale. Language switcher shows each language in its own name
   (አማርኛ · Afaan Oromoo · English), never flags.

@@ -38,31 +38,32 @@ export default async function HomePage() {
       <ShopHeader path="/" />
       <PageMain className="mx-auto flex w-full max-w-page flex-col gap-section px-page-margin pt-gutter-lg lg:px-gutter-xl lg:py-section">
         <HomeHero bestSellersId={popular.length > 0 ? 'best-sellers' : null} />
-        <section aria-labelledby="categories-title" className="flex flex-col gap-gutter-md">
-          <SectionHeading id="categories-title" title={t('title')} />
-          {/* No categories yet, e.g. a new shop before its catalog is added. */}
-          {categories.length > 0 ? (
-            <>
-              {/* Chips in a row that scrolls sideways below 1024 px, tiles from there. */}
-              <ul data-tour="categories" className="no-scrollbar -mx-page-margin flex gap-gutter-sm overflow-x-auto px-page-margin pb-gutter-xs lg:hidden">
-                {categories.map((category) => (
-                  <li key={category.slug} className="flex">
-                    <CategoryChip category={category} />
-                  </li>
-                ))}
-              </ul>
-              <ul data-tour="categories" className="grid grid-cols-6 gap-gutter-md max-lg:hidden">
-                {categories.map((category) => (
-                  <li key={category.slug} className="flex *:flex-1">
-                    <CategoryTile category={category} />
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="font-body text-body-md text-on-surface-variant">{t('empty')}</p>
-          )}
-        </section>
+        {/* No categories yet, e.g. a new shop before its catalog is added: the message, no section. */}
+        {categories.length > 0 ? (
+          <section aria-labelledby="categories-title" className="flex flex-col gap-gutter-md">
+            <SectionHeading id="categories-title" title={t('title')} />
+            {/* Chips in a row that scrolls sideways below 1024 px, tiles from there. */}
+            <ul
+              data-tour="categories"
+              className="no-scrollbar -mx-page-margin flex gap-gutter-sm overflow-x-auto px-page-margin pb-gutter-xs lg:hidden"
+            >
+              {categories.map((category) => (
+                <li key={category.slug} className="flex">
+                  <CategoryChip category={category} />
+                </li>
+              ))}
+            </ul>
+            <ul data-tour="categories" className="grid grid-cols-6 gap-gutter-md max-lg:hidden">
+              {categories.map((category) => (
+                <li key={category.slug} className="flex *:flex-1">
+                  <CategoryTile category={category} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <p className="font-body text-body-md text-on-surface-variant">{t('empty')}</p>
+        )}
         <Suspense fallback={null}>
           <BuyAgainShelf />
         </Suspense>

@@ -191,6 +191,15 @@
     --font-title: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
     --font-display: var(--font-alata, system-ui), var(--font-ethiopic, system-ui), sans-serif;
     --font-headline: var(--font-alata, system-ui), var(--font-ethiopic, system-ui), sans-serif;
+    /* Stitch's sizes, with the 1.6 line height Ethiopic needs (DESIGN.md §6); headings keep theirs. */
+    --text-title-md--line-height: 1.6;
+    --text-title-sm--line-height: 1.6;
+    --text-body-lg--line-height: 1.6;
+    --text-body-md--line-height: 1.6;
+    --text-body-sm--line-height: 1.6;
+    --text-label-lg--line-height: 1.6;
+    --text-label-md--line-height: 1.6;
+    --text-label-sm--line-height: 1.6;
   }
 
   /* Ethiopic script needs a slightly larger size and more line height (DESIGN.md §6). */

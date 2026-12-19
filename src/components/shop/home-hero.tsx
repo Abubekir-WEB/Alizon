@@ -1,9 +1,11 @@
+import { unstable_rethrow } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { ArrowDownwardIcon } from '@/components/ui/icons';
 import { pillPrimary } from '@/components/ui/styles';
 import { pickText } from '@/lib/banners';
 import { getCachedBanner } from '@/server/banners-cache';
+import { logError } from '@/server/log-error';
 import { DeliveryLine, DeliveryLineSkeleton } from './delivery-line';
 import { ShopBanner } from './shop-banner';
 
@@ -14,7 +16,16 @@ import { ShopBanner } from './shop-banner';
  * the box instead of the words and the button; the heading then stays for screen readers.
  */
 export async function HomeHero({ bestSellersId }: { bestSellersId: string | null }) {
-  const [banner, locale, t] = await Promise.all([getCachedBanner('home_hero'), getLocale(), getTranslations('HomePage')]);
+  const [banner, locale, t] = await Promise.all([
+    // A failed read shows the hero without a banner.
+    getCachedBanner('home_hero').catch((error: unknown) => {
+      unstable_rethrow(error);
+      logError('home hero banner', error);
+      return null;
+    }),
+    getLocale(),
+    getTranslations('HomePage'),
+  ]);
   const live = banner !== null && pickText(banner.texts, locale) !== null;
   return (
     <section

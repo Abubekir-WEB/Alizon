@@ -152,6 +152,8 @@ desktop Add 40, category links 36.
   Stitch's **dark** box; a live home banner **takes the box** (delivery chip on top, then the banner;
   the heading stays for screen readers, Start shopping hides); the button is **Start shopping on
   every size**, to Best sellers (green on phones and tablets, yellow from 1024 px).
+- Step 5, 19 Dec 2026: on Amharic pages Stitch's body, label and title styles keep their sizes with
+  **line height 1.6** (headings unchanged).
 
 ## 6. For the Milestone 8.6 list (not built, not faked)
 

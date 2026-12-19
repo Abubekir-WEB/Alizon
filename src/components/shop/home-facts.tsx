@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LocalShippingIcon, LocationOnIcon, PaymentsIcon, PhoneIcon, SupportAgentIcon } from '@/components/ui/icons';
 import { formatEthiopianMobile } from '@/lib/phone';
 import { getCachedHomeFacts } from '@/server/home-facts';
+import { logError } from '@/server/log-error';
 
 const link = 'inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:text-primary-container';
 
@@ -14,8 +16,17 @@ const link = 'inline-flex min-h-11 items-center text-primary underline underline
  */
 export async function HomeFacts() {
   const locale = await getLocale();
-  const [{ areas, methods, contact }, t, footer, order] = await Promise.all([
-    getCachedHomeFacts(locale),
+  let facts: Awaited<ReturnType<typeof getCachedHomeFacts>>;
+  try {
+    facts = await getCachedHomeFacts(locale);
+  } catch (error) {
+    // A failed read leaves the box out; the rest of the home page still shows.
+    unstable_rethrow(error);
+    logError('home facts', error);
+    return null;
+  }
+  const { areas, methods, contact } = facts;
+  const [t, footer, order] = await Promise.all([
     getTranslations('HomePage'),
     getTranslations('Footer'),
     getTranslations('OrderPage'),
