@@ -18,9 +18,10 @@ const cardRows = 'with-subgrid:row-span-7 with-subgrid:grid with-subgrid:grid-ro
 
 /**
  * Product cards in a grid: two columns on phones, three from 640 px, four from 1024 px. As a
- * `shelf` (Stitch's Buy again), a row of 172 px cards that scrolls sideways below 1024 px.
+ * `shelf` (Stitch's Buy again), a row of 172 px cards that scrolls sideways below 1024 px. The
+ * first `eager` photos load at once (the first row a phone sees); the rest lazily.
  */
-export function ProductGrid({ products, shelf = false }: { products: ProductCardData[]; shelf?: boolean }) {
+export function ProductGrid({ products, shelf = false, eager = 0 }: { products: ProductCardData[]; shelf?: boolean; eager?: number }) {
   return (
     <ul
       className={
@@ -29,9 +30,9 @@ export function ProductGrid({ products, shelf = false }: { products: ProductCard
           : 'grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-4'
       }
     >
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.slug} className={`flex ${shelf ? 'w-43 shrink-0 lg:w-auto' : ''} ${cardRows}`}>
-          <ProductCard product={product} />
+          <ProductCard product={product} eager={index < eager} />
         </li>
       ))}
     </ul>
@@ -45,7 +46,7 @@ export function ProductGrid({ products, shelf = false }: { products: ProductCard
  * row and the photo is 160 px high. The product link covers the whole card except the button.
  * Names wrap; they are never cut off. Ratings and "Fresh"/"Popular" badges: no data (8.6 list).
  */
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({ product, eager = false }: { product: ProductCardData; eager?: boolean }) {
   const t = useTranslations('Catalog');
   const cart = useTranslations('AddToCart');
   const line = useTranslations('Cart');
@@ -60,7 +61,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <span className={`${badge} mb-gutter-xs bg-error text-on-error`}>{t('save', { amount: formatEtb(savingSantim) })}</span>
         )}
       </div>
-      <ProductPhoto imageKey={product.imageKey} />
+      <ProductPhoto imageKey={product.imageKey} eager={eager} />
       {/* wrap-anywhere: a word longer than the card breaks instead of being cut off. */}
       <h2 className="min-h-[40px] pt-gutter-xs font-title text-title-sm text-on-surface wrap-anywhere lg:min-h-0 lg:pt-gutter-sm lg:text-title-md">
         {/* after:inset-0 stretches the link over the card; the card shows its focus ring. */}
@@ -105,6 +106,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
 type ProductPhotoProps = {
   imageKey: string | null;
+  /** A card photo in the first visible row: loaded at once, not lazily. */
+  eager?: boolean;
   /** The product page's big photo, with its saving on top (alt text, loaded first); cards otherwise. */
   large?: { alt: string; priceSantim: number; oldPriceSantim: number | null };
 };
@@ -116,7 +119,7 @@ type ProductPhotoProps = {
  * the product page picks the 960 px file on larger screens (DESIGN.md §8). A card's photo has empty
  * alt text: the product name, the card's link text, follows.
  */
-export function ProductPhoto({ imageKey, large }: ProductPhotoProps) {
+export function ProductPhoto({ imageKey, eager = false, large }: ProductPhotoProps) {
   const t = useTranslations('Catalog');
   const savingSantim = large && large.oldPriceSantim !== null ? large.oldPriceSantim - large.priceSantim : 0;
   const photo = imageKey ? productImage(imageKey) : null;
@@ -133,7 +136,7 @@ export function ProductPhoto({ imageKey, large }: ProductPhotoProps) {
           width={320}
           height={large ? 320 : 240}
           alt={large?.alt ?? ''}
-          loading={large ? 'eager' : 'lazy'}
+          loading={large || eager ? 'eager' : 'lazy'}
           fetchPriority={large ? 'high' : undefined}
           decoding="async"
           className={large ? 'size-full rounded-md object-contain' : 'size-full object-cover'}

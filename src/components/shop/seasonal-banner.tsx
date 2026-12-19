@@ -78,7 +78,8 @@ export function SeasonalBanner({ id, placement, theme, text, href, imageKey, del
               sizes="(min-width: 768px) 224px, 112px"
               width={112}
               height={84}
-              loading="lazy"
+              // The home hero's banner is the first thing on the page: its photo doesn't wait.
+              loading={placement === 'home_hero' ? 'eager' : 'lazy'}
               decoding="async"
               alt={text.imageAlt ?? ''}
               className="aspect-4/3 w-28 shrink-0 rounded-md object-cover md:w-56"

@@ -74,7 +74,8 @@ export default async function HomePage() {
               title={browse('bestSellers')}
               seeAll={{ href: '/products?sort=best', label: t('seeAllBestSellers') }}
             />
-            <ProductGrid products={popular} />
+            {/* The first row a phone sees loads at once (DESIGN.md §8: lazy below the fold). */}
+            <ProductGrid products={popular} eager={2} />
           </section>
         )}
         <HomeFacts />
