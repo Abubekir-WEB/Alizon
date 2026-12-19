@@ -33,12 +33,38 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     baseURL,
+    // Most specs test the shop, not the ordering tour: start each as someone who
+    // was already offered it, so its card doesn't cover the cart page.
+    // e2e/tour.spec.ts starts from a first visit instead.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL,
+          localStorage: [
+            { name: 'alizon.tour.v1', value: JSON.stringify({ status: 'off', step: 0, muted: false, cartOffered: true, pages: {} }) },
+          ],
+        },
+      ],
+    },
     // Locally there are no retries, so a failure keeps its trace instead.
     trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
   },
   projects: [
     {
       name: 'phone-390x844',
+      testIgnore: 'banners-shop.spec.ts',
+      use: {
+        ...devices['Pixel 7'],
+        channel: 'chrome',
+        viewport: { width: 390, height: 844 },
+      },
+    },
+    {
+      // Live seasonal banners show on every shop page: only after the other specs are done.
+      name: 'phone-390x844-live-banners',
+      testMatch: 'banners-shop.spec.ts',
+      dependencies: ['phone-390x844'],
       use: {
         ...devices['Pixel 7'],
         channel: 'chrome',

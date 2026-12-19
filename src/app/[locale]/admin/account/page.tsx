@@ -31,7 +31,7 @@ export default async function AdminAccountPage({ searchParams }: PageProps<'/[lo
     <>
       <AdminHeader admin={admin} path="/admin/account" />
       <PageMain className="mx-auto flex max-w-md flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('account.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('account.title')}</h1>
         <div>
           <p className="font-semibold">{admin.name}</p>
           <p className="break-all">{admin.email}</p>

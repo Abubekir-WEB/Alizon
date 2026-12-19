@@ -5,14 +5,18 @@ import { Suspense } from 'react';
 import { AddToCartBar } from '@/components/cart/add-to-cart';
 import { Breadcrumbs } from '@/components/shop/breadcrumbs';
 import { PageMain } from '@/components/shop/page-main';
-import { ProductPhoto } from '@/components/shop/product-card';
+import { bestSellers } from '@/components/shop/product-browser';
+import { ProductGrid } from '@/components/shop/product-card';
+import { ProductGallery } from '@/components/shop/product-gallery';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { ProductDetailsSkeleton } from '@/components/shop/skeletons';
 import { Price } from '@/components/ui/price';
 import { SizeText } from '@/components/ui/size-text';
-import { getPathname } from '@/i18n/navigation';
+import { textLink } from '@/components/ui/styles';
+import { getPathname, Link } from '@/i18n/navigation';
 import { notFoundMetadata } from '@/lib/not-found-metadata';
-import { getCachedProduct, getCachedProductSlugs } from '@/server/catalog-cache';
+import type { ProductDetails } from '@/server/catalog';
+import { getCachedProduct, getCachedProductFacts, getCachedProductSlugs, getCachedShopProducts } from '@/server/catalog-cache';
 
 type Props = PageProps<'/[locale]/products/[slug]'>;
 
@@ -37,7 +41,7 @@ export default function ProductPage({ params }: Props) {
   const path = params.then(({ slug }) => `/products/${slug}`);
   return (
     <>
-      <ShopHeader path={path} />
+      <ShopHeader path={path} deliveryLine={false} />
       <PageMain className="mx-auto max-w-5xl px-4">
         <Suspense fallback={<ProductDetailsSkeleton />}>
           <ProductDetails params={params} />
@@ -59,22 +63,25 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
     <>
       <Breadcrumbs items={[{ href: `/categories/${product.category.slug}`, label: product.category.name }]} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <ProductPhoto
-          imageKey={product.imageKey}
-          priceSantim={product.priceSantim}
-          oldPriceSantim={product.oldPriceSantim}
-          large={{ alt: product.name }}
-        />
+        <ProductGallery product={product} />
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{product.name}</h1>
-          <p className="text-text-muted">
+          <h1 className="text-2xl font-semibold text-primary-container wrap-anywhere">{product.name}</h1>
+          <p className="text-on-surface-variant">
             <SizeText value={product.sizeValue} unit={product.sizeUnit} />
           </p>
           <Price priceSantim={product.priceSantim} oldPriceSantim={product.oldPriceSantim} large />
           {!product.inStock && <p className="font-semibold text-error">{t('outOfStock')}</p>}
           {product.description && <p className="mt-2">{product.description}</p>}
+          <Link
+            href={{ pathname: '/lists/add', query: { product: String(product.id) } }}
+            prefetch={false}
+            className={`${textLink} self-start`}
+          >
+            {t('addToList')}
+          </Link>
         </div>
       </div>
+      <Related product={product} />
       {/* Stock shown here can be up to an hour old (cached page): the server checks it again on "Add". */}
       {product.inStock && (
         <AddToCartBar
@@ -91,6 +98,45 @@ async function ProductDetails({ params }: Pick<Props, 'params'>) {
             networkError: cart('networkError'),
           }}
         />
+      )}
+    </>
+  );
+}
+
+const RELATED_COUNT = 4;
+
+/** More from the same category, then best sellers: never this product, never twice. */
+async function Related({ product }: { product: ProductDetails }) {
+  const locale = await getLocale();
+  const [t, browse, all, facts] = await Promise.all([
+    getTranslations('Catalog'),
+    getTranslations('Browse'),
+    getCachedShopProducts(locale),
+    getCachedProductFacts(),
+  ]);
+  const others = all.filter((p) => p.id !== product.id);
+  const category = new Set(facts.filter((f) => f.categorySlug === product.category.slug).map((f) => f.id));
+  const sameCategory = others.filter((p) => category.has(p.id) && p.inStock).slice(0, RELATED_COUNT);
+  const taken = new Set(sameCategory.map((p) => p.id));
+  const popular = await bestSellers(others.filter((p) => !taken.has(p.id)), RELATED_COUNT);
+  const subheading = 'mb-3 text-xl font-semibold text-primary-container';
+  return (
+    <>
+      {sameCategory.length > 0 && (
+        <section aria-labelledby="related-category" className="mt-8">
+          <h2 id="related-category" className={subheading}>
+            {t('moreFrom', { category: product.category.name })}
+          </h2>
+          <ProductGrid products={sameCategory} />
+        </section>
+      )}
+      {popular.length > 0 && (
+        <section aria-labelledby="related-best" className="mt-8">
+          <h2 id="related-best" className={subheading}>
+            {browse('bestSellers')}
+          </h2>
+          <ProductGrid products={popular} />
+        </section>
       )}
     </>
   );

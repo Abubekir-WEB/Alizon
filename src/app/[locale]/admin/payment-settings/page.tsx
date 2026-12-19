@@ -58,8 +58,8 @@ export default async function PaymentSettingsPage({ searchParams }: PageProps<'/
     <>
       <AdminHeader admin={admin} path="/admin/payment-settings" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('paySettings.title')}</h1>
-        <p className="text-text-muted">{t('paySettings.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('paySettings.title')}</h1>
+        <p className="text-on-surface-variant">{t('paySettings.intro')}</p>
         <p className="font-semibold">{chapaState}</p>
         {done && <Notice tone="done">{t('paySettings.done')}</Notice>}
         {problem && <Notice tone="problem">{t('problems.failed')}</Notice>}
@@ -68,9 +68,9 @@ export default async function PaymentSettingsPage({ searchParams }: PageProps<'/
         <form action={savePaymentSettingsAction} className="flex flex-col gap-6">
           <input type="hidden" name="locale" value={locale} />
 
-          <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+          <fieldset className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
             <legend className="px-1 text-lg font-semibold">{t('paySettings.bank')}</legend>
-            <p className="text-sm text-text-muted">{t('paySettings.bankHint')}</p>
+            <p className="text-sm text-on-surface-variant">{t('paySettings.bankHint')}</p>
             <Field id="bank-name" name="bankName" label={t('paySettings.bankName')} defaultValue={value('bankName')} maxLength={80} autoComplete="off" error={error('bankName', 80)} />
             <Field id="bank-account-name" name="bankAccountName" label={t('paySettings.bankAccountName')} defaultValue={value('bankAccountName')} maxLength={80} autoComplete="off" error={error('bankAccountName', 80)} />
             <Field id="bank-account-number" name="bankAccountNumber" label={t('paySettings.bankAccountNumber')} defaultValue={value('bankAccountNumber')} inputMode="numeric" maxLength={40} autoComplete="off" error={error('bankAccountNumber', 40)} />
@@ -83,7 +83,7 @@ export default async function PaymentSettingsPage({ searchParams }: PageProps<'/
             </div>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+          <fieldset className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
             <legend className="px-1 text-lg font-semibold">{t('paySettings.cod')}</legend>
             <label className="flex min-h-12 items-center gap-3">
               <input type="checkbox" name="codEnabled" defaultChecked={checked('codEnabled', settings.codEnabled)} className="size-6 shrink-0 accent-primary" />
@@ -96,9 +96,9 @@ export default async function PaymentSettingsPage({ searchParams }: PageProps<'/
             </label>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+          <fieldset className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
             <legend className="px-1 text-lg font-semibold">{t('paySettings.windows')}</legend>
-            <p className="text-sm text-text-muted">{t('paySettings.windowsHint')}</p>
+            <p className="text-sm text-on-surface-variant">{t('paySettings.windowsHint')}</p>
             <Field id="window-chapa" name="chapaWindow" label={t('paySettings.chapaWindow')} defaultValue={value('chapaWindow')} inputMode="numeric" maxLength={5} autoComplete="off" required error={error('chapaWindow', 10080)} />
             <Field id="window-bank" name="bankWindow" label={t('paySettings.bankWindow')} defaultValue={value('bankWindow')} inputMode="numeric" maxLength={5} autoComplete="off" required error={error('bankWindow', 10080)} />
             <Field id="window-cod" name="codConfirmWindow" label={t('paySettings.codConfirmWindow')} defaultValue={value('codConfirmWindow')} inputMode="numeric" maxLength={5} autoComplete="off" required error={error('codConfirmWindow', 10080)} />

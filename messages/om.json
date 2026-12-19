@@ -12,9 +12,9 @@
     "languageMenu": "Afaan: {language}",
     "searchLabel": "Oomishaalee barbaadi",
     "searchPlaceholder": "Xaafii, qullubbii, buna…",
-    "searchButton": "Barbaadi",
     "cart": "Gaarii",
-    "cartCount": "Meeshaalee gaarii keessa jiran: {count}"
+    "cartCount": "Meeshaalee gaarii keessa jiran: {count}",
+    "allCategories": "Gosoota hunda"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -23,8 +23,16 @@
   },
   "HomePage": {
     "title": "Gosaan bitadhu",
-    "intro": "Meeshaalee nyaataa Jimmaa keessatti hanga mana keessaniitti.",
-    "empty": "Suuqiin keenya qophaa'aa jira. Maaloo yeroo dhihootti deebi'aa nu daawwadhaa."
+    "empty": "Suuqiin keenya qophaa'aa jira. Maaloo yeroo dhihootti deebi'aa nu daawwadhaa.",
+    "seeAllBestSellers": "Kanneen baay'ee gurguraman hunda ilaali",
+    "heroTitle": "Meeshaalee nyaataa haaraa, Jimmatti isiniif geessina.",
+    "heroText": "Gabaa naannoo salphaa: kuduraa fi muduraa, midhaan, mi'eessituu fi meeshaalee manaa guyyaa guyyaa.",
+    "startShopping": "Bitachuu jalqabi",
+    "factsTitle": "Geejjiba, kaffaltii fi qunnamtii",
+    "areasText": "Gara {areas} ni geessina.",
+    "paymentTitle": "Filannoo kaffaltii",
+    "contactTitle": "Nu qunnamaa",
+    "listSeparator": ", "
   },
   "Catalog": {
     "productCount": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",
@@ -33,7 +41,12 @@
     "emptyCategory": "Gosa kana keessa ammaaf oomishni hin jiru.",
     "oldPrice": "Gatii duraanii {price}",
     "save": "{amount} qusadhu",
-    "outOfStock": "Ammaaf dhumeera"
+    "outOfStock": "Ammaaf dhumeera",
+    "photos": "Suuraalee",
+    "photoNumber": "{name}, suuraa {total} keessaa {number}ffaa",
+    "showPhoto": "Suuraa {number} agarsiisi",
+    "moreFrom": "Dabalata {category} keessaa",
+    "addToList": "Tarreetti dabali"
   },
   "Size": {
     "g": "{amount} g",
@@ -50,7 +63,10 @@
     "noResults": "Oomishni “{query}” jedhu hin argamne.",
     "noResultsHint": "Barreeffama isaa mirkaneessi, jecha biraa yaali, ykn gosoota ilaali.",
     "browseCategories": "Gosoota ilaali",
-    "emptyQuery": "Barbaaduuf maqaa oomishaa barreessi, fakkeenyaaf xaafii ykn qullubbii."
+    "emptyQuery": "Barbaaduuf maqaa oomishaa barreessi, fakkeenyaaf xaafii ykn qullubbii.",
+    "closeMatches": "Oomishni “{query}” sirritti qabu hin jiru. Maqaawwan wal fakkaatan agarsiifamaniiru.",
+    "askTitle": "Argachuu hin dandeenyee?",
+    "askText": "Suuqii gaafadhaa. Isiniif fiduu ni dandeenya ta’a."
   },
   "NotFound": {
     "title": "Fuulli hin argamne",
@@ -110,7 +126,28 @@
     "deliveryFrom": "{fee} irraa eegalee",
     "deliveryNote": "Naannoo keessan irratti hundaa'a. Fuula ajajaa irratti ni filattu.",
     "totalBeforeDelivery": "Waliigala (kaffaltii geejjibaa malee)",
-    "belowMinimum": "Naannoo {area} keessatti ajajni xiqqaan {minimum} dha. Ajajuuf {shortfall} dabalaa."
+    "belowMinimum": "Naannoo {area} keessatti ajajni xiqqaan {minimum} dha. Ajajuuf {shortfall} dabalaa.",
+    "free": "Bilisa",
+    "freeDeliveryShortfall": "Geejjiba bilisaaf {shortfall} dabalaa.",
+    "freeDeliveryReached": "Geejjibni kee bilisa.",
+    "orderWithinMinutes": "Geejjiba har'aa {time}f daqiiqaa {minutes} keessatti ajajaa.",
+    "orderWithinHours": "Geejjiba har'aa {time}f sa'aatii {hours} fi daqiiqaa {minutes} keessatti ajajaa.",
+    "replaceIfOut": "Yoo dhume, wanta walfakkaatu fidaa",
+    "replaceIfOutName": "Yoo {name} dhume, wanta walfakkaatu fidaa (yoo kun hin taane maallaqni deebi'a)",
+    "saveForLater": "Booddeef olkaa'i",
+    "saveForLaterName": "{name} booddeef olkaa'i",
+    "savedTitle": "Kan booddeef olkaa'aman",
+    "savedHint": "Ajaja kee keessa hin jiran, siif hin qabaman. Gara gaarii yeroo deebiftu gatii fi kuusaan irra deebi'ee ilaalama.",
+    "moveToCart": "Gara gaariitti deebisi",
+    "moveToCartName": "{name} gara gaariitti deebisi",
+    "reorderAdded": "{count, plural, =0 {Ajaja {number} irraa homtuu hin dabalamne.} one {Ajaja {number} irraa meeshaan # gatii har'aatiin gaarii kee keessa jira.} other {Ajaja {number} irraa meeshaaleen # gatii har'aatiin gaarii kee keessa jiru.}}",
+    "reorderUnavailable": "Amma hin jiran:",
+    "reorderLimited": "Kan ajajame irra xiqqaa (gahaan hin hafne):",
+    "reorderCartFull": "Gaariin kee waan guuteef kan hin galle:",
+    "reorderChanged": "Gatiin isaanii erga ajaja sanaa jijjiirame:",
+    "reorderChangedLine": "{name}: kanaan dura {old}, amma {price}",
+    "listAdded": "{count, plural, =0 {Tarree kee irraa homtuu hin dabalamne.} one {Tarree kee irraa meeshaan # gatii har'aatiin gaarii kee keessa jira.} other {Tarree kee irraa meeshaaleen # gatii har'aatiin gaarii kee keessa jiru.}}",
+    "saveAsList": "Gaarii kana akka tarreetti olkaa'i"
   },
   "Checkout": {
     "title": "Ajaja xumuruu",
@@ -362,7 +399,10 @@
       "title": "Waa’ee ajaja keessanii gaaffii qabdu?",
       "call": "Suuqii bilbilaa: {phone}",
       "telegram": "Telegiraamiin nuuf barreessaa"
-    }
+    },
+    "reorder": "Irra deebi'ii ajaji",
+    "reorderHint": "Meeshaalee kana gatii har'aatiin gara gaarii keetti galcha.",
+    "saveAsList": "Meeshaalee kana akka tarreetti olkaa'i"
   },
   "OrderLookup": {
     "title": "Ajaja keessan argadhaa",
@@ -386,11 +426,20 @@
       "required": "Maaloo kana guutaa.",
       "numberInvalid": "Lakkoofsi ajajaa qubeewwanii fi lakkoofsota 8 qaba, fakkeenyaaf 7KQ4-M2XP.",
       "phoneInvalid": "Lakkoofsa moobaayilaa kan akka 0911 234 567 ykn 0711 234 567 galchaa."
+    },
+    "history": {
+      "label": "Waan kanaan dura bilbila kanaan bitadhe illee agarsiisi",
+      "hint": "Irra deebi'anii bitachuuf. Lakkoofsi bilbilaa barbaadduu kana qofa keessa kaa'ama; fuula jalqabaa irraa haquu dandeessa."
     }
   },
   "Footer": {
     "label": "Gargaarsa",
-    "findOrder": "Ajaja keessan argadhaa"
+    "findOrder": "Ajaja keessan argadhaa",
+    "tour": "Akkaataa itti ajajan na agarsiisaa",
+    "privacy": "Iccitii",
+    "lists": "Tarreewwan koo",
+    "deliveryAreas": "Naannoowwan geejjibaa",
+    "language": "Afaan"
   },
   "Admin": {
     "title": "Bulchiinsa Alizon",
@@ -414,7 +463,9 @@
       "audit": "Galmee jijjiiramaa",
       "payments": "Kaffaltiiwwan ilaalamuu qaban",
       "paymentSettings": "Qindaa’ina kaffaltii",
-      "messageSettings": "Ergaawwanii fi qunnamtii"
+      "messageSettings": "Ergaawwanii fi qunnamtii",
+      "searches": "Barbaachawwan",
+      "banners": "Beeksisa ayyaanaa"
     },
     "login": {
       "title": "Seensa bulchaa",
@@ -462,7 +513,11 @@
       "time_taken": "Guyyaan kun sa'aatii kanaan yeroo torbanii duraanuu qaba.",
       "zones_missing": "Yoo xiqqaate naannoo tokko filadhaa.",
       "date_invalid": "Guyyaa galchaa.",
-      "in_past": "Yeroon sun darbeera."
+      "in_past": "Yeroon sun darbeera.",
+      "end_not_after_start": "Xumurri jalqabaa booda ta'uu qaba.",
+      "link_invalid": "Teessoo fuula «Oomishaalee hunda» fayyadamaa, fakkeenyaaf /products?organic=1.",
+      "link_missing": "Ramaddii ykn oomisha ammas jiru filadhaa.",
+      "button_required": "Beeksisni geessituu qabu afaan qabu hunda keessatti barreeffama qabduu barbaada."
     },
     "roles": {
       "owner": "Abbaa qabeenyaa",
@@ -618,7 +673,11 @@
         "failed": "Chapa kaffaltiin hin milkoofne ykn haqameera jedha.",
         "review": "Kaffaltiin ilaalamuu qaba: gadi ilaalaa.",
         "error": "Chapa argachuun hin danda’amne. Daqiiqaa booda irra deebi’aa yaalaa."
-      }
+      },
+      "replaceIfOut": "Yoo dhume: wanta walfakkaatu fidaa",
+      "refundIfOut": "Yoo dhume: maallaqa deebisaa",
+      "usuallyBuys": "Yeroo baay'ee kan bitu",
+      "usuallyBuysHint": "Ji'oota 6 darban keessatti bilbila kanaan kan baay'ee bitame (ajajoota kaffalaman)."
     },
     "slip": {
       "title": "Waraqaa qophii {number}",
@@ -724,7 +783,9 @@
         "image_missing": "Jalqaba suuraa filadhaa.",
         "image_storage": "Kuusaan suuraa sarvarii kana irratti hin qophoofne. Homtuu hin olkaa'amne.",
         "failed": "Rakkoon uumameera, homtuu hin olkaa'amne. Maaloo irra deebi'aa yaalaa.",
-        "not_found": "Oomishni kun amma suuraa fudhachuu hin danda'u (haqamee ta'uu danda'a)."
+        "not_found": "Oomishni kun amma suuraa fudhachuu hin danda'u (haqamee ta'uu danda'a).",
+        "too_many_photos": "Oomishni kun suuraa 5 qaba. Dura tokko haqi.",
+        "main_photo_first": "Dura suuraa ijoo dabali."
       },
       "state": "Suuqii keessa",
       "hideHint": "Oomishni dhokate ajajawwan duraanii keessa tura, garuu bitamuu hin danda'u.",
@@ -736,7 +797,16 @@
       "deleteConfirm": "Eeyyee, oomisha kana haqi",
       "restore": "Deebisi",
       "restoreHint": "Deebisuun oomishicha dhokatee deebisa.",
-      "stateNotAllowed": "Kun amma hojjetamuu hin danda'u. Fuula irra deebi'aa fe'aatii yaalaa."
+      "stateNotAllowed": "Kun amma hojjetamuu hin danda'u. Fuula irra deebi'aa fe'aatii yaalaa.",
+      "filters": "Mallattoo daldalaa fi mallattoolee",
+      "brand": "Mallattoo daldalaa (filannoo)",
+      "brandHint": "Akka paakeejii irratti barreeffametti. Oomisha hin maramneef duwwaa dhiisi. Maamiltoonni mallattoo daldalaatiin calaluu danda'u.",
+      "organic": "Orgaanikii",
+      "local": "Itoophiyaatti kan biqile ykn oomishame",
+      "morePhotos": "Suuraalee dabalataa (hanga {max})",
+      "morePhotoAdd": "Suuraa biraa dabali",
+      "morePhotoAlt": "Suuraa {number}",
+      "morePhotoRemove": "Suuraa {number} haqi"
     },
     "stock": {
       "title": "Kuusaa",
@@ -893,7 +963,10 @@
       "done": {
         "created": "Naannoon dabalameera.",
         "saved": "Naannoon olkaa'ameera."
-      }
+      },
+      "freeDelivery": "Geejjiba bilisaa irraa (Birrii)",
+      "freeDeliveryHint": "Ida'ama meeshaalee geejjiba bilisaaf. Duwwaa yoo ta'e geejjibni bilisaa hin jiru.",
+      "freeDeliveryOver": "Geejjiba bilisaa {amount} irraa"
     },
     "slots": {
       "title": "Yeroowwan geejjibaa",
@@ -983,7 +1056,8 @@
         "delivery_slot": "Yeroo geejjibaa",
         "delivery_template": "Yeroo torbanii",
         "payment": "Kaffaltii",
-        "payment_settings": "Qindaa’ina kaffaltii"
+        "payment_settings": "Qindaa’ina kaffaltii",
+        "banner": "Beeksisa ayyaanaa"
       }
     },
     "testMode": "Haala yaalii: kaffaltiin toora interneetii furtuu yaalii Chapa fayyadama. Maallaqni dhugaa hin ssochoomu.",
@@ -1192,6 +1266,177 @@
       "custom": "jechoota keessan",
       "saveTemplate": "Ergaa olkaa’aa",
       "resetHint": "Gara jechoota jalqabaatti deebi’uuf irra deebi’aa maxxansaa: ergaan kan jalqabaa wajjin walqixa ta’e akka kan keessaniitti hin kuufamu."
+    },
+    "searches": {
+      "title": "Maal maamiltoonni barbaadan",
+      "intro": "Jechoota barbaacha suuqii keessatti barreeffaman, guyyaatti lakkaa’aman. Barbaacha nama tokkoo wajjin kan walqabsiisu hin jiru. Guyyaa 180f ni turu.",
+      "days": "{days, plural, one {Guyyaa darbe} other {Guyyoota # darban}}",
+      "top": "Kan baay’ee barbaadaman",
+      "notFound": "Barbaadamanii homtuu kan hin argamne",
+      "term": "Jechoota",
+      "searches": "Barbaachawwan",
+      "zeroResults": "Hin argamne",
+      "none": "Yeroo kana keessa barbaachi hin jiru."
+    },
+    "banners": {
+      "title": "Beeksisa ayyaanaa",
+      "intro": "Hojjettoonni beeksisa barreessu, abbaan suuqii ni mirkaneessa. Bakki suuqii tokko tokkoon yeroo tokkotti beeksisa tokko qofa agarsiisa: kan dursi isaa ol'aanaa ta'e. Sa'aatiin sa'aatii Finfinneeti.",
+      "add": "Beeksisa haaraa",
+      "lists": "Beeksisa kamfaa",
+      "current": "Kan ammaa",
+      "archived": "Kan kuufaman",
+      "none": "Hanga ammaatti beeksisni hin jiru. Kan jalqabaa «Beeksisa haaraa» tiin barreessaa.",
+      "noneArchived": "Beeksisni kuufame hin jiru.",
+      "notFound": "Beeksisni sun hin jiru.",
+      "priorityValue": "Dursa {priority}",
+      "needsReview": "Barreeffamni Amaariffaa ykn Afaan Oromoo dubbataa afaan dhalootaatiin ilaalamuu qaba.",
+      "hiddenBy": "{from} hanga {to} tti «{title}» n dhokfama; inni dursa qaba.",
+      "forced": {
+        "force_on": "Guyyaan isaa maal iyyuu ta'u ni mul'ata: abbaan suuqii banee jira.",
+        "force_off": "Guyyaan isaa maal iyyuu ta'u hin mul'atu: abbaan suuqii cufee jira."
+      },
+      "status": {
+        "draft": "Wixinee",
+        "scheduled": "Beellamame",
+        "live": "Mul'achaa jira",
+        "ended": "Xumurame",
+        "archived": "Kuufame"
+      },
+      "statusHint": {
+        "draft": "Mirkaneessa abbaa suuqii eegaa jira.",
+        "scheduled": "Mirkanaa'eera: yeroo jalqabaa isaa irraa kaasee ni mul'ata.",
+        "live": "Amma suuqii keessatti mul'achaa jira.",
+        "ended": "Yeroon xumuraa isaa darbeera; suuqiin kana booda hin agarsiisu.",
+        "archived": "Kuufameera: deebi'ee hin mul'atu."
+      },
+      "placements": {
+        "home_hero": "Fuula jalqabaa, gubbaa",
+        "category_top": "Fuulota ramaddii, gubbaa",
+        "cart": "Gaarii",
+        "checkout_side": "Kaffaltii, cuunfaa ajajaa gubbaa"
+      },
+      "occasions": {
+        "enkutatash": "Inquxaaxaash (Waggaa Haaraa)",
+        "meskel": "Masqala",
+        "genna": "Gannaa (Qillee)",
+        "fasika": "Faasikaa",
+        "eid_al_fitr": "Iid al-Fixrii",
+        "eid_al_adha": "Iid al-Adhaa",
+        "mawlid": "Mawliidii",
+        "ramadan": "Ramadaana",
+        "irreecha": "Irreecha",
+        "fasting_season": "Yeroo soomaa",
+        "custom": "Kan biraa"
+      },
+      "themes": {
+        "coffee": "Buna",
+        "indigo": "Cuquliisa dukkanaa'aa",
+        "teff": "Xaafii",
+        "sky": "Samii"
+      },
+      "newTitle": "Beeksisa haaraa",
+      "newIntro": "Akka wixineetti kuufama. Suuraa booda fuula isaa irratti dabalaa; osoo hin mul'atin dura abbaan suuqii ni mirkaneessa.",
+      "back": "Beeksisota hunda",
+      "fixBelow": "Wanti kuufame hin jiru. Dirreewwan armaan gaditti mallattaa'an sirreessaa.",
+      "createdBy": "Kan barreesse: {name}.",
+      "approvedBy": "Kan mirkaneesse: {name}.",
+      "sentBack": "Abbaan suuqii deebiseera: {note}",
+      "done": {
+        "created": "Wixineen kuufameera. Osoo hin mul'atin dura abbaan suuqii ni mirkaneessa.",
+        "saved": "Akka wixineetti kuufameera. Osoo hin mul'atin dura abbaan suuqii irra deebi'ee ni mirkaneessa.",
+        "approve": "Mirkanaa'eera. Yeroo jalqabaa isaa irraa kaasee bakka isaatti ni mul'ata.",
+        "send_back": "Yaadannoo keessan waliin hojjettootaaf deebi'eera.",
+        "override": "Kuufameera. Suuqiin daqiiqaa tokko keessatti ni hordofa.",
+        "archive": "Kuufameera. Kana booda hin mul'atu.",
+        "copied": "Waggaa itti aanuuf akka wixineetti garagalchameera. Guyyoota mirkaneessaa, achiis abbaan suuqii akka mirkaneessu gaafadhaa.",
+        "photo": "Suuraan kuufameera. Hanga abbaan suuqii mirkaneessutti beeksisni irra deebi'ee wixinee dha.",
+        "remove_photo": "Suuraan haqameera. Hanga abbaan suuqii mirkaneessutti beeksisni irra deebi'ee wixinee dha."
+      },
+      "problem": {
+        "not_allowed": "Kun amma beeksisa kana irratti hojjetamuu hin danda'u. Wanti jijjiirame hin jiru.",
+        "ended": "Yeroon xumuraa isaa darbeera. Dura guyyoota jijjiiraa, achiis mirkaneessaa.",
+        "no_date": "Guyyaan sun waggaa itti aanu hin jiru. Guyyoota ofii keessaniin galchuun beeksisa haaraa barreessaa."
+      },
+      "decision": "Murtii abbaa suuqii",
+      "approve": "Mirkaneessi",
+      "approveHint": "Agarsiisa duraa afaan hundaan ilaalaa. Erga mirkanaa'ee, jalqabaa fi xumura isaa gidduutti bakka isaatti ni mul'ata.",
+      "sendBack": "Hojjettootaaf deebisi",
+      "note": "Yaadannoo hojjettootaaf (filannoo)",
+      "override": "Suuqii keessatti agarsiisi",
+      "overrides": {
+        "none": "Akka guyyoota isaatti",
+        "force_on": "Amma, guyyaan isaa maal iyyuu ta'u",
+        "force_off": "Gonkumaa, guyyaan isaa maal iyyuu ta'u"
+      },
+      "overrideSave": "Filannoo kuusi",
+      "edit": "Gulaali",
+      "preview": "Agarsiisa duraa",
+      "previewIntro": "Akkaataa suuqii keessatti afaan hundaan mul'atu. Afaan barreeffama mataa isaa hin qabne barreeffama Ingiliffaa agarsiisa.",
+      "previewFallback": "{language}: barreeffamni hin jiru, Ingiliffa agarsiisa",
+      "photo": "Suuraa (filannoo)",
+      "photoTextOnly": "Gaariin fi kaffaltiin barreeffama qofa agarsiisu; kanaafuu bakki kun suuraa hin agarsiisu.",
+      "photoNone": "Suuraan hin jiru: beeksisni qarqara isaa kan wayyaa qofa agarsiisa.",
+      "photoHint": "JPEG, PNG ykn WebP hanga {max} MB, gidduu irraa 4:3 tti murama. Mallattoo amantaa fi namoota hin qabaatin.",
+      "photoAdd": "Suuraa filadhaa",
+      "photoReplace": "Suuraa haaraa filadhaa",
+      "photoUpload": "Suuraa ol kaa'i",
+      "photoRemove": "Suuraa haqi",
+      "copy": "Waggaa itti aanuuf garagalchi",
+      "copyHint": "Waggaa itti aanu guyyaa walfakkaatu irratti, akka {calendar} tti, wixinee haaraa uuma. Mirkaneessa osoo hin gaafatin dura guyyoota isaa mirkaneessaa.",
+      "copyCalendar": {
+        "ethiopian": "Lakkoofsa bara Itoophiyaa",
+        "gregorian": "Lakkoofsa bara Awurooppaa"
+      },
+      "archive": "Kuusi (suuqii irraa buusi)",
+      "archiveHint": "Beeksisa suuqii irraa dhaabbataatti buusa. Tarree kuufamanii keessa tura; ammas garagalchamuu ni danda'a.",
+      "calendar": {
+        "gregorian": "{date}, {time}",
+        "ethiopian": "{date}, {part} {time}"
+      },
+      "form": {
+        "what": "Ayyaanaa fi bakka",
+        "occasion": "Ayyaana",
+        "chooseOccasion": "Ayyaana filadhaa",
+        "moonHint": "Iid al-Fixrii, Iid al-Adhaa, Mawliidii fi Ramadaanni ji'a hordofu: guyyoota isaanii erga beeksisni seera qabeessi ba'ee booda qofa galchaa.",
+        "placement": "Bakka suuqii keessaa",
+        "placementHint": "Gaariin fi kaffaltiin mata duree fi geessituu qofa agarsiisu, suuraa malee.",
+        "theme": "Halluuwwan",
+        "priority": "Dursa (0 hanga 100)",
+        "priorityHint": "Yeroo beeksisni mirkanaa'an lama kan bakka tokkoo walitti bu'an, kan lakkoofsi isaa ol'aanaa ta'e mul'ata.",
+        "when": "Yoom",
+        "startsAt": "Jalqaba",
+        "endsAt": "Xumura",
+        "timeHint": "Sa'aatii Finfinnee. Yeroo xumuraatti ofumaan dhokata.",
+        "deliverBy": "Guyyaa geejjiba ayyaanaa (filannoo)",
+        "deliverByHint": "Bittoonni yeroo geejjibaa dhumaa guyyaa kanaan dura jiru argu, sa'aatii geejjibaa keessan irraa dubbifama. Waadaan harkaan barreeffamu hin jiru.",
+        "link": "Qabduun eessa geessa",
+        "linkKind": "Gosa geessituu",
+        "linkKinds": {
+          "none": "Qabduun hin jiru",
+          "category": "Ramaddii",
+          "product": "Oomisha",
+          "collection": "Oomishaalee calaltuun filataman"
+        },
+        "linkCategory": "Ramaddii",
+        "linkProduct": "Oomisha",
+        "chooseCategory": "Ramaddii filadhaa",
+        "chooseProduct": "Oomisha filadhaa",
+        "hiddenOption": "{name} (suuqii keessatti dhokateera)",
+        "linkQuery": "Teessoo calaltuu",
+        "linkQueryHint": "Suuqii keessatti «Oomishaalee hunda» banaa, calaltuuwwan filadhaa, teessoo /products irraa jalqabee garagalchaa, fakkeenyaaf /products?organic=1&sort=best.",
+        "texts": "Barreeffama {language} tiin",
+        "textOptional": "Filannoo: as mata dureen yoo hin jiraanne, afaan kun barreeffama Ingiliffaa agarsiisa.",
+        "title": "Mata duree",
+        "subtitle": "Sarara lammaffaa (filannoo)",
+        "button": "Barreeffama qabduu",
+        "buttonHint": "Eessa akka geessu himaa, fakkeenyaaf «Meeshaalee ayyaanaa ilaali». Yeroo geessituun jiru barbaachisaa dha.",
+        "alt": "Ibsa suuraa (filannoo)",
+        "altHint": "Waan suuraan agarsiisu, namoota arguu hin dandeenyeef. Suuraan miidhagina qofaaf yoo ta'e duwwaa dhiisaa.",
+        "reviewed": "Dubbataan afaan dhalootaa barreeffama {language} mirkaneesseera",
+        "saveNote": "Kuusuun beeksisa wixinee godha: osoo hin mul'atin dura abbaan suuqii irra deebi'ee ni mirkaneessa.",
+        "save": "Jijjiirama kuusi",
+        "create": "Wixinee kuusi"
+      }
     }
   },
   "TrackLink": {
@@ -1225,6 +1470,115 @@
     "retry": "Irra deebi’aa yaalaa",
     "home": "Gara fuula jalqabaatti deemi"
   },
+  "Gate": {
+    "prompt": "Afaan keessan filadhaa",
+    "hint": "Jalqabuuf afaan keessan tuqaa."
+  },
+  "Tour": {
+    "label": "Akkaataa itti ajajan",
+    "offer": "Akkaataa itti ajajan isin agarsiisnu?",
+    "yes": "Eeyyee, na agarsiisaa",
+    "skip": "Irra darbi",
+    "next": "Itti aanu",
+    "back": "Duubatti",
+    "finish": "Xumuri",
+    "close": "Daawwannaa cufi",
+    "mute": "Sagalee dhaamsi",
+    "unmute": "Sagalee banaa",
+    "play": "Irra deebi’ii taphachiisi",
+    "resume": "Daawwannaa itti fufi",
+    "progress": "Tarkaanfii {step} keessaa {total}",
+    "missing": "Kutaan kun amma fuula kana irra hin jiru.",
+    "loading": "Fe’amaa jira…",
+    "demoTitle": "Ajaja xumuruu (fakkeenya)",
+    "demoNotice": "Kun fakkeenya daawwannaaf qophaa’edha. Asii wanti ergamu hin jiru."
+  },
+  "Voice": {
+    "talk": "Dubbadhaa",
+    "title": "Gargaaraa bittaa",
+    "intro": "Oomishaalee, gaarii keessan ykn yeroo geejjibaa gaafadhaa. Ajaja ykn kaffaltii fudhachuu hin danda'u.",
+    "micExplain": "Jalqabi tuqaa, achii maaykiroofoonii hayyamaa. Yeroo dubbattan qofa hojjeta.",
+    "notice": "Wanti dubbattan ykn barreessitan akka hubatamuuf gara Google ergama. Lakkoofsa bilbilaa, teessoo ykn maqaa hin dubbatinaa.",
+    "privacy": "Iccitii",
+    "loading": "Fe'aa jira…",
+    "start": "Jalqabi",
+    "stop": "Dhaabi",
+    "tapToTalk": "Dubbachuuf tuqaa",
+    "listening": "Dhaggeeffachaa jira… sekondii {seconds} hafe",
+    "thinking": "Yaadaa jira…",
+    "speaking": "Dubbachaa jira…",
+    "mute": "Sagalee dhaamsi",
+    "unmute": "Sagalee banii",
+    "typeInstead": "Barreessaa",
+    "typeLabel": "Gaaffii keessan",
+    "typePlaceholder": "Fakkeenyaaf: ruuzii kiiloo 2",
+    "send": "Ergi",
+    "contact": "Suuqii qunnamaa",
+    "call": "{phone} bilbilaa",
+    "telegram": "Telegram",
+    "close": "Cufi",
+    "yes": "Eeyyee",
+    "no": "Lakki",
+    "you": "Isin",
+    "helper": "Gargaaraa",
+    "outOfStock": "Dhumateera",
+    "chooseArea": "Naannoo keessan filadhaa",
+    "chooseTime": "Yeroo filadhaa",
+    "goToCheckout": "Gara kaffaltiitti deemaa",
+    "searchInstead": "Barbaacha fayyadamaa",
+    "findOrder": "Ajaja keessan argadhaa",
+    "typeOnly": "Afaan Oromootiin dubbachuun ammaaf hin danda'amu. Gaaffii keessan barreessaa.",
+    "errors": {
+      "noMic": "Maaykiroofooniin hin argamne. Barreessaa.",
+      "denied": "Maaykiroofooniin cufameera. Qindaa'ina marsariitii brawuzara keessanii keessatti hayyamaa, ykn barreessaa.",
+      "unsupported": "Brawuzariin kun sagalee waraabuu hin danda'u. Barreessaa.",
+      "network": "Walqunnamtiin hin jiru. Interneetii keessan mirkaneessaatii irra deebi'aa yaalaa.",
+      "busy": "Gargaaraan amma hojiin itti baay'ateera. Barreessaa, ykn daqiiqaa muraasa booda yaalaa.",
+      "budget": "Gargaaraan har'aaf dhaamameera. Barbaacha fayyadamaa.",
+      "disabled": "Gargaaraan dhaamameera. Barbaacha fayyadamaa.",
+      "failed": "Rakkoon uumameera. Maaloo barreessaa.",
+      "tooMany": "Gaaffiin baay'ateera. Maaloo daqiiqaa muraasa eegaa."
+    },
+    "reply": {
+      "sayAgain": "Dhiifama, hin dhaga'amne. Maaloo irra deebi'aa dubbadhaa ykn barreessaa.",
+      "personalData": "Nageenya keessaniif lakkoofsa bilbilaa, lakkoofsa ajajaa ykn imeelii asitti hin qoodinaa. Unka kaffaltii ykn \"Ajaja keessan argadhaa\" fayyadamaa.",
+      "done": "Xumurameera.",
+      "pickTime": "Yeroo geejjibaa armaan gadii filadhaa.",
+      "noTimes": "Naannoo kana keessatti yeroon geejjibaa hafe hin jiru. Naannoo biraa filadhaa.",
+      "timeChosen": "Yeroo geejjibaa filatame: {time}. Fuula kaffaltii irratti ni filatama.",
+      "pickArea": "Dura naannoo geejjibaa keessan filadhaa.",
+      "cartEmpty": "Gaariin keessan duwwaa dha. Dura waan tokko dabalaa.",
+      "expired": "Gaaffiin sun yeroon isaa darbeera. Maaloo irra deebi'aa gaafadhaa.",
+      "cancelled": "Tole, homtuu hin jijjiiramne.",
+      "toCheckout": "Fuula kaffaltii banaa jira. Odeeffannoo keessan achitti barreessaa.",
+      "removed": "Gaarii keessan keessaa baafameera.",
+      "contact": "Suuqii akkanaan qunnamuu dandeessu.",
+      "reordered": "{count, plural, one {Meeshaan # gaarii kee keessa jira. Gaariin kee waan dabalamuu hin dandeenye ni agarsiisa.} other {Meeshaaleen # gaarii kee keessa jiru. Gaariin kee waan dabalamuu hin dandeenye ni agarsiisa.}}",
+      "noPastOrder": "Barbaadduu kana keessatti ajaja argachuu hin dandeenye. Dura \"Ajaja kee barbaadi\" fayyadami."
+    },
+    "confirm": {
+      "add": "{quantity} × {name} {price}n haa dabalamu?",
+      "set": "{name} gara {quantity}tti {price}n haa jijjiiramu?",
+      "remove": "{name} gaarii keessan keessaa haa baafamu?",
+      "checkout": "Gara kaffaltiitti deemtuu? Waliigala: {total}.",
+      "reorder": "{count, plural, one {Ajaja kee isa dhumaa irraa meeshaan # gatii har'aatiin gaarii keetti haa galu?} other {Ajaja kee isa dhumaa irraa meeshaaleen # gatii har'aatiin gaarii keetti haa galan?}}"
+    }
+  },
+  "Privacy": {
+    "title": "Iccitii",
+    "intro": "Alizon odeeffannoo keessan akkamitti akka qabatu. Kan hafe imaammata iccitii keenyaa asitti ni dabalama.",
+    "voiceTitle": "Gargaaraa bittaa (sagalee fi barreeffama)",
+    "voiceGoogle": "Yeroo gargaaraa fayyadamtan, wanti dubbattan ykn barreessitan dubbii gara barreeffamaatti jijjiiruuf, gaaffii keessan hubachuu fi deebii dubbachuuf gara Google (Gemini API) ergama.",
+    "voiceFreeTier": "Gargaaraan tajaajila bilisaa Google fayyadama. Google qabiyyee kana oomishaalee isaa fooyyessuuf fayyadamuu danda'a, namoonni Google keessaas dubbisuu danda'u.",
+    "voiceNoPersonal": "Kanaaf maqaa, lakkoofsa bilbilaa, teessoo, lakkoofsa ajajaa ykn odeeffannoo kaffaltii keessanii gonkumaa gargaaraaf hin himinaa. Isaan kana unka kaffaltii irratti qofa barreessaa.",
+    "voiceStorage": "Alizon sagalee waraabame ykn wanta dubbattan hin kuusu. Galmeen keenya gargaaraan fayyadamuu isaa qofa galmeessa.",
+    "voiceOptional": "Suuqiin gargaaraa malee guutummaatti hojjeta.",
+    "keepTitle": "Waan nuti olkaa'nu",
+    "keepSearch": "Barbaacha: meeshaa maal akka qabannu beekuuf, jechoota guyyaa guyyaan barbaadaman fi kanneen homaa hin arganne ni lakkoofna. Lakkoofsonni kun siin hin walqabatan; jechoonni lakkoofsa bilbilaa ykn ajajaa fakkaatan gonkumaa hin olkaa'aman. Yaadni yeroo barreessitu mul'atu sarvara keenya irraa dhufa, Google irraa miti.",
+    "keepHistory": "Ajajoota darban: yeroo ajaja barbaaddu \"Waan kanaan dura bilbila kanaan bitadhe illee agarsiisi\" yoo mallatteessite, barbaadduun kun irra deebi'anii bitachuu fi tarreewwan kee agarsiisuuf qofa lakkoofsa bilbila keetii kuukii mallatteeffame keessatti guyyaa 90f ni olkaa'a. \"Bilbila kana irraanfadhu\" fuula jalqabaa irratti jiru ni haqa.",
+    "keepLists": "Tarreewwan olkaa'aman: meeshaalee fi maqaa tarree tokkoon tokkoo, koodii lakkoofsa bilbila keetii irraa hojjetame (lakkoofsa mataa isaa miti) waliin ni olkaa'na. Tarreen hanga ati haqxutti ni tura.",
+    "keepReorder": "Irra deebi'ii ajajuu: \"Irra deebi'ii ajaji\" ykn \"Hunda gaariitti dabali\" booda, gaariin kee akka sitti himuuf, kuukiin tokko meeshaalee kamtu akka gale ykn hafe daqiiqaa 5f ni olkaa'a. Odeeffannoo dhuunfaa tokkollee hin qabu."
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -1239,9 +1593,9 @@
       "languageMenu": "needs native review",
       "searchLabel": "needs native review",
       "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review",
       "cart": "needs native review",
-      "cartCount": "needs native review"
+      "cartCount": "needs native review",
+      "allCategories": "needs native review"
     },
     "LanguageNames": {
       "am": "needs native review",
@@ -1250,8 +1604,16 @@
     },
     "HomePage": {
       "title": "needs native review",
-      "intro": "needs native review",
-      "empty": "needs native review"
+      "empty": "needs native review",
+      "seeAllBestSellers": "needs native review",
+      "heroTitle": "needs native review",
+      "heroText": "needs native review",
+      "startShopping": "needs native review",
+      "factsTitle": "needs native review",
+      "areasText": "needs native review",
+      "paymentTitle": "needs native review",
+      "contactTitle": "needs native review",
+      "listSeparator": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",
@@ -1260,7 +1622,12 @@
       "emptyCategory": "needs native review",
       "oldPrice": "needs native review",
       "save": "needs native review",
-      "outOfStock": "needs native review"
+      "outOfStock": "needs native review",
+      "photos": "needs native review",
+      "photoNumber": "needs native review",
+      "showPhoto": "needs native review",
+      "moreFrom": "needs native review",
+      "addToList": "needs native review"
     },
     "Size": {
       "g": "needs native review",
@@ -1277,7 +1644,10 @@
       "noResults": "needs native review",
       "noResultsHint": "needs native review",
       "browseCategories": "needs native review",
-      "emptyQuery": "needs native review"
+      "emptyQuery": "needs native review",
+      "closeMatches": "needs native review",
+      "askTitle": "needs native review",
+      "askText": "needs native review"
     },
     "NotFound": {
       "title": "needs native review",
@@ -1337,7 +1707,28 @@
       "deliveryFrom": "needs native review",
       "deliveryNote": "needs native review",
       "totalBeforeDelivery": "needs native review",
-      "belowMinimum": "needs native review"
+      "belowMinimum": "needs native review",
+      "free": "needs native review",
+      "freeDeliveryShortfall": "needs native review",
+      "freeDeliveryReached": "needs native review",
+      "orderWithinMinutes": "needs native review",
+      "orderWithinHours": "needs native review",
+      "replaceIfOut": "needs native review",
+      "replaceIfOutName": "needs native review",
+      "saveForLater": "needs native review",
+      "saveForLaterName": "needs native review",
+      "savedTitle": "needs native review",
+      "savedHint": "needs native review",
+      "moveToCart": "needs native review",
+      "moveToCartName": "needs native review",
+      "reorderAdded": "needs native review",
+      "reorderUnavailable": "needs native review",
+      "reorderLimited": "needs native review",
+      "reorderCartFull": "needs native review",
+      "reorderChanged": "needs native review",
+      "reorderChangedLine": "needs native review",
+      "listAdded": "needs native review",
+      "saveAsList": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1589,7 +1980,10 @@
         "title": "needs native review",
         "call": "needs native review",
         "telegram": "needs native review"
-      }
+      },
+      "reorder": "needs native review",
+      "reorderHint": "needs native review",
+      "saveAsList": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1613,11 +2007,20 @@
         "required": "needs native review",
         "numberInvalid": "needs native review",
         "phoneInvalid": "needs native review"
+      },
+      "history": {
+        "label": "needs native review",
+        "hint": "needs native review"
       }
     },
     "Footer": {
       "label": "needs native review",
-      "findOrder": "needs native review"
+      "findOrder": "needs native review",
+      "tour": "needs native review",
+      "privacy": "needs native review",
+      "lists": "needs native review",
+      "deliveryAreas": "needs native review",
+      "language": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -1641,7 +2044,9 @@
         "audit": "needs native review",
         "payments": "needs native review",
         "paymentSettings": "needs native review",
-        "messageSettings": "needs native review"
+        "messageSettings": "needs native review",
+        "searches": "needs native review",
+        "banners": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -1689,7 +2094,11 @@
         "time_taken": "needs native review",
         "zones_missing": "needs native review",
         "date_invalid": "needs native review",
-        "in_past": "needs native review"
+        "in_past": "needs native review",
+        "end_not_after_start": "needs native review",
+        "link_invalid": "needs native review",
+        "link_missing": "needs native review",
+        "button_required": "needs native review"
       },
       "roles": {
         "owner": "needs native review",
@@ -1845,7 +2254,11 @@
           "failed": "needs native review",
           "review": "needs native review",
           "error": "needs native review"
-        }
+        },
+        "replaceIfOut": "needs native review",
+        "refundIfOut": "needs native review",
+        "usuallyBuys": "needs native review",
+        "usuallyBuysHint": "needs native review"
       },
       "slip": {
         "title": "needs native review",
@@ -1951,7 +2364,9 @@
           "image_missing": "needs native review",
           "image_storage": "needs native review",
           "failed": "needs native review",
-          "not_found": "needs native review"
+          "not_found": "needs native review",
+          "too_many_photos": "needs native review",
+          "main_photo_first": "needs native review"
         },
         "state": "needs native review",
         "hideHint": "needs native review",
@@ -1963,7 +2378,16 @@
         "deleteConfirm": "needs native review",
         "restore": "needs native review",
         "restoreHint": "needs native review",
-        "stateNotAllowed": "needs native review"
+        "stateNotAllowed": "needs native review",
+        "filters": "needs native review",
+        "brand": "needs native review",
+        "brandHint": "needs native review",
+        "organic": "needs native review",
+        "local": "needs native review",
+        "morePhotos": "needs native review",
+        "morePhotoAdd": "needs native review",
+        "morePhotoAlt": "needs native review",
+        "morePhotoRemove": "needs native review"
       },
       "stock": {
         "title": "needs native review",
@@ -2120,7 +2544,10 @@
         "done": {
           "created": "needs native review",
           "saved": "needs native review"
-        }
+        },
+        "freeDelivery": "needs native review",
+        "freeDeliveryHint": "needs native review",
+        "freeDeliveryOver": "needs native review"
       },
       "slots": {
         "title": "needs native review",
@@ -2210,7 +2637,8 @@
           "delivery_slot": "needs native review",
           "delivery_template": "needs native review",
           "payment": "needs native review",
-          "payment_settings": "needs native review"
+          "payment_settings": "needs native review",
+          "banner": "needs native review"
         }
       },
       "testMode": "needs native review",
@@ -2419,6 +2847,177 @@
         "custom": "needs native review",
         "saveTemplate": "needs native review",
         "resetHint": "needs native review"
+      },
+      "searches": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "days": "needs native review",
+        "top": "needs native review",
+        "notFound": "needs native review",
+        "term": "needs native review",
+        "searches": "needs native review",
+        "zeroResults": "needs native review",
+        "none": "needs native review"
+      },
+      "banners": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "add": "needs native review",
+        "lists": "needs native review",
+        "current": "needs native review",
+        "archived": "needs native review",
+        "none": "needs native review",
+        "noneArchived": "needs native review",
+        "notFound": "needs native review",
+        "priorityValue": "needs native review",
+        "needsReview": "needs native review",
+        "hiddenBy": "needs native review",
+        "forced": {
+          "force_on": "needs native review",
+          "force_off": "needs native review"
+        },
+        "status": {
+          "draft": "needs native review",
+          "scheduled": "needs native review",
+          "live": "needs native review",
+          "ended": "needs native review",
+          "archived": "needs native review"
+        },
+        "statusHint": {
+          "draft": "needs native review",
+          "scheduled": "needs native review",
+          "live": "needs native review",
+          "ended": "needs native review",
+          "archived": "needs native review"
+        },
+        "placements": {
+          "home_hero": "needs native review",
+          "category_top": "needs native review",
+          "cart": "needs native review",
+          "checkout_side": "needs native review"
+        },
+        "occasions": {
+          "enkutatash": "needs native review",
+          "meskel": "needs native review",
+          "genna": "needs native review",
+          "fasika": "needs native review",
+          "eid_al_fitr": "needs native review",
+          "eid_al_adha": "needs native review",
+          "mawlid": "needs native review",
+          "ramadan": "needs native review",
+          "irreecha": "needs native review",
+          "fasting_season": "needs native review",
+          "custom": "needs native review"
+        },
+        "themes": {
+          "coffee": "needs native review",
+          "indigo": "needs native review",
+          "teff": "needs native review",
+          "sky": "needs native review"
+        },
+        "newTitle": "needs native review",
+        "newIntro": "needs native review",
+        "back": "needs native review",
+        "fixBelow": "needs native review",
+        "createdBy": "needs native review",
+        "approvedBy": "needs native review",
+        "sentBack": "needs native review",
+        "done": {
+          "created": "needs native review",
+          "saved": "needs native review",
+          "approve": "needs native review",
+          "send_back": "needs native review",
+          "override": "needs native review",
+          "archive": "needs native review",
+          "copied": "needs native review",
+          "photo": "needs native review",
+          "remove_photo": "needs native review"
+        },
+        "problem": {
+          "not_allowed": "needs native review",
+          "ended": "needs native review",
+          "no_date": "needs native review"
+        },
+        "decision": "needs native review",
+        "approve": "needs native review",
+        "approveHint": "needs native review",
+        "sendBack": "needs native review",
+        "note": "needs native review",
+        "override": "needs native review",
+        "overrides": {
+          "none": "needs native review",
+          "force_on": "needs native review",
+          "force_off": "needs native review"
+        },
+        "overrideSave": "needs native review",
+        "edit": "needs native review",
+        "preview": "needs native review",
+        "previewIntro": "needs native review",
+        "previewFallback": "needs native review",
+        "photo": "needs native review",
+        "photoTextOnly": "needs native review",
+        "photoNone": "needs native review",
+        "photoHint": "needs native review",
+        "photoAdd": "needs native review",
+        "photoReplace": "needs native review",
+        "photoUpload": "needs native review",
+        "photoRemove": "needs native review",
+        "copy": "needs native review",
+        "copyHint": "needs native review",
+        "copyCalendar": {
+          "ethiopian": "needs native review",
+          "gregorian": "needs native review"
+        },
+        "archive": "needs native review",
+        "archiveHint": "needs native review",
+        "calendar": {
+          "gregorian": "needs native review",
+          "ethiopian": "needs native review"
+        },
+        "form": {
+          "what": "needs native review",
+          "occasion": "needs native review",
+          "chooseOccasion": "needs native review",
+          "moonHint": "needs native review",
+          "placement": "needs native review",
+          "placementHint": "needs native review",
+          "theme": "needs native review",
+          "priority": "needs native review",
+          "priorityHint": "needs native review",
+          "when": "needs native review",
+          "startsAt": "needs native review",
+          "endsAt": "needs native review",
+          "timeHint": "needs native review",
+          "deliverBy": "needs native review",
+          "deliverByHint": "needs native review",
+          "link": "needs native review",
+          "linkKind": "needs native review",
+          "linkKinds": {
+            "none": "needs native review",
+            "category": "needs native review",
+            "product": "needs native review",
+            "collection": "needs native review"
+          },
+          "linkCategory": "needs native review",
+          "linkProduct": "needs native review",
+          "chooseCategory": "needs native review",
+          "chooseProduct": "needs native review",
+          "hiddenOption": "needs native review",
+          "linkQuery": "needs native review",
+          "linkQueryHint": "needs native review",
+          "texts": "needs native review",
+          "textOptional": "needs native review",
+          "title": "needs native review",
+          "subtitle": "needs native review",
+          "button": "needs native review",
+          "buttonHint": "needs native review",
+          "alt": "needs native review",
+          "altHint": "needs native review",
+          "reviewed": "needs native review",
+          "saveNote": "needs native review",
+          "save": "needs native review",
+          "create": "needs native review"
+        }
       }
     },
     "TrackLink": {
@@ -2451,6 +3050,357 @@
       "text": "needs native review",
       "retry": "needs native review",
       "home": "needs native review"
+    },
+    "Gate": {
+      "prompt": "needs native review",
+      "hint": "needs native review"
+    },
+    "Tour": {
+      "label": "needs native review",
+      "offer": "needs native review",
+      "yes": "needs native review",
+      "skip": "needs native review",
+      "next": "needs native review",
+      "back": "needs native review",
+      "finish": "needs native review",
+      "close": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "play": "needs native review",
+      "resume": "needs native review",
+      "progress": "needs native review",
+      "missing": "needs native review",
+      "loading": "needs native review",
+      "demoTitle": "needs native review",
+      "demoNotice": "needs native review"
+    },
+    "Voice": {
+      "talk": "needs native review",
+      "title": "needs native review",
+      "intro": "needs native review",
+      "micExplain": "needs native review",
+      "notice": "needs native review",
+      "privacy": "needs native review",
+      "loading": "needs native review",
+      "start": "needs native review",
+      "stop": "needs native review",
+      "tapToTalk": "needs native review",
+      "listening": "needs native review",
+      "thinking": "needs native review",
+      "speaking": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "typeInstead": "needs native review",
+      "typeLabel": "needs native review",
+      "typePlaceholder": "needs native review",
+      "send": "needs native review",
+      "contact": "needs native review",
+      "call": "needs native review",
+      "telegram": "needs native review",
+      "close": "needs native review",
+      "yes": "needs native review",
+      "no": "needs native review",
+      "you": "needs native review",
+      "helper": "needs native review",
+      "outOfStock": "needs native review",
+      "chooseArea": "needs native review",
+      "chooseTime": "needs native review",
+      "goToCheckout": "needs native review",
+      "searchInstead": "needs native review",
+      "findOrder": "needs native review",
+      "typeOnly": "needs native review",
+      "errors": {
+        "noMic": "needs native review",
+        "denied": "needs native review",
+        "unsupported": "needs native review",
+        "network": "needs native review",
+        "busy": "needs native review",
+        "budget": "needs native review",
+        "disabled": "needs native review",
+        "failed": "needs native review",
+        "tooMany": "needs native review"
+      },
+      "reply": {
+        "sayAgain": "needs native review",
+        "personalData": "needs native review",
+        "done": "needs native review",
+        "pickTime": "needs native review",
+        "noTimes": "needs native review",
+        "timeChosen": "needs native review",
+        "pickArea": "needs native review",
+        "cartEmpty": "needs native review",
+        "expired": "needs native review",
+        "cancelled": "needs native review",
+        "toCheckout": "needs native review",
+        "removed": "needs native review",
+        "contact": "needs native review",
+        "reordered": "needs native review",
+        "noPastOrder": "needs native review"
+      },
+      "confirm": {
+        "add": "needs native review",
+        "set": "needs native review",
+        "remove": "needs native review",
+        "checkout": "needs native review",
+        "reorder": "needs native review"
+      }
+    },
+    "Privacy": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "voiceTitle": "needs native review",
+      "voiceGoogle": "needs native review",
+      "voiceFreeTier": "needs native review",
+      "voiceNoPersonal": "needs native review",
+      "voiceStorage": "needs native review",
+      "voiceOptional": "needs native review",
+      "keepTitle": "needs native review",
+      "keepSearch": "needs native review",
+      "keepHistory": "needs native review",
+      "keepLists": "needs native review",
+      "keepReorder": "needs native review"
+    },
+    "Suggest": {
+      "list": "needs native review",
+      "products": "needs native review",
+      "categories": "needs native review",
+      "count": "needs native review",
+      "none": "needs native review"
+    },
+    "Browse": {
+      "count": "needs native review",
+      "sortCurrent": "needs native review",
+      "sort": {
+        "relevance": "needs native review",
+        "shop": "needs native review",
+        "price_asc": "needs native review",
+        "price_desc": "needs native review",
+        "best": "needs native review",
+        "new": "needs native review"
+      },
+      "filter": "needs native review",
+      "categories": "needs native review",
+      "brand": "needs native review",
+      "price": "needs native review",
+      "min": "needs native review",
+      "max": "needs native review",
+      "only": "needs native review",
+      "stock": "needs native review",
+      "organic": "needs native review",
+      "local": "needs native review",
+      "soldBy": "needs native review",
+      "unit": {
+        "weight": "needs native review",
+        "volume": "needs native review",
+        "piece": "needs native review"
+      },
+      "option": "needs native review",
+      "apply": "needs native review",
+      "clearAll": "needs native review",
+      "applied": "needs native review",
+      "remove": "needs native review",
+      "priceRange": "needs native review",
+      "priceFrom": "needs native review",
+      "priceTo": "needs native review",
+      "noMatch": "needs native review",
+      "shownOf": "needs native review",
+      "showMore": "needs native review",
+      "bestSellers": "needs native review",
+      "seeAll": "needs native review",
+      "filterCount": "needs native review"
+    },
+    "ProductsPage": {
+      "title": "needs native review"
+    },
+    "DeliveryLine": {
+      "next": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "none": "needs native review",
+      "chooseAreaLater": "needs native review"
+    },
+    "BuyAgain": {
+      "title": "needs native review",
+      "historyFor": "needs native review",
+      "forget": "needs native review",
+      "none": "needs native review"
+    },
+    "Lists": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "none": "needs native review",
+      "itemCount": "needs native review",
+      "newTitle": "needs native review",
+      "limits": "needs native review",
+      "nameLabel": "needs native review",
+      "nameHint": "needs native review",
+      "create": "needs native review",
+      "needPhoneTitle": "needs native review",
+      "needPhone": "needs native review",
+      "findOrder": "needs native review",
+      "backToLists": "needs native review",
+      "notFound": "needs native review",
+      "empty": "needs native review",
+      "issueUnavailable": "needs native review",
+      "issueOutOfStock": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "addAll": "needs native review",
+      "renameTitle": "needs native review",
+      "save": "needs native review",
+      "delete": "needs native review",
+      "deleteConfirm": "needs native review",
+      "deleteYes": "needs native review",
+      "deleteNo": "needs native review",
+      "addTitle": "needs native review",
+      "addNothing": "needs native review",
+      "addProduct": "needs native review",
+      "addProducts": "needs native review",
+      "addOrder": "needs native review",
+      "pickList": "needs native review",
+      "done": {
+        "created": "needs native review",
+        "added": "needs native review",
+        "renamed": "needs native review",
+        "deleted": "needs native review"
+      },
+      "error": {
+        "invalid": "needs native review",
+        "too_many_lists": "needs native review",
+        "list_full": "needs native review",
+        "unavailable": "needs native review",
+        "rate_limited": "needs native review",
+        "not_found": "needs native review"
+      }
+    },
+    "Banners": {
+      "orderBefore": "needs native review",
+      "chooseArea": "needs native review",
+      "none": "needs native review"
     }
+  },
+  "Suggest": {
+    "list": "Yaadota",
+    "products": "Oomishaalee",
+    "categories": "Gosoota",
+    "count": "{count, plural, one {Yaada #} other {Yaadota #}}",
+    "none": "Yaadni hin jiru"
+  },
+  "Browse": {
+    "count": "{count, plural, one {Oomisha #} other {Oomishaalee #}}",
+    "sortCurrent": "Tartiiba: {name}",
+    "sort": {
+      "relevance": "Kan baay'ee walsimu",
+      "shop": "Kan gorfamu",
+      "price_asc": "Gatii: gadii gara olii",
+      "price_desc": "Gatii: olii gara gadii",
+      "best": "Kan baay'ee gurgurame",
+      "new": "Kan haaraa"
+    },
+    "filter": "Calali",
+    "categories": "Gosa",
+    "brand": "Mallattoo daldalaa",
+    "price": "Gatii (Birrii)",
+    "min": "Irraa",
+    "max": "Hanga",
+    "only": "Kana qofa agarsiisi",
+    "stock": "Kan jiru",
+    "organic": "Orgaanikii",
+    "local": "Itoophiyaatti kan oomishame",
+    "soldBy": "Kan gurguramu",
+    "unit": {
+      "weight": "Ulfaatina (kg, g)",
+      "volume": "Hamma (liitira)",
+      "piece": "Lakkoofsaan fi paakeejiin"
+    },
+    "option": "{name} ({count})",
+    "apply": "Bu'aa agarsiisi",
+    "clearAll": "Hunda haqi",
+    "applied": "Calaltoota filataman",
+    "remove": "Calaltuu haqi: {name}",
+    "priceRange": "{min} irraa hanga {max}",
+    "priceFrom": "{min} irraa",
+    "priceTo": "Hanga {max}",
+    "noMatch": "Oomishni calaltoota kanaan walsimu hin jiru. Dabalata arguuf calaltuu tokko haqi.",
+    "shownOf": "{total} keessaa {shown} agarsiifameera",
+    "showMore": "Dabalata agarsiisi",
+    "bestSellers": "Kan baay'ee gurguraman",
+    "seeAll": "Hunda ilaali",
+    "filterCount": "Calali ({count})"
+  },
+  "ProductsPage": {
+    "title": "Oomishaalee hunda"
+  },
+  "DeliveryLine": {
+    "next": "Geessuu itti aanu: {day}, {time}",
+    "today": "Har'a",
+    "tomorrow": "Boru",
+    "none": "Guyyoota 7 itti aanan keessatti {area}f yeroon geessuu duwwaa hin jiru",
+    "chooseAreaLater": "Jimmaa guutuutti ni geessina. Naannoo kee yeroo ajajattu filadhu."
+  },
+  "BuyAgain": {
+    "title": "Irra deebi'ii bitadhu",
+    "historyFor": "Waan {phone}n bitatte illee ni dabalata.",
+    "forget": "Bilbila kana irraanfadhu",
+    "none": "Bilbila kanaan hanga ammaatti wanti bitame hin jiru."
+  },
+  "Lists": {
+    "title": "Tarreewwan koo",
+    "intro": "Meeshaalee yeroo baay'ee bittu olkaa'ii, achiis tuqaa tokkoon hunda gaarii keetti galchi.",
+    "none": "Hanga ammaatti tarree tokkollee hin qabdu.",
+    "itemCount": "{count, plural, one {meeshaa #} other {meeshaalee #}}",
+    "newTitle": "Tarree haaraa",
+    "limits": "Hanga tarreewwan {lists}, tokkoon tokkoon isaanii hanga meeshaalee {items}.",
+    "nameLabel": "Maqaa tarree",
+    "nameHint": "Fakkeenyaaf: Gundoo torbanii. Hanga qubee {max}.",
+    "create": "Tarree uumi",
+    "needPhoneTitle": "Dura ajajoota kee darban agarsiisi",
+    "needPhone": "Tarreewwan kan lakkoofsa bilbila keeti. Ajajoota kee keessaa tokko lakkoofsa bilbilaa isaatiin barbaadiitii \"Waan kanaan dura bilbila kanaan bitadhe illee agarsiisi\" mallatteessi.",
+    "findOrder": "Ajaja kee barbaadi",
+    "backToLists": "Gara tarreewwan kootti deebi'i",
+    "notFound": "Tarreen kun hin argamne. Haqamee ta'uu danda'a.",
+    "empty": "Tarreen kun duwwaa dha. Fuula meeshaa, gaarii kee ykn ajaja darbe irraa meeshaalee dabali.",
+    "issueUnavailable": "Kana booda hin gurguramu",
+    "issueOutOfStock": "Har'a hin jiru",
+    "quantityOf": "Baay'ina {name}:",
+    "decrease": "{name} tokko hir'isi",
+    "increase": "{name} tokko dabali",
+    "remove": "Haqi",
+    "removeName": "{name} tarree irraa haqi",
+    "addAll": "Hunda gaariitti dabali",
+    "renameTitle": "Maqaa jijjiiri",
+    "save": "Maqaa olkaa'i",
+    "delete": "Tarree kana haqi",
+    "deleteConfirm": "\"{name}\" haqamuu? Kun deebi'uu hin danda'u.",
+    "deleteYes": "Eeyyee, haqi",
+    "deleteNo": "Lakki, haa turu",
+    "addTitle": "Tarreetti dabali",
+    "addNothing": "Wanti dabalamu hin jiru.",
+    "addProduct": "{name}f tarree filadhu.",
+    "addProducts": "{count, plural, one {Meeshaa # gaarii kee keessa jiruuf tarree filadhu.} other {Meeshaalee # gaarii kee keessa jiraniif tarree filadhu.}}",
+    "addOrder": "{count, plural, one {Meeshaa # ajaja {number}f tarree filadhu.} other {Meeshaalee # ajaja {number}f tarree filadhu.}}",
+    "pickList": "Tarreewwan kee",
+    "done": {
+      "created": "Tarreen uumameera.",
+      "added": "Tarree kanatti dabalameera.",
+      "renamed": "Maqaan olkaa'ameera.",
+      "deleted": "Tarreen haqameera."
+    },
+    "error": {
+      "invalid": "Tarreef maqaa kenni.",
+      "too_many_lists": "Hanga tarreewwan {lists} qabachuu dandeessa. Kan biraa jalqabuuf tokko haqi.",
+      "list_full": "Tarreen tokko hanga meeshaalee {items} qabata. Homtuu hin dabalamne.",
+      "unavailable": "Meeshaalee kana keessaa tokkollee amma hin gurguramu, kanaaf wanti dabalamu hin jiru.",
+      "rate_limited": "Yeroo gabaabaa keessatti jijjiiramni baay'ee. Maaloo daqiiqaa muraasa eegi.",
+      "not_found": "Tarreen ykn ajajni sun hin argamne."
+    }
+  },
+  "Banners": {
+    "orderBefore": "Hanga {day} tti akka isin ga'uuf, {deadline} dura ajajaa.",
+    "chooseArea": "Hanga {day} tti akka isin ga'u yoom ajajuu akka qabdan arguuf, yeroo kaffaltii naannoo keessan filadhaa.",
+    "none": "Naannoo keessaniif hanga {day} tti yeroon geejjibaa hafe hin jiru."
   }
 }

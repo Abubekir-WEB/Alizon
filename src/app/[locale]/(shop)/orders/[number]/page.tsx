@@ -68,8 +68,8 @@ async function OrderContent({ params, searchParams }: Props) {
   const answer = outcome ? { status: outcome.status, ...(await describeLookupOutcome(outcome, await getLocale())) } : undefined;
   return (
     <div className="mx-auto mb-12 max-w-xl">
-      <h1 className="text-2xl font-semibold text-primary-dark">{t('noAccessTitle')}</h1>
-      <p className="mb-4 text-text-muted">{t('noAccessText')}</p>
+      <h1 className="text-2xl font-semibold text-primary-container">{t('noAccessTitle')}</h1>
+      <p className="mb-4 text-on-surface-variant">{t('noAccessText')}</p>
       <OrderLookup
         defaultNumber={known ? formatOrderNumber(known) : undefined}
         orderPage={known ?? undefined}

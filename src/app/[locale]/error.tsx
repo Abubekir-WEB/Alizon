@@ -15,12 +15,12 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
   const text = useSyncExternalStore(subscribe, readText, () => undefined);
   return (
     <main id="main" className="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-12 pt-6">
-      <h1 className="text-2xl font-semibold text-primary-dark">{text?.title}</h1>
+      <h1 className="text-2xl font-semibold text-primary-container">{text?.title}</h1>
       <p>{text?.text}</p>
       <button
         type="button"
         onClick={() => retry()}
-        className="inline-flex min-h-12 items-center justify-center rounded-card bg-primary px-4 font-semibold text-white"
+        className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-semibold text-white"
       >
         {text?.retry}
       </button>

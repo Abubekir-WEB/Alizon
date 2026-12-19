@@ -1,11 +1,22 @@
-import { eq } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { eq, inArray, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { applyMigrations } from '@/db/apply-migrations';
 import { closeDb, getDb } from '@/db/client';
-import { categories, products, productTranslations } from '@/db/schema';
+import { categories, orderItems, orders, products, productTranslations } from '@/db/schema';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '@/db/seed/data';
 import { seedCatalog } from '@/db/seed/seed';
-import { getCategory, getProduct, listCategories, listProductSlugs, searchProducts } from './catalog';
+import { generateOrderNumber } from '@/lib/order-number';
+import type { OrderStatus } from '@/lib/order-status';
+import {
+  getCategory,
+  getProduct,
+  listCategories,
+  listProductFacts,
+  listProductSlugs,
+  listShopProducts,
+  searchProducts,
+} from './catalog';
 
 // Runs against the Neon "test" branch only (DATABASE_URL_TEST in .env.local;
 // vitest.config.mts maps it to DATABASE_URL). Skipped when it is not set.
@@ -19,6 +30,9 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
   beforeAll(async () => {
     await applyMigrations(testDatabaseUrl);
     await seedCatalog(getDb());
+    // Products the admin end-to-end test made ("e2e-…") stay until its next run; hidden
+    // here so the counts below are the sample catalog's. (They may have orders: not deleted.)
+    await getDb().update(products).set({ isActive: false }).where(like(products.slug, 'e2e-%'));
   }, 120_000);
 
   afterAll(async () => {
@@ -124,10 +138,108 @@ describe.skipIf(!hasTestDatabase)('catalog (test database)', { timeout: 30_000 }
       expect(results.products[0].name).toBe('ነጭ ጤፍ');
     });
 
+    it('finds Amharic names typed in Latin letters, without an alias', async () => {
+      expect(await search('irgo')).toEqual(['yogurt-500ml']); // እርጎ; the alias is "ergo"
+      expect(await search('kariya')).toEqual(['green-chilies-250g']); // ቃሪያ, ቀ typed as k
+      expect(await search('sinde', 'am')).toEqual(['wheat-flour-1kg']);
+    });
+
+    it('ranks a word found at the start of a word first', async () => {
+      expect(await search('oil')).toEqual(['sunflower-oil-1l', 'sunflower-oil-5l', 'toilet-paper-4']);
+    });
+
+    it('offers close spellings when no product has every word, and says so', async () => {
+      const typo = await searchProducts({ query: 'tomatos' }, { locale: 'en' });
+      expect(slugsOf(typo)).toEqual(['tomatoes-1kg']);
+      expect(typo.closeMatches).toBe(true);
+      expect(await search('banans')).toEqual(['bananas-1kg']);
+      expect(await search('birtokan', 'am')).toEqual(['oranges-1kg']);
+      expect((await searchProducts({ query: 'tomatoes' }, { locale: 'en' })).closeMatches).toBe(false);
+      expect(await search('xyzzyq')).toEqual([]);
+      expect(await search('ric')).toEqual(['rice-1kg', 'turmeric-250g']); // short words: exact only
+    });
+
+    it('treats SQL and other odd input as plain words', async () => {
+      for (const query of ["'; drop table products; --", "rice' or '1'='1", '\\x00 \\', '<script>alert(1)</script>', 'a'.repeat(500)]) {
+        await expect(searchProducts({ query }, { locale: 'en' }), query).resolves.toMatchObject({ query: expect.any(String) });
+      }
+      expect(await search('salt')).toEqual(['salt-1kg']);
+    });
+
     it('returns nothing for empty, one-letter or wildcard-only queries', async () => {
       for (const query of ['', '   ', '%', '_', '%%', "'", 'zzzz', 'x']) {
         expect(await search(query), JSON.stringify(query)).toEqual([]);
       }
     });
+  });
+
+  describe('filter facts and best sellers', () => {
+    it('lists every product on sale with its facts, in the same order as the cards', async () => {
+      const [facts, cards] = await Promise.all([listProductFacts(), listShopProducts({}, { locale: 'en' })]);
+      expect(facts.map((f) => f.id)).toEqual(cards.map((c) => c.id));
+      const onions = facts.find((f) => f.id === cards.find((c) => c.slug === 'red-onions-1kg')?.id);
+      expect(onions).toMatchObject({ categorySlug: 'vegetables', unit: 'weight', inStock: true, isOrganic: false, brand: null });
+    });
+
+    it('counts packs only from paid or delivered orders of the last 30 days', async () => {
+      const db = getDb();
+      const [oils] = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, 'oil-sugar-salt'));
+      const slug = `best-seller-${randomUUID().slice(0, 8)}`;
+      const [product] = await db
+        .insert(products)
+        .values({ slug, categoryId: oils.id, sizeValue: 1000, sizeUnit: 'ml', priceSantim: 100, brand: 'Test Brand', isLocal: true })
+        .returning({ id: products.id });
+      await db.insert(productTranslations).values({ productId: product.id, locale: 'en', name: 'Best seller test' });
+      const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+      const placed: [OrderStatus, number, Date][] = [
+        ['paid', 2, daysAgo(0)],
+        ['delivered', 3, daysAgo(29)],
+        ['packing', 1, daysAgo(1)],
+        ['awaiting_delivery_payment', 5, daysAgo(0)],
+        ['pending_payment', 7, daysAgo(0)],
+        ['cancelled', 11, daysAgo(0)],
+        ['expired', 13, daysAgo(0)],
+        ['paid', 17, daysAgo(31)],
+      ];
+      const orderIds: number[] = [];
+      try {
+        for (const [status, quantity, createdAt] of placed) {
+          const [order] = await db
+            .insert(orders)
+            .values({
+              number: generateOrderNumber(),
+              status,
+              locale: 'en',
+              customerName: 'Test Shopper',
+              customerPhone: '+251911000000',
+              deliveryAddress: 'Kebele 01',
+              deliveryLandmark: 'Market',
+              subtotalSantim: 100 * quantity,
+              deliveryFeeSantim: 0,
+              totalSantim: 100 * quantity,
+              checkoutKey: randomUUID(),
+              createdAt,
+            })
+            .returning({ id: orders.id });
+          orderIds.push(order.id);
+          await db.insert(orderItems).values({
+            orderId: order.id,
+            productId: product.id,
+            productName: 'Best seller test',
+            productNameEn: 'Best seller test',
+            sizeValue: 1000,
+            sizeUnit: 'ml',
+            unitPriceSantim: 100,
+            quantity,
+            lineTotalSantim: 100 * quantity,
+          });
+        }
+        const facts = (await listProductFacts()).find((f) => f.id === product.id);
+        expect(facts).toMatchObject({ sold: 6, brand: 'Test Brand', isLocal: true, unit: 'volume', categorySlug: 'oil-sugar-salt' });
+      } finally {
+        if (orderIds.length > 0) await db.delete(orders).where(inArray(orders.id, orderIds));
+        await db.delete(products).where(eq(products.id, product.id));
+      }
+    }, 120_000);
   });
 });

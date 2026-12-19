@@ -85,6 +85,12 @@ export const products = pgTable(
      */
     searchText: text('search_text').notNull().default(''),
     imageKey: text('image_key'),
+    /** Brand as printed on the pack (not translated); NULL for loose produce. A shop filter (Milestone 8.6). */
+    brand: text('brand'),
+    /** Sold as organic. A shop filter. */
+    isOrganic: boolean('is_organic').notNull().default(false),
+    /** Grown or made in Ethiopia. A shop filter. */
+    isLocal: boolean('is_local').notNull().default(false),
     sortOrder: integer('sort_order').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
     /** Deleted by an admin (ordered products must keep existing); hidden everywhere, restorable by the owner. */
@@ -166,4 +172,22 @@ export const stockAdjustments = pgTable(
     check('stock_adjustments_note_length', sql`${t.note} IS NULL OR char_length(${t.note}) <= 500`),
     index('stock_adjustments_product_idx').on(t.productId, t.createdAt),
   ],
+);
+
+/**
+ * A product's extra photos (Milestone 8.6), shown after the main one
+ * (`products.image_key`) in the product page's gallery. Removing one deletes
+ * the row; the stored files are kept, as for the main photo.
+ */
+export const productImages = pgTable(
+  'product_images',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    imageKey: text('image_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('product_images_product_idx').on(t.productId, t.id)],
 );

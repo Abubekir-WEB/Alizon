@@ -12,9 +12,9 @@
     "languageMenu": "ቋንቋ፦ {language}",
     "searchLabel": "ምርቶችን ይፈልጉ",
     "searchPlaceholder": "ጤፍ፣ ሽንኩርት፣ ቡና…",
-    "searchButton": "ፈልግ",
     "cart": "ጋሪ",
-    "cartCount": "በጋሪው ውስጥ ያሉ ዕቃዎች፦ {count}"
+    "cartCount": "በጋሪው ውስጥ ያሉ ዕቃዎች፦ {count}",
+    "allCategories": "ሁሉም ምድቦች"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -23,8 +23,16 @@
   },
   "HomePage": {
     "title": "በምድብ ይግዙ",
-    "intro": "በጅማ እስከ ቤትዎ የሚደርስ ግሮሰሪ።",
-    "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።"
+    "empty": "ሱቃችን በዝግጅት ላይ ነው። እባክዎ በቅርቡ ተመልሰው ይጎብኙን።",
+    "seeAllBestSellers": "በብዛት የሚሸጡትን ሁሉ ይዩ",
+    "heroTitle": "ትኩስ የምግብ ሸቀጦች፣ በጅማ ውስጥ እናደርሳለን።",
+    "heroText": "ለአትክልትና ፍራፍሬ፣ ለእህል፣ ለቅመማ ቅመም እና ለዕለት ተዕለት የቤት ፍጆታ ቀላል የአካባቢ ግብይት።",
+    "startShopping": "መገብየት ይጀምሩ",
+    "factsTitle": "ማድረሻ፣ ክፍያ እና መገናኛ",
+    "areasText": "ወደ {areas} እናደርሳለን።",
+    "paymentTitle": "የክፍያ አማራጮች",
+    "contactTitle": "ያግኙን",
+    "listSeparator": "፣ "
   },
   "Catalog": {
     "productCount": "{count, plural, one {# ምርት} other {# ምርቶች}}",
@@ -33,7 +41,12 @@
     "emptyCategory": "በዚህ ምድብ ውስጥ እስካሁን ምርት የለም።",
     "oldPrice": "የቀድሞ ዋጋ {price}",
     "save": "{amount} ይቆጥቡ",
-    "outOfStock": "ለጊዜው አልቋል"
+    "outOfStock": "ለጊዜው አልቋል",
+    "photos": "ፎቶዎች",
+    "photoNumber": "{name}፣ ፎቶ {number} ከ{total}",
+    "showPhoto": "ፎቶ {number}ን አሳይ",
+    "moreFrom": "ተጨማሪ ከ{category}",
+    "addToList": "ወደ ዝርዝር ጨምር"
   },
   "Size": {
     "g": "{amount} ግራም",
@@ -50,7 +63,10 @@
     "noResults": "ለ“{query}” ምንም ምርት አልተገኘም።",
     "noResultsHint": "አጻጻፉን ያረጋግጡ፣ ሌላ ቃል ይሞክሩ ወይም ምድቦቹን ይመልከቱ።",
     "browseCategories": "ምድቦቹን ይመልከቱ",
-    "emptyQuery": "ለመፈለግ የምርት ስም ይጻፉ፤ ለምሳሌ ጤፍ ወይም ሽንኩርት።"
+    "emptyQuery": "ለመፈለግ የምርት ስም ይጻፉ፤ ለምሳሌ ጤፍ ወይም ሽንኩርት።",
+    "closeMatches": "“{query}” በትክክል የያዘ ምርት የለም። ተመሳሳይ ስሞች ይታያሉ።",
+    "askTitle": "አላገኙትም?",
+    "askText": "መደብሩን ይጠይቁ። ልናመጣልዎ እንችል ይሆናል።"
   },
   "NotFound": {
     "title": "ገጹ አልተገኘም",
@@ -110,7 +126,28 @@
     "deliveryFrom": "ከ{fee} ጀምሮ",
     "deliveryNote": "በአካባቢዎ ይወሰናል። በትዕዛዝ ገጹ ላይ ይመርጡታል።",
     "totalBeforeDelivery": "ጠቅላላ (ያለ ማድረሻ ክፍያ)",
-    "belowMinimum": "ለ{area} ዝቅተኛው ትዕዛዝ {minimum} ነው። ለማዘዝ {shortfall} ተጨማሪ ይጨምሩ።"
+    "belowMinimum": "ለ{area} ዝቅተኛው ትዕዛዝ {minimum} ነው። ለማዘዝ {shortfall} ተጨማሪ ይጨምሩ።",
+    "free": "ነፃ",
+    "freeDeliveryShortfall": "ለነፃ ማድረሻ {shortfall} ተጨማሪ ይጨምሩ።",
+    "freeDeliveryReached": "ማድረሻዎ ነፃ ነው።",
+    "orderWithinMinutes": "ለዛሬው {time} ማድረሻ በ{minutes} ደቂቃ ውስጥ ይዘዙ።",
+    "orderWithinHours": "ለዛሬው {time} ማድረሻ በ{hours} ሰዓት ከ{minutes} ደቂቃ ውስጥ ይዘዙ።",
+    "replaceIfOut": "ካለቀ ተመሳሳይ ነገር ያምጡልኝ",
+    "replaceIfOutName": "{name} ካለቀ ተመሳሳይ ነገር ያምጡልኝ (ካልሆነ ገንዘቡ ይመለሳል)",
+    "saveForLater": "ለበኋላ አስቀምጥ",
+    "saveForLaterName": "{name}ን ለበኋላ አስቀምጥ",
+    "savedTitle": "ለበኋላ የተቀመጡ",
+    "savedHint": "በትዕዛዝዎ ውስጥ አይደሉም፤ አልተያዙልዎትም። ወደ ጋሪ ሲመልሷቸው ዋጋና ክምችት እንደገና ይታያሉ።",
+    "moveToCart": "ወደ ጋሪ መልስ",
+    "moveToCartName": "{name}ን ወደ ጋሪ መልስ",
+    "reorderAdded": "{count, plural, =0 {ከትዕዛዝ {number} ምንም ዕቃ መጨመር አልተቻለም።} one {ከትዕዛዝ {number} # ዕቃ በዛሬው ዋጋ ጋሪዎ ውስጥ ነው።} other {ከትዕዛዝ {number} # ዕቃዎች በዛሬው ዋጋ ጋሪዎ ውስጥ ናቸው።}}",
+    "reorderUnavailable": "አሁን የሉም፦",
+    "reorderLimited": "ከታዘዘው ያነሰ (በቂ አልቀረም)፦",
+    "reorderCartFull": "ጋሪዎ ስለሞላ ያልገቡ፦",
+    "reorderChanged": "ከዚያ ትዕዛዝ በኋላ ዋጋቸው የተቀየረ፦",
+    "reorderChangedLine": "{name}፦ በፊት {old}፣ አሁን {price}",
+    "listAdded": "{count, plural, =0 {ከዝርዝርዎ ምንም ዕቃ መጨመር አልተቻለም።} one {ከዝርዝርዎ # ዕቃ በዛሬው ዋጋ ጋሪዎ ውስጥ ነው።} other {ከዝርዝርዎ # ዕቃዎች በዛሬው ዋጋ ጋሪዎ ውስጥ ናቸው።}}",
+    "saveAsList": "ይህን ጋሪ እንደ ዝርዝር አስቀምጥ"
   },
   "Checkout": {
     "title": "ትዕዛዝ መስጫ",
@@ -362,7 +399,10 @@
       "title": "ስለ ትዕዛዝዎ ጥያቄ አለዎት?",
       "call": "ለሱቁ ይደውሉ፦ {phone}",
       "telegram": "በቴሌግራም ይጻፉልን"
-    }
+    },
+    "reorder": "እንደገና እዘዝ",
+    "reorderHint": "እነዚህን ዕቃዎች በዛሬው ዋጋ ወደ ጋሪዎ ያስገባል።",
+    "saveAsList": "እነዚህን ዕቃዎች እንደ ዝርዝር አስቀምጥ"
   },
   "OrderLookup": {
     "title": "ትዕዛዝዎን ያግኙ",
@@ -386,11 +426,20 @@
       "required": "እባክዎ ይህን ይሙሉ።",
       "numberInvalid": "የትዕዛዝ ቁጥር 8 ፊደላትና ቁጥሮች አሉት፣ ለምሳሌ 7KQ4-M2XP።",
       "phoneInvalid": "እንደ 0911 234 567 ወይም 0711 234 567 ያለ የሞባይል ቁጥር ያስገቡ።"
+    },
+    "history": {
+      "label": "ከዚህ በፊት በዚህ ስልክ የገዛሁትንም አሳይ",
+      "hint": "ለ«እንደገና ይግዙ»። ስልክ ቁጥሩ በዚህ አሳሽ ብቻ ይቀመጣል፤ ከመነሻ ገጹ ማስወገድ ይችላሉ።"
     }
   },
   "Footer": {
     "label": "እገዛ",
-    "findOrder": "ትዕዛዝዎን ያግኙ"
+    "findOrder": "ትዕዛዝዎን ያግኙ",
+    "tour": "እንዴት እንደሚታዘዝ አሳዩኝ",
+    "privacy": "ግላዊነት",
+    "lists": "የእኔ ዝርዝሮች",
+    "deliveryAreas": "የማድረሻ አካባቢዎች",
+    "language": "ቋንቋ"
   },
   "Admin": {
     "title": "የአሊዞን አስተዳደር",
@@ -414,7 +463,9 @@
       "audit": "የለውጥ መዝገብ",
       "payments": "የሚፈተሹ ክፍያዎች",
       "paymentSettings": "የክፍያ ቅንብሮች",
-      "messageSettings": "መልዕክቶችና አድራሻ"
+      "messageSettings": "መልዕክቶችና አድራሻ",
+      "searches": "ፍለጋዎች",
+      "banners": "የበዓል ማስታወቂያዎች"
     },
     "login": {
       "title": "የአስተዳዳሪ መግቢያ",
@@ -462,7 +513,11 @@
       "time_taken": "ይህ ቀን በእነዚህ ሰዓቶች ሳምንታዊ ሰዓት አለው።",
       "zones_missing": "ቢያንስ አንድ አካባቢ ይምረጡ።",
       "date_invalid": "ቀን ያስገቡ።",
-      "in_past": "ያ ጊዜ አልፏል።"
+      "in_past": "ያ ጊዜ አልፏል።",
+      "end_not_after_start": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።",
+      "link_invalid": "የ«ሁሉም ምርቶች» ገጽ አድራሻ ይጠቀሙ፤ ለምሳሌ /products?organic=1።",
+      "link_missing": "አሁንም ያለ ምድብ ወይም ምርት ይምረጡ።",
+      "button_required": "አገናኝ ያለው ማስታወቂያ በያዘው በእያንዳንዱ ቋንቋ የቁልፍ ጽሑፍ ያስፈልገዋል።"
     },
     "roles": {
       "owner": "ባለቤት",
@@ -618,7 +673,11 @@
         "failed": "ቻፓ ክፍያው አልተሳካም ወይም ተሰርዟል ይላል።",
         "review": "ክፍያው መፈተሽ አለበት፦ ከታች ይመልከቱ።",
         "error": "ቻፓን ማግኘት አልተቻለም። ከደቂቃ በኋላ እንደገና ይሞክሩ።"
-      }
+      },
+      "replaceIfOut": "ካለቀ፦ ተመሳሳይ ነገር አምጡ",
+      "refundIfOut": "ካለቀ፦ ገንዘቡን መልሱ",
+      "usuallyBuys": "ብዙ ጊዜ የሚገዛው",
+      "usuallyBuysHint": "ባለፉት 6 ወራት በዚህ ስልክ በብዛት የተገዛ (የተከፈሉ ትዕዛዞች)።"
     },
     "slip": {
       "title": "የማሸጊያ ወረቀት {number}",
@@ -724,7 +783,9 @@
         "image_missing": "መጀመሪያ ፎቶ ይምረጡ።",
         "image_storage": "በዚህ ሰርቨር ላይ የፎቶ ማከማቻ አልተዘጋጀም። ምንም አልተቀመጠም።",
         "failed": "ችግር ተፈጥሯል፤ ምንም አልተቀመጠም። እባክዎ እንደገና ይሞክሩ።",
-        "not_found": "ይህ ምርት አሁን ፎቶ ሊቀበል አይችልም (ተሰርዞ ሊሆን ይችላል)።"
+        "not_found": "ይህ ምርት አሁን ፎቶ ሊቀበል አይችልም (ተሰርዞ ሊሆን ይችላል)።",
+        "too_many_photos": "ይህ ምርት 5 ፎቶዎች አሉት። መጀመሪያ አንዱን ያስወግዱ።",
+        "main_photo_first": "መጀመሪያ ዋናውን ፎቶ ያክሉ።"
       },
       "state": "በሱቁ",
       "hideHint": "የተደበቀ ምርት በቀድሞ ትዕዛዞች ውስጥ ይቆያል፤ ግን መግዛት አይቻልም።",
@@ -736,7 +797,16 @@
       "deleteConfirm": "አዎ፣ ይህን ምርት ሰርዝ",
       "restore": "መልስ",
       "restoreHint": "መመለስ ምርቱን ተደብቆ ያመጣዋል።",
-      "stateNotAllowed": "ይህ አሁን ሊደረግ አይችልም። ገጹን እንደገና ጭነው ይሞክሩ።"
+      "stateNotAllowed": "ይህ አሁን ሊደረግ አይችልም። ገጹን እንደገና ጭነው ይሞክሩ።",
+      "filters": "የንግድ ምልክት እና መለያዎች",
+      "brand": "የንግድ ምልክት (አማራጭ)",
+      "brandHint": "በፓኬቱ ላይ እንደተጻፈው። ለልቅ ምርት ባዶ ይተዉት። ደንበኞች በንግድ ምልክት ማጣራት ይችላሉ።",
+      "organic": "ኦርጋኒክ",
+      "local": "በኢትዮጵያ የበቀለ ወይም የተመረተ",
+      "morePhotos": "ተጨማሪ ፎቶዎች (እስከ {max})",
+      "morePhotoAdd": "ሌላ ፎቶ ያክሉ",
+      "morePhotoAlt": "ፎቶ {number}",
+      "morePhotoRemove": "ፎቶ {number}ን ያስወግዱ"
     },
     "stock": {
       "title": "ክምችት",
@@ -893,7 +963,10 @@
       "done": {
         "created": "አካባቢው ተጨምሯል።",
         "saved": "አካባቢው ተቀምጧል።"
-      }
+      },
+      "freeDelivery": "ነፃ ማድረሻ ከ (ብር)",
+      "freeDeliveryHint": "ለነፃ ማድረሻ የዕቃዎቹ ድምር። ባዶ ከሆነ ነፃ ማድረሻ የለም።",
+      "freeDeliveryOver": "ነፃ ማድረሻ ከ{amount}"
     },
     "slots": {
       "title": "የማድረሻ ሰዓቶች",
@@ -983,7 +1056,8 @@
         "delivery_slot": "የማድረሻ ሰዓት",
         "delivery_template": "ሳምንታዊ ሰዓት",
         "payment": "ክፍያ",
-        "payment_settings": "የክፍያ ቅንብሮች"
+        "payment_settings": "የክፍያ ቅንብሮች",
+        "banner": "የበዓል ማስታወቂያ"
       }
     },
     "testMode": "የሙከራ ሁነታ፦ የመስመር ላይ ክፍያዎች የቻፓ የሙከራ ቁልፎችን ይጠቀማሉ። እውነተኛ ገንዘብ አይንቀሳቀስም።",
@@ -1192,6 +1266,177 @@
       "custom": "የራስዎ ቃላት",
       "saveTemplate": "መልዕክቱን ያስቀምጡ",
       "resetHint": "ወደ መጀመሪያው ቃላት ለመመለስ እንደገና ይለጥፉት፦ ከመጀመሪያው ጋር እኩል የሆነ መልዕክት እንደ ራስዎ አይቀመጥም።"
+    },
+    "searches": {
+      "title": "ደንበኞች የሚፈልጉት",
+      "intro": "በሱቁ ፍለጋ ላይ የተጻፉ ቃላት፣ በቀን የተቆጠሩ። ፍለጋን ከሰው ጋር የሚያገናኝ ምንም ነገር የለም። ለ180 ቀናት ይቀመጣሉ።",
+      "days": "{days, plural, one {ያለፈው ቀን} other {ያለፉት # ቀናት}}",
+      "top": "በብዛት የተፈለጉ",
+      "notFound": "ተፈልገው ምንም ያልተገኘላቸው",
+      "term": "ቃላት",
+      "searches": "ፍለጋዎች",
+      "zeroResults": "ያልተገኘ",
+      "none": "በዚህ ጊዜ ምንም ፍለጋ የለም።"
+    },
+    "banners": {
+      "title": "የበዓል ማስታወቂያዎች",
+      "intro": "ሰራተኞች ማስታወቂያ ይጽፋሉ፤ ባለቤቱ ያጸድቃል። በሱቁ እያንዳንዱ ቦታ በአንድ ጊዜ አንድ ማስታወቂያ ብቻ ይታያል፤ ቅድሚያው ከፍተኛ የሆነው። ሰዓቶቹ የአዲስ አበባ ሰዓት ናቸው።",
+      "add": "አዲስ ማስታወቂያ",
+      "lists": "የትኞቹ ማስታወቂያዎች",
+      "current": "የአሁኖቹ",
+      "archived": "የተቀመጡ",
+      "none": "እስካሁን ማስታወቂያ የለም። የመጀመሪያውን በ«አዲስ ማስታወቂያ» ይጻፉ።",
+      "noneArchived": "የተቀመጠ ማስታወቂያ የለም።",
+      "notFound": "ያ ማስታወቂያ የለም።",
+      "priorityValue": "ቅድሚያ {priority}",
+      "needsReview": "የአማርኛ ወይም የኦሮምኛ ጽሑፉ በአፍ መፍቻ ተናጋሪ መታየት አለበት።",
+      "hiddenBy": "ከ{from} እስከ {to} በ«{title}» ይሸፈናል፤ እሱ ቅድሚያ አለው።",
+      "forced": {
+        "force_on": "ቀኖቹ ምንም ቢሆኑ ይታያል፤ ባለቤቱ አብርቶታል።",
+        "force_off": "ቀኖቹ ምንም ቢሆኑ አይታይም፤ ባለቤቱ አጥፍቶታል።"
+      },
+      "status": {
+        "draft": "ረቂቅ",
+        "scheduled": "ቀጠሮ የተያዘለት",
+        "live": "እየታየ ነው",
+        "ended": "ያበቃ",
+        "archived": "የተቀመጠ"
+      },
+      "statusHint": {
+        "draft": "የባለቤቱን ማጽደቅ እየጠበቀ ነው።",
+        "scheduled": "ጸድቋል፤ ከመጀመሪያ ሰዓቱ ጀምሮ ይታያል።",
+        "live": "አሁን በሱቁ እየታየ ነው።",
+        "ended": "የማብቂያ ሰዓቱ አልፏል፤ ሱቁ ከእንግዲህ አያሳየውም።",
+        "archived": "ተቀምጧል፤ ዳግም አይታይም።"
+      },
+      "placements": {
+        "home_hero": "የመነሻ ገጽ፣ ላይ",
+        "category_top": "የምድብ ገጾች፣ ላይ",
+        "cart": "ጋሪ",
+        "checkout_side": "ክፍያ፣ ከትዕዛዝ ማጠቃለያው በላይ"
+      },
+      "occasions": {
+        "enkutatash": "እንቁጣጣሽ (አዲስ ዓመት)",
+        "meskel": "መስቀል",
+        "genna": "ገና",
+        "fasika": "ፋሲካ",
+        "eid_al_fitr": "ዒድ አል-ፈጥር",
+        "eid_al_adha": "ዒድ አል-አድሐ",
+        "mawlid": "መውሊድ",
+        "ramadan": "ረመዳን",
+        "irreecha": "ኢሬቻ",
+        "fasting_season": "የጾም ወቅት",
+        "custom": "ሌላ"
+      },
+      "themes": {
+        "coffee": "ቡና",
+        "indigo": "ሰማያዊ ጥቁር",
+        "teff": "ጤፍ",
+        "sky": "ሰማይ"
+      },
+      "newTitle": "አዲስ ማስታወቂያ",
+      "newIntro": "እንደ ረቂቅ ይቀመጣል። ፎቶውን በኋላ በገጹ ላይ ያክሉ፤ ከመታየቱ በፊት ባለቤቱ ያጸድቀዋል።",
+      "back": "ሁሉም ማስታወቂያዎች",
+      "fixBelow": "ምንም አልተቀመጠም። ከታች የተመለከቱትን መስኮች ያስተካክሉ።",
+      "createdBy": "የጻፈው፦ {name}።",
+      "approvedBy": "ያጸደቀው፦ {name}።",
+      "sentBack": "ባለቤቱ መልሶታል፦ {note}",
+      "done": {
+        "created": "ረቂቁ ተቀምጧል። ከመታየቱ በፊት ባለቤቱ ያጸድቀዋል።",
+        "saved": "እንደ ረቂቅ ተቀምጧል። ከመታየቱ በፊት ባለቤቱ እንደገና ያጸድቀዋል።",
+        "approve": "ጸድቋል። ከመጀመሪያ ሰዓቱ ጀምሮ በቦታው ይታያል።",
+        "send_back": "ከማስታወሻዎ ጋር ለሰራተኞች ተመልሷል።",
+        "override": "ተቀምጧል። ሱቁ በአንድ ደቂቃ ውስጥ ይከተለዋል።",
+        "archive": "ተቀምጧል። ከእንግዲህ አይታይም።",
+        "copied": "ለሚቀጥለው ዓመት እንደ ረቂቅ ተቀድቷል። ቀኖቹን ያረጋግጡ፣ ከዚያ ባለቤቱ እንዲያጸድቀው ይጠይቁ።",
+        "photo": "ፎቶው ተቀምጧል። ባለቤቱ እስኪያጸድቀው ድረስ ማስታወቂያው እንደገና ረቂቅ ነው።",
+        "remove_photo": "ፎቶው ተወግዷል። ባለቤቱ እስኪያጸድቀው ድረስ ማስታወቂያው እንደገና ረቂቅ ነው።"
+      },
+      "problem": {
+        "not_allowed": "ይህ አሁን በዚህ ማስታወቂያ ላይ ሊደረግ አይችልም። ምንም አልተቀየረም።",
+        "ended": "የማብቂያ ሰዓቱ አልፏል። መጀመሪያ ቀኖቹን ይቀይሩ፣ ከዚያ ያጽድቁ።",
+        "no_date": "ያ ቀን በሚቀጥለው ዓመት የለም። ቀኖቹን ራስዎ በማስገባት አዲስ ማስታወቂያ ይጻፉ።"
+      },
+      "decision": "የባለቤቱ ውሳኔ",
+      "approve": "አጽድቅ",
+      "approveHint": "በእያንዳንዱ ቋንቋ ቅድመ እይታውን ይመልከቱ። ከጸደቀ በመጀመሪያና በማብቂያ ሰዓቱ መካከል በቦታው ይታያል።",
+      "sendBack": "ለሰራተኞች መልስ",
+      "note": "ለሰራተኞች ማስታወሻ (አማራጭ)",
+      "override": "በሱቁ ውስጥ አሳይ",
+      "overrides": {
+        "none": "በቀኖቹ መሠረት",
+        "force_on": "አሁን፣ ቀኖቹ ምንም ቢሆኑ",
+        "force_off": "በጭራሽ፣ ቀኖቹ ምንም ቢሆኑ"
+      },
+      "overrideSave": "ምርጫውን አስቀምጥ",
+      "edit": "አስተካክል",
+      "preview": "ቅድመ እይታ",
+      "previewIntro": "በሱቁ ውስጥ በእያንዳንዱ ቋንቋ የሚታይበት መንገድ። የራሱ ጽሑፍ የሌለው ቋንቋ የእንግሊዝኛውን ያሳያል።",
+      "previewFallback": "{language}፦ ጽሑፍ የለም፣ እንግሊዝኛ ያሳያል",
+      "photo": "ፎቶ (አማራጭ)",
+      "photoTextOnly": "ጋሪና ክፍያ ጽሑፍ ብቻ ያሳያሉ፤ ስለዚህ ይህ ቦታ ፎቶ አያሳይም።",
+      "photoNone": "ፎቶ የለም፤ ማስታወቂያው የጥበብ ጠርዙን ብቻ ያሳያል።",
+      "photoHint": "JPEG፣ PNG ወይም WebP እስከ {max} ሜባ፤ ከመሃል 4:3 ሆኖ ይቆረጣል። የሃይማኖት ምልክቶችና ሰዎች አይኑሩበት።",
+      "photoAdd": "ፎቶ ይምረጡ",
+      "photoReplace": "አዲስ ፎቶ ይምረጡ",
+      "photoUpload": "ፎቶ ጫን",
+      "photoRemove": "ፎቶ አስወግድ",
+      "copy": "ለሚቀጥለው ዓመት ቅዳ",
+      "copyHint": "በሚቀጥለው ዓመት በተመሳሳይ ቀን በ{calendar} አዲስ ረቂቅ ይፈጥራል። ማጽደቅ ከመጠየቅዎ በፊት ቀኖቹን ያረጋግጡ።",
+      "copyCalendar": {
+        "ethiopian": "የኢትዮጵያ ዘመን አቆጣጠር",
+        "gregorian": "የአውሮፓ ዘመን አቆጣጠር"
+      },
+      "archive": "አስቀምጥ (ከሱቁ አውርድ)",
+      "archiveHint": "ማስታወቂያውን ከሱቁ በቋሚነት ያወርዳል። በተቀመጡት ዝርዝር ውስጥ ይቆያል፤ አሁንም መቅዳት ይቻላል።",
+      "calendar": {
+        "gregorian": "{date}፣ {time}",
+        "ethiopian": "{date}፣ {part} {time}"
+      },
+      "form": {
+        "what": "በዓልና ቦታ",
+        "occasion": "በዓል",
+        "chooseOccasion": "በዓል ይምረጡ",
+        "moonHint": "ዒድ አል-ፈጥር፣ ዒድ አል-አድሐ፣ መውሊድና ረመዳን ጨረቃን ይከተላሉ፤ ቀኖቻቸውን ይፋዊ ማስታወቂያ ከወጣ በኋላ ብቻ ያስገቡ።",
+        "placement": "በሱቁ ውስጥ ያለው ቦታ",
+        "placementHint": "ጋሪና ክፍያ ርዕሱንና አገናኙን ብቻ ያሳያሉ፤ ያለ ፎቶ።",
+        "theme": "ቀለሞች",
+        "priority": "ቅድሚያ (ከ0 እስከ 100)",
+        "priorityHint": "የአንድ ቦታ ሁለት የጸደቁ ማስታወቂያዎች ሲገጣጠሙ ቁጥሩ ከፍ ያለው ይታያል።",
+        "when": "መቼ",
+        "startsAt": "ይጀምራል",
+        "endsAt": "ያበቃል",
+        "timeHint": "የአዲስ አበባ ሰዓት። በማብቂያ ሰዓቱ ራሱ ይጠፋል።",
+        "deliverBy": "የበዓል ማድረሻ ቀን (አማራጭ)",
+        "deliverByHint": "ገዢዎች ከዚህ ቀን በፊት ያለውን የመጨረሻ ማድረሻ ሰዓት ያያሉ፤ ከማድረሻ ሰዓቶችዎ ይነበባል። በእጅ የሚጻፍ ቃል የለም።",
+        "link": "ቁልፉ የሚወስድበት",
+        "linkKind": "የአገናኝ ዓይነት",
+        "linkKinds": {
+          "none": "ቁልፍ የለም",
+          "category": "ምድብ",
+          "product": "ምርት",
+          "collection": "በማጣሪያ የተመረጡ ምርቶች"
+        },
+        "linkCategory": "ምድብ",
+        "linkProduct": "ምርት",
+        "chooseCategory": "ምድብ ይምረጡ",
+        "chooseProduct": "ምርት ይምረጡ",
+        "hiddenOption": "{name} (በሱቁ ተደብቋል)",
+        "linkQuery": "የማጣሪያ አድራሻ",
+        "linkQueryHint": "በሱቁ «ሁሉም ምርቶች»ን ይክፈቱ፣ ማጣሪያዎችን ይምረጡ፣ አድራሻውን ከ/products ጀምሮ ይቅዱ፤ ለምሳሌ /products?organic=1&sort=best።",
+        "texts": "ጽሑፍ በ{language}",
+        "textOptional": "አማራጭ፤ እዚህ ርዕስ ከሌለ ይህ ቋንቋ የእንግሊዝኛውን ጽሑፍ ያሳያል።",
+        "title": "ርዕስ",
+        "subtitle": "ሁለተኛ መስመር (አማራጭ)",
+        "button": "የቁልፍ ጽሑፍ",
+        "buttonHint": "የሚወስድበትን ይናገሩ፤ ለምሳሌ «የበዓል ሸቀጦችን ይመልከቱ»። አገናኝ ሲኖር ያስፈልጋል።",
+        "alt": "የፎቶ መግለጫ (አማራጭ)",
+        "altHint": "ማየት ለማይችሉ ሰዎች ፎቶው የሚያሳየው። ፎቶው ለጌጥ ብቻ ከሆነ ባዶ ይተዉት።",
+        "reviewed": "የ{language} ጽሑፉን የአፍ መፍቻ ተናጋሪ አረጋግጧል",
+        "saveNote": "ማስቀመጥ ማስታወቂያውን ረቂቅ ያደርገዋል፤ ከመታየቱ በፊት ባለቤቱ እንደገና ያጸድቀዋል።",
+        "save": "ለውጦቹን አስቀምጥ",
+        "create": "ረቂቁን አስቀምጥ"
+      }
     }
   },
   "TrackLink": {
@@ -1225,6 +1470,115 @@
     "retry": "እንደገና ይሞክሩ",
     "home": "ወደ መነሻ ገጽ ይሂዱ"
   },
+  "Gate": {
+    "prompt": "ቋንቋዎን ይምረጡ",
+    "hint": "ለመጀመር ቋንቋዎን ይንኩ።"
+  },
+  "Tour": {
+    "label": "እንዴት እንደሚታዘዝ",
+    "offer": "እንዴት እንደሚታዘዝ ላሳይዎት?",
+    "yes": "አዎ፣ አሳዩኝ",
+    "skip": "ዝለል",
+    "next": "ቀጣይ",
+    "back": "ተመለስ",
+    "finish": "ጨርስ",
+    "close": "ጉብኝቱን ዝጋ",
+    "mute": "ድምፅ አጥፋ",
+    "unmute": "ድምፅ አብራ",
+    "play": "እንደገና አጫውት",
+    "resume": "ጉብኝቱን ቀጥል",
+    "progress": "ደረጃ {step} ከ{total}",
+    "missing": "ይህ ክፍል አሁን በዚህ ገጽ ላይ የለም።",
+    "loading": "በመጫን ላይ…",
+    "demoTitle": "ትዕዛዝ መስጫ (ምሳሌ)",
+    "demoNotice": "ይህ ለጉብኝቱ የቀረበ ምሳሌ ነው። እዚህ ምንም ነገር መላክ አይቻልም።"
+  },
+  "Voice": {
+    "talk": "ይናገሩ",
+    "title": "የግብይት ረዳት",
+    "intro": "ምርቶችን፣ ጋሪዎን ወይም የማድረሻ ሰዓቶችን ይጠይቁ። ትዕዛዝ ወይም ክፍያ መቀበል አልችልም።",
+    "micExplain": "«ጀምር»ን ይንኩ፣ ከዚያ ማይክሮፎኑን ይፍቀዱ። የሚሠራው ሲናገሩ ብቻ ነው።",
+    "notice": "የሚናገሩት ወይም የሚጽፉት እንዲገባ ወደ Google ይላካል። ስልክ ቁጥር፣ አድራሻ ወይም ስም አይናገሩ።",
+    "privacy": "ግላዊነት",
+    "loading": "በመጫን ላይ…",
+    "start": "ጀምር",
+    "stop": "አቁም",
+    "tapToTalk": "ለመናገር ይንኩ",
+    "listening": "በማዳመጥ ላይ… {seconds} ሰከንድ ቀርቷል",
+    "thinking": "በማሰብ ላይ…",
+    "speaking": "በመናገር ላይ…",
+    "mute": "ድምፅ አጥፋ",
+    "unmute": "ድምፅ አብራ",
+    "typeInstead": "በጽሑፍ ይጻፉ",
+    "typeLabel": "ጥያቄዎ",
+    "typePlaceholder": "ለምሳሌ፦ 2 ኪሎ ሩዝ",
+    "send": "ላክ",
+    "contact": "ሱቁን ያግኙ",
+    "call": "{phone} ይደውሉ",
+    "telegram": "ቴሌግራም",
+    "close": "ዝጋ",
+    "yes": "አዎ",
+    "no": "አይ",
+    "you": "እርስዎ",
+    "helper": "ረዳት",
+    "outOfStock": "አልቋል",
+    "chooseArea": "አካባቢዎን ይምረጡ",
+    "chooseTime": "ሰዓት ይምረጡ",
+    "goToCheckout": "ወደ ክፍያ ይሂዱ",
+    "searchInstead": "በፍለጋ ይፈልጉ",
+    "findOrder": "ትዕዛዝዎን ያግኙ",
+    "typeOnly": "በአፋን ኦሮሞ መናገር ገና አይቻልም። ጥያቄዎን ይጻፉ።",
+    "errors": {
+      "noMic": "ማይክሮፎን አልተገኘም። በጽሑፍ ይጻፉ።",
+      "denied": "ማይክሮፎኑ ታግዷል። በአሳሽዎ የጣቢያ ቅንብሮች ይፍቀዱት፣ ወይም በጽሑፍ ይጻፉ።",
+      "unsupported": "ይህ አሳሽ ድምፅ መቅዳት አይችልም። በጽሑፍ ይጻፉ።",
+      "network": "ግንኙነት የለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።",
+      "busy": "ረዳቱ አሁን ሥራ በዝቶበታል። በጽሑፍ ይጻፉ፣ ወይም ከጥቂት ደቂቃዎች በኋላ ይሞክሩ።",
+      "budget": "ረዳቱ ለዛሬ ጠፍቷል። በፍለጋ ይፈልጉ።",
+      "disabled": "ረዳቱ ጠፍቷል። በፍለጋ ይፈልጉ።",
+      "failed": "የሆነ ችግር ተፈጥሯል። እባክዎ በጽሑፍ ይጻፉ።",
+      "tooMany": "ብዙ ጥያቄዎች። እባክዎ ጥቂት ደቂቃዎች ይጠብቁ።"
+    },
+    "reply": {
+      "sayAgain": "ይቅርታ፣ አልሰማሁም። እባክዎ እንደገና ይናገሩ ወይም ይጻፉ።",
+      "personalData": "ለደህንነትዎ ስልክ ቁጥር፣ የትዕዛዝ ቁጥር ወይም ኢሜይል እዚህ አያጋሩ። የክፍያ ቅጹን ወይም «ትዕዛዝዎን ያግኙ»ን ይጠቀሙ።",
+      "done": "ተጠናቋል።",
+      "pickTime": "ከታች የማድረሻ ሰዓት ይምረጡ።",
+      "noTimes": "በዚህ አካባቢ የቀረ የማድረሻ ሰዓት የለም። ሌላ አካባቢ ይምረጡ።",
+      "timeChosen": "የተመረጠው የማድረሻ ሰዓት፦ {time}። በክፍያ ገጹ ላይ ይመረጣል።",
+      "pickArea": "መጀመሪያ የማድረሻ አካባቢዎን ይምረጡ።",
+      "cartEmpty": "ጋሪዎ ባዶ ነው። መጀመሪያ የሆነ ነገር ይጨምሩ።",
+      "expired": "ያ ጥያቄ ጊዜው አልፏል። እባክዎ እንደገና ይጠይቁ።",
+      "cancelled": "እሺ፣ ምንም አልተቀየረም።",
+      "toCheckout": "የክፍያ ገጹን በመክፈት ላይ። ዝርዝሮችዎን እዚያ ይጻፉ።",
+      "removed": "ከጋሪዎ ተወግዷል።",
+      "contact": "ሱቁን በዚህ ማግኘት ይችላሉ።",
+      "reordered": "{count, plural, one {# ዕቃ ጋሪዎ ውስጥ ነው። መጨመር ያልተቻለውን ጋሪዎ ያሳያል።} other {# ዕቃዎች ጋሪዎ ውስጥ ናቸው። መጨመር ያልተቻለውን ጋሪዎ ያሳያል።}}",
+      "noPastOrder": "በዚህ አሳሽ ውስጥ ትዕዛዝ ማግኘት አልቻልኩም። መጀመሪያ «ትዕዛዝዎን ይፈልጉ»ን ይጠቀሙ።"
+    },
+    "confirm": {
+      "add": "{quantity} × {name} በ{price} ይጨመር?",
+      "set": "{name} ወደ {quantity} በ{price} ይቀየር?",
+      "remove": "{name} ከጋሪዎ ይወገድ?",
+      "checkout": "ወደ ክፍያ ይሂዱ? ጠቅላላ፦ {total}።",
+      "reorder": "{count, plural, one {ከመጨረሻው ትዕዛዝዎ # ዕቃ በዛሬው ዋጋ ወደ ጋሪዎ ይግባ?} other {ከመጨረሻው ትዕዛዝዎ # ዕቃዎች በዛሬው ዋጋ ወደ ጋሪዎ ይግቡ?}}"
+    }
+  },
+  "Privacy": {
+    "title": "ግላዊነት",
+    "intro": "አሊዞን መረጃዎን እንዴት እንደሚይዝ። የቀረው የግላዊነት ፖሊሲያችን እዚህ ይጨመራል።",
+    "voiceTitle": "የግብይት ረዳቱ (ድምፅ እና ጽሑፍ)",
+    "voiceGoogle": "ረዳቱን ሲጠቀሙ የሚናገሩት ወይም የሚጽፉት ንግግርን ወደ ጽሑፍ ለመቀየር፣ ጥያቄዎን ለመረዳት እና መልሱን ለመናገር ወደ Google (Gemini API) ይላካል።",
+    "voiceFreeTier": "ረዳቱ የGoogleን ነፃ አገልግሎት ይጠቀማል። Google ይህን ይዘት ምርቶቹን ለማሻሻል ሊጠቀምበት ይችላል፤ የGoogle ሰራተኞችም ሊያነቡት ይችላሉ።",
+    "voiceNoPersonal": "ስለዚህ ስምዎን፣ ስልክ ቁጥርዎን፣ አድራሻዎን፣ የትዕዛዝ ቁጥርዎን ወይም የክፍያ ዝርዝሮችዎን ለረዳቱ በጭራሽ አይንገሩ። እነዚህን በክፍያ ቅጹ ላይ ብቻ ይጻፉ።",
+    "voiceStorage": "አሊዞን የድምፅ ቅጂዎችዎን ወይም የተናገሩትን አያስቀምጥም። መዝገቦቻችን ረዳቱ ጥቅም ላይ መዋሉን ብቻ ይመዘግባሉ።",
+    "voiceOptional": "ሱቁ ያለ ረዳቱ ሙሉ በሙሉ ይሠራል።",
+    "keepTitle": "የምናስቀምጠው",
+    "keepSearch": "ፍለጋዎች፦ ምን እንደምናቀርብ እንድናውቅ በየቀኑ የሚፈለጉትን ቃላት እና ምንም የማያገኙትን እንቆጥራለን። ቁጥሮቹ ከእርስዎ ጋር አልተያያዙም፤ ስልክ ወይም የትዕዛዝ ቁጥር የሚመስሉ ቃላት በፍጹም አይቀመጡም። ሲተይቡ የሚታዩ ጥቆማዎች ከራሳችን አገልጋይ ነው እንጂ ከGoogle አይደሉም።",
+    "keepHistory": "ያለፉ ትዕዛዞች፦ ትዕዛዝ ሲፈልጉ «ከዚህ በፊት በዚህ ስልክ የገዛሁትንም አሳይ»ን ምልክት ካደረጉ፣ ይህ አሳሽ «እንደገና ይግዙ»ን እና ዝርዝሮችዎን ለማሳየት ብቻ ስልክ ቁጥርዎን በተፈረመ ኩኪ ለ90 ቀናት ያስቀምጣል። በመነሻ ገጹ ላይ ያለው «ይህን ስልክ እርሳ» ያስወግደዋል።",
+    "keepLists": "የተቀመጡ ዝርዝሮች፦ የእያንዳንዱን ዝርዝር ዕቃዎች እና ስም ከስልክ ቁጥርዎ በተሠራ ኮድ (ቁጥሩን ራሱን ሳይሆን) እናስቀምጣለን። ዝርዝሩ እስኪሰርዙት ድረስ ይቆያል።",
+    "keepReorder": "እንደገና ማዘዝ፦ ከ«እንደገና እዘዝ» ወይም «ሁሉንም ወደ ጋሪ ጨምር» በኋላ፣ ጋሪዎ እንዲነግርዎ የትኞቹ ዕቃዎች እንደገቡ ወይም እንደቀሩ አንድ ኩኪ ለ5 ደቂቃ ያስቀምጣል። ምንም የግል መረጃ አይዝም።"
+  },
   "_review": {
     "Metadata": {
       "description": "needs native review"
@@ -1239,9 +1593,9 @@
       "languageMenu": "needs native review",
       "searchLabel": "needs native review",
       "searchPlaceholder": "needs native review",
-      "searchButton": "needs native review",
       "cart": "needs native review",
-      "cartCount": "needs native review"
+      "cartCount": "needs native review",
+      "allCategories": "needs native review"
     },
     "LanguageNames": {
       "am": "needs native review",
@@ -1250,8 +1604,16 @@
     },
     "HomePage": {
       "title": "needs native review",
-      "intro": "needs native review",
-      "empty": "needs native review"
+      "empty": "needs native review",
+      "seeAllBestSellers": "needs native review",
+      "heroTitle": "needs native review",
+      "heroText": "needs native review",
+      "startShopping": "needs native review",
+      "factsTitle": "needs native review",
+      "areasText": "needs native review",
+      "paymentTitle": "needs native review",
+      "contactTitle": "needs native review",
+      "listSeparator": "needs native review"
     },
     "Catalog": {
       "productCount": "needs native review",
@@ -1260,7 +1622,12 @@
       "emptyCategory": "needs native review",
       "oldPrice": "needs native review",
       "save": "needs native review",
-      "outOfStock": "needs native review"
+      "outOfStock": "needs native review",
+      "photos": "needs native review",
+      "photoNumber": "needs native review",
+      "showPhoto": "needs native review",
+      "moreFrom": "needs native review",
+      "addToList": "needs native review"
     },
     "Size": {
       "g": "needs native review",
@@ -1277,7 +1644,10 @@
       "noResults": "needs native review",
       "noResultsHint": "needs native review",
       "browseCategories": "needs native review",
-      "emptyQuery": "needs native review"
+      "emptyQuery": "needs native review",
+      "closeMatches": "needs native review",
+      "askTitle": "needs native review",
+      "askText": "needs native review"
     },
     "NotFound": {
       "title": "needs native review",
@@ -1337,7 +1707,28 @@
       "deliveryFrom": "needs native review",
       "deliveryNote": "needs native review",
       "totalBeforeDelivery": "needs native review",
-      "belowMinimum": "needs native review"
+      "belowMinimum": "needs native review",
+      "free": "needs native review",
+      "freeDeliveryShortfall": "needs native review",
+      "freeDeliveryReached": "needs native review",
+      "orderWithinMinutes": "needs native review",
+      "orderWithinHours": "needs native review",
+      "replaceIfOut": "needs native review",
+      "replaceIfOutName": "needs native review",
+      "saveForLater": "needs native review",
+      "saveForLaterName": "needs native review",
+      "savedTitle": "needs native review",
+      "savedHint": "needs native review",
+      "moveToCart": "needs native review",
+      "moveToCartName": "needs native review",
+      "reorderAdded": "needs native review",
+      "reorderUnavailable": "needs native review",
+      "reorderLimited": "needs native review",
+      "reorderCartFull": "needs native review",
+      "reorderChanged": "needs native review",
+      "reorderChangedLine": "needs native review",
+      "listAdded": "needs native review",
+      "saveAsList": "needs native review"
     },
     "Checkout": {
       "title": "needs native review",
@@ -1589,7 +1980,10 @@
         "title": "needs native review",
         "call": "needs native review",
         "telegram": "needs native review"
-      }
+      },
+      "reorder": "needs native review",
+      "reorderHint": "needs native review",
+      "saveAsList": "needs native review"
     },
     "OrderLookup": {
       "title": "needs native review",
@@ -1613,11 +2007,20 @@
         "required": "needs native review",
         "numberInvalid": "needs native review",
         "phoneInvalid": "needs native review"
+      },
+      "history": {
+        "label": "needs native review",
+        "hint": "needs native review"
       }
     },
     "Footer": {
       "label": "needs native review",
-      "findOrder": "needs native review"
+      "findOrder": "needs native review",
+      "tour": "needs native review",
+      "privacy": "needs native review",
+      "lists": "needs native review",
+      "deliveryAreas": "needs native review",
+      "language": "needs native review"
     },
     "Admin": {
       "title": "needs native review",
@@ -1641,7 +2044,9 @@
         "audit": "needs native review",
         "payments": "needs native review",
         "paymentSettings": "needs native review",
-        "messageSettings": "needs native review"
+        "messageSettings": "needs native review",
+        "searches": "needs native review",
+        "banners": "needs native review"
       },
       "login": {
         "title": "needs native review",
@@ -1689,7 +2094,11 @@
         "time_taken": "needs native review",
         "zones_missing": "needs native review",
         "date_invalid": "needs native review",
-        "in_past": "needs native review"
+        "in_past": "needs native review",
+        "end_not_after_start": "needs native review",
+        "link_invalid": "needs native review",
+        "link_missing": "needs native review",
+        "button_required": "needs native review"
       },
       "roles": {
         "owner": "needs native review",
@@ -1845,7 +2254,11 @@
           "failed": "needs native review",
           "review": "needs native review",
           "error": "needs native review"
-        }
+        },
+        "replaceIfOut": "needs native review",
+        "refundIfOut": "needs native review",
+        "usuallyBuys": "needs native review",
+        "usuallyBuysHint": "needs native review"
       },
       "slip": {
         "title": "needs native review",
@@ -1951,7 +2364,9 @@
           "image_missing": "needs native review",
           "image_storage": "needs native review",
           "failed": "needs native review",
-          "not_found": "needs native review"
+          "not_found": "needs native review",
+          "too_many_photos": "needs native review",
+          "main_photo_first": "needs native review"
         },
         "state": "needs native review",
         "hideHint": "needs native review",
@@ -1963,7 +2378,16 @@
         "deleteConfirm": "needs native review",
         "restore": "needs native review",
         "restoreHint": "needs native review",
-        "stateNotAllowed": "needs native review"
+        "stateNotAllowed": "needs native review",
+        "filters": "needs native review",
+        "brand": "needs native review",
+        "brandHint": "needs native review",
+        "organic": "needs native review",
+        "local": "needs native review",
+        "morePhotos": "needs native review",
+        "morePhotoAdd": "needs native review",
+        "morePhotoAlt": "needs native review",
+        "morePhotoRemove": "needs native review"
       },
       "stock": {
         "title": "needs native review",
@@ -2120,7 +2544,10 @@
         "done": {
           "created": "needs native review",
           "saved": "needs native review"
-        }
+        },
+        "freeDelivery": "needs native review",
+        "freeDeliveryHint": "needs native review",
+        "freeDeliveryOver": "needs native review"
       },
       "slots": {
         "title": "needs native review",
@@ -2210,7 +2637,8 @@
           "delivery_slot": "needs native review",
           "delivery_template": "needs native review",
           "payment": "needs native review",
-          "payment_settings": "needs native review"
+          "payment_settings": "needs native review",
+          "banner": "needs native review"
         }
       },
       "testMode": "needs native review",
@@ -2419,6 +2847,177 @@
         "custom": "needs native review",
         "saveTemplate": "needs native review",
         "resetHint": "needs native review"
+      },
+      "searches": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "days": "needs native review",
+        "top": "needs native review",
+        "notFound": "needs native review",
+        "term": "needs native review",
+        "searches": "needs native review",
+        "zeroResults": "needs native review",
+        "none": "needs native review"
+      },
+      "banners": {
+        "title": "needs native review",
+        "intro": "needs native review",
+        "add": "needs native review",
+        "lists": "needs native review",
+        "current": "needs native review",
+        "archived": "needs native review",
+        "none": "needs native review",
+        "noneArchived": "needs native review",
+        "notFound": "needs native review",
+        "priorityValue": "needs native review",
+        "needsReview": "needs native review",
+        "hiddenBy": "needs native review",
+        "forced": {
+          "force_on": "needs native review",
+          "force_off": "needs native review"
+        },
+        "status": {
+          "draft": "needs native review",
+          "scheduled": "needs native review",
+          "live": "needs native review",
+          "ended": "needs native review",
+          "archived": "needs native review"
+        },
+        "statusHint": {
+          "draft": "needs native review",
+          "scheduled": "needs native review",
+          "live": "needs native review",
+          "ended": "needs native review",
+          "archived": "needs native review"
+        },
+        "placements": {
+          "home_hero": "needs native review",
+          "category_top": "needs native review",
+          "cart": "needs native review",
+          "checkout_side": "needs native review"
+        },
+        "occasions": {
+          "enkutatash": "needs native review",
+          "meskel": "needs native review",
+          "genna": "needs native review",
+          "fasika": "needs native review",
+          "eid_al_fitr": "needs native review",
+          "eid_al_adha": "needs native review",
+          "mawlid": "needs native review",
+          "ramadan": "needs native review",
+          "irreecha": "needs native review",
+          "fasting_season": "needs native review",
+          "custom": "needs native review"
+        },
+        "themes": {
+          "coffee": "needs native review",
+          "indigo": "needs native review",
+          "teff": "needs native review",
+          "sky": "needs native review"
+        },
+        "newTitle": "needs native review",
+        "newIntro": "needs native review",
+        "back": "needs native review",
+        "fixBelow": "needs native review",
+        "createdBy": "needs native review",
+        "approvedBy": "needs native review",
+        "sentBack": "needs native review",
+        "done": {
+          "created": "needs native review",
+          "saved": "needs native review",
+          "approve": "needs native review",
+          "send_back": "needs native review",
+          "override": "needs native review",
+          "archive": "needs native review",
+          "copied": "needs native review",
+          "photo": "needs native review",
+          "remove_photo": "needs native review"
+        },
+        "problem": {
+          "not_allowed": "needs native review",
+          "ended": "needs native review",
+          "no_date": "needs native review"
+        },
+        "decision": "needs native review",
+        "approve": "needs native review",
+        "approveHint": "needs native review",
+        "sendBack": "needs native review",
+        "note": "needs native review",
+        "override": "needs native review",
+        "overrides": {
+          "none": "needs native review",
+          "force_on": "needs native review",
+          "force_off": "needs native review"
+        },
+        "overrideSave": "needs native review",
+        "edit": "needs native review",
+        "preview": "needs native review",
+        "previewIntro": "needs native review",
+        "previewFallback": "needs native review",
+        "photo": "needs native review",
+        "photoTextOnly": "needs native review",
+        "photoNone": "needs native review",
+        "photoHint": "needs native review",
+        "photoAdd": "needs native review",
+        "photoReplace": "needs native review",
+        "photoUpload": "needs native review",
+        "photoRemove": "needs native review",
+        "copy": "needs native review",
+        "copyHint": "needs native review",
+        "copyCalendar": {
+          "ethiopian": "needs native review",
+          "gregorian": "needs native review"
+        },
+        "archive": "needs native review",
+        "archiveHint": "needs native review",
+        "calendar": {
+          "gregorian": "needs native review",
+          "ethiopian": "needs native review"
+        },
+        "form": {
+          "what": "needs native review",
+          "occasion": "needs native review",
+          "chooseOccasion": "needs native review",
+          "moonHint": "needs native review",
+          "placement": "needs native review",
+          "placementHint": "needs native review",
+          "theme": "needs native review",
+          "priority": "needs native review",
+          "priorityHint": "needs native review",
+          "when": "needs native review",
+          "startsAt": "needs native review",
+          "endsAt": "needs native review",
+          "timeHint": "needs native review",
+          "deliverBy": "needs native review",
+          "deliverByHint": "needs native review",
+          "link": "needs native review",
+          "linkKind": "needs native review",
+          "linkKinds": {
+            "none": "needs native review",
+            "category": "needs native review",
+            "product": "needs native review",
+            "collection": "needs native review"
+          },
+          "linkCategory": "needs native review",
+          "linkProduct": "needs native review",
+          "chooseCategory": "needs native review",
+          "chooseProduct": "needs native review",
+          "hiddenOption": "needs native review",
+          "linkQuery": "needs native review",
+          "linkQueryHint": "needs native review",
+          "texts": "needs native review",
+          "textOptional": "needs native review",
+          "title": "needs native review",
+          "subtitle": "needs native review",
+          "button": "needs native review",
+          "buttonHint": "needs native review",
+          "alt": "needs native review",
+          "altHint": "needs native review",
+          "reviewed": "needs native review",
+          "saveNote": "needs native review",
+          "save": "needs native review",
+          "create": "needs native review"
+        }
       }
     },
     "TrackLink": {
@@ -2451,6 +3050,357 @@
       "text": "needs native review",
       "retry": "needs native review",
       "home": "needs native review"
+    },
+    "Gate": {
+      "prompt": "needs native review",
+      "hint": "needs native review"
+    },
+    "Tour": {
+      "label": "needs native review",
+      "offer": "needs native review",
+      "yes": "needs native review",
+      "skip": "needs native review",
+      "next": "needs native review",
+      "back": "needs native review",
+      "finish": "needs native review",
+      "close": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "play": "needs native review",
+      "resume": "needs native review",
+      "progress": "needs native review",
+      "missing": "needs native review",
+      "loading": "needs native review",
+      "demoTitle": "needs native review",
+      "demoNotice": "needs native review"
+    },
+    "Voice": {
+      "talk": "needs native review",
+      "title": "needs native review",
+      "intro": "needs native review",
+      "micExplain": "needs native review",
+      "notice": "needs native review",
+      "privacy": "needs native review",
+      "loading": "needs native review",
+      "start": "needs native review",
+      "stop": "needs native review",
+      "tapToTalk": "needs native review",
+      "listening": "needs native review",
+      "thinking": "needs native review",
+      "speaking": "needs native review",
+      "mute": "needs native review",
+      "unmute": "needs native review",
+      "typeInstead": "needs native review",
+      "typeLabel": "needs native review",
+      "typePlaceholder": "needs native review",
+      "send": "needs native review",
+      "contact": "needs native review",
+      "call": "needs native review",
+      "telegram": "needs native review",
+      "close": "needs native review",
+      "yes": "needs native review",
+      "no": "needs native review",
+      "you": "needs native review",
+      "helper": "needs native review",
+      "outOfStock": "needs native review",
+      "chooseArea": "needs native review",
+      "chooseTime": "needs native review",
+      "goToCheckout": "needs native review",
+      "searchInstead": "needs native review",
+      "findOrder": "needs native review",
+      "typeOnly": "needs native review",
+      "errors": {
+        "noMic": "needs native review",
+        "denied": "needs native review",
+        "unsupported": "needs native review",
+        "network": "needs native review",
+        "busy": "needs native review",
+        "budget": "needs native review",
+        "disabled": "needs native review",
+        "failed": "needs native review",
+        "tooMany": "needs native review"
+      },
+      "reply": {
+        "sayAgain": "needs native review",
+        "personalData": "needs native review",
+        "done": "needs native review",
+        "pickTime": "needs native review",
+        "noTimes": "needs native review",
+        "timeChosen": "needs native review",
+        "pickArea": "needs native review",
+        "cartEmpty": "needs native review",
+        "expired": "needs native review",
+        "cancelled": "needs native review",
+        "toCheckout": "needs native review",
+        "removed": "needs native review",
+        "contact": "needs native review",
+        "reordered": "needs native review",
+        "noPastOrder": "needs native review"
+      },
+      "confirm": {
+        "add": "needs native review",
+        "set": "needs native review",
+        "remove": "needs native review",
+        "checkout": "needs native review",
+        "reorder": "needs native review"
+      }
+    },
+    "Privacy": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "voiceTitle": "needs native review",
+      "voiceGoogle": "needs native review",
+      "voiceFreeTier": "needs native review",
+      "voiceNoPersonal": "needs native review",
+      "voiceStorage": "needs native review",
+      "voiceOptional": "needs native review",
+      "keepTitle": "needs native review",
+      "keepSearch": "needs native review",
+      "keepHistory": "needs native review",
+      "keepLists": "needs native review",
+      "keepReorder": "needs native review"
+    },
+    "Suggest": {
+      "list": "needs native review",
+      "products": "needs native review",
+      "categories": "needs native review",
+      "count": "needs native review",
+      "none": "needs native review"
+    },
+    "Browse": {
+      "count": "needs native review",
+      "sortCurrent": "needs native review",
+      "sort": {
+        "relevance": "needs native review",
+        "shop": "needs native review",
+        "price_asc": "needs native review",
+        "price_desc": "needs native review",
+        "best": "needs native review",
+        "new": "needs native review"
+      },
+      "filter": "needs native review",
+      "categories": "needs native review",
+      "brand": "needs native review",
+      "price": "needs native review",
+      "min": "needs native review",
+      "max": "needs native review",
+      "only": "needs native review",
+      "stock": "needs native review",
+      "organic": "needs native review",
+      "local": "needs native review",
+      "soldBy": "needs native review",
+      "unit": {
+        "weight": "needs native review",
+        "volume": "needs native review",
+        "piece": "needs native review"
+      },
+      "option": "needs native review",
+      "apply": "needs native review",
+      "clearAll": "needs native review",
+      "applied": "needs native review",
+      "remove": "needs native review",
+      "priceRange": "needs native review",
+      "priceFrom": "needs native review",
+      "priceTo": "needs native review",
+      "noMatch": "needs native review",
+      "shownOf": "needs native review",
+      "showMore": "needs native review",
+      "bestSellers": "needs native review",
+      "seeAll": "needs native review",
+      "filterCount": "needs native review"
+    },
+    "ProductsPage": {
+      "title": "needs native review"
+    },
+    "DeliveryLine": {
+      "next": "needs native review",
+      "today": "needs native review",
+      "tomorrow": "needs native review",
+      "none": "needs native review",
+      "chooseAreaLater": "needs native review"
+    },
+    "BuyAgain": {
+      "title": "needs native review",
+      "historyFor": "needs native review",
+      "forget": "needs native review",
+      "none": "needs native review"
+    },
+    "Lists": {
+      "title": "needs native review",
+      "intro": "needs native review",
+      "none": "needs native review",
+      "itemCount": "needs native review",
+      "newTitle": "needs native review",
+      "limits": "needs native review",
+      "nameLabel": "needs native review",
+      "nameHint": "needs native review",
+      "create": "needs native review",
+      "needPhoneTitle": "needs native review",
+      "needPhone": "needs native review",
+      "findOrder": "needs native review",
+      "backToLists": "needs native review",
+      "notFound": "needs native review",
+      "empty": "needs native review",
+      "issueUnavailable": "needs native review",
+      "issueOutOfStock": "needs native review",
+      "quantityOf": "needs native review",
+      "decrease": "needs native review",
+      "increase": "needs native review",
+      "remove": "needs native review",
+      "removeName": "needs native review",
+      "addAll": "needs native review",
+      "renameTitle": "needs native review",
+      "save": "needs native review",
+      "delete": "needs native review",
+      "deleteConfirm": "needs native review",
+      "deleteYes": "needs native review",
+      "deleteNo": "needs native review",
+      "addTitle": "needs native review",
+      "addNothing": "needs native review",
+      "addProduct": "needs native review",
+      "addProducts": "needs native review",
+      "addOrder": "needs native review",
+      "pickList": "needs native review",
+      "done": {
+        "created": "needs native review",
+        "added": "needs native review",
+        "renamed": "needs native review",
+        "deleted": "needs native review"
+      },
+      "error": {
+        "invalid": "needs native review",
+        "too_many_lists": "needs native review",
+        "list_full": "needs native review",
+        "unavailable": "needs native review",
+        "rate_limited": "needs native review",
+        "not_found": "needs native review"
+      }
+    },
+    "Banners": {
+      "orderBefore": "needs native review",
+      "chooseArea": "needs native review",
+      "none": "needs native review"
     }
+  },
+  "Suggest": {
+    "list": "ጥቆማዎች",
+    "products": "ምርቶች",
+    "categories": "ምድቦች",
+    "count": "{count, plural, one {# ጥቆማ} other {# ጥቆማዎች}}",
+    "none": "ምንም ጥቆማ የለም"
+  },
+  "Browse": {
+    "count": "{count, plural, one {# ምርት} other {# ምርቶች}}",
+    "sortCurrent": "ቅደም ተከተል፦ {name}",
+    "sort": {
+      "relevance": "በጣም የሚቀርበው",
+      "shop": "የሚመከር",
+      "price_asc": "ዋጋ፦ ከዝቅተኛ ወደ ከፍተኛ",
+      "price_desc": "ዋጋ፦ ከከፍተኛ ወደ ዝቅተኛ",
+      "best": "በብዛት የተሸጡ",
+      "new": "አዲስ የገቡ"
+    },
+    "filter": "አጣራ",
+    "categories": "ምድብ",
+    "brand": "የንግድ ምልክት",
+    "price": "ዋጋ (ብር)",
+    "min": "ከ",
+    "max": "እስከ",
+    "only": "እነዚህን ብቻ አሳይ",
+    "stock": "ያለ",
+    "organic": "ኦርጋኒክ",
+    "local": "በኢትዮጵያ የተመረተ",
+    "soldBy": "የሚሸጠው በ",
+    "unit": {
+      "weight": "ክብደት (ኪ.ግ፣ ግ)",
+      "volume": "መጠን (ሊትር)",
+      "piece": "በቁጥር እና በፓኬት"
+    },
+    "option": "{name} ({count})",
+    "apply": "ውጤቶቹን አሳይ",
+    "clearAll": "ሁሉንም አጽዳ",
+    "applied": "የተመረጡ ማጣሪያዎች",
+    "remove": "ማጣሪያውን አስወግድ፦ {name}",
+    "priceRange": "ከ{min} እስከ {max}",
+    "priceFrom": "ከ{min} በላይ",
+    "priceTo": "እስከ {max}",
+    "noMatch": "ከእነዚህ ማጣሪያዎች ጋር የሚስማማ ምርት የለም። ተጨማሪ ለማየት አንድ ማጣሪያ ያስወግዱ።",
+    "shownOf": "ከ{total} ውስጥ {shown} ታይተዋል",
+    "showMore": "ተጨማሪ አሳይ",
+    "bestSellers": "በብዛት የተሸጡ",
+    "seeAll": "ሁሉንም እይ",
+    "filterCount": "አጣራ ({count})"
+  },
+  "ProductsPage": {
+    "title": "ሁሉም ምርቶች"
+  },
+  "DeliveryLine": {
+    "next": "ቀጣይ ማድረሻ፦ {day}፣ {time}",
+    "today": "ዛሬ",
+    "tomorrow": "ነገ",
+    "none": "በሚቀጥሉት 7 ቀናት ለ{area} ነጻ የማድረሻ ሰዓት የለም",
+    "chooseAreaLater": "በመላው ጅማ እናደርሳለን። አካባቢዎን ሲያዝዙ ይመርጣሉ።"
+  },
+  "BuyAgain": {
+    "title": "እንደገና ይግዙ",
+    "historyFor": "በ{phone} የገዙትንም ያካትታል።",
+    "forget": "ይህን ስልክ እርሳ",
+    "none": "በዚህ ስልክ እስካሁን የተገዛ ነገር የለም።"
+  },
+  "Lists": {
+    "title": "የእኔ ዝርዝሮች",
+    "intro": "ብዙ ጊዜ የሚገዙትን ሸቀጦች ያስቀምጡ፣ ከዚያ በአንድ መንካት ሁሉንም ወደ ጋሪዎ ያስገቡ።",
+    "none": "እስካሁን ምንም ዝርዝር የለዎትም።",
+    "itemCount": "{count, plural, one {# ዕቃ} other {# ዕቃዎች}}",
+    "newTitle": "አዲስ ዝርዝር",
+    "limits": "እስከ {lists} ዝርዝሮች፣ እያንዳንዳቸው እስከ {items} ዕቃዎች።",
+    "nameLabel": "የዝርዝሩ ስም",
+    "nameHint": "ለምሳሌ፦ የሳምንቱ ቅርጫት። እስከ {max} ፊደላት።",
+    "create": "ዝርዝር ፍጠር",
+    "needPhoneTitle": "መጀመሪያ ያለፉ ትዕዛዞችዎን ያሳዩ",
+    "needPhone": "ዝርዝሮች የስልክ ቁጥርዎ ናቸው። ከትዕዛዞችዎ አንዱን በስልክ ቁጥሩ ይፈልጉና «ከዚህ በፊት በዚህ ስልክ የገዛሁትንም አሳይ»ን ምልክት ያድርጉ።",
+    "findOrder": "ትዕዛዝዎን ይፈልጉ",
+    "backToLists": "ወደ ዝርዝሮቼ ተመለስ",
+    "notFound": "ይህ ዝርዝር አልተገኘም። ተሰርዞ ሊሆን ይችላል።",
+    "empty": "ይህ ዝርዝር ባዶ ነው። ከዕቃ ገጽ፣ ከጋሪዎ ወይም ካለፈ ትዕዛዝ ዕቃዎችን ይጨምሩ።",
+    "issueUnavailable": "ከአሁን በኋላ አይሸጥም",
+    "issueOutOfStock": "ዛሬ የለም",
+    "quantityOf": "የ{name} ብዛት፦",
+    "decrease": "አንድ ያነሰ {name}",
+    "increase": "አንድ ተጨማሪ {name}",
+    "remove": "አስወግድ",
+    "removeName": "{name}ን ከዝርዝሩ አስወግድ",
+    "addAll": "ሁሉንም ወደ ጋሪ ጨምር",
+    "renameTitle": "ስም ቀይር",
+    "save": "ስሙን አስቀምጥ",
+    "delete": "ይህን ዝርዝር ሰርዝ",
+    "deleteConfirm": "«{name}» ይሰረዝ? ይህ መመለስ አይቻልም።",
+    "deleteYes": "አዎ፣ ሰርዝ",
+    "deleteNo": "አይ፣ ይቆይ",
+    "addTitle": "ወደ ዝርዝር ጨምር",
+    "addNothing": "የሚጨመር ነገር የለም።",
+    "addProduct": "ለ{name} ዝርዝር ይምረጡ።",
+    "addProducts": "{count, plural, one {በጋሪዎ ላለው # ዕቃ ዝርዝር ይምረጡ።} other {በጋሪዎ ላሉት # ዕቃዎች ዝርዝር ይምረጡ።}}",
+    "addOrder": "{count, plural, one {ለትዕዛዝ {number} # ዕቃ ዝርዝር ይምረጡ።} other {ለትዕዛዝ {number} # ዕቃዎች ዝርዝር ይምረጡ።}}",
+    "pickList": "ዝርዝሮችዎ",
+    "done": {
+      "created": "ዝርዝሩ ተፈጥሯል።",
+      "added": "ወደዚህ ዝርዝር ተጨምሯል።",
+      "renamed": "ስሙ ተቀምጧል።",
+      "deleted": "ዝርዝሩ ተሰርዟል።"
+    },
+    "error": {
+      "invalid": "ለዝርዝሩ ስም ይስጡ።",
+      "too_many_lists": "እስከ {lists} ዝርዝሮች ማቆየት ይችላሉ። ሌላ ለመጀመር አንዱን ይሰርዙ።",
+      "list_full": "አንድ ዝርዝር እስከ {items} ዕቃዎች ይይዛል። ምንም አልተጨመረም።",
+      "unavailable": "ከነዚህ ዕቃዎች አንዱም አሁን አይሸጥም፤ ስለዚህ የሚጨመር የለም።",
+      "rate_limited": "በአጭር ጊዜ ውስጥ በጣም ብዙ ለውጦች። እባክዎ ጥቂት ደቂቃዎች ይጠብቁ።",
+      "not_found": "ያ ዝርዝር ወይም ትዕዛዝ አልተገኘም።"
+    }
+  },
+  "Banners": {
+    "orderBefore": "እስከ {day} እንዲደርስዎ ከ{deadline} በፊት ይዘዙ።",
+    "chooseArea": "እስከ {day} እንዲደርስዎ መቼ ማዘዝ እንዳለብዎ ለማየት በክፍያ ጊዜ አካባቢዎን ይምረጡ።",
+    "none": "ለአካባቢዎ እስከ {day} የቀረ የማድረሻ ሰዓት የለም።"
   }
 }

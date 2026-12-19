@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   cartItemCount,
   MAX_CART_LINES,
+  MAX_SAVED_LINES,
   parseCart,
   parseRemovedLine,
   quantityInCart,
@@ -17,8 +18,30 @@ describe('cart cookie', () => {
       { productId: 12, quantity: 2 },
       { productId: 7, quantity: 99 },
     ];
-    expect(serializeCart(lines)).toBe('v1.12x2.7x99');
+    expect(serializeCart(lines)).toBe('v2.12x2.7x99');
     expect(parseCart(serializeCart(lines))).toEqual(lines);
+  });
+
+  it('round-trips the replace-if-it-runs-out choice, and still reads v1 carts', () => {
+    const lines = [
+      { productId: 12, quantity: 2, replace: true },
+      { productId: 7, quantity: 1 },
+    ];
+    expect(serializeCart(lines)).toBe('v2.12x2r.7x1');
+    expect(parseCart('v2.12x2r.7x1')).toEqual(lines);
+    expect(parseCart('v1.12x2.7x1')).toEqual([
+      { productId: 12, quantity: 2 },
+      { productId: 7, quantity: 1 },
+    ]);
+    // Other flags, a flag on its own and other versions are not lines.
+    expect(parseCart('v2.12x2f.7xr.8x1rr.9x1')).toEqual([{ productId: 9, quantity: 1 }]);
+    expect(parseCart('v3.12x2')).toEqual([]);
+  });
+
+  it('keeps the choice when the quantity changes', () => {
+    expect(withQuantity([{ productId: 12, quantity: 2, replace: true }], 12, 5)).toEqual([
+      { productId: 12, quantity: 5, replace: true },
+    ]);
   });
 
   it('writes an empty value for an empty cart (the cookie is deleted)', () => {
@@ -35,7 +58,7 @@ describe('cart cookie', () => {
   });
 
   it.each([
-    ['another version', 'v2.12x2'],
+    ['another version', 'v9.12x2'],
     ['no version', '12x2.7x1'],
     ['broken escaping', 'v1.12x2%'],
     ['garbage', '<script>alert(1)</script>'],
@@ -60,6 +83,8 @@ describe('cart cookie', () => {
     const lines = parseCart(value);
     expect(lines).toHaveLength(MAX_CART_LINES);
     expect(lines.at(-1)).toEqual({ productId: MAX_CART_LINES, quantity: 1 });
+    // The saved-for-later cookie uses the same format with its own limit.
+    expect(parseCart(value, MAX_SAVED_LINES)).toHaveLength(MAX_SAVED_LINES);
   });
 
   it('counts packs and finds a product’s quantity', () => {

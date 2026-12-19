@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { type FindOrderState, findOrderAction } from '@/actions/orders';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon } from '@/components/ui/icons';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
 import { inputField, primaryButton } from '@/components/ui/styles';
 import { PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
 import type { LookupField } from '@/server/orders';
@@ -11,6 +11,8 @@ import type { LookupField } from '@/server/orders';
 export type OrderLookupLabels = {
   number: { label: string; hint: string };
   phone: { label: string; hint: string };
+  /** "Show my past orders": also use this phone for Buy again on this browser. */
+  history: { label: string; hint: string };
   submit: string;
   finding: string;
   networkError: string;
@@ -69,10 +71,10 @@ export function OrderLookupForm({
     const error = state.fieldErrors[name];
     return (
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="font-semibold text-text">
+        <label htmlFor={id} className="font-semibold text-on-surface">
           {labels[name].label}
         </label>
-        <p id={`${id}-hint`} className="text-sm text-text-muted">
+        <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
           {labels[name].hint}
         </p>
         <input
@@ -115,7 +117,7 @@ export function OrderLookupForm({
         <p
           ref={noticeRef}
           tabIndex={-1}
-          className="flex items-start gap-2 rounded-card border-2 border-error bg-surface p-3 font-semibold"
+          className="flex items-start gap-2 rounded-md border-2 border-error bg-surface p-3 font-semibold"
         >
           <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />
           {state.notice}
@@ -123,6 +125,21 @@ export function OrderLookupForm({
       )}
       {field('number', 'text')}
       {field('phone', 'tel')}
+      <div>
+        <label className="flex min-h-12 items-center gap-3">
+          <input
+            type="checkbox"
+            name="history"
+            value="1"
+            aria-describedby={`${ids}-history-hint`}
+            className="size-6 shrink-0 accent-primary"
+          />
+          <span className="font-semibold">{labels.history.label}</span>
+        </label>
+        <p id={`${ids}-history-hint`} className="text-sm text-on-surface-variant">
+          {labels.history.hint}
+        </p>
+      </div>
       <button type="submit" aria-disabled={pending || undefined} className={primaryButton}>
         {pending ? labels.finding : labels.submit}
       </button>

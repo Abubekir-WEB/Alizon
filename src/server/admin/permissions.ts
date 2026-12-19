@@ -1,6 +1,6 @@
 // What each admin role may do (Milestone 4). Every admin server function
 // checks one of these through authorize() (./auth.ts); the pages only hide
-// what a role can't use. Owner: everything. Staff: orders and stock.
+// what a role can't use. Owner: everything. Staff: orders, stock and banner drafts.
 
 export type AdminRole = 'owner' | 'staff';
 
@@ -31,6 +31,10 @@ export const PERMISSIONS = [
   'payments.settings',
   /** Customer message templates and the shop's contact phone and Telegram (Milestone 6). */
   'messages.settings',
+  /** Seasonal banners: create, edit, add a picture, archive (the owner approves). */
+  'banners.edit',
+  /** Approve a banner or send it back, and force one on or off. */
+  'banners.approve',
   /** Change one's own password (allowed even while a new one is required). */
   'account.self',
 ] as const;
@@ -42,6 +46,7 @@ const STAFF: ReadonlySet<Permission> = new Set<Permission>([
   'orders.markPaid',
   'orders.cancel',
   'stock.adjust',
+  'banners.edit',
   'account.self',
 ]);
 

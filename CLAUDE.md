@@ -39,6 +39,13 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   Customer messages go by hand through Telegram (`telegram-link`, admin order page); staff alerts through a
   Telegram bot. Messages carry no name, phone, address or payment details. Tracking links (`/t/<token>`)
   are an HMAC of a row id (`src/server/tracking-links.ts`), never stored, revocable.
+- Seasonal banners (`docs/seasonal-banners-plan.md`, DESIGN.md §11): schema `src/db/schema/banners.ts`, rules
+  `src/lib/banners.ts`, admin `src/server/admin/banners.ts` (staff `banners.edit` draft, the owner `banners.approve`,
+  every change audited, any edit makes it a draft again), shop `src/server/banners.ts` and `banners-cache.ts`
+  (cached until the next start or end; refresh with `refreshBanners(from, shopPlace)` only for what the shop
+  can see), component `src/components/shop/shop-banner.tsx`. No holiday date is written in code;
+  moon-sighted holidays are never given a date. `e2e/banners-shop.spec.ts` runs after all other specs
+  (its own Playwright project), because live banners show on every shop page.
 - Scheduled jobs: Vercel Schedules in `vercel.json` (`/api/jobs/frequent` every 15 min: expiry and
   messages; slots and the payment check daily). Health check: `GET /api/health`.
 
@@ -52,10 +59,12 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
 | Type check | `npm run typecheck` (generates route types first) |
 | Unit and integration tests | `npm test` (Vitest, single run; DB tests use `DATABASE_URL_TEST` only) |
 | End-to-end tests | `npm run test:e2e` (sets up test DB, builds, serves on port 3100, phone 390x844) |
-| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev) |
-| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, admins, audit log, rate limits and delivery slots) |
-| Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders` (against `DATABASE_URL`) |
+| Migrations | `npm run db:generate` (create), `npm run db:migrate` (apply), `npm run db:seed` (sample catalog, dev; also 3 draft banners once an owner exists) |
+| Test database | `npm run db:test:setup` (migrate + seed the Neon `test` branch; clears its orders, banners, admins, audit log, rate limits and delivery slots) |
+| Scheduled jobs by hand | `npm run jobs -- generate-slots` (next 14 days' delivery slots), `npm run jobs -- expire-orders`, `npm run jobs -- rebuild-search-text` (after a change to `buildSearchText`; against `DATABASE_URL`) |
 | Admin accounts | `npm run admin -- create-owner` (first owner from `ADMIN_OWNER_*`), `npm run admin -- unlock <email>`, `npm run admin -- reset-password <email>` (from `ADMIN_NEW_PASSWORD`) |
+| Tour review sheet | `npm run tour:sheet` (writes `docs/tour-review.md` from `content/tour.*.json`) |
+| Shopping helper evaluation | `npm run voice:eval -- --locale am\|om\|en [--model <name>]` (real Gemini, `GEMINI_API_KEY`; writes `docs/voice-eval-<locale>.md`) |
 | Neon env vars | `neon env pull` (linked branch's `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_*` into `.env.local`) |
 
 ## Non-negotiable rules
@@ -116,15 +125,36 @@ Project skills in `.claude/skills/`: `payment-review`, `i18n-check`, `new-featur
   changes; remove a mark only after a native speaker approves. `npm test` checks the marks.
 - Use the `i18n-check` skill before finishing UI work.
 
-## Planned language gate, guided ordering tour and voice assistant (DESIGN.md §10)
-- Key elements carry stable `data-tour` attributes: `search`, `add-to-cart`, `cart`, `cart-page`,
-  `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `address`, `payment-options`,
-  `track-order`, `order-number`, `order-status`.
+## Language gate, guided ordering tour and shopping helper (DESIGN.md §10)
+- Key elements carry stable `data-tour` attributes: `search`, `categories`, `add-to-cart`, `cart`,
+  `cart-page`, `checkout-form`, `delivery-zone`, `delivery-fee`, `delivery-slot`, `contact`, `address`,
+  `payment-options`, `track-order`, `order-number`, `order-status`, `filters`, `delivery-promise`
+  (`TOUR_TARGETS`, `src/lib/tour.ts`).
   Never rename or remove them.
+- The bare address `/` is the language gate (`src/app/(gate)`, `src/proxy.ts`); the choice lives in
+  `src/lib/locale-choice.ts` (cookie `alizon_locale` + local storage). next-intl's own cookie is off.
+- The tour: steps in `content/tour.{am,om,en}.json` (am/om marked `"review": "needs native review"`
+  per step; `npm run tour:sheet` writes `docs/tour-review.md`), sounds in `public/audio/{locale}/` (optional per step:
+  `delivery-promise` and `filters` have captions only until they are recorded).
+  `src/components/tour/tour-loader.tsx` is on every page and must stay tiny; the engine loads only
+  while the tour runs. The tour never adds to the cart or sends a form. Sound plays only after a tap.
 - Search, cart, delivery-slot selection and checkout are server-only functions in `src/server/`: one
   validated input object plus explicit context (user, locale), a plain serializable result, no
-  `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, so the voice
-  assistant can later call the same functions as tools; the functions enforce auth and every rule above.
+  `redirect()`, cookies or JSX inside. Server Actions and route handlers only wrap them, and the
+  shopping helper calls the same functions as tools; the functions enforce auth and every rule above.
+- The shopping helper (Milestone 8, `docs/milestone-8-plan.md`): Gemini API **free tier**, so nothing
+  personal may reach it. Code in `src/server/voice/` (provider interfaces `provider.ts`, `gemini.ts` with
+  plain fetch and `store: false`, the 12 tools in `definitions.ts`/`tools.ts`, `assistant.ts`,
+  `redact.ts` removes phones, order numbers and emails before any model call, `confirm.ts` signed Yes/No
+  tokens, `budget.ts` the shop-wide `VOICE_DAILY_REQUEST_BUDGET` in `rate_limits`), routes
+  `/api/assistant`, `/api/voice/{stt,tts,status}`, widget `src/components/voice/voice-widget.tsx`
+  (loaded by the tour loader on a tap on the header's Talk button, `data-voice-start`). No tool may
+  take personal data, place orders, pay, read orders, set prices or reach the admin (`reorder_last_order`
+  sees only the product lines of an order this browser may see, never its number or details); cart
+  changes, "order again" and checkout wait for the shopper's Yes. Speech in and out: `am` and `en` only (Gemini lists no Oromoo
+  speech); `om` is typed. Logs never hold what was said or typed. `GEMINI_API_KEY` is server-only.
+  The privacy page (`/[locale]/privacy#voice`) says voice goes to Google and may improve its products;
+  `#keep` lists what the shop keeps (search counts, the history cookie, saved lists, the reorder cookie).
 
 ## Workflow (every task)
 1. **Plan first**: state the approach, files to touch, schema changes, and risks. Wait for approval on

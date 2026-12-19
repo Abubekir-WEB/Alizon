@@ -62,6 +62,8 @@ export type ZoneText = {
   neighborhoodsOm: string;
   fee: string;
   minimumOrder: string;
+  /** Optional: empty means no free delivery. */
+  freeDelivery: string;
   aliases: string;
   notes: string;
 };
@@ -72,6 +74,7 @@ export type ZoneValues = {
   neighborhoods: { en: string; am: string; om: string };
   feeSantim: number;
   minimumOrderSantim: number;
+  freeDeliveryOverSantim: number | null;
   aliases: string;
   notes: string | null;
 };
@@ -117,6 +120,8 @@ export function checkZoneText(
   if (feeSantim === null) errors.fee = input.fee.trim() ? 'amount_invalid' : 'required';
   const minimumOrderSantim = input.minimumOrder.trim() ? parseEtbInput(input.minimumOrder) : null;
   if (minimumOrderSantim === null) errors.minimumOrder = input.minimumOrder.trim() ? 'amount_invalid' : 'required';
+  const freeDeliveryOverSantim = input.freeDelivery.trim() ? parseEtbInput(input.freeDelivery) : null;
+  if (input.freeDelivery.trim() && freeDeliveryOverSantim === null) errors.freeDelivery = 'amount_invalid';
 
   const aliases = clean(input.aliases);
   if (aliases.length > ZONE_ALIASES_MAX) errors.aliases = 'too_long';
@@ -134,6 +139,7 @@ export function checkZoneText(
       neighborhoods,
       feeSantim,
       minimumOrderSantim,
+      freeDeliveryOverSantim,
       aliases,
       notes: notes || null,
     },

@@ -7,7 +7,9 @@ import {
   CART_COOKIE_MAX_AGE_SECONDS,
   type CartLine,
   DELIVERY_ZONE_COOKIE,
+  MAX_SAVED_LINES,
   parseCart,
+  SAVED_COOKIE,
   parseRemovedLine,
   REMOVED_LINE_COOKIE,
   REMOVED_LINE_MAX_AGE_SECONDS,
@@ -15,7 +17,14 @@ import {
   serializeCart,
   serializeRemovedLine,
 } from '@/lib/cart-cookie';
-import { ORDER_ACCESS_COOKIE, ORDER_ACCESS_MAX_AGE_SECONDS } from '@/server/order-access';
+import {
+  parseReorderSummary,
+  REORDER_COOKIE,
+  REORDER_MAX_AGE_SECONDS,
+  type ReorderSummary,
+  serializeReorderSummary,
+} from '@/lib/reorder-summary';
+import { HISTORY_COOKIE, ORDER_ACCESS_COOKIE, ORDER_ACCESS_MAX_AGE_SECONDS } from '@/server/order-access';
 
 // Request helpers for Server Actions and pages: cookies, the client's address
 // and form fields. The functions in src/server/ never read these themselves;
@@ -46,6 +55,40 @@ export async function writeCart(lines: CartLine[]): Promise<void> {
     httpOnly: false,
   });
   if (jar.has(REMOVED_LINE_COOKIE)) await writeRemovedLine(null);
+  if (jar.has(REORDER_COOKIE)) await writeReorderSummary(null);
+}
+
+/** What "Order again" did, for the cart page (see REORDER_COOKIE). */
+export async function readReorderSummary(): Promise<ReorderSummary | null> {
+  return parseReorderSummary((await cookies()).get(REORDER_COOKIE)?.value);
+}
+
+/** Remembers what "Order again" did, after writeCart(), or forgets it (null). */
+export async function writeReorderSummary(summary: ReorderSummary | null): Promise<void> {
+  (await cookies()).set(REORDER_COOKIE, summary ? serializeReorderSummary(summary) : '', {
+    path: '/',
+    maxAge: summary ? REORDER_MAX_AGE_SECONDS : 0,
+    sameSite: 'lax',
+    secure,
+    httpOnly: true,
+  });
+}
+
+/** The lines saved for later (see SAVED_COOKIE). */
+export async function readSaved(): Promise<CartLine[]> {
+  return parseCart((await cookies()).get(SAVED_COOKIE)?.value, MAX_SAVED_LINES);
+}
+
+/** Saves the saved-for-later lines; none deletes the cookie. Only the server reads it. */
+export async function writeSaved(lines: CartLine[]): Promise<void> {
+  const value = serializeCart(lines);
+  (await cookies()).set(SAVED_COOKIE, value, {
+    path: '/',
+    maxAge: value ? CART_COOKIE_MAX_AGE_SECONDS : 0,
+    sameSite: 'lax',
+    secure,
+    httpOnly: true,
+  });
 }
 
 /** The line the shopper removed last, for "Undo" (see REMOVED_LINE_COOKIE). */
@@ -91,6 +134,22 @@ export async function writeOrderAccess(value: string): Promise<void> {
   (await cookies()).set(ORDER_ACCESS_COOKIE, value, {
     path: '/',
     maxAge: ORDER_ACCESS_MAX_AGE_SECONDS,
+    sameSite: 'lax',
+    secure,
+    httpOnly: true,
+  });
+}
+
+/** The phone proved for "Show my past orders", unchecked (see HISTORY_COOKIE). */
+export async function readHistory(): Promise<string | undefined> {
+  return (await cookies()).get(HISTORY_COOKIE)?.value;
+}
+
+/** Remembers a proved phone (a signed value), or forgets it (null). Server Actions only. */
+export async function writeHistory(value: string | null): Promise<void> {
+  (await cookies()).set(HISTORY_COOKIE, value ?? '', {
+    path: '/',
+    maxAge: value ? ORDER_ACCESS_MAX_AGE_SECONDS : 0,
     sameSite: 'lax',
     secure,
     httpOnly: true,

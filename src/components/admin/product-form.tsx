@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { saveProductAction } from '@/actions/admin/catalog';
 import { inputField, primaryButton } from '@/components/ui/styles';
 import { etbInputText } from '@/lib/money';
-import { DESCRIPTION_MAX, INPUT_UNITS, NAME_MAX, ALIASES_MAX, SLUG_MAX, sizeForInput } from '@/lib/product-fields';
+import { BRAND_MAX, DESCRIPTION_MAX, INPUT_UNITS, NAME_MAX, ALIASES_MAX, SLUG_MAX, sizeForInput } from '@/lib/product-fields';
 import type { AdminProduct, CategoryOption } from '@/server/admin/catalog';
 import { Field } from './field';
 import { Notice } from './notice';
@@ -53,10 +53,13 @@ export async function ProductForm({
     aliases: product?.searchAliases ?? '',
     sortOrder: product ? String(product.sortOrder) : '0',
     stock: '',
+    brand: product?.brand ?? '',
   };
   const checks: Record<string, boolean> = {
     active: product ? product.isActive : true,
     stockCounted: product ? product.stockQuantity !== null : true,
+    organic: product?.isOrganic ?? false,
+    local: product?.isLocal ?? false,
     reviewedAm: product?.translations.am ? !product.translations.am.needsReview : false,
     reviewedOm: product?.translations.om ? !product.translations.om.needsReview : false,
   };
@@ -236,7 +239,7 @@ export async function ProductForm({
           {t('product.stockCounted')}
         </label>
         {counted ? (
-          <p className="text-sm text-text-muted">{t('product.stockElsewhere', { count: product.stockQuantity ?? 0 })}</p>
+          <p className="text-sm text-on-surface-variant">{t('product.stockElsewhere', { count: product.stockQuantity ?? 0 })}</p>
         ) : (
           <Field
             id="product-stock"
@@ -254,6 +257,28 @@ export async function ProductForm({
         <label className="flex min-h-12 items-center gap-3">
           <input type="checkbox" name="active" defaultChecked={checked('active')} className="size-6 shrink-0 accent-primary" />
           {t('product.active')}
+        </label>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-2 text-lg font-semibold">{t('product.filters')}</legend>
+        <Field
+          id="product-brand"
+          name="brand"
+          label={t('product.brand')}
+          hint={t('product.brandHint')}
+          defaultValue={value('brand')}
+          maxLength={BRAND_MAX}
+          autoComplete="off"
+          error={error('brand', BRAND_MAX)}
+        />
+        <label className="flex min-h-12 items-center gap-3">
+          <input type="checkbox" name="organic" defaultChecked={checked('organic')} className="size-6 shrink-0 accent-primary" />
+          {t('product.organic')}
+        </label>
+        <label className="flex min-h-12 items-center gap-3">
+          <input type="checkbox" name="local" defaultChecked={checked('local')} className="size-6 shrink-0 accent-primary" />
+          {t('product.local')}
         </label>
       </fieldset>
 

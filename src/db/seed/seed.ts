@@ -1,9 +1,11 @@
-import { inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { NeonDatabase } from 'drizzle-orm/neon-serverless';
+import { addDays, localDate, localTimeToUtc } from '../../lib/addis-time.ts';
 import { buildSearchText } from '../../lib/search-normalize.ts';
 import { generateSlots } from '../delivery-slots.ts';
 import * as schema from '../schema/index.ts';
 import {
+  SEED_BANNERS,
   SEED_CATEGORIES,
   SEED_PRODUCTS,
   SEED_SLOT_TEMPLATES,
@@ -236,4 +238,59 @@ export async function seedDelivery(
   });
   const { created } = await generateSlots(db, { now });
   return { ...counts, slots: created };
+}
+
+/**
+ * Adds the sample banners as drafts (dev database only): each starts 30 days
+ * after `now` and runs a week, written by the first owner account. A sample
+ * whose occasion and place already have a banner is left out, so running it
+ * again adds nothing. Null when there is no owner account yet.
+ */
+export async function seedBanners(db: Db, { now }: { now: Date }): Promise<number | null> {
+  const [owner] = await db
+    .select({ id: schema.adminUsers.id })
+    .from(schema.adminUsers)
+    .where(eq(schema.adminUsers.role, 'owner'))
+    .orderBy(asc(schema.adminUsers.id))
+    .limit(1);
+  if (!owner) return null;
+  const startDay = addDays(localDate(now), 30);
+  return db.transaction(async (tx) => {
+    let added = 0;
+    for (const sample of SEED_BANNERS) {
+      const [existing] = await tx
+        .select({ id: schema.banners.id })
+        .from(schema.banners)
+        .where(and(eq(schema.banners.occasion, sample.occasion), eq(schema.banners.placement, sample.placement)))
+        .limit(1);
+      if (existing) continue;
+      const [banner] = await tx
+        .insert(schema.banners)
+        .values({
+          occasion: sample.occasion,
+          placement: sample.placement,
+          theme: sample.theme,
+          status: 'draft',
+          startsAt: localTimeToUtc(startDay, 0),
+          endsAt: localTimeToUtc(addDays(startDay, 7), 0),
+          linkQuery: sample.linkQuery ?? null,
+          createdBy: owner.id,
+          updatedBy: owner.id,
+        })
+        .returning({ id: schema.banners.id });
+      await tx.insert(schema.bannerTranslations).values(
+        LOCALES.map((locale) => ({
+          bannerId: banner.id,
+          locale,
+          title: sample.text[locale].title,
+          subtitle: sample.text[locale].subtitle ?? null,
+          buttonText: sample.text[locale].button ?? null,
+          // English is the source text; Amharic and Afaan Oromoo drafts wait for a native speaker.
+          needsReview: locale !== 'en',
+        })),
+      );
+      added += 1;
+    }
+    return added;
+  });
 }

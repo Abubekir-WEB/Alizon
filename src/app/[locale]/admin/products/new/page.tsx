@@ -27,8 +27,8 @@ export default async function NewProductPage({ searchParams }: PageProps<'/[loca
         <Link href="/admin/products" className={`${textLink} self-start`}>
           {t('product.back')}
         </Link>
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('product.newTitle')}</h1>
-        <p className="text-text-muted">{t('product.newIntro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('product.newTitle')}</h1>
+        <p className="text-on-surface-variant">{t('product.newIntro')}</p>
         {categories.length === 0 ? (
           <Notice tone="problem">
             {t('product.noCategories')}{' '}

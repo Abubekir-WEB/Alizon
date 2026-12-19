@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { BANNER_OCCASIONS, MOON_SIGHTED } from '@/lib/banners';
+import { collectionQuery } from '@/lib/product-filters';
 import { SIZE_UNITS } from '@/lib/units';
-import { SEED_CATEGORIES, SEED_PRODUCTS } from './data';
+import { BUTTON_MAX, SUBTITLE_MAX, TITLE_MAX } from '@/server/admin/banners';
+import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from './data';
 
 // Same rule as the CHECK constraints in src/db/schema/catalog.ts.
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -44,5 +47,22 @@ describe('sample catalog', () => {
     for (const item of [...SEED_CATEGORIES, ...SEED_PRODUCTS]) {
       for (const name of Object.values(item.names)) expect(name.trim(), item.slug).not.toBe('');
     }
+  });
+});
+
+describe('sample banners', () => {
+  it('follow the banner rules: fixed holidays only, text in limits, a button exactly when there is a link', () => {
+    for (const banner of SEED_BANNERS) {
+      expect(BANNER_OCCASIONS).toContain(banner.occasion);
+      expect(MOON_SIGHTED.has(banner.occasion), banner.occasion).toBe(false);
+      if (banner.linkQuery !== undefined) expect(collectionQuery(`/products?${banner.linkQuery}`)).toBe(banner.linkQuery);
+      for (const text of Object.values(banner.text)) {
+        expect(text.title.length, text.title).toBeLessThanOrEqual(TITLE_MAX);
+        expect((text.subtitle ?? '').length, text.subtitle).toBeLessThanOrEqual(SUBTITLE_MAX);
+        expect((text.button ?? '').length, text.button).toBeLessThanOrEqual(BUTTON_MAX);
+        expect(Boolean(text.button), banner.occasion).toBe(banner.linkQuery !== undefined);
+      }
+    }
+    expect(new Set(SEED_BANNERS.map((b) => b.placement)).size).toBe(SEED_BANNERS.length);
   });
 });

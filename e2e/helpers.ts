@@ -20,7 +20,7 @@ export async function expectNoSidewaysScroll(page: Page) {
   expect(overflow, 'page must not scroll sideways').toBeLessThanOrEqual(0);
 }
 
-/** Visible links, buttons and fields smaller than 48x48 px (DESIGN.md §5), as "WxH text". */
+/** Visible links, buttons and fields smaller than 44x44 px (DESIGN.md §5), as "WxH text". */
 export function smallTapTargets(page: Page) {
   return page.evaluate(() =>
     [...document.querySelectorAll('a[href], button, summary, input:not([type="hidden"]), select, textarea')]
@@ -35,7 +35,7 @@ export function smallTapTargets(page: Page) {
         return { element, box: (card ?? label ?? element).getBoundingClientRect() };
       })
       // 1px boxes are visually hidden until focused (the skip link).
-      .filter(({ box }) => box.width > 1 && box.height > 1 && (box.width < 48 || box.height < 48))
+      .filter(({ box }) => box.width > 1 && box.height > 1 && (box.width < 44 || box.height < 44))
       .map(({ element, box }) => `${Math.round(box.width)}x${Math.round(box.height)} ${element.textContent?.trim()}`),
   );
 }

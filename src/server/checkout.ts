@@ -157,6 +157,7 @@ const contextSchema = z.object({
       z.object({
         productId: z.number().int().positive(),
         quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
+        replace: z.boolean().optional(),
       }),
     )
     .max(MAX_CART_LINES),
@@ -527,6 +528,7 @@ async function saveOrder(
           quantity: line.quantity,
           lineTotalSantim: line.lineTotalSantim,
           takenFromStock: line.stockQuantity !== null,
+          replaceIfOut: line.replace,
         })),
       );
 

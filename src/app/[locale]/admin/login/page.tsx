@@ -33,7 +33,7 @@ export default async function AdminLoginPage({ searchParams }: PageProps<'/[loca
 
   return (
     <>
-      <header className="border-b border-border bg-surface">
+      <header className="border-b border-outline-variant bg-surface">
         <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4">
           <span translate="no" className="inline-flex min-h-12 items-center text-2xl font-semibold text-primary">
             Alizon
@@ -42,7 +42,7 @@ export default async function AdminLoginPage({ searchParams }: PageProps<'/[loca
         </div>
       </header>
       <PageMain className="mx-auto flex max-w-md flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('login.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('login.title')}</h1>
         {signedOut && !problem && <Notice tone="done">{t('login.signedOut')}</Notice>}
         {problem && (
           <Notice tone="problem">

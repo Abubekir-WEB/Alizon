@@ -4,15 +4,18 @@ import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { checkoutFieldMessages, checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
+import { checkoutOutcomeFromQuery, describeCheckoutOutcome } from '@/actions/checkout-answer';
 import { type AreaAnswer, areaAnswerFromQuery } from '@/actions/delivery-answer';
 import { readCart, readDeliveryZone } from '@/actions/request';
 import { CartSync } from '@/components/cart/cart-sync';
 import { CheckoutForm } from '@/components/checkout/checkout-form';
+import { checkoutLabels } from '@/components/checkout/checkout-labels';
 import { DeliveryArea } from '@/components/checkout/delivery-area';
 import { DeliveryTimes } from '@/components/checkout/delivery-times';
 import { OrderSummary } from '@/components/checkout/order-summary';
+import { getOrderCountdown } from '@/server/delivery-cache';
 import { PaymentOptions } from '@/components/checkout/payment-options';
+import { ShopBanner } from '@/components/shop/shop-banner';
 import { LoadError } from '@/components/shop/load-error';
 import { PageMain } from '@/components/shop/page-main';
 import { ShopHeader } from '@/components/shop/shop-header';
@@ -45,9 +48,9 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const t = await getTranslations('Checkout');
   return (
     <>
-      <ShopHeader path="/checkout" />
+      <ShopHeader path="/checkout" prefetchHome={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pt-4">
-        <h1 className="mb-4 text-2xl font-semibold text-primary-dark">{t('title')}</h1>
+        <h1 className="mb-4 text-2xl font-semibold text-primary-container">{t('title')}</h1>
         <Suspense fallback={<CheckoutSkeleton />}>
           <CheckoutContent searchParams={searchParams} />
         </Suspense>
@@ -62,6 +65,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   await connection();
   const locale = await getLocale();
   const [cart, zoneCookie] = await Promise.all([readCart(), readDeliveryZone()]);
+  // Needs only the area cookie: looked up while the cart is priced (it never throws).
+  const countdownPromise = getOrderCountdown(zoneCookie, locale);
   let priced: CartView;
   let payment: Options | null = null;
   try {
@@ -90,10 +95,13 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
   }
 
   const zone = priced.zone;
+  const countdown = await countdownPromise;
   // The area chosen before (its cookie) is no longer served: say so, unless
   // the address has the answer to a newer choice.
   const areaAnswer: AreaAnswer | null = areaAnswerFromQuery(query) ?? (zoneCookie && !zone ? { status: 'gone' } : null);
   const area = <DeliveryArea zones={priced.zones} chosen={zone} answer={areaAnswer} locale={locale} />;
+  // A text strip above the order summary (seasonal banners), from the cache.
+  const banner = <ShopBanner placement="checkout_side" className="mb-4" />;
 
   // No order form until the area is chosen and its minimum order is reached.
   if (!zone || priced.shortfallSantim > 0) {
@@ -101,7 +109,8 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
       <div className="mb-8 flex flex-col gap-6">
         {sync}
         {area}
-        <OrderSummary cart={priced} />
+        {banner}
+        <OrderSummary cart={priced} countdown={countdown} />
         {zone && (
           <Link href="/cart" className={`${outlineButton} self-start`}>
             {t('backToCart')}
@@ -126,28 +135,16 @@ async function CheckoutContent({ searchParams }: Pick<Props, 'searchParams'>) {
         seen={cartSnapshot(priced)}
         zoneId={zone.id}
         total={formatEtb(priced.totalSantim)}
-        summary={<OrderSummary cart={priced} />}
-        delivery={<DeliveryTimes zoneId={zone.id} locale={locale} />}
+        summary={
+          <>
+            {banner}
+            <OrderSummary cart={priced} countdown={countdown} />
+          </>
+        }
+        // ?slot=: the time chosen with the shopping helper, ticked if it can still be chosen.
+        delivery={<DeliveryTimes zoneId={zone.id} locale={locale} chosen={Number(typeof query.slot === 'string' ? query.slot : NaN) || undefined} />}
         answer={answer}
-        labels={{
-          detailsTitle: t('detailsTitle'),
-          addressTitle: t('addressTitle'),
-          name: { label: t('fields.name.label') },
-          phone: { label: t('fields.phone.label'), hint: t('fields.phone.hint') },
-          address: { label: t('fields.address.label'), hint: t('fields.address.hint') },
-          landmark: { label: t('fields.landmark.label'), hint: t('fields.landmark.hint') },
-          notes: { label: t('fields.notes.label') },
-          optional: t('optional'),
-          total: t('total'),
-          placeOrder: t('placeOrder'),
-          placing: t('placing'),
-          networkError: t('networkError'),
-          fixFields: t('fixFields'),
-          slotRequired: t('errors.slotRequired'),
-          clearDetails: t('clearDetails'),
-          detailsCleared: t('detailsCleared'),
-          errors: await checkoutFieldMessages(locale),
-        }}
+        labels={await checkoutLabels(locale)}
       >
         {payment && <PaymentOptions options={payment} />}
       </CheckoutForm>

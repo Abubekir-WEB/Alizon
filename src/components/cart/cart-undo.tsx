@@ -3,7 +3,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useRef, useState, useTransition } from 'react';
 import { undoRemoveAction } from '@/actions/cart';
-import { UndoIcon } from '@/components/ui/icons';
+import { UndoIcon } from '@/components/ui/control-icons/undo';
 import { outlineButton } from '@/components/ui/styles';
 import { CART_CHANGED_EVENT } from '@/lib/cart-cookie';
 import { cancelFocusRequest, requestFocus, takeFocusRequest } from './cart-focus';
@@ -59,7 +59,7 @@ export function CartUndo({ productId, locale, labels }: Props) {
     >
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="locale" value={locale} />
-      <p id={textId} className="min-w-0 flex-1 basis-40 text-text wrap-anywhere">
+      <p id={textId} className="min-w-0 flex-1 basis-40 text-on-surface wrap-anywhere">
         {labels.removed}
       </p>
       <button

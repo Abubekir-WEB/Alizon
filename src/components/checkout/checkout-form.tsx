@@ -3,7 +3,9 @@
 import { type FocusEvent, type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { type CheckoutState, type CheckoutValues, placeOrderAction } from '@/actions/checkout';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon, CheckIcon, TrashIcon } from '@/components/ui/icons';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
+import { CheckIcon } from '@/components/ui/control-icons/check';
+import { TrashIcon } from '@/components/ui/control-icons/trash';
 import { inputField, primaryButton, stickyBar, textLink } from '@/components/ui/styles';
 import { CHECKOUT_FIELDS, type CheckoutField, checkoutFieldError, type FieldError } from '@/lib/checkout-fields';
 import { ORDER_FIELD_LIMITS, PHONE_INPUT_MAX_LENGTH } from '@/lib/order-fields';
@@ -247,12 +249,12 @@ export function CheckoutForm({
     const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
     return (
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="font-semibold text-text">
+        <label htmlFor={id} className="font-semibold text-on-surface">
           {label}
-          {!required && <span className="font-normal text-text-muted"> {labels.optional}</span>}
+          {!required && <span className="font-normal text-on-surface-variant"> {labels.optional}</span>}
         </label>
         {hint && (
-          <p id={`${id}-hint`} className="text-sm text-text-muted">
+          <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
             {hint}
           </p>
         )}
@@ -297,7 +299,7 @@ export function CheckoutForm({
 
       <div ref={noticesRef} tabIndex={-1} className="empty:hidden">
         {state.notices.length > 0 && (
-          <div className="flex items-start gap-2 rounded-card border-2 border-error bg-surface p-3">
+          <div className="flex items-start gap-2 rounded-md border-2 border-error bg-surface p-3">
             <AlertIcon className="mt-0.5 size-5 shrink-0 text-error" />
             <ul className="flex flex-col gap-1">
               {state.notices.map((notice, i) => (
@@ -314,8 +316,8 @@ export function CheckoutForm({
 
       <SlotErrorContext value={slotError}>{delivery}</SlotErrorContext>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xl font-semibold text-primary-dark">{labels.detailsTitle}</legend>
+      <fieldset data-tour="contact" className="flex flex-col gap-4">
+        <legend className="mb-3 text-xl font-semibold text-primary-container">{labels.detailsTitle}</legend>
         {field('name', (props) => (
           <input {...props} type="text" autoComplete="name" maxLength={ORDER_FIELD_LIMITS.name.max} className={inputField} />
         ))}
@@ -325,7 +327,7 @@ export function CheckoutForm({
       </fieldset>
 
       <fieldset data-tour="address" className="flex flex-col gap-4">
-        <legend className="mb-3 text-xl font-semibold text-primary-dark">{labels.addressTitle}</legend>
+        <legend className="mb-3 text-xl font-semibold text-primary-container">{labels.addressTitle}</legend>
         {field('address', (props) => (
           <textarea
             {...props}
@@ -352,7 +354,7 @@ export function CheckoutForm({
           {labels.clearDetails}
         </button>
         {/* Always there, so screen readers announce the text when it appears. */}
-        <p role="status" className="text-sm text-text-muted">
+        <p role="status" className="text-sm text-on-surface-variant">
           {cleared ? labels.detailsCleared : ''}
         </p>
       </div>
@@ -363,8 +365,8 @@ export function CheckoutForm({
           only answer "choose a time", and the picker offers another area instead. */}
       <div className={`${stickyBar} flex items-center justify-between gap-3 [form:has([data-no-times])_&]:hidden`}>
         <p className="flex flex-col">
-          <span className="text-sm text-text-muted">{labels.total}</span>
-          <span className="text-lg font-semibold whitespace-nowrap text-text tabular-nums">{total}</span>
+          <span className="text-sm text-on-surface-variant">{labels.total}</span>
+          <span className="text-lg font-semibold whitespace-nowrap text-on-surface tabular-nums">{total}</span>
         </p>
         <button type="submit" aria-disabled={pending || undefined} className={`${primaryButton} min-w-0 flex-1`}>
           <CheckIcon className="size-5 shrink-0" />

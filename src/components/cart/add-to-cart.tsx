@@ -5,9 +5,14 @@ import { type ChangeEvent, useEffect, useState, useSyncExternalStore } from 'rea
 import type { AddToCartState } from '@/actions/add-to-cart';
 import { addToCartAction } from '@/actions/cart';
 import { useFormAction } from '@/components/forms/use-form-action';
-import { AlertIcon, CheckIcon, MinusIcon, PlusIcon } from '@/components/ui/icons';
-import { outlineButton, primaryButton, stepperButton, stickyBar, textLink } from '@/components/ui/styles';
-import { CART_CHANGED_EVENT, MAX_LINE_QUANTITY } from '@/lib/cart-cookie';
+import { AlertIcon } from '@/components/ui/control-icons/alert';
+import { CartIcon } from '@/components/ui/control-icons/cart';
+import { CheckIcon } from '@/components/ui/control-icons/check';
+import { MinusIcon } from '@/components/ui/control-icons/minus';
+import { PlusIcon } from '@/components/ui/control-icons/plus';
+import { pillOutline, pillTonal, primaryButton, stepperButton, stickyBar, textLink } from '@/components/ui/styles';
+import { CART_CHANGED_EVENT, cartCookieValue, MAX_LINE_QUANTITY, parseCart } from '@/lib/cart-cookie';
+import { subscribeToCart } from './cart-count';
 
 // "Add" on product cards and "Add to cart" on the product page
 // (data-tour="add-to-cart"). Without JavaScript the form posts to
@@ -25,6 +30,7 @@ async function addViaApi(_state: AddToCartState, formData: FormData): Promise<Ad
     body: JSON.stringify({
       productId: formData.get('productId'),
       quantity: formData.get('quantity'),
+      set: formData.get('set'),
       locale: formData.get('locale'),
     }),
   });
@@ -51,52 +57,115 @@ function useAddToCart(networkError: string) {
  * The server's answer, read out by screen readers. Always in the page (empty
  * at first): a live region must exist before its text changes to be announced.
  */
-function Feedback({ state }: { state: AddToCartState }) {
-  const ok = state.status === 'added' || state.status === 'updated';
+function Feedback({ state, quietWhenOk = false }: { state: AddToCartState; quietWhenOk?: boolean }) {
+  const ok = state.status === 'added' || state.status === 'updated' || state.status === 'removed';
   return (
     <p role="status" className="text-sm">
       {state.message && (
-        <span className="flex items-start gap-1.5">
+        // On a card the stepper shows the number, so a done change is only read out.
+        <span className={quietWhenOk && ok ? 'sr-only' : 'flex items-start gap-1.5 pt-gutter-xs'}>
           {ok ? (
-            <CheckIcon className="mt-0.5 size-4 shrink-0 text-success" />
+            <CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
           ) : (
             <AlertIcon className="mt-0.5 size-4 shrink-0 text-error" />
           )}
-          <span className={ok || state.status === 'limited' ? 'text-text' : 'text-error'}>{state.message}</span>
+          <span className={ok || state.status === 'limited' ? 'text-on-surface' : 'text-error'}>{state.message}</span>
         </span>
       )}
     </p>
   );
 }
 
-type CardLabels = { add: string; adding: string; addName: string; networkError: string };
+type CardLabels = {
+  addToCart: string;
+  add: string;
+  adding: string;
+  addName: string;
+  quantity: string;
+  decrease: string;
+  increase: string;
+  networkError: string;
+};
+
+/** Packs of one product in the cart, read from the cart cookie (0 on the server). */
+function useQuantityInCart(productId: number): number {
+  return useSyncExternalStore(
+    subscribeToCart,
+    () => parseCart(cartCookieValue(document.cookie)).find((line) => line.productId === productId)?.quantity ?? 0,
+    () => 0,
+  );
+}
+
+const stepButton =
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition duration-state-change hover:bg-primary-container motion-safe:active:scale-90 aria-disabled:cursor-wait';
 
 /**
- * "Add" on a product card: one pack per tap. In the card's grid (subgrid, see
- * ProductGrid) the button and the message under it are two rows.
+ * "Add to cart" on a product card (Stitch): one pack per tap; "+ Add" from 1024 px. Once the
+ * product is in the cart (read from the cookie after JavaScript loads), a − qty + stepper takes its
+ * place: + adds one, − sets one less, and at 1 takes the product out (Add comes back). Without
+ * JavaScript only Add shows, and it posts the form. In the card's grid (subgrid, see ProductGrid)
+ * the button and the message under it are two rows.
  */
 export function AddToCartButton({ productId, locale, labels }: { productId: number; locale: string; labels: CardLabels }) {
   const { state, formAction, onSubmit, pending } = useAddToCart(labels.networkError);
+  const inCart = useQuantityInCart(productId);
   return (
     // relative z-10: above the card's stretched product link.
     <form
       action={formAction}
       onSubmit={onSubmit}
-      className="relative z-10 mt-2 flex flex-col gap-1 with-subgrid:row-span-2 with-subgrid:grid with-subgrid:grid-rows-subgrid"
+      className="relative z-10 flex flex-col pt-gutter-sm lg:pt-0 with-subgrid:row-span-2 with-subgrid:grid with-subgrid:grid-rows-subgrid"
     >
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="locale" value={locale} />
-      <button
-        type="submit"
-        data-tour="add-to-cart"
-        aria-label={labels.addName}
-        aria-disabled={pending || undefined}
-        className={`${outlineButton} w-full`}
-      >
-        <PlusIcon className="size-5 shrink-0" />
-        {pending ? labels.adding : labels.add}
-      </button>
-      <Feedback state={state} />
+      {inCart > 0 ? (
+        <div
+          role="group"
+          aria-label={labels.quantity}
+          data-tour="add-to-cart"
+          className="flex min-h-11 w-full items-center justify-between gap-gutter-xs rounded-full bg-primary px-gutter-xs text-on-primary shadow-sm lg:w-auto"
+        >
+          <button
+            type="submit"
+            name="set"
+            value={inCart - 1}
+            aria-label={labels.decrease}
+            aria-disabled={pending || undefined}
+            className={stepButton}
+          >
+            <MinusIcon className="size-[18px]" />
+          </button>
+          <span className="font-mono text-mono-price tabular-nums">{inCart}</span>
+          <button type="submit" aria-label={labels.increase} aria-disabled={pending || undefined} className={stepButton}>
+            <PlusIcon className="size-[18px]" />
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Two buttons, one shown per screen width: Stitch's phone and desktop cards differ. */}
+          <button
+            type="submit"
+            data-tour="add-to-cart"
+            aria-label={labels.addName}
+            aria-disabled={pending || undefined}
+            className={`${pillOutline} w-full lg:hidden`}
+          >
+            {pending ? labels.adding : labels.addToCart}
+            <CartIcon className="size-4 shrink-0" />
+          </button>
+          <button
+            type="submit"
+            data-tour="add-to-cart"
+            aria-label={labels.addName}
+            aria-disabled={pending || undefined}
+            className={`${pillTonal} max-lg:hidden`}
+          >
+            <PlusIcon className="size-[18px] shrink-0" />
+            {pending ? labels.adding : labels.add}
+          </button>
+        </>
+      )}
+      <Feedback state={state} quietWhenOk />
     </form>
   );
 }
@@ -167,7 +236,7 @@ export function AddToCartBar({
             onChange={(event: ChangeEvent<HTMLInputElement>) => setQuantity(event.target.value.slice(0, 2))}
             onBlur={() => setQuantity(String(current))}
             aria-label={labels.quantity}
-            className="h-12 w-14 rounded-card border border-text-muted bg-surface text-center font-semibold text-text tabular-nums"
+            className="h-12 w-14 rounded-md border border-outline bg-surface text-center font-semibold text-on-surface tabular-nums"
           />
           <button
             type="button"

@@ -30,7 +30,7 @@ export function ZoneCheckboxes({
     >
       <legend className="font-semibold">{legend}</legend>
       <input type="hidden" name="zonesShown" value="1" />
-      <p id={`${id}-hint`} className="text-sm text-text-muted">
+      <p id={`${id}-hint`} className="text-sm text-on-surface-variant">
         {hint}
       </p>
       {error && (

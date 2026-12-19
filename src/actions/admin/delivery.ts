@@ -42,6 +42,7 @@ const ZONE_FIELDS = [
   'neighborhoodsOm',
   'fee',
   'minimumOrder',
+  'freeDelivery',
   'aliases',
   'notes',
   'sortOrder',

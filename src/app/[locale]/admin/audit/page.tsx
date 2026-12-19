@@ -83,9 +83,9 @@ export default async function AuditPage({ searchParams }: PageProps<'/[locale]/a
     <>
       <AdminHeader admin={admin} path="/admin/audit" />
       <PageMain className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('audit.title')}</h1>
-        <p className="text-text-muted">{t('audit.intro')}</p>
-        <form method="get" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+        <h1 className="text-2xl font-semibold text-primary-container">{t('audit.title')}</h1>
+        <p className="text-on-surface-variant">{t('audit.intro')}</p>
+        <form method="get" className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-1">
               <label htmlFor="audit-type" className="font-semibold">
@@ -139,8 +139,8 @@ export default async function AuditPage({ searchParams }: PageProps<'/[locale]/a
                   ? t('audit.system')
                   : t('audit.customer');
             return (
-              <li key={entry.id} className="flex flex-col gap-1 rounded-card border border-border bg-surface p-4">
-                <p className="text-sm text-text-muted">{momentText(delivery, locale, entry.occurredAt, today)}</p>
+              <li key={entry.id} className="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface p-4">
+                <p className="text-sm text-on-surface-variant">{momentText(delivery, locale, entry.occurredAt, today)}</p>
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className="font-semibold wrap-anywhere">{who}</span>
                   <code translate="no" className="wrap-anywhere">

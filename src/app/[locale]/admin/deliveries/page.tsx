@@ -50,7 +50,7 @@ export default async function DeliveriesPage({ searchParams }: PageProps<'/[loca
     <>
       <AdminHeader admin={admin} path="/admin/deliveries" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('deliveries.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('deliveries.title')}</h1>
         <p className="text-lg font-semibold">{deliveryDayText(delivery, locale, run.day, today)}</p>
         <nav aria-label={t('deliveries.days')} className="flex flex-wrap gap-2">
           <Link href={{ pathname: '/admin/deliveries', query: { day: addDays(run.day, -1) } }} className={outlineButton}>
@@ -82,7 +82,7 @@ export default async function DeliveriesPage({ searchParams }: PageProps<'/[loca
         <p role="status" className="font-semibold">
           {t('deliveries.count', { count: run.orders.length })}
         </p>
-        {run.orders.length === 0 && <p className="text-text-muted">{t('deliveries.none')}</p>}
+        {run.orders.length === 0 && <p className="text-on-surface-variant">{t('deliveries.none')}</p>}
 
         {[...groups.values()].map((orders) => {
           const first = orders[0].delivery;
@@ -93,7 +93,7 @@ export default async function DeliveriesPage({ searchParams }: PageProps<'/[loca
               </h2>
               <ul className="flex flex-col gap-3">
                 {orders.map((order) => (
-                  <li key={order.number} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+                  <li key={order.number} className="flex flex-col gap-2 rounded-md border border-outline-variant bg-surface p-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/admin/orders/${order.number}`}
@@ -110,14 +110,14 @@ export default async function DeliveriesPage({ searchParams }: PageProps<'/[loca
                     </a>
                     {order.delivery && <p className="font-semibold">{order.delivery.zoneName}</p>}
                     <p>{order.deliveryAddress}</p>
-                    <p className="text-text-muted">{order.deliveryLandmark}</p>
+                    <p className="text-on-surface-variant">{order.deliveryLandmark}</p>
                     {order.notes && <p className="whitespace-pre-line text-sm italic">{order.notes}</p>}
                     <p className="text-sm">
                       {t('deliveries.packs', { count: order.itemCount })} ·{' '}
                       <span className="whitespace-nowrap tabular-nums">{formatEtb(order.totalSantim)}</span>
                     </p>
                     {order.paymentMethod === 'cash_on_delivery' && order.status !== 'delivered' && (
-                      <p className="rounded-card border-2 border-accent bg-surface p-2 font-semibold">
+                      <p className="rounded-md border-2 border-accent bg-surface p-2 font-semibold">
                         {t('deliveries.collect', { amount: formatEtb(order.totalSantim) })}
                       </p>
                     )}

@@ -59,7 +59,60 @@ export function searchTokens(query: string, max = 6): string[] {
   return [...new Set(words)].slice(0, max);
 }
 
-/** Builds a product's stored search text from its names and aliases. */
+const ETHIOPIC = /\p{Script=Ethiopic}/u;
+
+// Amharic written in Latin letters, the way people type it on a phone ("ጤፍ" ->
+// "tef", "ድንች" -> "dnch" and "dinich"). Each Ethiopic row of 8 code points is one
+// consonant in its vowel orders: ä, u, i, a, e, ə (left out), o, wa.
+const CONSONANTS: Record<number, string> = {
+  0x1200: 'h', 0x1208: 'l', 0x1210: 'h', 0x1218: 'm', 0x1220: 's', 0x1228: 'r', 0x1230: 's', 0x1238: 'sh',
+  0x1240: 'q', 0x1250: 'q', 0x1260: 'b', 0x1268: 'v', 0x1270: 't', 0x1278: 'ch', 0x1280: 'h', 0x1290: 'n',
+  0x1298: 'ny', 0x12a0: '', 0x12a8: 'k', 0x12b8: 'h', 0x12c8: 'w', 0x12d0: '', 0x12d8: 'z', 0x12e0: 'zh',
+  0x12e8: 'y', 0x12f0: 'd', 0x12f8: 'd', 0x1300: 'j', 0x1308: 'g', 0x1318: 'g', 0x1320: 't', 0x1328: 'ch',
+  0x1330: 'p', 0x1338: 'ts', 0x1340: 'ts', 0x1348: 'f', 0x1350: 'p',
+  // Rows with a w sound (ቈ ኈ ኰ ጐ): kwa, kwe…
+  0x1248: 'qw', 0x1288: 'hw', 0x12b0: 'kw', 0x1310: 'gw',
+};
+const VOWELS = ['e', 'u', 'i', 'a', 'e', '', 'o', 'wa'];
+// አ and ዐ only carry a vowel: አበባ "abeba", እንጀራ "injera".
+const CARRIER_VOWELS = ['a', 'u', 'i', 'a', 'e', 'i', 'o', 'wa'];
+
+/**
+ * Latin spelling of Amharic text; other characters stay as they are. The ə
+ * order is left out ("dnch"), or with `sixth: 'i'` written as i except at the
+ * end of a word ("dinich", "shiro", "misir"): people type it both ways.
+ */
+export function latinSpelling(text: string, sixth: '' | 'i' = ''): string {
+  const chars = Array.from(text);
+  return chars
+    .map((char, i) => {
+      const code = char.codePointAt(0)!;
+      if (code < 0x1200 || code > 0x135a) return char;
+      const consonant = CONSONANTS[code & ~7];
+      if (consonant === undefined) return '';
+      const order = code & 7;
+      const atWordEnd = !ETHIOPIC.test(chars[i + 1] ?? '');
+      const vowel = order === 5 && consonant && !atWordEnd ? sixth : (consonant ? VOWELS : CARRIER_VOWELS)[order];
+      return consonant + vowel;
+    })
+    .join('');
+}
+
+/**
+ * Builds a product's (or delivery area's) stored search text from its names
+ * and aliases. Amharic words are added in Latin letters too, with ቀ as both q
+ * and k ("ቀይ" -> "qey key"), so "tef" finds ጤፍ without anyone typing an alias.
+ */
 export function buildSearchText(parts: readonly (string | null | undefined)[]): string {
-  return normalizeForSearch(parts.filter(Boolean).join(' '));
+  const text = normalizeForSearch(parts.filter(Boolean).join(' '));
+  const words = new Set(text.split(' '));
+  const latin = new Set<string>();
+  for (const word of words) {
+    if (!ETHIOPIC.test(word)) continue;
+    for (const sixth of ['', 'i'] as const) {
+      const spelled = normalizeForSearch(latinSpelling(word, sixth));
+      for (const variant of [spelled, spelled.replaceAll('q', 'k')]) if (variant && !words.has(variant)) latin.add(variant);
+    }
+  }
+  return [text, ...latin].filter(Boolean).join(' ');
 }

@@ -41,11 +41,11 @@ export default async function ZonesPage({ searchParams }: PageProps<'/[locale]/a
     <>
       <AdminHeader admin={admin} path="/admin/zones" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('zones.title')}</h1>
-        <p className="text-text-muted">{t('zones.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('zones.title')}</h1>
+        <p className="text-on-surface-variant">{t('zones.intro')}</p>
         {done && <Notice tone="done">{t(`zones.done.${done}`)}</Notice>}
 
-        <details open={form === 'new'} className="group rounded-card border border-border bg-surface px-4">
+        <details open={form === 'new'} className="group rounded-md border border-outline-variant bg-surface px-4">
           <summary className={disclosure}>
             {t('zones.add')}
             <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -58,16 +58,19 @@ export default async function ZonesPage({ searchParams }: PageProps<'/[locale]/a
           {zones.map((zone) => {
             const text = zone.translations[locale as 'en'] ?? zone.translations.en;
             return (
-              <li key={zone.id} className="rounded-card border border-border bg-surface p-4">
+              <li key={zone.id} className="rounded-md border border-outline-variant bg-surface p-4">
                 <p className="font-semibold wrap-anywhere">
                   {text?.name ?? zone.slug}
-                  {!zone.isActive && <span className="font-normal text-text-muted"> · {t('products.hidden')}</span>}
+                  {!zone.isActive && <span className="font-normal text-on-surface-variant"> · {t('products.hidden')}</span>}
                 </p>
                 <p className="text-sm">
                   {delivery('feeAndMinimum', { fee: formatEtb(zone.feeSantim), minimum: formatEtb(zone.minimumOrderSantim) })}
                 </p>
-                {text?.neighborhoods && <p className="text-sm text-text-muted wrap-anywhere">{text.neighborhoods}</p>}
-                <details open={form === `edit-${zone.id}`} className="group mt-2 border-t border-border">
+                {zone.freeDeliveryOverSantim !== null && (
+                  <p className="text-sm">{t('zones.freeDeliveryOver', { amount: formatEtb(zone.freeDeliveryOverSantim) })}</p>
+                )}
+                {text?.neighborhoods && <p className="text-sm text-on-surface-variant wrap-anywhere">{text.neighborhoods}</p>}
+                <details open={form === `edit-${zone.id}`} className="group mt-2 border-t border-outline-variant">
                   <summary className={disclosure}>
                     {t('zones.change')}
                     <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -108,6 +111,7 @@ async function ZoneForm({
     neighborhoodsOm: zone?.translations.om?.neighborhoods ?? '',
     fee: zone ? etbInputText(zone.feeSantim) : '',
     minimumOrder: zone ? etbInputText(zone.minimumOrderSantim) : '',
+    freeDelivery: zone?.freeDeliveryOverSantim == null ? '' : etbInputText(zone.freeDeliveryOverSantim),
     aliases: zone?.aliases ?? '',
     notes: zone?.notes ?? '',
     sortOrder: String(zone?.sortOrder ?? 0),
@@ -200,6 +204,17 @@ async function ZoneForm({
           error={error('minimumOrder')}
         />
       </div>
+      <Field
+        id={`${prefix}-free-delivery`}
+        name="freeDelivery"
+        label={t('zones.freeDelivery')}
+        hint={t('zones.freeDeliveryHint')}
+        defaultValue={value('freeDelivery')}
+        inputMode="decimal"
+        maxLength={20}
+        autoComplete="off"
+        error={error('freeDelivery')}
+      />
       <label className="flex min-h-12 items-center gap-3">
         <input
           type="checkbox"
@@ -209,7 +224,7 @@ async function ZoneForm({
         />
         {t('zones.active')}
       </label>
-      <details open={moreOpen} className="group border-t border-border">
+      <details open={moreOpen} className="group border-t border-outline-variant">
         <summary className={disclosure}>
           {t('zones.more')}
           <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -229,7 +244,7 @@ async function ZoneForm({
             <label htmlFor={`${prefix}-notes`} className="font-semibold">
               {t('zones.notes')}
             </label>
-            <p id={`${prefix}-notes-hint`} className="text-sm text-text-muted">
+            <p id={`${prefix}-notes-hint`} className="text-sm text-on-surface-variant">
               {t('zones.notesHint')}
             </p>
             {error('notes', NOTES_MAX) && (

@@ -9,7 +9,7 @@ import { deliverySlots, deliverySlotZones, deliveryZones, deliveryZoneTranslatio
 import { routing } from '@/i18n/routing';
 import { type LocalDate, localDate, localEndMinute, localMinuteOfDay } from '@/lib/addis-time';
 import { PLACE_HOLDING_STATUSES } from '@/lib/order-status';
-import { availableSlots, SLOT_DAYS_AHEAD, shownDaysEnd } from '@/lib/delivery-rules';
+import { availableSlots, orderingClosesAt, SLOT_DAYS_AHEAD, shownDaysEnd } from '@/lib/delivery-rules';
 import { searchTokens } from '@/lib/search-normalize';
 import type { Tx } from './audit';
 
@@ -27,6 +27,8 @@ export type DeliveryZone = {
   neighborhoods: string;
   feeSantim: number;
   minimumOrderSantim: number;
+  /** Delivery is free from this items subtotal on; null: never free. */
+  freeDeliveryOverSantim: number | null;
 };
 
 /** A zone as the server uses it: also its English name (orders keep it for staff) and search text. */
@@ -43,6 +45,8 @@ export type DeliverySlotOption = {
   endMinute: number;
   /** Orders the slot can still take. */
   placesLeft: number;
+  /** When it stops taking orders (its cutoff), ISO 8601. */
+  closesAt: string;
 };
 
 const localeContext = z.object({ locale: z.enum(routing.locales) });
@@ -69,6 +73,7 @@ export async function loadDeliveryZones(
       neighborhoods: sql<string>`coalesce(nullif(${local.neighborhoods}, ''), ${english.neighborhoods})`,
       feeSantim: deliveryZones.feeSantim,
       minimumOrderSantim: deliveryZones.minimumOrderSantim,
+      freeDeliveryOverSantim: deliveryZones.freeDeliveryOverSantim,
       searchText: deliveryZones.searchText,
     })
     .from(deliveryZones)
@@ -80,8 +85,16 @@ export async function loadDeliveryZones(
 }
 
 /** Leaves out what shoppers don't see. */
-export function publicZone({ id, slug, name, neighborhoods, feeSantim, minimumOrderSantim }: DeliveryZoneRow): DeliveryZone {
-  return { id, slug, name, neighborhoods, feeSantim, minimumOrderSantim };
+export function publicZone({
+  id,
+  slug,
+  name,
+  neighborhoods,
+  feeSantim,
+  minimumOrderSantim,
+  freeDeliveryOverSantim,
+}: DeliveryZoneRow): DeliveryZone {
+  return { id, slug, name, neighborhoods, feeSantim, minimumOrderSantim, freeDeliveryOverSantim };
 }
 
 /** The delivery areas a shopper can choose from, in display order. */
@@ -219,8 +232,43 @@ export async function getDeliveryOptions(
       startMinute: localMinuteOfDay(slot.startsAt),
       endMinute: localEndMinute(slot.startsAt, slot.endsAt),
       placesLeft: slot.capacity - slot.placesTaken,
+      closesAt: orderingClosesAt(slot).toISOString(),
     })),
   };
+}
+
+/** `today`: the Addis Ababa date when this was worked out (for "Today" and "Tomorrow"). */
+export type NextDelivery = { zoneName: string; slot: DeliverySlotOption | null; today: LocalDate };
+
+/**
+ * The delivery promise (Milestone 8.6): the first delivery time a shopper in
+ * the area `zoneId` can still choose, or no slot when none is open in the
+ * days shown. Null when the area isn't served. Pages use the cached wrapper.
+ */
+export async function nextDelivery(
+  input: { zoneId: unknown },
+  context: { locale: Locale; now?: Date },
+): Promise<NextDelivery | null> {
+  const now = context.now ?? new Date();
+  const options = await getDeliveryOptions(input, { ...context, now });
+  return options && { zoneName: options.zone.name, slot: options.slots[0] ?? null, today: localDate(now) };
+}
+
+/**
+ * For a holiday banner's "order before … for delivery by" line: the last
+ * delivery time on or before `date` that a shopper in the area can still
+ * choose (no slot: none left in the days shown). Null when the area isn't
+ * served. Pages use the cached wrapper.
+ */
+export async function lastDeliveryBy(
+  input: { zoneId: unknown; date: LocalDate },
+  context: { locale: Locale; now?: Date },
+): Promise<NextDelivery | null> {
+  const now = context.now ?? new Date();
+  const options = await getDeliveryOptions(input, { ...context, now });
+  if (!options) return null;
+  const before = options.slots.filter((slot) => slot.date <= input.date);
+  return { zoneName: options.zone.name, slot: before.at(-1) ?? null, today: localDate(now) };
 }
 
 /**

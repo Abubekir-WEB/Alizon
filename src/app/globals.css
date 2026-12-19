@@ -2,7 +2,7 @@
 
 /*
  * The Alizon palette. This is the ONLY place colors are defined (DESIGN.md §3).
- * `@theme static` creates the Tailwind classes (bg-primary, text-text-muted, ...)
+ * `@theme static` creates the Tailwind classes (bg-primary, text-on-surface-variant, ...)
  * AND always-present CSS variables (var(--color-primary)) for plain CSS.
  * Change a value here and the whole site follows; `npm test` re-checks contrast
  * (src/design/contrast.test.ts). Tailwind's default palette is removed, so
@@ -12,28 +12,140 @@
 @theme static {
   --color-*: initial;
 
-  /* Client palette */
-  --color-primary: #1f7a4d; /* brand, main buttons (white text), links */
-  --color-primary-dark: #145a38; /* pressed/hover, header, focus ring; white text only */
-  --color-accent: #f59e0b; /* highlights and badges with dark text; never as text */
-  --color-background: #fbf8f1; /* page background */
-  --color-text: #1c1c1a; /* body text, prices */
-  --color-success: #2e9e5b; /* icons, large text, fills with dark text; NOT body text */
-  --color-error: #c73a2e; /* error text; fills with white text */
+  /* Stitch design (design-reference/stitch/, docs/stitch-design-plan.md §6). Names as in the
+     export without "light-". secondary, on-secondary, on-tertiary, surface-variant, background:
+     defined by Stitch but unused, so left out. */
+  --color-primary: #116b3e; /* brand, main buttons (on-primary text), links, prices on desktop */
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0b522f; /* hover and pressed primary; on-primary-container text */
+  --color-on-primary-container: #ffffff;
+  --color-secondary-container: #e8f5ee; /* light green fills (Add, chips, notices) */
+  --color-on-secondary-container: #0b522f;
+  --color-tertiary: #b45309;
+  --color-tertiary-container: #fef3c7;
+  --color-on-tertiary-container: #451a03;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  /* Not defined in the export; Material 3's pair for this error color (approved 18 Dec 2026). */
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+  --color-surface: #ffffff; /* page, cards, inputs, sheets; also the phone's address bar (next.config.ts) */
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f8f9fa;
+  --color-surface-container: #f3f4f6;
+  --color-surface-container-high: #e5e7eb;
+  --color-surface-container-highest: #d1d5db;
+  --color-on-surface: #111827; /* body text, prices */
+  --color-on-surface-variant: #4b5563; /* secondary text */
+  --color-outline: #6b7280; /* form-control borders (WCAG 3:1; approved 18 Dec 2026) */
+  --color-outline-variant: #e5e7eb; /* decorative lines only: cards, dividers */
+  --color-inverse-surface: #1f2937;
+  --color-inverse-on-surface: #f9fafb;
+  --color-accent: #f5c428; /* highlights with on-accent text; never as text */
+  --color-on-accent: #111827;
+  --color-white: #ffffff;
 
-  /* Neutrals for roles the client palette doesn't cover */
-  --color-surface: #ffffff; /* cards, inputs, sheets */
-  --color-white: #ffffff; /* text on primary, primary-dark and error fills */
-  --color-text-muted: #6b675e; /* secondary text, form-input borders */
-  --color-border: #e5ded0; /* decorative lines only */
+  /* Seasonal banners: a heritage palette, never the flag colors (DESIGN.md §11). Fills only.
+     Kept until the banners are rebuilt (stitch-design-plan.md Q1). */
+  --color-coffee: #4b2e20; /* roasted bunna; white text */
+  --color-indigo: #2f3b6e; /* tibeb thread; white text */
+  --color-teff: #ebdfc6; /* teff flour, basket straw; on-surface text */
+  --color-sky: #dce7ef; /* highland morning sky; on-surface text */
 
-  /* Latin in the phone's own UI font; Ethiopic falls through to an Ethiopic font. No web fonts. */
-  --font-sans: system-ui, "Noto Sans Ethiopic", "Nyala", "Ebrima", sans-serif;
+  /* Stitch's fonts (src/app/fonts.ts sets the variables). Each var() has a fallback so a page
+     without them (none today) still gets the phone's font. Ethiopic letters fall through to the
+     phone's Ethiopic font, except on Amharic pages, which put Noto Sans Ethiopic first (below). */
+  --font-sans: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-body: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-label: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-title: var(--font-instrument, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-display: var(--font-alata, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-headline: var(--font-alata, system-ui), system-ui, "Nyala", "Ebrima", sans-serif;
+  --font-mono: var(--font-spline-mono, ui-monospace), ui-monospace, monospace;
 
-  --radius-card: 0.5rem;
+  /* Type scale: size, line height, letter spacing, weight in one class (text-title-sm …). */
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.25px;
+  --text-display-lg--font-weight: 400;
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.2px;
+  --text-display-lg-mobile--font-weight: 400;
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 30px;
+  --text-headline-lg--letter-spacing: -0.1px;
+  --text-headline-lg--font-weight: 400;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--font-weight: 400;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-price: 15px;
+  --text-mono-price--line-height: 20px;
+  --text-mono-price--letter-spacing: -0.2px;
+  --text-mono-price--font-weight: 600;
 
-  /* The one subtle shadow, for raised elements only (menus, sheets). DESIGN.md §4 */
-  --shadow-raised: 0 4px 12px rgb(28 28 26 / 0.14);
+  /* Spacing: p-gutter-md, gap-section, px-page-margin … (Tailwind's numeric scale stays). */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 32px;
+  --spacing-page-margin: 16px;
+
+  /* Widths from Stitch's desktop screens: max-w-page (header, footer, page), max-w-search (header search). */
+  --container-page: 1200px;
+  --container-search: 460px;
+  --container-hero: 620px;
+
+  /* Plain `rounded` reads --radius. */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Stitch was drawn with Tailwind v3, whose shadow-sm differs from v4's (md and lg are the same). */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Stitch's motion durations (200 ms sheets approved 18 Dec 2026). Reduced motion: none (below). */
+@utility duration-state-change {
+  transition-duration: 120ms;
+}
+@utility duration-surface-enter {
+  transition-duration: 200ms;
 }
 
 /*
@@ -56,8 +168,38 @@
     scroll-padding-bottom: 7rem;
   }
 
+  /* From 1024 px the shop header (with its category row) is pinned to the top: the same for it. */
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-top: 9rem;
+    }
+  }
+
   body {
     line-height: 1.5;
+  }
+
+  /*
+   * Amharic pages: Noto Sans Ethiopic first for text, after Alata for headings (Alata has no
+   * Ethiopic letters). Keyed on the page's language, not an element's: the language menu's
+   * "አማርኛ" on English and Oromo pages must not download the 194 KB font.
+   */
+  html:lang(am) {
+    --font-sans: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-body: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-label: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-title: var(--font-ethiopic, system-ui), var(--font-instrument, system-ui), sans-serif;
+    --font-display: var(--font-alata, system-ui), var(--font-ethiopic, system-ui), sans-serif;
+    --font-headline: var(--font-alata, system-ui), var(--font-ethiopic, system-ui), sans-serif;
+    /* Stitch's sizes, with the 1.6 line height Ethiopic needs (DESIGN.md §6); headings keep theirs. */
+    --text-title-md--line-height: 1.6;
+    --text-title-sm--line-height: 1.6;
+    --text-body-lg--line-height: 1.6;
+    --text-body-md--line-height: 1.6;
+    --text-body-sm--line-height: 1.6;
+    --text-label-lg--line-height: 1.6;
+    --text-label-md--line-height: 1.6;
+    --text-label-sm--line-height: 1.6;
   }
 
   /* Ethiopic script needs a slightly larger size and more line height (DESIGN.md §6). */
@@ -67,7 +209,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary-dark);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
@@ -97,4 +239,26 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * The woven edge of a seasonal banner, like the tibeb border of a netela:
+ * small diamonds of --tibeb-a on --tibeb-b, drawn in CSS only (no picture to
+ * load). Decorative (aria-hidden); never moves.
+ */
+/* Stitch's sideways rows (category chips, Buy again on phones): no scrollbar; the cut-off item shows there is more. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility tibeb {
+  background:
+    linear-gradient(135deg, var(--tibeb-a) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(225deg, var(--tibeb-a) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(315deg, var(--tibeb-a) 25%, transparent 25%) 0 0 / 12px 12px,
+    linear-gradient(45deg, var(--tibeb-a) 25%, transparent 25%) 0 0 / 12px 12px,
+    var(--tibeb-b);
 }

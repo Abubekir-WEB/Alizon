@@ -18,15 +18,31 @@ export type ProcessedPhoto =
   | { ok: true; files: { width: ImageWidth; body: Buffer }[] }
   | { ok: false; problem: 'image_type' | 'image_too_large' };
 
-async function encode(bytes: Uint8Array, width: ImageWidth, quality: number): Promise<Buffer> {
+/** square: the whole photo inside a square (products); banner: cropped to 4:3 from the middle (seasonal banners). */
+type Shape = 'square' | 'banner';
+
+async function encode(bytes: Uint8Array, width: ImageWidth, quality: number, shape: Shape): Promise<Buffer> {
+  const box =
+    shape === 'square'
+      ? { width, height: width, fit: 'inside' as const }
+      : { width, height: (width * 3) / 4, fit: 'cover' as const };
   return sharp(bytes, { limitInputPixels: MAX_PIXELS })
     .rotate()
-    .resize({ width, height: width, fit: 'inside', withoutEnlargement: true })
+    .resize({ ...box, withoutEnlargement: true })
     .webp({ quality, effort: 4 })
     .toBuffer();
 }
 
-export async function processProductPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
+export function processProductPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
+  return processPhoto(bytes, 'square');
+}
+
+/** A seasonal banner's picture: the same checks and budget, cropped to 4:3. */
+export function processBannerPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
+  return processPhoto(bytes, 'banner');
+}
+
+async function processPhoto(bytes: Uint8Array, shape: Shape): Promise<ProcessedPhoto> {
   if (bytes.byteLength > MAX_UPLOAD_BYTES) return { ok: false, problem: 'image_too_large' };
   let format: string | undefined;
   let pixels = 0;
@@ -44,11 +60,11 @@ export async function processProductPhoto(bytes: Uint8Array): Promise<ProcessedP
   try {
     const files = [];
     for (const width of IMAGE_WIDTHS) {
-      let body = await encode(bytes, width, width === 320 ? 70 : 78);
+      let body = await encode(bytes, width, width === 320 ? 70 : 78, shape);
       // Busy pictures: lower the card picture's quality until it fits the budget.
       for (const quality of [55, 40]) {
         if (width !== 320 || body.byteLength <= CARD_MAX_BYTES) break;
-        body = await encode(bytes, width, quality);
+        body = await encode(bytes, width, quality, shape);
       }
       files.push({ width, body });
     }

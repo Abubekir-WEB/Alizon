@@ -11,6 +11,7 @@ const zone: ZoneText = {
   neighborhoodsOm: '',
   fee: '50',
   minimumOrder: '1,000.50',
+  freeDelivery: '',
   aliases: 'Markaato',
   notes: '  Gate is blue.\r\n',
 };
@@ -55,6 +56,7 @@ describe('checkZoneText', () => {
         neighborhoods: { en: 'Merkato, Hermata', am: 'መርካቶ፣ ሄርማታ', om: '' },
         feeSantim: 5000,
         minimumOrderSantim: 100050,
+        freeDeliveryOverSantim: null,
         aliases: 'Markaato',
         notes: 'Gate is blue.',
       },
@@ -65,6 +67,17 @@ describe('checkZoneText', () => {
     expect(checkZoneText({ ...zone, fee: '0', minimumOrder: '0', notes: '' })).toMatchObject({
       ok: true,
       values: { feeSantim: 0, minimumOrderSantim: 0, notes: null },
+    });
+  });
+
+  it('reads the optional free-delivery amount', () => {
+    expect(checkZoneText({ ...zone, freeDelivery: ' 1,500 ' })).toMatchObject({
+      ok: true,
+      values: { freeDeliveryOverSantim: 150000 },
+    });
+    expect(checkZoneText({ ...zone, freeDelivery: 'free' })).toMatchObject({
+      ok: false,
+      fieldErrors: { freeDelivery: 'amount_invalid' },
     });
   });
 

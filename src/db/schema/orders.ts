@@ -166,6 +166,8 @@ export const orderItems = pgTable(
      * (expired, cancelled) puts them back. False when stock was not counted.
      */
     takenFromStock: boolean('taken_from_stock').notNull().default(false),
+    /** The shopper's choice if it runs out: replace with something similar (true) or refund (false). */
+    replaceIfOut: boolean('replace_if_out').notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.orderId, t.productId] }),

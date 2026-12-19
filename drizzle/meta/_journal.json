@@ -50,6 +50,48 @@
       "when": 1797336734644,
       "tag": "0006_tracking_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797494117195,
+      "tag": "0007_search_term_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797503161061,
+      "tag": "0008_product_filters",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797506781948,
+      "tag": "0009_product_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797511337339,
+      "tag": "0010_cart_options",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797525034260,
+      "tag": "0011_saved_lists",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797536248827,
+      "tag": "0012_seasonal_banners",
+      "breakpoints": true
     }
   ]
 }

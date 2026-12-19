@@ -9,18 +9,18 @@ import './globals.css';
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <html lang="am">
-      <body className="min-h-dvh bg-background text-text antialiased">
+      <body className="min-h-dvh bg-surface text-on-surface antialiased">
         <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-12 pt-6">
           {Object.entries(GLOBAL_ERROR_TEXT).map(([locale, text]) => (
             <section key={locale} lang={locale}>
-              <h1 className="text-xl font-semibold text-primary-dark">{text.title}</h1>
+              <h1 className="text-xl font-semibold text-primary-container">{text.title}</h1>
               <p>{text.text}</p>
             </section>
           ))}
           <button
             type="button"
             onClick={() => retry()}
-            className="min-h-12 rounded-card bg-primary px-4 font-semibold text-white"
+            className="min-h-12 rounded-md bg-primary px-4 font-semibold text-white"
           >
             {Object.values(GLOBAL_ERROR_TEXT)
               .map((text) => text.retry)

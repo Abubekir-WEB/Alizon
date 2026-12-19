@@ -14,21 +14,21 @@ import { SubmitButton } from './submit-button';
 type MoveTo = 'packing' | 'out_for_delivery' | 'delivered';
 
 const BADGE: Record<OrderStatus, string> = {
-  pending_payment: 'border-accent bg-surface text-text',
-  awaiting_delivery_payment: 'border-accent bg-surface text-text',
-  paid: 'border-primary bg-surface text-primary-dark',
+  pending_payment: 'border-accent bg-surface text-on-surface',
+  awaiting_delivery_payment: 'border-accent bg-surface text-on-surface',
+  paid: 'border-primary bg-surface text-primary-container',
   packing: 'border-primary bg-primary text-white',
-  out_for_delivery: 'border-primary-dark bg-primary-dark text-white',
-  delivered: 'border-border bg-background text-text',
+  out_for_delivery: 'border-primary-container bg-primary-container text-white',
+  delivered: 'border-outline-variant bg-surface-container-low text-on-surface',
   cancelled: 'border-error bg-surface text-error',
-  expired: 'border-text-muted bg-background text-text-muted',
+  expired: 'border-outline bg-surface-container-low text-on-surface-variant',
 };
 
 /** The order's status as a word in a frame; the color only repeats the word. */
 export async function StatusBadge({ status }: { status: OrderStatus }) {
   const t = await getTranslations('Admin');
   return (
-    <span className={`inline-block rounded-card border-2 px-2 py-0.5 text-sm font-semibold ${BADGE[status]}`}>
+    <span className={`inline-block rounded-md border-2 px-2 py-0.5 text-sm font-semibold ${BADGE[status]}`}>
       {t(`status.${status}`)}
     </span>
   );

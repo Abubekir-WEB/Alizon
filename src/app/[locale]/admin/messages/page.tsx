@@ -51,15 +51,15 @@ export default async function MessageSettingsPage({ searchParams }: PageProps<'/
     <>
       <AdminHeader admin={admin} path="/admin/messages" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('messageSettings.title')}</h1>
-        <p className="text-text-muted">{t('messageSettings.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('messageSettings.title')}</h1>
+        <p className="text-on-surface-variant">{t('messageSettings.intro')}</p>
         {done && <Notice tone="done">{t(`messageSettings.done.${done}`)}</Notice>}
         {problemText && <Notice tone="problem">{problemText}</Notice>}
 
-        <form action={saveContactAction} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+        <form action={saveContactAction} className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
           <input type="hidden" name="locale" value={locale} />
           <h2 className="text-lg font-semibold">{t('messageSettings.contact')}</h2>
-          <p className="text-sm text-text-muted">{t('messageSettings.contactHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('messageSettings.contactHint')}</p>
           <Field
             id="contact-phone"
             name="phone"
@@ -92,9 +92,9 @@ export default async function MessageSettingsPage({ searchParams }: PageProps<'/
           <h2 id="templates" className="text-lg font-semibold">
             {t('messageSettings.templates')}
           </h2>
-          <p className="text-sm text-text-muted">{t('messageSettings.templatesHint', { placeholders })}</p>
+          <p className="text-sm text-on-surface-variant">{t('messageSettings.templatesHint', { placeholders })}</p>
           {CUSTOMER_EVENTS.map((event) => (
-            <details key={event} open={target.startsWith(`${event}:`) || undefined} className="rounded-card border border-border bg-surface p-4">
+            <details key={event} open={target.startsWith(`${event}:`) || undefined} className="rounded-md border border-outline-variant bg-surface p-4">
               <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-primary">
                 {t(`messages.event.${event}`)}
               </summary>
@@ -131,7 +131,7 @@ export default async function MessageSettingsPage({ searchParams }: PageProps<'/
               </div>
             </details>
           ))}
-          <p className="text-sm text-text-muted">{t('messageSettings.resetHint')}</p>
+          <p className="text-sm text-on-surface-variant">{t('messageSettings.resetHint')}</p>
         </section>
       </PageMain>
     </>

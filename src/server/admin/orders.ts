@@ -15,6 +15,7 @@ import {
   nextStatusesFor,
   type OrderPaymentMethod,
   type OrderStatus,
+  PLACE_HOLDING_STATUSES,
 } from '@/lib/order-status';
 import type { PaymentStatus, ReviewReason } from '@/lib/payments';
 import type { SizeUnit } from '@/lib/units';
@@ -229,6 +230,8 @@ export type OrderHistoryEntry = {
 
 export type AdminOrder = AdminOrderRow & {
   locale: 'am' | 'om' | 'en';
+  /** "Usually buys": the products most bought with this order's phone in the last 6 months (paid and later). */
+  usuallyBuys: { productId: number; name: string; quantity: number }[];
   deliveryAddress: string;
   deliveryLandmark: string;
   notes: string | null;
@@ -243,6 +246,8 @@ export type AdminOrder = AdminOrderRow & {
     unitPriceSantim: number;
     quantity: number;
     lineTotalSantim: number;
+    /** If it runs out: the customer wants something similar (true) or a refund (false). */
+    replaceIfOut: boolean;
   }[];
   subtotalSantim: number;
   deliveryFeeSantim: number;
@@ -381,7 +386,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
   const [order] = await db.select().from(orders).where(eq(orders.number, number)).limit(1);
   if (!order) return null;
 
-  const [items, [payment], history, attempts] = await Promise.all([
+  const [items, [payment], history, attempts, usuallyBuys] = await Promise.all([
     db
       .select({
         productId: orderItems.productId,
@@ -392,6 +397,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
         unitPriceSantim: orderItems.unitPriceSantim,
         quantity: orderItems.quantity,
         lineTotalSantim: orderItems.lineTotalSantim,
+        replaceIfOut: orderItems.replaceIfOut,
       })
       .from(orderItems)
       .where(eq(orderItems.orderId, order.id))
@@ -423,6 +429,7 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
       .where(and(eq(auditLog.entityType, 'order'), eq(auditLog.entityId, order.number)))
       .orderBy(asc(auditLog.occurredAt), asc(auditLog.id)),
     loadAdminPayments(order.id),
+    loadUsuallyBuys(order.customerPhone, context.now ?? new Date()),
   ]);
 
   return {
@@ -450,7 +457,31 @@ export async function getAdminOrder(input: { number: unknown }, context: AdminCo
       reason: reasonOf(entry.after),
     })),
     actions: allowedActions(admin, order.status, order.paymentMethod, attempts),
+    usuallyBuys,
   };
+}
+
+const USUALLY_BUYS_DAYS = 183;
+const USUALLY_BUYS_COUNT = 5;
+
+/** The products most bought (packs) with this phone in the last 6 months, in paid and later orders. */
+async function loadUsuallyBuys(phone: string, now: Date) {
+  const since = new Date(now.getTime() - USUALLY_BUYS_DAYS * 24 * 60 * 60 * 1000);
+  const packs = sql<number>`sum(${orderItems.quantity})::int`;
+  return getDb()
+    .select({ productId: orderItems.productId, name: sql<string>`max(${orderItems.productNameEn})`, quantity: packs })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(
+      and(
+        eq(orders.customerPhone, phone),
+        inArray(orders.status, [...PLACE_HOLDING_STATUSES]),
+        gte(orders.createdAt, since),
+      ),
+    )
+    .groupBy(orderItems.productId)
+    .orderBy(desc(packs), orderItems.productId)
+    .limit(USUALLY_BUYS_COUNT);
 }
 
 /** Why a change was refused; `current` is the order's status now. */

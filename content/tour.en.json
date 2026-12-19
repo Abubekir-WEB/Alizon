@@ -1,0 +1,95 @@
+{
+  "locale": "en",
+  "welcome": {
+    "caption": "Welcome to Alizon. Fresh groceries in Jimma, brought to your door.",
+    "audio": "/audio/en/welcome.mp3"
+  },
+  "steps": [
+    {
+      "id": "search",
+      "order": 1,
+      "route": "/",
+      "target": "[data-tour=\"search\"]",
+      "caption": "Search for any item here. Suggestions appear as you type. Or tap a category below.",
+      "audio": "/audio/en/search.mp3"
+    },
+    {
+      "id": "delivery-promise",
+      "order": 2,
+      "target": "[data-tour=\"delivery-promise\"]",
+      "caption": "This line shows the next delivery time for your area."
+    },
+    {
+      "id": "filters",
+      "order": 3,
+      "route": {
+        "follow": "[data-tour=\"categories\"] a"
+      },
+      "target": "[data-tour=\"filters\"]",
+      "caption": "Sort the list, or filter it: in stock, organic, local or by price."
+    },
+    {
+      "id": "add-to-cart",
+      "order": 4,
+      "target": "[data-tour=\"add-to-cart\"]",
+      "caption": "Tap Add to put an item in your cart.",
+      "audio": "/audio/en/add-to-cart.mp3",
+      "actionHint": "In the tour nothing is added. Tap Next."
+    },
+    {
+      "id": "cart",
+      "order": 5,
+      "target": "[data-tour=\"cart\"]",
+      "caption": "Your cart is here. Open it to check your items and the total.",
+      "audio": "/audio/en/cart.mp3"
+    },
+    {
+      "id": "delivery-zone",
+      "order": 6,
+      "route": "/checkout/tour",
+      "target": "[data-tour=\"delivery-zone\"]",
+      "caption": "Choose your area. It sets the delivery fee and the smallest order.",
+      "audio": "/audio/en/delivery-zone.mp3"
+    },
+    {
+      "id": "delivery-slot",
+      "order": 7,
+      "target": "[data-tour=\"delivery-slot\"]",
+      "caption": "Pick the day and time you want your delivery.",
+      "audio": "/audio/en/delivery-slot.mp3"
+    },
+    {
+      "id": "contact",
+      "order": 8,
+      "target": "[data-tour=\"contact\"]",
+      "caption": "Write your name and a phone number we can call.",
+      "audio": "/audio/en/contact.mp3"
+    },
+    {
+      "id": "address",
+      "order": 9,
+      "target": "[data-tour=\"address\"]",
+      "caption": "Then your address, with a landmark the rider can find.",
+      "audio": "/audio/en/address.mp3"
+    },
+    {
+      "id": "payment-options",
+      "order": 10,
+      "target": "[data-tour=\"payment-options\"]",
+      "caption": "Pay online with Chapa, by bank transfer, or in cash when it arrives.",
+      "audio": "/audio/en/payment-options.mp3"
+    },
+    {
+      "id": "track-order",
+      "order": 11,
+      "route": "/orders",
+      "target": "[data-tour=\"track-order\"]",
+      "caption": "After you order, you get an order number. Find your order here with that number and your phone.",
+      "audio": "/audio/en/track-order.mp3"
+    }
+  ],
+  "finish": {
+    "caption": "You're ready to order. Happy shopping!",
+    "audio": "/audio/en/finish.mp3"
+  }
+}

@@ -213,7 +213,8 @@ export type LookupField = 'number' | 'phone';
 export type LookupFieldError = 'required' | 'number_invalid' | 'phone_invalid';
 
 export type FindOrderResult =
-  | { status: 'found'; orderNumber: string }
+  /** `phone`: the order's phone, as typed and checked (for "Show my past orders"). */
+  | { status: 'found'; orderNumber: string; phone: string }
   /** Wrong number, wrong phone or both: the same answer, so nothing can be learned from it. */
   | { status: 'not_found' }
   | { status: 'invalid'; fieldErrors: Partial<Record<LookupField, LookupFieldError>> }
@@ -251,5 +252,5 @@ export async function findOrder(
     .from(orders)
     .where(and(eq(orders.number, number), eq(orders.customerPhone, phone)))
     .limit(1);
-  return order ? { status: 'found', orderNumber: order.number } : { status: 'not_found' };
+  return order ? { status: 'found', orderNumber: order.number, phone } : { status: 'not_found' };
 }

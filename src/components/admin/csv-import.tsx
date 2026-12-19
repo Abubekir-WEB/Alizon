@@ -45,14 +45,14 @@ export function CsvImport({ locale, labels }: { locale: string; labels: CsvImpor
 
   return (
     <div className="flex flex-col gap-4">
-      <form action={send} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+      <form action={send} className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="intent" value="preview" />
         <div className="flex flex-col gap-1">
           <label htmlFor="csv-file" className="font-semibold">
             {labels.file}
           </label>
-          <p id="csv-file-hint" className="text-sm text-text-muted">
+          <p id="csv-file-hint" className="text-sm text-on-surface-variant">
             {labels.fileHint}
           </p>
           <input
@@ -62,14 +62,14 @@ export function CsvImport({ locale, labels }: { locale: string; labels: CsvImpor
             accept=".csv,text/csv"
             required
             aria-describedby="csv-file-hint"
-            className="min-h-12 w-full rounded-card border border-text-muted bg-surface px-3 py-2 file:me-3 file:min-h-10 file:rounded-card file:border-0 file:bg-background file:px-3 file:font-semibold file:text-primary"
+            className="min-h-12 w-full rounded-md border border-outline bg-surface px-3 py-2 file:me-3 file:min-h-10 file:rounded-md file:border-0 file:bg-surface-container-low file:px-3 file:font-semibold file:text-primary"
           />
         </div>
         <button
           type="submit"
           disabled={!running}
           aria-disabled={pending || undefined}
-          className="inline-flex min-h-12 items-center justify-center rounded-card border-2 border-primary bg-surface px-3 font-semibold text-primary hover:bg-background disabled:cursor-wait disabled:opacity-60 aria-disabled:cursor-wait"
+          className="inline-flex min-h-12 items-center justify-center rounded-md border-2 border-primary bg-surface px-3 font-semibold text-primary hover:bg-surface-container-low disabled:cursor-wait disabled:opacity-60 aria-disabled:cursor-wait"
         >
           {pending ? labels.checking : labels.check}
         </button>
@@ -105,20 +105,20 @@ export function CsvImport({ locale, labels }: { locale: string; labels: CsvImpor
                 <button
                   type="submit"
                   aria-disabled={pending || undefined}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-card bg-primary px-4 font-semibold text-white hover:bg-primary-dark aria-disabled:cursor-wait"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-4 font-semibold text-white hover:bg-primary-container aria-disabled:cursor-wait"
                 >
                   {pending ? labels.saving : labels.save}
                 </button>
               </form>
             )}
-            <ol className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface">
+            <ol className="flex flex-col divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface">
               {state.preview.rows.map((row) => (
                 <li key={row.line} className="flex flex-col gap-1 p-3">
                   <p className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-sm text-text-muted">{labels.line.replace('{line}', String(row.line))}</span>
+                    <span className="text-sm text-on-surface-variant">{labels.line.replace('{line}', String(row.line))}</span>
                     <span className="font-semibold wrap-anywhere">{row.name || row.slug}</span>
                     <span
-                      className={`rounded-card border-2 px-2 text-sm font-semibold ${row.kind === 'error' ? 'border-error text-error' : 'border-primary text-primary'}`}
+                      className={`rounded-md border-2 px-2 text-sm font-semibold ${row.kind === 'error' ? 'border-error text-error' : 'border-primary text-primary'}`}
                     >
                       {labels.kinds[row.kind]}
                     </span>
@@ -147,7 +147,7 @@ function Message({ tone, children }: { tone: 'done' | 'problem'; children: React
   return (
     <p
       role={tone === 'problem' ? 'alert' : 'status'}
-      className={`rounded-card border-2 bg-surface p-3 font-semibold ${tone === 'problem' ? 'border-error' : 'border-primary'}`}
+      className={`rounded-md border-2 bg-surface p-3 font-semibold ${tone === 'problem' ? 'border-error' : 'border-primary'}`}
     >
       {children}
     </p>

@@ -106,6 +106,7 @@ const zoneInput = (overrides: Partial<ZoneInput> = {}): ZoneInput => ({
   neighborhoodsOm: '',
   fee: '45.50',
   minimumOrder: '300',
+  freeDelivery: '',
   aliases: 'Testaria',
   notes: 'Blue gate.',
   sortOrder: '9100',
@@ -198,13 +199,20 @@ describe.skipIf(!testDatabaseUrl)('delivery, audit log and dashboard in the admi
 
       const id = zones.b;
       const changed = await saveZone(
-        zoneInput({ id: String(id), slug: `${FIXTURE_PREFIX}zone-b`, nameEn: 'Test area B', fee: '90', isActive: false }),
+        zoneInput({
+          id: String(id),
+          slug: `${FIXTURE_PREFIX}zone-b`,
+          nameEn: 'Test area B',
+          fee: '90',
+          freeDelivery: '1000',
+          isActive: false,
+        }),
         { session: owner.session },
       );
       expect(changed).toEqual({ status: 'saved', id });
       const [entry] = (await auditFor('delivery_zone', id)).slice(-1);
-      expect(entry.before).toMatchObject({ feeSantim: 8000, isActive: true });
-      expect(entry.after).toMatchObject({ feeSantim: 9000, isActive: false });
+      expect(entry.before).toMatchObject({ feeSantim: 8000, freeDeliveryOverSantim: null, isActive: true });
+      expect(entry.after).toMatchObject({ feeSantim: 9000, freeDeliveryOverSantim: 100000, isActive: false });
       expect((await listDeliveryZones({}, { locale: 'en' })).some((zone) => zone.id === id)).toBe(false);
       expect((await listAdminZones({}, { session: owner.session })).find((zone) => zone.id === id)).toMatchObject({
         isActive: false,

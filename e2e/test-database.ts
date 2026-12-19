@@ -123,6 +123,11 @@ export async function addDeliveryZoneWithoutTimes(name: string): Promise<string>
   return slug;
 }
 
+/** Sets an area's free-delivery amount (null: none), as an admin would. */
+export async function setFreeDelivery(slug: string, santim: number | null): Promise<void> {
+  await testPool().query('UPDATE delivery_zones SET free_delivery_over_santim = $1 WHERE slug = $2', [santim, slug]);
+}
+
 /** Deletes an area made by addDeliveryZoneWithoutTimes() (it has no orders). */
 export async function removeDeliveryZone(slug: string): Promise<void> {
   await testPool().query('DELETE FROM delivery_zones WHERE slug = $1', [slug]);
@@ -177,4 +182,9 @@ export async function setCashOnDelivery(enabled: boolean, maxSantim = 5_000_000)
 export async function closeTestDatabase(): Promise<void> {
   await pool?.end();
   pool = undefined;
+}
+
+/** Sets an order's status straight in the database (a test's shortcut past payment and packing). */
+export async function setOrderStatus(number: string, status: 'paid' | 'delivered'): Promise<void> {
+  await testPool().query('UPDATE orders SET status = $1 WHERE number = $2', [status, number]);
 }

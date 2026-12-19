@@ -2,7 +2,7 @@
 
 import type { MouseEvent, ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
-import { SearchIcon } from '@/components/ui/icons';
+import { SearchIcon } from '@/components/ui/control-icons/search';
 import { outlineButton } from '@/components/ui/styles';
 
 // The submit buttons of the delivery-area forms (src/components/checkout/delivery-area.tsx).
@@ -39,7 +39,7 @@ export function AreaOption({
       onClick={ignoreWhilePending(pending)}
       aria-disabled={pending || undefined}
       aria-current={current || undefined}
-      className="flex min-h-12 w-full flex-col items-start gap-0.5 rounded-card border-2 border-border bg-surface p-3 text-left hover:border-primary active:border-primary-dark aria-disabled:cursor-wait aria-[current=true]:border-primary"
+      className="flex min-h-12 w-full flex-col items-start gap-0.5 rounded-md border-2 border-outline-variant bg-surface p-3 text-left hover:border-primary active:border-primary-container aria-disabled:cursor-wait aria-[current=true]:border-primary"
     >
       {children}
       {tapped && (

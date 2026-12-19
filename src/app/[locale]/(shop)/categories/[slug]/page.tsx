@@ -4,11 +4,13 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/shop/breadcrumbs';
 import { PageMain } from '@/components/shop/page-main';
-import { ProductGrid } from '@/components/shop/product-card';
+import { ProductBrowser } from '@/components/shop/product-browser';
+import { ShopBanner } from '@/components/shop/shop-banner';
 import { ShopHeader } from '@/components/shop/shop-header';
 import { ProductGridSkeleton } from '@/components/shop/skeletons';
 import { notFoundMetadata } from '@/lib/not-found-metadata';
-import { getCachedCategory, getCachedCategorySlugs } from '@/server/catalog-cache';
+import { NO_FILTERS } from '@/lib/product-filters';
+import { getCachedCategory, getCachedCategorySlugs, getCachedShopProducts } from '@/server/catalog-cache';
 
 type Props = PageProps<'/[locale]/categories/[slug]'>;
 
@@ -34,7 +36,7 @@ export default function CategoryPage({ params }: Props) {
   const path = params.then(({ slug }) => `/categories/${slug}`);
   return (
     <>
-      <ShopHeader path={path} />
+      <ShopHeader path={path} deliveryLine={false} />
       <PageMain className="mx-auto max-w-5xl px-4 pb-12">
         <Suspense fallback={<ProductGridSkeleton />}>
           <CategoryContent params={params} />
@@ -46,17 +48,21 @@ export default function CategoryPage({ params }: Props) {
 
 async function CategoryContent({ params }: Pick<Props, 'params'>) {
   const { slug } = await params;
-  const category = await getCachedCategory(slug, await getLocale());
+  const locale = await getLocale();
+  const category = await getCachedCategory(slug, locale);
   if (!category) notFound();
   const t = await getTranslations('Catalog');
 
+  // Static: the first products in the shop's order. Sort, filters and "Show more"
+  // lead to /products?cat=<slug>, which shows the same list with them applied.
   return (
     <>
       <Breadcrumbs items={[]} />
-      <h1 className="text-2xl font-semibold text-primary-dark wrap-anywhere">{category.name}</h1>
-      <p className="mb-4 text-text-muted">{t('productCount', { count: category.products.length })}</p>
+      <h1 className="mb-2 text-2xl font-semibold text-primary-container wrap-anywhere">{category.name}</h1>
+      {/* No delivery line: this page is fully static (it would read the area cookie). */}
+      <ShopBanner placement="category_top" deliveryLine={false} className="mb-4" />
       {category.products.length > 0 ? (
-        <ProductGrid products={category.products} />
+        <ProductBrowser items={await getCachedShopProducts(locale)} filters={{ ...NO_FILTERS, cat: [category.slug] }} path="/products" />
       ) : (
         <p>{t('emptyCategory')}</p>
       )}

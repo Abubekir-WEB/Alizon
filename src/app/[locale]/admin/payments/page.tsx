@@ -51,8 +51,8 @@ export default async function PaymentsReviewPage({ searchParams }: PageProps<'/[
     <>
       <AdminHeader admin={admin} path="/admin/payments" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('review.title')}</h1>
-        <p className="text-text-muted">{t('review.intro')}</p>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('review.title')}</h1>
+        <p className="text-on-surface-variant">{t('review.intro')}</p>
         {done && <Notice tone="done">{t('review.done')}</Notice>}
         {problem && <Notice tone="problem">{problem === 'failed' ? t('problems.failed') : t('review.notFound')}</Notice>}
         {items.length === 0 ? (
@@ -60,7 +60,7 @@ export default async function PaymentsReviewPage({ searchParams }: PageProps<'/[
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((item) => (
-              <li key={item.paymentId} className="flex flex-col gap-1 rounded-card border-2 border-error bg-surface p-4">
+              <li key={item.paymentId} className="flex flex-col gap-1 rounded-md border-2 border-error bg-surface p-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href={`/admin/orders/${item.orderNumber}`}
@@ -87,11 +87,11 @@ export default async function PaymentsReviewPage({ searchParams }: PageProps<'/[
                 <a href={`tel:${item.customerPhone}`} className={`${textLink} justify-start tabular-nums`}>
                   {t('order.call', { phone: formatEthiopianMobile(item.customerPhone) })}
                 </a>
-                <p className="text-sm text-text-muted">
+                <p className="text-sm text-on-surface-variant">
                   {t('review.flagged', { time: momentText(delivery, locale, new Date(item.flaggedAt), today) })}
                 </p>
                 {mayResolve ? (
-                  <details open={openForm === String(item.paymentId)} className="group mt-1 border-t border-border">
+                  <details open={openForm === String(item.paymentId)} className="group mt-1 border-t border-outline-variant">
                     <summary className={disclosure}>
                       {t('review.resolve')}
                       <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -102,7 +102,7 @@ export default async function PaymentsReviewPage({ searchParams }: PageProps<'/[
                       <label htmlFor={`note-${item.paymentId}`} className="font-semibold">
                         {t('review.note')}
                       </label>
-                      <p className="text-sm text-text-muted">{t('review.noteHint')}</p>
+                      <p className="text-sm text-on-surface-variant">{t('review.noteHint')}</p>
                       {openForm === String(item.paymentId) && noteProblem && (
                         <p className="font-semibold text-error">{t(`problems.${noteProblem}`, { min: 3, max: 500 })}</p>
                       )}
@@ -121,7 +121,7 @@ export default async function PaymentsReviewPage({ searchParams }: PageProps<'/[
                     </form>
                   </details>
                 ) : (
-                  <p className="text-sm text-text-muted">{t('review.ownerOnly')}</p>
+                  <p className="text-sm text-on-surface-variant">{t('review.ownerOnly')}</p>
                 )}
               </li>
             ))}

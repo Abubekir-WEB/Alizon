@@ -48,14 +48,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/[loc
     <>
       <AdminHeader admin={admin} path="/admin/orders" />
       <PageMain className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-12 pt-4">
-        <h1 className="text-2xl font-semibold text-primary-dark">{t('orders.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-container">{t('orders.title')}</h1>
 
-        <form method="get" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+        <form method="get" className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4">
           <div className="flex flex-col gap-1">
             <label htmlFor="orders-q" className="font-semibold">
               {t('orders.search')}
             </label>
-            <p id="orders-q-hint" className="text-sm text-text-muted">
+            <p id="orders-q-hint" className="text-sm text-on-surface-variant">
               {t('orders.searchHint')}
             </p>
             <input
@@ -99,7 +99,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/[loc
           {t('orders.count', { count: list.total })}
         </p>
         {list.orders.length === 0 ? (
-          <p className="text-text-muted">{t('orders.none')}</p>
+          <p className="text-on-surface-variant">{t('orders.none')}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {await Promise.all(
@@ -107,7 +107,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/[loc
                 <li key={order.number}>
                   <Link
                     href={`/admin/orders/${order.number}`}
-                    className="flex items-center gap-3 rounded-card border border-border bg-surface p-4 hover:bg-background active:bg-background"
+                    className="flex items-center gap-3 rounded-md border border-outline-variant bg-surface p-4 hover:bg-surface-container-low active:bg-surface-container-low"
                   >
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +125,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/[loc
                           ? t('orders.deliveryAt', { time: await deliveryText(order.delivery), zone: order.delivery.zoneName })
                           : t('orders.noDelivery')}
                       </p>
-                      <p className="text-sm text-text-muted">
+                      <p className="text-sm text-on-surface-variant">
                         {t('orders.placed', { time: momentText(delivery, locale, new Date(order.placedAt), today) })}
                       </p>
                     </div>

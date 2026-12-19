@@ -1,6 +1,5 @@
 'use server';
 
-import { updateTag } from 'next/cache';
 import type { Locale } from 'next-intl';
 import {
   type SaveResult,
@@ -17,16 +16,16 @@ import {
   MAX_CSV_LENGTH,
   previewProductImport,
 } from '@/server/admin/product-import';
-import { removeProductPhoto } from '@/server/admin/product-photos';
+import { removeExtraPhoto, removeProductPhoto } from '@/server/admin/product-photos';
 import { adjustStock, type BulkRowInput, bulkUpdateProducts } from '@/server/admin/stock';
-import { CATALOG_TAG } from '@/server/catalog-cache';
+import { refreshCatalog } from '@/server/catalog-cache';
 import { formLocale, formText } from '../request';
 import { adminRedirect, attemptAdminWork, fieldErrorQuery } from './session';
 
 // The product, category, stock, price table and CSV forms: thin wrappers
 // around src/server/admin/{catalog,stock,product-import,product-photos}.ts,
 // which check the role, lock rows and audit each change. After a change the
-// shop's cached catalog is refreshed at once (updateTag). Answers are the page
+// shop's cached catalog is refreshed at once (refreshCatalog). Answers are the page
 // again with codes in its address (post/redirect/get); the CSV import, which
 // needs JavaScript, returns its preview instead.
 
@@ -44,9 +43,10 @@ const PRODUCT_TEXT_FIELDS = [
   'aliases',
   'sortOrder',
   'stock',
+  'brand',
 ] as const;
 const PRODUCT_LONG_FIELDS = ['descriptionEn', 'descriptionAm', 'descriptionOm'] as const;
-const PRODUCT_CHECKBOXES = ['active', 'stockCounted', 'reviewedAm', 'reviewedOm'] as const;
+const PRODUCT_CHECKBOXES = ['active', 'stockCounted', 'reviewedAm', 'reviewedOm', 'organic', 'local'] as const;
 /** Longer addresses are refused by some proxies; descriptions are dropped first. */
 const MAX_QUERY_LENGTH = 6000;
 
@@ -76,6 +76,9 @@ function productInput(formData: FormData) {
     oldPrice: formText(formData, 'oldPrice'),
     aliases: formText(formData, 'aliases'),
     sortOrder: formText(formData, 'sortOrder'),
+    brand: formText(formData, 'brand'),
+    isOrganic: formText(formData, 'organic') === 'on',
+    isLocal: formText(formData, 'local') === 'on',
     isActive: formText(formData, 'active') === 'on',
     stockCounted: formText(formData, 'stockCounted') === 'on',
     stock: formText(formData, 'stock'),
@@ -91,7 +94,7 @@ export async function saveProductAction(formData: FormData): Promise<void> {
     saveProduct(productInput(formData), context),
   );
   if (result.status === 'saved') {
-    updateTag(CATALOG_TAG);
+    refreshCatalog('action');
     adminRedirect(locale, `/admin/products/${result.id}`, { done: id ? 'saved' : 'created' });
   }
   const page = /^\d{1,10}$/.test(id) ? `/admin/products/${id}` : '/admin/products/new';
@@ -105,7 +108,7 @@ export async function saveProductAction(formData: FormData): Promise<void> {
 
 function stateAnswer(locale: Locale, pathname: string, result: StateResult | { status: 'failed' }): never {
   if (result.status === 'done') {
-    updateTag(CATALOG_TAG);
+    refreshCatalog('action');
     return adminRedirect(locale, pathname, { done: result.action });
   }
   return adminRedirect(locale, pathname, { form: 'state', problem: result.status });
@@ -138,7 +141,7 @@ export async function adjustStockAction(formData: FormData): Promise<void> {
   );
   if (result.status === 'not_found') adminRedirect(locale, '/admin/products', { problem: 'not_found' });
   if (result.status === 'done') {
-    updateTag(CATALOG_TAG);
+    refreshCatalog('action');
     adminRedirect(locale, `/admin/products/${id}`, { done: 'stock' });
   }
   adminRedirect(locale, `/admin/products/${id}`, {
@@ -155,7 +158,20 @@ export async function removePhotoAction(formData: FormData): Promise<void> {
     removeProductPhoto({ productId: id }, context),
   );
   if (result.status === 'done') {
-    updateTag(CATALOG_TAG);
+    refreshCatalog('action');
+    adminRedirect(locale, `/admin/products/${id}`, { done: 'photo_removed' });
+  }
+  adminRedirect(locale, `/admin/products/${id}`, { form: 'photo', problem: result.status === 'failed' ? 'failed' : 'not_found' });
+}
+
+export async function removeExtraPhotoAction(formData: FormData): Promise<void> {
+  const locale = formLocale(formData);
+  const id = formText(formData, 'productId');
+  const result = await attemptAdminWork(locale, 'removeExtraPhotoAction', (context) =>
+    removeExtraPhoto({ productId: id, photoId: formText(formData, 'photoId') }, context),
+  );
+  if (result.status === 'done') {
+    refreshCatalog('action');
     adminRedirect(locale, `/admin/products/${id}`, { done: 'photo_removed' });
   }
   adminRedirect(locale, `/admin/products/${id}`, { form: 'photo', problem: result.status === 'failed' ? 'failed' : 'not_found' });
@@ -184,7 +200,7 @@ export async function saveCategoryAction(formData: FormData): Promise<void> {
     ),
   );
   if (result.status === 'saved') {
-    updateTag(CATALOG_TAG);
+    refreshCatalog('action');
     adminRedirect(locale, '/admin/categories', { done: id ? 'saved' : 'created' });
   }
   adminRedirect(locale, '/admin/categories', {
@@ -201,7 +217,7 @@ export async function categoryStateAction(formData: FormData): Promise<void> {
     setCategoryState({ id, action: formText(formData, 'action') }, context),
   );
   if (result.status === 'done') {
-    updateTag(CATALOG_TAG);
+    refreshCatalog('action');
     adminRedirect(locale, '/admin/categories', { done: result.action });
   }
   adminRedirect(locale, '/admin/categories', { form: `edit-${id}`, problem: result.status });
@@ -229,7 +245,7 @@ export async function bulkSaveAction(formData: FormData): Promise<void> {
     bulkUpdateProducts({ rows: [...rows.values()] }, context),
   );
   if (result.status === 'saved') {
-    if (result.changed > 0) updateTag(CATALOG_TAG);
+    if (result.changed > 0) refreshCatalog('action');
     adminRedirect(locale, '/admin/products/bulk', { ...back, done: 'saved', changed: String(result.changed) });
   }
   if (result.status === 'failed') adminRedirect(locale, '/admin/products/bulk', { ...back, problem: 'failed' });
@@ -263,7 +279,7 @@ export async function csvImportAction(_state: ImportState, formData: FormData): 
     );
     if (result.status === 'failed') return { step: 'failed' };
     if (result.status === 'saved') {
-      updateTag(CATALOG_TAG);
+      refreshCatalog('action');
       return { step: 'saved', created: result.created, updated: result.updated };
     }
     return { step: 'preview', csv: result.status === 'ok' ? csv : '', preview: result };

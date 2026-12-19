@@ -11,6 +11,7 @@ import {
   cartItemCount,
   MAX_CART_LINES,
   MAX_LINE_QUANTITY,
+  MAX_SAVED_LINES,
   quantityInCart,
   withLineAt,
   withQuantity,
@@ -29,6 +30,8 @@ import { type DeliveryZone, loadDeliveryZones, publicZone } from './delivery';
 // write the cookie around them, and the voice assistant can call them later.
 
 export type CartContext = { cart: CartLine[]; locale: Locale };
+/** The cart and the lines saved for later (each from its own cookie). */
+export type SavedContext = CartContext & { saved: CartLine[] };
 
 /**
  * Why a line can't be bought as asked: the product is no longer sold, is out
@@ -55,6 +58,8 @@ export type PricedLine = {
   stockQuantity: number | null;
   lineTotalSantim: number;
   issue: CartIssue | null;
+  /** If it runs out: replace with something similar (true) or refund (false, the default). */
+  replace: boolean;
 };
 
 export type PricedCart = {
@@ -71,19 +76,20 @@ export type PricedCart = {
   zone: DeliveryZone | null;
   /** How much more the items must cost for the area's minimum order (0: reached, or no area yet). */
   shortfallSantim: number;
+  /** How much more for free delivery (0: free now); null without an area, or when it has no free delivery. */
+  freeDeliveryShortfallSantim: number | null;
 };
 
+const lineSchema = z.object({
+  productId: z.number().int().positive(),
+  quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
+  replace: z.boolean().optional(),
+});
 const contextSchema = z.object({
-  cart: z
-    .array(
-      z.object({
-        productId: z.number().int().positive(),
-        quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
-      }),
-    )
-    .max(MAX_CART_LINES),
+  cart: z.array(lineSchema).max(MAX_CART_LINES),
   locale: z.enum(routing.locales),
 });
+const savedContextSchema = contextSchema.extend({ saved: z.array(lineSchema).max(MAX_SAVED_LINES) });
 
 const productIdSchema = z.coerce.number().int().positive().max(2_147_483_647);
 const addInputSchema = z.object({
@@ -157,7 +163,7 @@ export async function loadCartProducts(
 export function priceLines(cart: CartLine[], rows: CartProductRow[], zone: DeliveryZone | null): PricedCart {
   const byId = new Map(rows.map((row) => [row.id, row]));
   const lines: PricedLine[] = [];
-  for (const { productId, quantity: requested } of cart) {
+  for (const { productId, quantity: requested, replace } of cart) {
     const row = byId.get(productId);
     if (!row) continue;
     let quantity = requested;
@@ -186,6 +192,7 @@ export function priceLines(cart: CartLine[], rows: CartProductRow[], zone: Deliv
       stockQuantity: row.stockQuantity,
       lineTotalSantim: lineTotalSantim(row.priceSantim, quantity),
       issue,
+      replace: replace === true,
     });
   }
   const subtotalSantim = sumSantim(lines.map((line) => line.lineTotalSantim));
@@ -193,7 +200,7 @@ export function priceLines(cart: CartLine[], rows: CartProductRow[], zone: Deliv
   const delivery =
     canCheckout && zone
       ? deliveryTotals(subtotalSantim, zone)
-      : { feeSantim: 0, totalSantim: subtotalSantim, shortfallSantim: 0 };
+      : { feeSantim: 0, totalSantim: subtotalSantim, shortfallSantim: 0, freeDeliveryShortfallSantim: null };
   return {
     lines,
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
@@ -203,6 +210,7 @@ export function priceLines(cart: CartLine[], rows: CartProductRow[], zone: Deliv
     canCheckout,
     zone,
     shortfallSantim: delivery.shortfallSantim,
+    freeDeliveryShortfallSantim: delivery.freeDeliveryShortfallSantim,
   };
 }
 
@@ -211,8 +219,22 @@ export type RemovedProduct = { productId: number; name: string };
 
 const getCartInputSchema = z.object({ removedProductId: productIdSchema.optional() });
 
+/** A line saved for later, with today's price; `issue` when it can't go back to the cart now. */
+export type SavedLine = {
+  productId: number;
+  slug: string;
+  name: string;
+  sizeValue: number;
+  sizeUnit: SizeUnit;
+  unitPriceSantim: number;
+  imageKey: string | null;
+  quantity: number;
+  issue: 'unavailable' | 'out_of_stock' | null;
+};
+
 export type CartView = PricedCart & {
   removed: RemovedProduct | null;
+  saved: SavedLine[];
   /** The areas served, in display order, for the shopper to choose from. */
   zones: DeliveryZone[];
   /** The lowest fee of any area, for "from ETB …" before an area is chosen; null: no areas. */
@@ -228,16 +250,17 @@ export type CartView = PricedCart & {
  */
 export async function getCart(
   input: { removedProductId?: unknown },
-  context: CartContext & { zoneId?: unknown },
+  context: CartContext & { zoneId?: unknown; saved?: CartLine[] },
 ): Promise<CartView> {
   // A broken removed-line cookie only means no "Undo"; a broken area cookie, no area.
   const removedId = getCartInputSchema.safeParse(input).data?.removedProductId;
   const zoneId = productIdSchema.safeParse(context.zoneId).data;
-  const { cart, locale } = contextSchema.parse(context);
+  const { cart, locale, saved } = savedContextSchema.parse({ saved: [], ...context });
   const ids = cart.map((line) => line.productId);
   const askRemoved = removedId !== undefined && !ids.includes(removedId);
+  const savedIds = saved.map((line) => line.productId);
   const db = getDb();
-  const rows = await loadCartProducts(db, askRemoved ? [...ids, removedId] : ids, locale);
+  const rows = await loadCartProducts(db, [...ids, ...savedIds, ...(askRemoved ? [removedId] : [])], locale);
   const zones = await loadDeliveryZones(db, locale);
   const zone = zones.find((candidate) => candidate.id === zoneId);
   const row = askRemoved ? rows.find((candidate) => candidate.id === removedId) : undefined;
@@ -245,6 +268,28 @@ export async function getCart(
   return {
     ...priceLines(cart, rows, zone ? publicZone(zone) : null),
     removed: canPutBack ? { productId: row.id, name: row.name } : null,
+    saved: saved.flatMap((line) => {
+      const product = rows.find((candidate) => candidate.id === line.productId);
+      if (!product) return [];
+      const issue = !product.sellable
+        ? 'unavailable'
+        : product.stockQuantity !== null && product.stockQuantity <= 0
+          ? 'out_of_stock'
+          : null;
+      return [
+        {
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          sizeValue: product.sizeValue,
+          sizeUnit: product.sizeUnit,
+          unitPriceSantim: product.priceSantim,
+          imageKey: product.imageKey,
+          quantity: line.quantity,
+          issue,
+        } satisfies SavedLine,
+      ];
+    }),
     zones: zones.map(publicZone),
     lowestFeeSantim: zones.length > 0 ? Math.min(...zones.map((candidate) => candidate.feeSantim)) : null,
   };
@@ -347,4 +392,75 @@ export async function restoreCartLine(
   const result = await setQuantity(cart, locale, productId, quantity, 'added');
   if (result.status !== 'added' && result.status !== 'limited') return result;
   return { ...result, cart: withLineAt(cart, productId, result.quantity, index) };
+}
+
+// --- Replace if it runs out, and "Save for later" --------------------------------
+
+const substitutionInputSchema = z.object({ productId: productIdSchema, replace: z.enum(['0', '1']) });
+
+/** "If it runs out": replace with something similar ('1') or refund ('0') for one cart line. */
+export async function setSubstitution(
+  input: { productId: unknown; replace: unknown },
+  context: CartContext,
+): Promise<{ status: 'updated' | 'invalid'; cart: CartLine[] }> {
+  const { cart } = contextSchema.parse(context);
+  const parsed = substitutionInputSchema.safeParse(input);
+  if (!parsed.success || quantityInCart(cart, parsed.data.productId) === 0) return { status: 'invalid', cart };
+  const { productId, replace } = parsed.data;
+  return {
+    status: 'updated',
+    cart: cart.map((line) =>
+      line.productId !== productId ? line : replace === '1' ? { ...line, replace: true } : { productId, quantity: line.quantity },
+    ),
+  };
+}
+
+export type SavedChangeResult = {
+  /** saved_full: 20 lines are saved already. */
+  status: 'saved' | 'moved' | 'removed' | 'saved_full' | 'invalid' | 'unavailable' | 'out_of_stock' | 'cart_full';
+  cart: CartLine[];
+  saved: CartLine[];
+};
+
+/**
+ * Moves a line out of the cart into "Saved for later" (first in that list).
+ * Nothing is reserved for it; it is priced again when it comes back.
+ */
+export async function saveForLater(input: { productId: unknown }, context: SavedContext): Promise<SavedChangeResult> {
+  const { cart, saved } = savedContextSchema.parse(context);
+  const parsed = removeInputSchema.safeParse(input);
+  const line = parsed.success ? cart.find((candidate) => candidate.productId === parsed.data.productId) : undefined;
+  if (!line) return { status: 'invalid', cart, saved };
+  const others = saved.filter((candidate) => candidate.productId !== line.productId);
+  if (others.length >= MAX_SAVED_LINES) return { status: 'saved_full', cart, saved };
+  return {
+    status: 'saved',
+    cart: withQuantity(cart, line.productId, 0),
+    saved: [{ productId: line.productId, quantity: line.quantity }, ...others],
+  };
+}
+
+/**
+ * Puts a saved line back in the cart, checked like any other add (still sold,
+ * in stock, at most what is left). Added to any packs already in the cart.
+ */
+export async function moveToCart(input: { productId: unknown }, context: SavedContext): Promise<SavedChangeResult> {
+  const { cart, saved, locale } = savedContextSchema.parse(context);
+  const parsed = removeInputSchema.safeParse(input);
+  const line = parsed.success ? saved.find((candidate) => candidate.productId === parsed.data.productId) : undefined;
+  if (!line) return { status: 'invalid', cart, saved };
+  const wanted = Math.min(quantityInCart(cart, line.productId) + line.quantity, MAX_LINE_QUANTITY);
+  const result = await setQuantity(cart, locale, line.productId, wanted, 'added');
+  if (result.status === 'unavailable' || result.status === 'out_of_stock' || result.status === 'cart_full') {
+    return { status: result.status, cart, saved };
+  }
+  return { status: 'moved', cart: result.cart, saved: withQuantity(saved, line.productId, 0) };
+}
+
+/** Removes a line from "Saved for later". */
+export async function removeSaved(input: { productId: unknown }, context: SavedContext): Promise<SavedChangeResult> {
+  const { cart, saved } = savedContextSchema.parse(context);
+  const parsed = removeInputSchema.safeParse(input);
+  if (!parsed.success) return { status: 'invalid', cart, saved };
+  return { status: 'removed', cart, saved: withQuantity(saved, parsed.data.productId, 0) };
 }

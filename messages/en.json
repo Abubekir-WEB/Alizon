@@ -12,9 +12,9 @@
     "languageMenu": "Language: {language}",
     "searchLabel": "Search products",
     "searchPlaceholder": "Teff, onions, coffee…",
-    "searchButton": "Search",
     "cart": "Cart",
-    "cartCount": "Items in cart: {count}"
+    "cartCount": "Items in cart: {count}",
+    "allCategories": "All categories"
   },
   "LanguageNames": {
     "am": "አማርኛ",
@@ -23,8 +23,16 @@
   },
   "HomePage": {
     "title": "Shop by category",
-    "intro": "Groceries delivered in Jimma.",
-    "empty": "Our shop is getting ready. Please check back soon."
+    "empty": "Our shop is getting ready. Please check back soon.",
+    "seeAllBestSellers": "See all best sellers",
+    "heroTitle": "Fresh groceries, delivered in Jimma.",
+    "heroText": "Simple local shopping for produce, grains, spices and daily home staples.",
+    "startShopping": "Start shopping",
+    "factsTitle": "Delivery, payment and contact",
+    "areasText": "We deliver to {areas}.",
+    "paymentTitle": "Payment options",
+    "contactTitle": "Contact",
+    "listSeparator": ", "
   },
   "Catalog": {
     "productCount": "{count, plural, one {# product} other {# products}}",
@@ -33,7 +41,12 @@
     "emptyCategory": "No products in this category yet.",
     "oldPrice": "Was {price}",
     "save": "Save {amount}",
-    "outOfStock": "Out of stock"
+    "outOfStock": "Out of stock",
+    "photos": "Photos",
+    "photoNumber": "{name}, photo {number} of {total}",
+    "showPhoto": "Show photo {number}",
+    "moreFrom": "More from {category}",
+    "addToList": "Add to a list"
   },
   "Size": {
     "g": "{amount} g",
@@ -50,7 +63,10 @@
     "noResults": "No products found for “{query}”.",
     "noResultsHint": "Check the spelling, try another word, or browse the categories.",
     "browseCategories": "Browse categories",
-    "emptyQuery": "Type a product name to search, for example teff or onions."
+    "emptyQuery": "Type a product name to search, for example teff or onions.",
+    "closeMatches": "No product has exactly “{query}”. Showing similar names.",
+    "askTitle": "Can’t find it?",
+    "askText": "Ask the store. We may be able to get it for you."
   },
   "NotFound": {
     "title": "Page not found",
@@ -110,7 +126,28 @@
     "deliveryFrom": "from {fee}",
     "deliveryNote": "Depends on your area. You choose it at checkout.",
     "totalBeforeDelivery": "Total before delivery",
-    "belowMinimum": "The minimum order for {area} is {minimum}. Add {shortfall} more to order."
+    "belowMinimum": "The minimum order for {area} is {minimum}. Add {shortfall} more to order.",
+    "free": "Free",
+    "freeDeliveryShortfall": "Add {shortfall} more for free delivery.",
+    "freeDeliveryReached": "Your delivery is free.",
+    "orderWithinMinutes": "Order within {minutes} min for today's {time} delivery.",
+    "orderWithinHours": "Order within {hours} h {minutes} min for today's {time} delivery.",
+    "replaceIfOut": "If it runs out, bring something similar",
+    "replaceIfOutName": "If {name} runs out, bring something similar (otherwise you get a refund)",
+    "saveForLater": "Save for later",
+    "saveForLaterName": "Save {name} for later",
+    "savedTitle": "Saved for later",
+    "savedHint": "Not in your order and not kept for you. Price and stock are checked again when you move them to your cart.",
+    "moveToCart": "Move to cart",
+    "moveToCartName": "Move {name} to cart",
+    "reorderAdded": "{count, plural, =0 {Nothing from order {number} could be added.} one {# product from order {number} is in your cart, at today's price.} other {# products from order {number} are in your cart, at today's prices.}}",
+    "reorderUnavailable": "No longer available:",
+    "reorderLimited": "Fewer packs than ordered (not enough left):",
+    "reorderCartFull": "Left out because your cart is full:",
+    "reorderChanged": "Price changed since that order:",
+    "reorderChangedLine": "{name}: was {old}, now {price}",
+    "listAdded": "{count, plural, =0 {Nothing from your list could be added.} one {# product from your list is in your cart, at today's price.} other {# products from your list are in your cart, at today's prices.}}",
+    "saveAsList": "Save this cart as a list"
   },
   "Checkout": {
     "title": "Checkout",
@@ -362,7 +399,10 @@
       "title": "Questions about your order?",
       "call": "Call the shop: {phone}",
       "telegram": "Message us on Telegram"
-    }
+    },
+    "reorder": "Order again",
+    "reorderHint": "Puts these products in your cart at today's prices.",
+    "saveAsList": "Save these products as a list"
   },
   "OrderLookup": {
     "title": "Find your order",
@@ -386,11 +426,20 @@
       "required": "Please fill this in.",
       "numberInvalid": "Order numbers have 8 letters and numbers, like 7KQ4-M2XP.",
       "phoneInvalid": "Enter a mobile number like 0911 234 567 or 0711 234 567."
+    },
+    "history": {
+      "label": "Also show what I bought before with this phone",
+      "hint": "For Buy again. The phone number is kept only in this browser; you can remove it on the home page."
     }
   },
   "Footer": {
     "label": "Help",
-    "findOrder": "Find your order"
+    "findOrder": "Find your order",
+    "tour": "Show me how to order",
+    "privacy": "Privacy",
+    "lists": "My lists",
+    "deliveryAreas": "Delivery areas",
+    "language": "Language"
   },
   "Admin": {
     "title": "Alizon admin",
@@ -414,7 +463,9 @@
       "audit": "Audit log",
       "payments": "Payments to review",
       "paymentSettings": "Payment settings",
-      "messageSettings": "Messages and contact"
+      "messageSettings": "Messages and contact",
+      "searches": "Searches",
+      "banners": "Seasonal banners"
     },
     "login": {
       "title": "Admin sign-in",
@@ -462,7 +513,11 @@
       "time_taken": "This day already has a weekly time with these clock times.",
       "zones_missing": "Choose at least one area.",
       "date_invalid": "Enter a date.",
-      "in_past": "That time has already passed."
+      "in_past": "That time has already passed.",
+      "end_not_after_start": "The end must be after the start.",
+      "link_invalid": "Use an address of the All products page, like /products?organic=1.",
+      "link_missing": "Choose a category or product that still exists.",
+      "button_required": "A banner with a link needs button text in each language it has."
     },
     "roles": {
       "owner": "Owner",
@@ -618,7 +673,11 @@
         "failed": "Chapa says the payment failed or was cancelled.",
         "review": "The payment needs review: see below.",
         "error": "Chapa could not be reached. Try again in a minute."
-      }
+      },
+      "replaceIfOut": "If out of stock: bring something similar",
+      "refundIfOut": "If out of stock: refund",
+      "usuallyBuys": "Usually buys",
+      "usuallyBuysHint": "Most bought with this phone in the last 6 months (paid orders)."
     },
     "slip": {
       "title": "Packing slip {number}",
@@ -724,7 +783,9 @@
         "image_missing": "Choose a photo first.",
         "image_storage": "Photo storage isn't set up on this server. Nothing was saved.",
         "failed": "Something went wrong and nothing was saved. Please try again.",
-        "not_found": "This product can't get a photo now (it may be deleted)."
+        "not_found": "This product can't get a photo now (it may be deleted).",
+        "too_many_photos": "This product has 5 photos already. Remove one first.",
+        "main_photo_first": "Add the main photo first."
       },
       "state": "In the shop",
       "hideHint": "A hidden product stays in old orders but can't be bought.",
@@ -736,7 +797,16 @@
       "deleteConfirm": "Yes, delete this product",
       "restore": "Restore",
       "restoreHint": "Restoring brings the product back, hidden.",
-      "stateNotAllowed": "That can't be done now. Reload the page and try again."
+      "stateNotAllowed": "That can't be done now. Reload the page and try again.",
+      "filters": "Brand and labels",
+      "brand": "Brand (optional)",
+      "brandHint": "As printed on the pack. Leave it empty for loose produce. Shoppers can filter by brand.",
+      "organic": "Organic",
+      "local": "Grown or made in Ethiopia",
+      "morePhotos": "More photos (up to {max})",
+      "morePhotoAdd": "Add another photo",
+      "morePhotoAlt": "Photo {number}",
+      "morePhotoRemove": "Remove photo {number}"
     },
     "stock": {
       "title": "Stock",
@@ -893,7 +963,10 @@
       "done": {
         "created": "Area added.",
         "saved": "Area saved."
-      }
+      },
+      "freeDelivery": "Free delivery from (ETB)",
+      "freeDeliveryHint": "Items subtotal for free delivery. Empty: no free delivery.",
+      "freeDeliveryOver": "Free delivery from {amount}"
     },
     "slots": {
       "title": "Delivery times",
@@ -983,7 +1056,8 @@
         "delivery_slot": "Delivery time",
         "delivery_template": "Weekly time",
         "payment": "Payment",
-        "payment_settings": "Payment settings"
+        "payment_settings": "Payment settings",
+        "banner": "Seasonal banner"
       }
     },
     "testMode": "TEST MODE: online payments use Chapa test keys. No real money moves.",
@@ -1192,6 +1266,177 @@
       "custom": "your own wording",
       "saveTemplate": "Save message",
       "resetHint": "To go back to the original wording, paste it in again: a message equal to the original is not kept as your own."
+    },
+    "searches": {
+      "title": "What shoppers search for",
+      "intro": "Words typed in the shop's search, counted per day. Nothing links a search to a person. Kept for 180 days.",
+      "days": "{days, plural, one {Last day} other {Last # days}}",
+      "top": "Most searched",
+      "notFound": "Searched, but nothing found",
+      "term": "Words",
+      "searches": "Searches",
+      "zeroResults": "Nothing found",
+      "none": "No searches in this time."
+    },
+    "banners": {
+      "title": "Seasonal banners",
+      "intro": "Staff write banners and the owner approves them. Each place in the shop shows one banner at a time: the one with the highest priority. Times are Addis Ababa time.",
+      "add": "New banner",
+      "lists": "Which banners",
+      "current": "Current",
+      "archived": "Archived",
+      "none": "No banners yet. Write the first one with New banner.",
+      "noneArchived": "No archived banners.",
+      "notFound": "That banner doesn't exist.",
+      "priorityValue": "Priority {priority}",
+      "needsReview": "The Amharic or Oromo text needs native review.",
+      "hiddenBy": "Hidden from {from} to {to} by “{title}”, which ranks higher.",
+      "forced": {
+        "force_on": "Shown whatever its dates: the owner forced it on.",
+        "force_off": "Hidden whatever its dates: the owner forced it off."
+      },
+      "status": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "live": "Live",
+        "ended": "Ended",
+        "archived": "Archived"
+      },
+      "statusHint": {
+        "draft": "Waiting for the owner's approval.",
+        "scheduled": "Approved: it shows from its start time.",
+        "live": "Showing in the shop now.",
+        "ended": "Its end time has passed; the shop no longer shows it.",
+        "archived": "Put away: never shown again."
+      },
+      "placements": {
+        "home_hero": "Home page, top",
+        "category_top": "Category pages, top",
+        "cart": "Cart",
+        "checkout_side": "Checkout, above the order summary"
+      },
+      "occasions": {
+        "enkutatash": "Enkutatash (New Year)",
+        "meskel": "Meskel",
+        "genna": "Genna (Christmas)",
+        "fasika": "Fasika (Easter)",
+        "eid_al_fitr": "Eid al-Fitr",
+        "eid_al_adha": "Eid al-Adha",
+        "mawlid": "Mawlid",
+        "ramadan": "Ramadan",
+        "irreecha": "Irreecha",
+        "fasting_season": "Fasting season",
+        "custom": "Other"
+      },
+      "themes": {
+        "coffee": "Coffee",
+        "indigo": "Indigo",
+        "teff": "Teff",
+        "sky": "Sky"
+      },
+      "newTitle": "New banner",
+      "newIntro": "It is saved as a draft. Add a picture on its page afterwards; the owner approves it before it shows.",
+      "back": "All banners",
+      "fixBelow": "Nothing was saved. Fix the fields marked below.",
+      "createdBy": "Written by {name}.",
+      "approvedBy": "Approved by {name}.",
+      "sentBack": "Sent back by the owner: {note}",
+      "done": {
+        "created": "Draft saved. The owner approves it before it shows.",
+        "saved": "Saved as a draft. The owner approves it again before it shows.",
+        "approve": "Approved. It shows in its place from its start time.",
+        "send_back": "Sent back to staff with your note.",
+        "override": "Saved. The shop follows it within a minute.",
+        "archive": "Archived. It no longer shows.",
+        "copied": "Copied to next year as a draft. Check the dates, then ask the owner to approve it.",
+        "photo": "Picture saved. The banner is a draft again until the owner approves it.",
+        "remove_photo": "Picture removed. The banner is a draft again until the owner approves it."
+      },
+      "problem": {
+        "not_allowed": "That can't be done to this banner now. Nothing was changed.",
+        "ended": "Its end time has passed. Change the dates first, then approve it.",
+        "no_date": "That day doesn't exist next year. Write a new banner with the dates yourself."
+      },
+      "decision": "Owner's decision",
+      "approve": "Approve",
+      "approveHint": "Check the preview in each language. Approved, it shows in its place between its start and end.",
+      "sendBack": "Send back to staff",
+      "note": "Note for staff (optional)",
+      "override": "Show in the shop",
+      "overrides": {
+        "none": "By its dates",
+        "force_on": "Now, whatever its dates",
+        "force_off": "Never, whatever its dates"
+      },
+      "overrideSave": "Save the choice",
+      "edit": "Edit",
+      "preview": "Preview",
+      "previewIntro": "How it looks in the shop, in each language. A language without its own text shows the English text.",
+      "previewFallback": "{language}: no text yet, shows English",
+      "photo": "Picture (optional)",
+      "photoTextOnly": "The cart and checkout show text only, so this place shows no picture.",
+      "photoNone": "No picture: the banner shows its woven edge only.",
+      "photoHint": "JPEG, PNG or WebP up to {max} MB, cut to 4:3 from the middle. No religious symbols and no people.",
+      "photoAdd": "Choose a picture",
+      "photoReplace": "Choose a new picture",
+      "photoUpload": "Upload picture",
+      "photoRemove": "Remove picture",
+      "copy": "Copy to next year",
+      "copyHint": "Makes a new draft on the same day next year, by the {calendar}. Check its dates before asking for approval.",
+      "copyCalendar": {
+        "ethiopian": "Ethiopian calendar",
+        "gregorian": "Gregorian calendar"
+      },
+      "archive": "Archive",
+      "archiveHint": "Takes the banner off the shop for good. It stays in the archived list and can still be copied.",
+      "calendar": {
+        "gregorian": "{date}, {time}",
+        "ethiopian": "{date}, {part} {time}"
+      },
+      "form": {
+        "what": "Occasion and place",
+        "occasion": "Occasion",
+        "chooseOccasion": "Choose an occasion",
+        "moonHint": "Eid al-Fitr, Eid al-Adha, Mawlid and Ramadan follow the moon: enter their dates only after the official announcement.",
+        "placement": "Place in the shop",
+        "placementHint": "The cart and checkout show the title and the link only, without a picture.",
+        "theme": "Colors",
+        "priority": "Priority (0 to 100)",
+        "priorityHint": "When two approved banners of one place overlap, the higher number shows.",
+        "when": "When",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "timeHint": "Addis Ababa time. It hides by itself at the end time.",
+        "deliverBy": "Holiday delivery day (optional)",
+        "deliverByHint": "Shoppers see the last delivery time before this day, read from your delivery times. Nothing is promised by hand.",
+        "link": "Where the button goes",
+        "linkKind": "Kind of link",
+        "linkKinds": {
+          "none": "No button",
+          "category": "A category",
+          "product": "A product",
+          "collection": "Products with filters"
+        },
+        "linkCategory": "Category",
+        "linkProduct": "Product",
+        "chooseCategory": "Choose a category",
+        "chooseProduct": "Choose a product",
+        "hiddenOption": "{name} (hidden in the shop)",
+        "linkQuery": "Filters address",
+        "linkQueryHint": "Open All products in the shop, choose the filters, and copy the address from /products on, like /products?organic=1&sort=best.",
+        "texts": "Text in {language}",
+        "textOptional": "Optional: without a title here, this language shows the English text.",
+        "title": "Title",
+        "subtitle": "Second line (optional)",
+        "button": "Button text",
+        "buttonHint": "Say where it goes, like “See holiday groceries”. Needed when there is a link.",
+        "alt": "Picture description (optional)",
+        "altHint": "What the picture shows, for people who can't see it. Leave it empty if the picture is only decoration.",
+        "reviewed": "A native speaker checked the {language} text",
+        "saveNote": "Saving makes the banner a draft: the owner approves it again before it shows.",
+        "save": "Save changes",
+        "create": "Save draft"
+      }
     }
   },
   "TrackLink": {
@@ -1224,5 +1469,235 @@
     "text": "This page could not load. Please try again. If it keeps happening, call us.",
     "retry": "Try again",
     "home": "Go to the home page"
+  },
+  "Gate": {
+    "prompt": "Choose your language",
+    "hint": "Tap your language to start."
+  },
+  "Tour": {
+    "label": "How to order",
+    "offer": "Show me how to order?",
+    "yes": "Yes, show me",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "close": "Close the tour",
+    "mute": "Turn sound off",
+    "unmute": "Turn sound on",
+    "play": "Play again",
+    "resume": "Resume the tour",
+    "progress": "Step {step} of {total}",
+    "missing": "This part isn't on this page right now.",
+    "loading": "Loading…",
+    "demoTitle": "Checkout (example)",
+    "demoNotice": "This is an example for the tour. Nothing here can be sent."
+  },
+  "Voice": {
+    "talk": "Talk",
+    "title": "Shopping helper",
+    "intro": "Ask for products, your cart or delivery times. I can't take orders or payments.",
+    "micExplain": "Tap Start, then allow the microphone. It is used only while you speak.",
+    "notice": "What you say or type goes to Google to be understood. Don't say phone numbers, addresses or names.",
+    "privacy": "Privacy",
+    "loading": "Loading…",
+    "start": "Start",
+    "stop": "Stop",
+    "tapToTalk": "Tap to talk",
+    "listening": "Listening… {seconds} s left",
+    "thinking": "Thinking…",
+    "speaking": "Speaking…",
+    "mute": "Mute",
+    "unmute": "Sound on",
+    "typeInstead": "Type instead",
+    "typeLabel": "Your question",
+    "typePlaceholder": "For example: 2 kg rice",
+    "send": "Send",
+    "contact": "Contact the store",
+    "call": "Call {phone}",
+    "telegram": "Telegram",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "you": "You",
+    "helper": "Helper",
+    "outOfStock": "Out of stock",
+    "chooseArea": "Choose your area",
+    "chooseTime": "Choose a time",
+    "goToCheckout": "Go to checkout",
+    "searchInstead": "Search instead",
+    "findOrder": "Find your order",
+    "typeOnly": "Speaking in Afaan Oromoo isn't available yet. Type your question.",
+    "errors": {
+      "noMic": "No microphone found. Type instead.",
+      "denied": "The microphone is blocked. Allow it in your browser's site settings, or type instead.",
+      "unsupported": "This browser can't record sound. Type instead.",
+      "network": "No connection. Check your internet and try again.",
+      "busy": "The helper is busy right now. Type instead, or try again in a few minutes.",
+      "budget": "The helper is off for today. Use search instead.",
+      "disabled": "The helper is off. Use search instead.",
+      "failed": "Something went wrong. Please type instead.",
+      "tooMany": "Too many questions. Please wait a few minutes."
+    },
+    "reply": {
+      "sayAgain": "Sorry, I didn't catch that. Please say it again, or type it.",
+      "personalData": "For your safety, don't share phone numbers, order numbers or emails here. Use the checkout form or Find your order.",
+      "done": "Done.",
+      "pickTime": "Choose a delivery time below.",
+      "noTimes": "No delivery times are left in this area. Choose another area.",
+      "timeChosen": "Delivery time chosen: {time}. It will be ticked at checkout.",
+      "pickArea": "Choose your delivery area first.",
+      "cartEmpty": "Your cart is empty. Add something first.",
+      "expired": "That question has expired. Please ask again.",
+      "cancelled": "OK, nothing was changed.",
+      "toCheckout": "Opening checkout. Type your details there.",
+      "removed": "Removed from your cart.",
+      "contact": "Here is how to reach the store.",
+      "reordered": "{count, plural, one {# product is in your cart. Your cart shows what could not be added.} other {# products are in your cart. Your cart shows what could not be added.}}",
+      "noPastOrder": "I can't find an order in this browser. Use Find your order first."
+    },
+    "confirm": {
+      "add": "Add {quantity} × {name} for {price}?",
+      "set": "Change {name} to {quantity} for {price}?",
+      "remove": "Remove {name} from your cart?",
+      "checkout": "Go to checkout? Total: {total}.",
+      "reorder": "{count, plural, one {Put # product from your last order in your cart, at today's price?} other {Put # products from your last order in your cart, at today's prices?}}"
+    }
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "intro": "How Alizon handles your information. The rest of our privacy policy will be added here.",
+    "voiceTitle": "The shopping helper (voice and text)",
+    "voiceGoogle": "When you use the helper, what you say or type is sent to Google (the Gemini API) to turn speech into text, understand your question and speak the answer.",
+    "voiceFreeTier": "The helper uses Google's free service. Google may use this content to improve its products, and people at Google may read it.",
+    "voiceNoPersonal": "So never tell the helper your name, phone number, address, order number or payment details. Type those only in the checkout form.",
+    "voiceStorage": "Alizon does not keep your voice recordings or what you said. Our logs only note that the helper was used.",
+    "voiceOptional": "The shop works fully without the helper.",
+    "keepTitle": "What we keep",
+    "keepSearch": "Searches: we count which words are searched each day, and which find nothing, so we know what to stock. The counts are not linked to you, and words that look like a phone or order number are never kept. Suggestions while you type come from our own server, not from Google.",
+    "keepHistory": "Past orders: if you tick \"Also show what I bought before with this phone\" when you find an order, this browser keeps your phone number in a signed cookie for 90 days, only to show Buy again and your lists. \"Forget this phone\" on the home page removes it.",
+    "keepLists": "Saved lists: we keep the products and the name of each list, with a code made from your phone number (not the number itself). A list stays until you delete it.",
+    "keepReorder": "Order again: after \"Order again\" or \"Add all to cart\", a cookie keeps for 5 minutes which products were added or left out, so your cart can tell you. It holds no personal details."
+  },
+  "Suggest": {
+    "list": "Suggestions",
+    "products": "Products",
+    "categories": "Categories",
+    "count": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "none": "No suggestions"
+  },
+  "Browse": {
+    "count": "{count, plural, one {# product} other {# products}}",
+    "sortCurrent": "Sort: {name}",
+    "sort": {
+      "relevance": "Best match",
+      "shop": "Recommended",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low",
+      "best": "Best selling",
+      "new": "Newest"
+    },
+    "filter": "Filter",
+    "categories": "Category",
+    "brand": "Brand",
+    "price": "Price (ETB)",
+    "min": "From",
+    "max": "To",
+    "only": "Show only",
+    "stock": "In stock",
+    "organic": "Organic",
+    "local": "Made in Ethiopia",
+    "soldBy": "Sold by",
+    "unit": {
+      "weight": "Weight (kg, g)",
+      "volume": "Volume (litres)",
+      "piece": "Pieces and packs"
+    },
+    "option": "{name} ({count})",
+    "apply": "Show results",
+    "clearAll": "Clear all",
+    "applied": "Filters in use",
+    "remove": "Remove filter: {name}",
+    "priceRange": "{min} to {max}",
+    "priceFrom": "From {min}",
+    "priceTo": "Up to {max}",
+    "noMatch": "No products match these filters. Remove a filter to see more.",
+    "shownOf": "{shown} of {total} shown",
+    "showMore": "Show more",
+    "bestSellers": "Best sellers",
+    "seeAll": "See all",
+    "filterCount": "Filter ({count})"
+  },
+  "ProductsPage": {
+    "title": "All products"
+  },
+  "DeliveryLine": {
+    "next": "Next delivery: {day}, {time}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "none": "No free delivery times for {area} in the next 7 days",
+    "chooseAreaLater": "We deliver across Jimma. Choose your area at checkout."
+  },
+  "BuyAgain": {
+    "title": "Buy again",
+    "historyFor": "Including what you bought with {phone}.",
+    "forget": "Forget this phone",
+    "none": "Nothing bought with this phone yet."
+  },
+  "Lists": {
+    "title": "My lists",
+    "intro": "Save the groceries you buy often, then put them all in your cart with one tap.",
+    "none": "You have no lists yet.",
+    "itemCount": "{count, plural, one {# product} other {# products}}",
+    "newTitle": "New list",
+    "limits": "Up to {lists} lists of {items} products each.",
+    "nameLabel": "List name",
+    "nameHint": "For example: Weekly basket. Up to {max} letters.",
+    "create": "Create list",
+    "needPhoneTitle": "First, show your past orders",
+    "needPhone": "Lists belong to your phone number. Find one of your orders with its phone number and tick \"Also show what I bought before with this phone\".",
+    "findOrder": "Find your order",
+    "backToLists": "Back to my lists",
+    "notFound": "This list was not found. It may have been deleted.",
+    "empty": "This list is empty. Add products from a product page, your cart or a past order.",
+    "issueUnavailable": "No longer sold",
+    "issueOutOfStock": "Out of stock today",
+    "quantityOf": "Packs of {name}:",
+    "decrease": "One less {name}",
+    "increase": "One more {name}",
+    "remove": "Remove",
+    "removeName": "Remove {name} from the list",
+    "addAll": "Add all to cart",
+    "renameTitle": "Rename",
+    "save": "Save name",
+    "delete": "Delete this list",
+    "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+    "deleteYes": "Yes, delete",
+    "deleteNo": "No, keep it",
+    "addTitle": "Add to a list",
+    "addNothing": "There is nothing to add.",
+    "addProduct": "Choose a list for {name}.",
+    "addProducts": "{count, plural, one {Choose a list for the # product in your cart.} other {Choose a list for the # products in your cart.}}",
+    "addOrder": "{count, plural, one {Choose a list for the # product of order {number}.} other {Choose a list for the # products of order {number}.}}",
+    "pickList": "Your lists",
+    "done": {
+      "created": "List created.",
+      "added": "Added to this list.",
+      "renamed": "Name saved.",
+      "deleted": "List deleted."
+    },
+    "error": {
+      "invalid": "Give the list a name.",
+      "too_many_lists": "You can keep up to {lists} lists. Delete one to start another.",
+      "list_full": "A list holds up to {items} products. Nothing was added.",
+      "unavailable": "None of these products is sold now, so there is nothing to add.",
+      "rate_limited": "Too many changes in a short time. Please wait a few minutes.",
+      "not_found": "That list or order was not found."
+    }
+  },
+  "Banners": {
+    "orderBefore": "Order before {deadline} for delivery by {day}.",
+    "chooseArea": "Choose your area at checkout to see when to order for delivery by {day}.",
+    "none": "Your area has no delivery times left up to {day}."
   }
 }

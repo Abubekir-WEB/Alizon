@@ -30,6 +30,8 @@ export const deliveryZones = pgTable(
     feeSantim: integer('fee_santim').notNull(),
     /** The items subtotal (delivery fee not included) must be at least this. */
     minimumOrderSantim: integer('minimum_order_santim').notNull(),
+    /** Delivery is free when the items subtotal is at least this; null: never free. */
+    freeDeliveryOverSantim: integer('free_delivery_over_santim'),
     /** Other spellings of the area's and its neighborhoods' names, e.g. "Mercato, Markaato". */
     searchAliases: text('search_aliases').notNull().default(''),
     /**
@@ -47,6 +49,7 @@ export const deliveryZones = pgTable(
     check('delivery_zones_slug_format', sql`${t.slug} ~ ${sql.raw(`'${SLUG_PATTERN}'`)}`),
     check('delivery_zones_fee_not_negative', sql`${t.feeSantim} >= 0`),
     check('delivery_zones_minimum_not_negative', sql`${t.minimumOrderSantim} >= 0`),
+    check('delivery_zones_free_delivery_not_negative', sql`${t.freeDeliveryOverSantim} >= 0`),
   ],
 );
 

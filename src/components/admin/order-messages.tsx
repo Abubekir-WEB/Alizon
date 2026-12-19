@@ -14,7 +14,7 @@ import { localDate } from '@/lib/addis-time';
 import { COMMENT_MAX_LENGTH, type OrderMessage, type OrderMessages } from '@/server/admin/order-messages';
 import { siteUrl } from '@/server/payments/config';
 
-const sectionClass = 'flex flex-col gap-3 rounded-card border border-border bg-surface p-4';
+const sectionClass = 'flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4';
 
 /** Telegram's share page with the message filled in; staff pick the customer's chat and send it. */
 function telegramShareUrl(manual: NonNullable<OrderMessage['manual']>): string {
@@ -56,9 +56,9 @@ export async function OrderMessagesSection({
           {t('title')}
         </h2>
         {data.messages.length === 0 ? (
-          <p className="text-text-muted">{t('none')}</p>
+          <p className="text-on-surface-variant">{t('none')}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col divide-y divide-outline-variant">
             {data.messages.map((message) => (
               <li key={message.id} className="flex flex-col gap-1 py-3" data-message-event={message.event} data-message-status={message.status}>
                 <p className="font-semibold">
@@ -71,7 +71,7 @@ export async function OrderMessagesSection({
                   {' · '}
                   {languages(message.locale)}
                 </p>
-                <p className="text-sm text-text-muted">
+                <p className="text-sm text-on-surface-variant">
                   {message.sentAt
                     ? message.sentBy
                       ? t('sentBy', { name: message.sentBy, time: moment(message.sentAt) })
@@ -82,7 +82,7 @@ export async function OrderMessagesSection({
                 </p>
                 {message.manual && (
                   <>
-                    <p className="whitespace-pre-line wrap-anywhere rounded-card bg-background p-2 text-sm" lang={message.locale}>
+                    <p className="whitespace-pre-line wrap-anywhere rounded-md bg-surface-container-low p-2 text-sm" lang={message.locale}>
                       {message.manual.text}
                     </p>
                     {data.canChange && (
@@ -144,7 +144,7 @@ export async function OrderMessagesSection({
             )}
           </div>
         )}
-        <p className="text-sm text-text-muted">{t('tracking.hint')}</p>
+        <p className="text-sm text-on-surface-variant">{t('tracking.hint')}</p>
       </section>
 
       <section aria-labelledby="comments" className={sectionClass}>
@@ -152,13 +152,13 @@ export async function OrderMessagesSection({
           {t('comments.title')}
         </h2>
         {data.comments.length === 0 ? (
-          <p className="text-text-muted">{t('comments.none')}</p>
+          <p className="text-on-surface-variant">{t('comments.none')}</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {data.comments.map((comment) => (
-              <li key={comment.id} className="border-l-2 border-border pl-3">
+              <li key={comment.id} className="border-l-2 border-outline-variant pl-3">
                 <p className="whitespace-pre-line wrap-anywhere">{comment.body}</p>
-                <p className="text-sm text-text-muted">{t('comments.by', { name: comment.by, time: moment(comment.at) })}</p>
+                <p className="text-sm text-on-surface-variant">{t('comments.by', { name: comment.by, time: moment(comment.at) })}</p>
               </li>
             ))}
           </ol>
@@ -169,7 +169,7 @@ export async function OrderMessagesSection({
             <label htmlFor="comment-body" className="font-semibold">
               {t('comments.label')}
             </label>
-            <p id="comment-body-hint" className="text-sm text-text-muted">
+            <p id="comment-body-hint" className="text-sm text-on-surface-variant">
               {t('comments.hint')}
             </p>
             {commentError && (

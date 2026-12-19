@@ -4,7 +4,8 @@
 // payments and stock adjustments, Milestone 5 payment attempts, Chapa
 // verifications and webhooks, and the shop's payment settings. Milestone 6 adds
 // tracking links, the notification outbox, message templates, order comments
-// and the shop's contact settings.
+// and the shop's contact settings. Milestone 8.6 adds anonymous search counts
+// and saved lists; seasonal banners follow it.
 //
 // Rules (CLAUDE.md):
 // - Money columns are integer santim (`integer` / `bigint`), never float or real.
@@ -13,10 +14,13 @@
 //   driver (WebSocket Pool) for interactive transactions; `neon-http` can't do them.
 export * from './admin.ts';
 export * from './audit.ts';
+export * from './banners.ts';
 export * from './catalog.ts';
 export * from './delivery.ts';
 export * from './enums.ts';
+export * from './lists.ts';
 export * from './orders.ts';
 export * from './payments.ts';
 export * from './notifications.ts';
 export * from './rate-limits.ts';
+export * from './search.ts';
